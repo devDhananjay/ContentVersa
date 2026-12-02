@@ -33,9 +33,12 @@ export async function POST(req: Request) {
       <p style="white-space:pre-wrap">${escapeHtml(body.message)}</p>
     `;
 
+    const isYogo = body.subject.includes("[Yogo Voyage]");
     const sent = await sendEmail({
-      to: CONTACT_EMAIL,
-      subject: `[ContentVerse India Contact] ${body.subject}`,
+      to: isYogo ? "info@yogovoyage.com" : CONTACT_EMAIL,
+      subject: isYogo
+        ? body.subject
+        : `[ContentVerse India Contact] ${body.subject}`,
       html,
       text: `From: ${body.name} <${body.email}>\nSubject: ${body.subject}\n\n${body.message}`,
       replyTo: body.email,
