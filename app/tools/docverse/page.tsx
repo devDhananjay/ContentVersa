@@ -7,6 +7,7 @@ import { buildMetadata } from "@/lib/seo";
 import { DOCVERSE_PATH, docverseTools, existingPdfTools } from "@/lib/tools/docverse";
 import { getToolFlags, isToolActiveInFlags } from "@/lib/tools/feature-flags";
 import { TEXTVERSE_PATH } from "@/lib/tools/textverse";
+import { resolveHubVisual } from "@/lib/tools/verse-icons";
 
 const description = "Compress, resize and edit images, prepare passport photos and signatures, organize PDF pages and count words in your browser.";
 
@@ -34,19 +35,28 @@ export default async function DocversePage() {
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Document and text tools</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {activeDocTools.map(([slug, tool]) => (
-            <Link key={slug} href={`${DOCVERSE_PATH}/${slug}`} className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <Card className="h-full transition-colors group-hover:border-primary">
-                <CardHeader>
-                  <CardTitle className="flex items-start justify-between gap-2 text-lg">
-                    {tool.title}
-                    <ArrowRight aria-hidden="true" className="mt-1 size-4 shrink-0 text-primary" />
-                  </CardTitle>
-                  <CardDescription>{tool.description}</CardDescription>
-                </CardHeader>
-              </Card>
-            </Link>
-          ))}
+          {activeDocTools.map(([slug, tool]) => {
+            const visual = resolveHubVisual(`${DOCVERSE_PATH}/${slug}`);
+            const CardIcon = visual.icon;
+            return (
+              <Link key={slug} href={`${DOCVERSE_PATH}/${slug}`} className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Card className="h-full transition-colors group-hover:border-primary">
+                  <CardHeader className="space-y-2">
+                    <div className="flex items-center gap-3">
+                      <span aria-hidden="true" className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${visual.boxClass}`}>
+                        <CardIcon className="h-4 w-4" />
+                      </span>
+                      <CardTitle className="min-w-0 flex-1 text-base leading-snug group-hover:text-primary sm:text-lg">
+                        {tool.title}
+                      </CardTitle>
+                      <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
+                    </div>
+                    <CardDescription>{tool.description}</CardDescription>
+                  </CardHeader>
+                </Card>
+              </Link>
+            );
+          })}
         </div>
       </section>
       <section className="space-y-3">

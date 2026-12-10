@@ -7,7 +7,9 @@ export type VerseHubSlug =
   | "developer"
   | "seo"
   | "india"
-  | "lifestyle";
+  | "lifestyle"
+  | "social"
+  | "media";
 
 export type CalcFieldType = "number" | "select" | "date" | "text" | "checkbox";
 

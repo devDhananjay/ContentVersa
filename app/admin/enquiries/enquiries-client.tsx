@@ -19,6 +19,26 @@ export function EnquiriesClient({
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [digestTopic, setDigestTopic] = useState("exam_alerts");
+  const [digestSubject, setDigestSubject] = useState("");
+  const [digestBody, setDigestBody] = useState("");
+
+  function loadWeeklyExamTemplate() {
+    setDigestTopic("exam_alerts");
+    setDigestSubject("Weekly Exam Digest: UPSC CDS I & NDA I 2027 Deadline (22 Dec 2026)");
+    setDigestBody(
+      [
+        "ContentVerse India Weekly Exam Digest",
+        "",
+        "1. UPSC CDS (I) 2027 & NDA & NA (I) 2027 — Applications close 22 Dec 2026, 6:00 PM IST.",
+        "Official Notices: https://www.upsc.gov.in/active-examinations/",
+        "Apply Portal: https://upsconline.nic.in/",
+        "Prepare exact photo (20-200 KB) & triple signature (20-100 KB) + checklist: https://contentverse.co.in/tools/docverse/exam-documents",
+        "",
+        "Note: Always confirm final dates and eligibility directly on the official commission portal.",
+      ].join("\n"),
+    );
+  }
 
   const filtered = enquiries.filter((e) => statusFilter === "all" || e.status === statusFilter);
   const activeSubs = subscriptions.filter((s) => s.active);
@@ -104,16 +124,39 @@ export function EnquiriesClient({
               });
             }}
           >
-            <select name="topic" className="h-10 rounded-md border bg-background px-3 text-sm">
+            <select
+              name="topic"
+              value={digestTopic}
+              onChange={(e) => setDigestTopic(e.target.value)}
+              className="h-10 rounded-md border bg-background px-3 text-sm"
+            >
               <option value="job_alerts">Job Alerts ({activeSubs.filter((s) => s.topic === "job_alerts").length} active)</option>
               <option value="exam_alerts">Exam Alerts ({activeSubs.filter((s) => s.topic === "exam_alerts").length} active)</option>
               <option value="gold_price_alerts">Gold Alerts ({activeSubs.filter((s) => s.topic === "gold_price_alerts").length} active)</option>
             </select>
             <Input name="testEmail" type="email" placeholder="Optional staging test email (sends only here)" />
-            <Input name="subject" placeholder="Digest Email Subject" className="sm:col-span-2" required />
-            <textarea name="body" rows={3} placeholder="Digest message body..." className="sm:col-span-2 rounded-md border bg-background p-3 text-sm" required />
-            <div className="sm:col-span-2">
+            <Input
+              name="subject"
+              value={digestSubject}
+              onChange={(e) => setDigestSubject(e.target.value)}
+              placeholder="Digest Email Subject"
+              className="sm:col-span-2"
+              required
+            />
+            <textarea
+              name="body"
+              rows={5}
+              value={digestBody}
+              onChange={(e) => setDigestBody(e.target.value)}
+              placeholder="Digest message body..."
+              className="sm:col-span-2 rounded-md border bg-background p-3 text-sm"
+              required
+            />
+            <div className="sm:col-span-2 flex flex-wrap gap-2">
               <Button type="submit" disabled={pending}>{pending ? "Dispatching..." : "Send alert digest"}</Button>
+              <Button type="button" variant="outline" onClick={loadWeeklyExamTemplate}>
+                Load Weekly Exam Digest Template
+              </Button>
             </div>
           </form>
         </CardContent>

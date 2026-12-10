@@ -4,6 +4,7 @@ import { FakeGoldChecklist } from "@/components/goldverse/fake-gold-checklist";
 import { HallmarkGuide } from "@/components/goldverse/hallmark-guide";
 import { HuidVerifyPanel } from "@/components/goldverse/huid-verify-panel";
 import { GoldVerseToolsStrip } from "@/components/goldverse/goldverse-tools-strip";
+import { withLocalePrefix } from "@/lib/i18n/config";
 import { BandAd } from "@/components/ads/band-ad";
 import { HubAdSense } from "@/components/ads/hub-adsense";
 import { HubEditorialIntro } from "@/components/seo/hub-editorial-intro";
@@ -79,6 +80,40 @@ export default async function GoldVersePage() {
       </HubEditorialIntro>
 
       <HuidVerifyPanel />
+
+      <section className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-500/10 via-card to-card p-5 md:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1">
+            <p className="text-xs font-bold uppercase tracking-wider text-amber-400">
+              {locale === "hi" ? "खरीदारी से पहले बिल जांचें" : "Before you pay at the shop"}
+            </p>
+            <h2 className="font-display text-xl font-bold">
+              {locale === "hi"
+                ? "ज्वेलरी बिल जांचें और 2 ज्वेलर कोट की तुलना करें"
+                : "Check my jewellery bill & compare two jeweller quotes"}
+            </h2>
+            <p className="max-w-2xl text-sm text-muted-foreground">
+              {locale === "hi"
+                ? "वजन, शुद्धता, मेकिंग चार्ज और 3% GST डालकर पता करें कि दुकानदार का कोट सही है या नहीं, और तुलना लिंक सेव या शेयर करें।"
+                : "Enter weight, purity, making charges and quoted total to spot hidden markups, compare two shops side by side, and save or share the result."}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={withLocalePrefix("/goldverse/calculators/jewellery-price-bill", locale)}
+              className="inline-flex items-center rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-black hover:bg-amber-400"
+            >
+              {locale === "hi" ? "मेरा बिल जांचें" : "Check my jewellery bill"}
+            </Link>
+            <Link
+              href={withLocalePrefix("/goldverse/calculators/compare-jeweller-quotes", locale)}
+              className="inline-flex items-center rounded-lg border border-amber-500/40 px-4 py-2 text-sm font-semibold text-amber-200 hover:bg-amber-500/10"
+            >
+              {locale === "hi" ? "2 कोट तुलना करें" : "Compare two quotes"}
+            </Link>
+          </div>
+        </div>
+      </section>
 
       <FakeGoldChecklist />
 

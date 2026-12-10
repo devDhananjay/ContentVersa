@@ -61,10 +61,15 @@ export function SilverRateTool({ initial }: { initial?: SilverPriceSnapshot }) {
           )}
           {data ? (
             <p className="mt-3 text-xs text-muted-foreground">
-              {SHOW_THIRD_PARTY_CREDITS
-                ? `Source: ${data.source === "yahoo" ? "International spot (SI=F) × USD/INR" : "Indicative fallback"} · `
-                : ""}
-              Updated {new Date(data.updatedAt).toLocaleString("en-IN")}
+              {data.isIndicative ? (
+                <>Indicative offline benchmark (Ref: {new Date(data.updatedAt).toLocaleDateString("en-IN")}) — live spot feed unavailable.</>
+              ) : (
+                <>
+                  {SHOW_THIRD_PARTY_CREDITS ? "Source: International spot (SI=F) × USD/INR · " : ""}
+                  Fetched {data.fetchedAt ? new Date(data.fetchedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) : new Date(data.updatedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST
+                  {data.marketTime ? ` · Market time ${new Date(data.marketTime).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST` : ""}
+                </>
+              )}
             </p>
           ) : null}
         </CardContent>

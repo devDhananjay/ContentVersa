@@ -10,7 +10,7 @@
     "build:server": "npm run build && node scripts/package-standalone.mjs",
     "start": "next start",
     "start:server": "NODE_ENV=production node build/server.js",
-    "lint": "next lint",
+    "lint": "eslint app components lib pages src middleware.ts instrumentation.ts --no-error-on-unmatched-pattern",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:push:local": "node scripts/db-push-local.mjs",

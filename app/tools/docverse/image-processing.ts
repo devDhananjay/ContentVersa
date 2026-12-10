@@ -215,34 +215,145 @@ export async function encodeImage(
   return best;
 }
 
-export async function makeA4Sheet(blob: Blob, widthMm: number, heightMm: number) {
+export async function makePhotoSheet(
+  blob: Blob,
+  widthMm: number,
+  heightMm: number,
+  paper: "a4" | "4x6" = "a4",
+  maxCopies?: number,
+) {
   const { PDFDocument } = await import("pdf-lib");
   const unit = 72 / 25.4;
-  const pageWidth = 210 * unit;
-  const pageHeight = 297 * unit;
+  const pageWidth = (paper === "4x6" ? 101.6 : 210) * unit;
+  const pageHeight = (paper === "4x6" ? 152.4 : 297) * unit;
   const width = widthMm * unit;
   const height = heightMm * unit;
-  const margin = 10 * unit;
+  const margin = (paper === "4x6" ? 4 : 10) * unit;
   const gap = 3 * unit;
   const cols = Math.floor((pageWidth - 2 * margin + gap) / (width + gap));
   const rows = Math.floor((pageHeight - 2 * margin + gap) / (height + gap));
   if (!cols || !rows || rows * cols > 200) {
-    throw new Error("Choose a photo size that fits between 1 and 200 copies on an A4 sheet.");
+    throw new Error(`Choose a photo size that fits between 1 and 200 copies on a ${paper.toUpperCase()} sheet.`);
   }
   const pdf = await PDFDocument.create();
   const page = pdf.addPage([pageWidth, pageHeight]);
   const photo = await pdf.embedJpg(await blob.arrayBuffer());
-  for (let row = 0; row < rows; row++) {
-    for (let col = 0; col < cols; col++) {
+  const limit = maxCopies && maxCopies > 0 ? Math.min(maxCopies, rows * cols) : rows * cols;
+  let placed = 0;
+  for (let row = 0; row < rows && placed < limit; row++) {
+    for (let col = 0; col < cols && placed < limit; col++) {
       page.drawImage(photo, {
         x: margin + col * (width + gap),
         y: pageHeight - margin - height - row * (height + gap),
         width,
         height,
       });
+      placed++;
     }
   }
   return new Blob([new Uint8Array(await pdf.save())], { type: "application/pdf" });
+}
+
+export async function makeA4Sheet(blob: Blob, widthMm: number, heightMm: number) {
+  return makePhotoSheet(blob, widthMm, heightMm, "a4");
+}
+
+export type ParsedImageMetadata = {
+  mime: string;
+  width: number;
+  height: number;
+  sizeBytes: number;
+  hasExif: boolean;
+  hasGps: boolean;
+  tags: Array<{ name: string; value: string }>;
+};
+
+export async function parseImageMetadata(file: File): Promise<ParsedImageMetadata> {
+  const header = await inspectImage(file);
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const tags: Array<{ name: string; value: string }> = [];
+  let hasExif = false;
+  let hasGps = false;
+
+  if (header.mime === "image/jpeg") {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let pos = 2;
+    while (pos + 4 < bytes.length && bytes[pos] === 0xff) {
+      const marker = bytes[pos + 1];
+      if (marker === 0xda || marker === 0xd9) break;
+      const len = view.getUint16(pos + 2);
+      if (len < 2 || pos + 2 + len > bytes.length) break;
+      if (marker === 0xe1) {
+        const sig = String.fromCharCode(...bytes.subarray(pos + 4, pos + 10));
+        if (sig === "Exif\0\0") {
+          hasExif = true;
+          const tiffStart = pos + 10;
+          const little = bytes[tiffStart] === 0x49 && bytes[tiffStart + 1] === 0x49;
+          const ifdOffset = view.getUint32(tiffStart + 4, little);
+          const ifdPos = tiffStart + ifdOffset;
+          if (ifdPos + 2 < bytes.length) {
+            const count = view.getUint16(ifdPos, little);
+            const TAG_NAMES: Record<number, string> = {
+              0x010f: "Camera Make",
+              0x0110: "Camera Model",
+              0x0112: "Orientation",
+              0x0131: "Software",
+              0x0132: "Date/Time",
+              0x8825: "GPS Data",
+            };
+            for (let i = 0; i < Math.min(count, 40); i++) {
+              const entry = ifdPos + 2 + i * 12;
+              if (entry + 12 > bytes.length) break;
+              const tag = view.getUint16(entry, little);
+              const type = view.getUint16(entry + 2, little);
+              const numVals = view.getUint32(entry + 4, little);
+              if (tag === 0x8825) {
+                hasGps = true;
+                tags.push({ name: "GPS IFD", value: "Present (location coordinates embedded)" });
+              } else if (TAG_NAMES[tag]) {
+                if (type === 2 && numVals > 0 && numVals < 128) {
+                  const strOff = numVals <= 4 ? entry + 8 : tiffStart + view.getUint32(entry + 8, little);
+                  if (strOff + numVals <= bytes.length) {
+                    const txt = String.fromCharCode(...bytes.subarray(strOff, strOff + numVals - 1)).trim();
+                    if (txt) tags.push({ name: TAG_NAMES[tag], value: txt });
+                  }
+                } else if (type === 3 && numVals === 1) {
+                  tags.push({ name: TAG_NAMES[tag], value: String(view.getUint16(entry + 8, little)) });
+                }
+              }
+            }
+          }
+        } else if (sig.startsWith("http:/")) {
+          hasExif = true;
+          tags.push({ name: "XMP Metadata", value: "Present" });
+        }
+      }
+      pos += 2 + len;
+    }
+  } else if (header.mime === "image/png") {
+    let pos = 8;
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    while (pos + 8 < bytes.length) {
+      const len = view.getUint32(pos);
+      const chunk = String.fromCharCode(...bytes.subarray(pos + 4, pos + 8));
+      if (chunk === "eXIf" || chunk === "tEXt" || chunk === "iTXt") {
+        hasExif = true;
+        tags.push({ name: `PNG ${chunk}`, value: `${len} bytes` });
+      }
+      if (chunk === "IEND") break;
+      pos += 12 + len;
+    }
+  }
+
+  return {
+    mime: header.mime,
+    width: header.width,
+    height: header.height,
+    sizeBytes: file.size,
+    hasExif,
+    hasGps,
+    tags,
+  };
 }
 
 export function drawEditedImage(bitmap: ImageBitmap, options: {

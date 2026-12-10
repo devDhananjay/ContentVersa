@@ -230,6 +230,179 @@ async function sumPayouts(since: Date, until?: Date): Promise<number> {
   return decimalToNumber(result._sum.amount);
 }
 
+export type ToolIntelligenceRow = {
+  slug: string;
+  opens: number;
+  completions: number;
+  failures: number;
+  downloads: number;
+  avgDurationMs: number;
+};
+
+export type ToolIntelligenceSummary = {
+  daysIncluded: number;
+  totalEvents: number;
+  totalOpens: number;
+  totalCompletions: number;
+  totalFailures: number;
+  totalDownloads: number;
+  completionRatePct: number;
+  failureRatePct: number;
+  avgDurationMs: number;
+  searches: number;
+  zeroResultSearches: number;
+  topTools: ToolIntelligenceRow[];
+};
+
+const EMPTY_TOOL_INTELLIGENCE: ToolIntelligenceSummary = {
+  daysIncluded: 0,
+  totalEvents: 0,
+  totalOpens: 0,
+  totalCompletions: 0,
+  totalFailures: 0,
+  totalDownloads: 0,
+  completionRatePct: 0,
+  failureRatePct: 0,
+  avgDurationMs: 0,
+  searches: 0,
+  zeroResultSearches: 0,
+  topTools: [],
+};
+
+export async function getToolIntelligenceSummary(days = 14): Promise<ToolIntelligenceSummary> {
+  if (!isDatabaseConfigured()) return EMPTY_TOOL_INTELLIGENCE;
+
+  try {
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - days);
+    const cutoffKey = `analytics.tools.daily.${cutoff.toISOString().slice(0, 10)}`;
+
+    const settings = await prisma.siteSetting.findMany({
+      where: {
+        key: { startsWith: "analytics.tools.daily." },
+      },
+      orderBy: { key: "desc" },
+      take: Math.max(days, 30),
+    });
+
+    const filtered = settings.filter((row) => row.key >= cutoffKey);
+    if (filtered.length === 0) return EMPTY_TOOL_INTELLIGENCE;
+
+    let totalEvents = 0;
+    let totalOpens = 0;
+    let totalCompletions = 0;
+    let totalFailures = 0;
+    let totalDownloads = 0;
+    let durationSum = 0;
+    let durationSamples = 0;
+    let searches = 0;
+    let zeroResultSearches = 0;
+
+    const toolMap = new Map<
+      string,
+      { opens: number; completions: number; failures: number; downloads: number; durationSum: number; samples: number }
+    >();
+
+    for (const row of filtered) {
+      if (!row.valueJson || typeof row.valueJson !== "object" || Array.isArray(row.valueJson)) {
+        continue;
+      }
+      try {
+        const parsed = row.valueJson as {
+          events?: Record<string, number>;
+          tools?: Record<
+            string,
+            {
+              opens?: number;
+              completions?: number;
+              failures?: number;
+              downloads?: number;
+              totalDurationMs?: number;
+              durationSamples?: number;
+            }
+          >;
+          searches?: number;
+          zeroResultSearches?: number;
+        };
+
+        for (const count of Object.values(parsed.events ?? {})) {
+          if (typeof count === "number") totalEvents += count;
+        }
+        if (typeof parsed.searches === "number") searches += parsed.searches;
+        if (typeof parsed.zeroResultSearches === "number") {
+          zeroResultSearches += parsed.zeroResultSearches;
+        }
+
+        for (const [slug, metrics] of Object.entries(parsed.tools ?? {})) {
+          const entry = toolMap.get(slug) ?? {
+            opens: 0,
+            completions: 0,
+            failures: 0,
+            downloads: 0,
+            durationSum: 0,
+            samples: 0,
+          };
+          const opens = metrics.opens ?? 0;
+          const completions = metrics.completions ?? 0;
+          const failures = metrics.failures ?? 0;
+          const downloads = metrics.downloads ?? 0;
+          const dSum = metrics.totalDurationMs ?? 0;
+          const dSamples = metrics.durationSamples ?? 0;
+
+          entry.opens += opens;
+          entry.completions += completions;
+          entry.failures += failures;
+          entry.downloads += downloads;
+          entry.durationSum += dSum;
+          entry.samples += dSamples;
+
+          totalOpens += opens;
+          totalCompletions += completions;
+          totalFailures += failures;
+          totalDownloads += downloads;
+          durationSum += dSum;
+          durationSamples += dSamples;
+
+          toolMap.set(slug, entry);
+        }
+      } catch {
+        // Ignore malformed daily JSON bucket
+      }
+    }
+
+    const baseAttempt = Math.max(totalOpens, totalCompletions + totalFailures, 1);
+    const topTools: ToolIntelligenceRow[] = Array.from(toolMap.entries())
+      .map(([slug, m]) => ({
+        slug,
+        opens: m.opens,
+        completions: m.completions,
+        failures: m.failures,
+        downloads: m.downloads,
+        avgDurationMs: m.samples > 0 ? Math.round(m.durationSum / m.samples) : 0,
+      }))
+      .sort((a, b) => b.completions + b.opens - (a.completions + a.opens))
+      .slice(0, 15);
+
+    return {
+      daysIncluded: filtered.length,
+      totalEvents,
+      totalOpens,
+      totalCompletions,
+      totalFailures,
+      totalDownloads,
+      completionRatePct: totalOpens > 0 || totalCompletions > 0 ? Math.round((totalCompletions / baseAttempt) * 100) : 0,
+      failureRatePct: totalOpens > 0 || totalFailures > 0 ? Math.round((totalFailures / baseAttempt) * 100) : 0,
+      avgDurationMs: durationSamples > 0 ? Math.round(durationSum / durationSamples) : 0,
+      searches,
+      zeroResultSearches,
+      topTools,
+    };
+  } catch (err) {
+    console.error("[tool intelligence]", err);
+    return EMPTY_TOOL_INTELLIGENCE;
+  }
+}
+
 export async function getPlatformRevenue(): Promise<PlatformRevenueData> {
   if (!isDatabaseConfigured()) return EMPTY_REVENUE;
 

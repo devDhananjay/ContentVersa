@@ -4,7 +4,7 @@ export const DEV_TOOLS_PATH = "/tools/developer";
 const UPDATED = "2026-12-10";
 
 export interface DevToolDef extends VerseToolMeta {
-  kind: "json-data" | "encoding-hash" | "programming" | "design-css";
+  kind: "json-data" | "encoding-hash" | "programming" | "design-css" | "security-diff-sandbox";
 }
 
 export const developerTools: DevToolDef[] = [
@@ -43,6 +43,15 @@ export const developerTools: DevToolDef[] = [
     title: "Color Contrast, Gradient, Box-Shadow, Flexbox/Grid, SVG & Favicon Tools",
     description: "Convert HEX/RGB/HSL, check WCAG contrast, build color palettes, CSS gradients, box-shadows, border-radius, Flexbox/Grid layouts, SVG preview and favicons.",
     keywords: ["HEX to RGB", "WCAG contrast checker", "CSS gradient generator", "box shadow generator", "favicon generator"],
+    lastUpdated: UPDATED,
+  },
+  {
+    slug: "security-diff-sandbox",
+    hub: "developer",
+    kind: "security-diff-sandbox",
+    title: "File Checksum (SHA-256/512), JSON Diff, Sandboxed HTML & MIME Reference",
+    description: "Compute local file SHA-256/SHA-512 checksums, run structural JSON diffs, test HTML/JS in a sandboxed iframe and look up MIME types.",
+    keywords: ["file checksum sha256", "json diff checker", "html playground sandbox", "mime type reference"],
     lastUpdated: UPDATED,
   },
 ];

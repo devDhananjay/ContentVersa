@@ -8,6 +8,8 @@ import { developerTools, DEV_TOOLS_PATH } from "./developer-tools";
 import { seoTools, SEO_TOOLS_PATH } from "./seo-tools";
 import { allLifestyleToolsMeta, LIFESTYLE_TOOLS_PATH } from "./lifestyle-tools";
 import { allGoldToolsMeta, GOLD_TOOLS_PATH } from "./gold-tools";
+import { socialTools, SOCIAL_TOOLS_PATH } from "./social-tools";
+import { mediaTools, MEDIA_TOOLS_PATH } from "./media-tools";
 import { TOOL_REGISTRY, toolPath, type ToolSlug } from "./registry";
 import { TEXTVERSE_PATH, textverseTools } from "./textverse";
 
@@ -47,7 +49,7 @@ export const directoryTools: DirectoryTool[] = [
     title: tool.title,
     description: tool.description,
     category: slug === "word-counter" ? "Writing"
-      : ["compress-image", "resize-image", "edit-image", "crop-image", "remove-background", "redact-image", "image-collage", "image-base64", "passport-photo", "resize-signature", "photo-signature-merge"].includes(slug) ? "Images" : "Documents",
+      : ["compress-image", "compress-image-20kb", "compress-image-50kb", "resize-image", "edit-image", "crop-image", "remove-background", "redact-image", "image-collage", "image-base64", "passport-photo", "resize-signature", "photo-signature-merge", "jpg-to-png", "png-to-jpg", "jpg-to-webp", "webp-to-jpg", "svg-to-png", "image-exif-metadata", "image-color-palette", "pixelate-image", "grayscale-dpi-aspect", "handwritten-declaration-resizer", "thumb-impression-resizer"].includes(slug) ? "Images" : "Documents",
     terms: slug.replaceAll("-", " "),
   })),
   ...Object.entries(textverseTools).map(([slug, tool]): DirectoryTool => ({
@@ -118,6 +120,20 @@ export const directoryTools: DirectoryTool[] = [
     title: tool.title,
     description: tool.description,
     category: "Finance",
+    terms: tool.keywords.join(" "),
+  })),
+  ...socialTools.map((tool): DirectoryTool => ({
+    path: `${SOCIAL_TOOLS_PATH}/${tool.slug}`,
+    title: tool.title,
+    description: tool.description,
+    category: "Daily",
+    terms: tool.keywords.join(" "),
+  })),
+  ...mediaTools.map((tool): DirectoryTool => ({
+    path: `${MEDIA_TOOLS_PATH}/${tool.slug}`,
+    title: tool.title,
+    description: tool.description,
+    category: "Daily",
     terms: tool.keywords.join(" "),
   })),
 ];

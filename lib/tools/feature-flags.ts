@@ -18,6 +18,8 @@ const TOOL_HUB_PATHS = {
   "/tools/seo": "seo",
   "/tools/india": "india",
   "/tools/lifestyle": "lifestyle",
+  "/tools/social": "social",
+  "/tools/media": "media",
   "/jobs/tools": "education",
   "/goldverse/calculators": "finance",
 };

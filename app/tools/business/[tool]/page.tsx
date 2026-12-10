@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { VerseToolShell } from "@/components/tools/verse-tool-shell";
@@ -41,6 +42,22 @@ export default async function BusinessToolPage({ params }: Props) {
       related={related}
     >
       <BusinessToolClient slug={slug} />
+      {slug === "marketplace-seller-profit" && (
+        <aside className="rounded-xl border border-primary/25 bg-primary/[0.04] p-4 text-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="font-semibold">Already have a marketplace settlement CSV?</p>
+            <p className="text-xs text-muted-foreground">
+              Audit expected vs received payouts, returns, RTOs and unexpected deductions in your browser.
+            </p>
+          </div>
+          <Link
+            href={`${BUSINESS_TOOLS_PATH}/marketplace-seller-payout`}
+            className="inline-flex items-center rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90"
+          >
+            Open Seller Payout Check →
+          </Link>
+        </aside>
+      )}
     </VerseToolShell>
   );
 }

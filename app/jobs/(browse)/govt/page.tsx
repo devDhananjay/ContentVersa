@@ -84,6 +84,32 @@ export default async function GovtJobsPage({ searchParams }: PageProps) {
         </ol>
       </HubEditorialIntro>
 
+      <aside className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/[0.04] p-4 text-sm">
+        <div className="space-y-0.5">
+          <p className="font-semibold">
+            {locale === "hi"
+              ? "आवेदन डेस्क: फोटो, हस्ताक्षर, पात्रता और दस्तावेज़ चेकलिस्ट"
+              : "FormVerse Exam Application Desk (CDS I & NDA I 2027 Active)"}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {locale === "hi"
+              ? "अपलोड करने से पहले सही KB और पिक्सल साइज, आयु सीमा और डॉक्यूमेंट चेकलिस्ट तैयार करें।"
+              : "Prepare exact KB photo & signature files, verify age eligibility, and validate documents before uploading."}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2 text-xs font-semibold">
+          <Link href={withLocalePrefix("/tools/docverse/exam-documents", locale)} className="rounded-lg bg-primary px-3 py-1.5 text-primary-foreground hover:opacity-90">
+            Open Exam Desk
+          </Link>
+          <Link href={withLocalePrefix("/jobs/tools/exam-age-eligibility", locale)} className="rounded-lg border px-3 py-1.5 hover:border-primary">
+            Age Calculator
+          </Link>
+          <Link href={withLocalePrefix("/tools/docverse/document-validator", locale)} className="rounded-lg border px-3 py-1.5 hover:border-primary">
+            Size Validator
+          </Link>
+        </div>
+      </aside>
+
       {data.error && (
         <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-sm">
           <AlertCircle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />

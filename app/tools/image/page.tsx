@@ -12,6 +12,8 @@ export const metadata = buildMetadata({
 export default function ImageToolsHubPage() {
   const imageSlugs = [
     "compress-image",
+    "compress-image-20kb",
+    "compress-image-50kb",
     "resize-image",
     "crop-image",
     "edit-image",
@@ -23,6 +25,17 @@ export default function ImageToolsHubPage() {
     "resize-signature",
     "photo-signature-merge",
     "exam-documents",
+    "handwritten-declaration-resizer",
+    "thumb-impression-resizer",
+    "jpg-to-png",
+    "png-to-jpg",
+    "jpg-to-webp",
+    "webp-to-jpg",
+    "svg-to-png",
+    "image-exif-metadata",
+    "image-color-palette",
+    "pixelate-image",
+    "grayscale-dpi-aspect",
   ] as const;
 
   return (

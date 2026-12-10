@@ -401,10 +401,70 @@ export const businessCalcTools: CalcToolDef[] = [
 ];
 
 export interface BusinessInteractiveTool extends VerseToolMeta {
-  kind: "invoice" | "upi-qr" | "hsn-sac" | "sku-listing" | "label-card";
+  kind:
+    | "invoice"
+    | "upi-qr"
+    | "hsn-sac"
+    | "sku-listing"
+    | "label-card"
+    | "seller-payout"
+    | "salary-rent-receipt"
+    | "digital-khata"
+    | "spreadsheet-csv"
+    | "email-sig-cheque";
 }
 
 export const businessInteractiveTools: BusinessInteractiveTool[] = [
+  {
+    slug: "salary-rent-receipt",
+    hub: "business",
+    kind: "salary-rent-receipt",
+    title: "Salary Slip & HRA Rent Receipt Generator",
+    description: "Generate printable monthly payslips with earnings/deductions and HRA rent receipts with Indian Rupee amount in words.",
+    keywords: ["salary slip generator", "rent receipt generator", "HRA rent receipt"],
+    lastUpdated: UPDATED,
+  },
+  {
+    slug: "digital-khata-ledger",
+    hub: "business",
+    kind: "digital-khata",
+    title: "Digital Khata & Customer Credit Ledger",
+    description: "Record customer credit given and payments received locally in your browser with automatic net balances and CSV export.",
+    keywords: ["digital khata", "customer ledger", "udhar khata online"],
+    lastUpdated: UPDATED,
+  },
+  {
+    slug: "spreadsheet-csv-cleaner",
+    hub: "business",
+    kind: "spreadsheet-csv",
+    title: "CSV Duplicate Remover, Data Cleaner & Sheet Merger",
+    description: "Clean whitespace, remove duplicate or empty rows, merge two CSV files and download a clean spreadsheet locally.",
+    keywords: ["csv duplicate remover", "csv cleaner", "spreadsheet merger"],
+    lastUpdated: UPDATED,
+  },
+  {
+    slug: "email-signature-cheque",
+    hub: "business",
+    kind: "email-sig-cheque",
+    title: "Email Signature Generator & Cheque Amount Formatter",
+    description: "Create clean HTML email signatures and format Indian bank cheque payee/amount in words (Lakhs & Crores).",
+    keywords: ["email signature generator", "cheque amount formatter", "rupees in words cheque"],
+    lastUpdated: UPDATED,
+  },
+  {
+    slug: "marketplace-seller-payout",
+    hub: "business",
+    kind: "seller-payout",
+    title: "Marketplace Seller Payout Check & Settlement CSV Reconciler",
+    description: "Open your Meesho, Amazon, Flipkart or Shopify settlement CSV in your browser to compare expected vs received payout, flag returns/RTO losses & unexpected deductions, and export an audit report.",
+    keywords: ["meesho payout vs expected settlement", "seller payout reconciliation", "amazon settlement csv checker", "flipkart payout audit"],
+    lastUpdated: UPDATED,
+    sources: [
+      { label: "Amazon India Seller Fees & Pricing", href: "https://sell.amazon.in/fees-and-pricing" },
+      { label: "CBIC GST Portal", href: "https://www.gst.gov.in/" },
+    ],
+    disclaimer: "All CSV parsing happens locally in your browser. Verify flagged deductions against your marketplace invoice/credit-note before raising a seller support ticket.",
+  },
   {
     slug: "invoice-generator",
     hub: "business",

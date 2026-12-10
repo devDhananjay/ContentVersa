@@ -271,7 +271,7 @@ export const indiaCalcTools: CalcToolDef[] = [
 ];
 
 export interface IndiaPortalTool extends VerseToolMeta {
-  kind: "govt-services-guide";
+  kind: "govt-services-guide" | "sunrise-aqi";
 }
 
 export const indiaInteractiveTools: IndiaPortalTool[] = [
@@ -284,6 +284,16 @@ export const indiaInteractiveTools: IndiaPortalTool[] = [
     keywords: ["passport application guide", "PAN portal", "voter ID portal", "STD code finder", "MICR code guide"],
     lastUpdated: UPDATED,
     disclaimer: "ContentVerse is an independent information platform and never collects Aadhaar numbers, PAN numbers, OTPs or bank credentials. Always complete official applications on .gov.in portals.",
+  },
+  {
+    slug: "sunrise-sunset-aqi",
+    hub: "india",
+    kind: "sunrise-aqi",
+    title: "Sunrise, Sunset, Air Quality Index (AQI) & Indian Public Utilities",
+    description: "Check real-time Air Quality Index via Open-Meteo, astronomical sunrise & sunset times for Indian cities, and official IRCTC, Metro & IMD links.",
+    keywords: ["sunrise sunset calculator india", "aqi checker india", "air quality index city", "travelverse india"],
+    lastUpdated: UPDATED,
+    disclaimer: "Live AQI is fetched from Open-Meteo Air Quality API when reachable; astronomical times are computed mathematically. For bookings and advisories, verify on official portals.",
   },
 ];
 

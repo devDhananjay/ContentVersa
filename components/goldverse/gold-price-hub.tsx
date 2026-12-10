@@ -1,12 +1,14 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import {
   Calculator,
   IndianRupee,
   Info,
   MapPin,
   RefreshCw,
+  Scale,
   Search,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -24,13 +26,15 @@ import type { GoldPriceSnapshot, GoldRateRow } from "@/lib/goldverse/types";
 import { cn } from "@/lib/utils";
 import { SHOW_THIRD_PARTY_CREDITS } from "@/lib/site/third-party-credits";
 import { useDictionary } from "@/components/i18n/use-dictionary";
+import { withLocalePrefix } from "@/lib/i18n/config";
 
 function formatInr(n: number) {
   return n.toLocaleString("en-IN");
 }
 
 export function GoldPriceHub({ initial }: { initial: GoldPriceSnapshot }) {
-  const { t } = useDictionary();
+  const { t, locale } = useDictionary();
+  const isHi = locale === "hi";
   const [data, setData] = React.useState(initial);
   const [loading, setLoading] = React.useState(false);
   const [cityQuery, setCityQuery] = React.useState("");
@@ -77,12 +81,22 @@ export function GoldPriceHub({ initial }: { initial: GoldPriceSnapshot }) {
     setCityQuery(row.city);
   }
 
-  const updated = new Date(data.updatedAt).toLocaleString("en-IN", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  function fmtTime(iso: string | null) {
+    if (!iso) return null;
+    const d = new Date(iso);
+    if (!Number.isFinite(d.getTime())) return null;
+    return d.toLocaleString("en-IN", {
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Asia/Kolkata",
+    });
+  }
+
+  const marketTimeLabel = fmtTime(data.marketTime);
+  const fetchedTimeLabel = fmtTime(data.fetchedAt);
+  const updated = fmtTime(data.updatedAt) ?? data.updatedAt;
 
   const sourceNote = GOLD_PRICE_SOURCE_NOTE[data.source];
 
@@ -93,29 +107,46 @@ export function GoldPriceHub({ initial }: { initial: GoldPriceSnapshot }) {
           <div>
             <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-400">
               <IndianRupee className="h-3.5 w-3.5" />
-              Gold price today
+              {isHi ? "आज का सोने का भाव (Gold Rate Today)" : "Gold price today"}
             </p>
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              Per 10g · {updated}
-              {SHOW_THIRD_PARTY_CREDITS && data.source !== "5paisa" ? (
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+              <span>Per 10g</span>
+              {data.isIndicative ? (
+                <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-semibold text-amber-300">
+                  {isHi
+                    ? `सांकेतिक ऑफलाइन अनुमान (Reference: ${updated})`
+                    : `Indicative offline estimate (Ref: ${updated})`}
+                </span>
+              ) : (
                 <>
-                  {" · "}
-                  <span
-                    className={
-                      data.source === "indicative"
-                        ? "text-amber-300"
-                        : "text-emerald-400"
-                    }
-                  >
-                    {data.source === "yahoo"
-                      ? "Yahoo Finance"
-                      : data.source === "api"
-                        ? "Live API"
-                        : "Offline"}
+                  <span>
+                    {isHi ? "डेटा फेच समय:" : "Fetched:"}{" "}
+                    <strong className="text-foreground">{fetchedTimeLabel ?? updated} IST</strong>
+                  </span>
+                  <span>
+                    {isHi ? "मार्केट समय:" : "Market time:"}{" "}
+                    <strong className="text-foreground">
+                      {marketTimeLabel ? `${marketTimeLabel} IST` : isHi ? "स्रोत ने समय नहीं दिया" : "Not published by source"}
+                    </strong>
                   </span>
                 </>
+              )}
+              {SHOW_THIRD_PARTY_CREDITS && data.source !== "5paisa" ? (
+                <span
+                  className={
+                    data.isIndicative
+                      ? "text-amber-300"
+                      : "text-emerald-400"
+                  }
+                >
+                  {data.source === "yahoo"
+                    ? "Yahoo Finance"
+                    : data.source === "api"
+                      ? "Live API"
+                      : "Offline Benchmark"}
+                </span>
               ) : null}
-            </p>
+            </div>
           </div>
           <button
             type="button"
@@ -124,24 +155,33 @@ export function GoldPriceHub({ initial }: { initial: GoldPriceSnapshot }) {
             className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 px-3 py-1 text-[11px] font-semibold text-amber-200 hover:bg-amber-500/10"
           >
             <RefreshCw className={cn("h-3 w-3", loading && "animate-spin")} />
-            Refresh
+            {isHi ? "रिफ्रेश" : "Refresh"}
           </button>
         </div>
 
-        {SHOW_THIRD_PARTY_CREDITS && data.source !== "5paisa" ? (
+        {(data.isIndicative || data.dataReliability === "derived_spread" || (SHOW_THIRD_PARTY_CREDITS && data.source !== "5paisa")) ? (
           <div className="mt-3 flex gap-2 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 text-[11px] text-muted-foreground">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
             <p>
-              <strong className="text-foreground">Source:</strong> {sourceNote}
-              {data.source === "indicative" ? (
+              <strong className="text-foreground">
+                {data.isIndicative
+                  ? isHi ? "अनुमानित भाव:" : "Indicative estimate:"
+                  : isHi ? "स्रोत:" : "Source:"}
+              </strong>{" "}
+              {sourceNote}
+              {data.isIndicative ? (
                 <>
                   {" "}
-                  Yahoo Finance temporarily unavailable — showing offline benchmarks.
+                  {isHi
+                    ? "लाइव फ़ीड अभी उपलब्ध नहीं है — यह ऑफलाइन बेंचमार्क है (लाइव रेट नहीं)।"
+                    : "Live feeds unavailable — showing static benchmark rates (not live market prices)."}
                 </>
-              ) : data.source === "yahoo" ? (
+              ) : data.dataReliability === "derived_spread" ? (
                 <>
                   {" "}
-                  Formula: COMEX gold (GC=F) × USD/INR, converted to ₹/10g 24K.
+                  {isHi
+                    ? "शहरों के भाव ग्लोबल स्पॉट से अनुमानित अंतर पर आधारित हैं; अपने शहर के ज्वेलर या IBJA से पुष्टि करें।"
+                    : "City figures are derived from spot benchmark spreads rather than individual local feeds; confirm final quote with your jeweller or IBJA."}
                 </>
               ) : null}
             </p>
@@ -308,6 +348,27 @@ export function GoldPriceHub({ initial }: { initial: GoldPriceSnapshot }) {
                   Excludes making charges, GST & wastage — jewellery shop final bill
                   may differ.
                 </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Link
+                    href={withLocalePrefix(
+                      `/goldverse/calculators/jewellery-price-bill?rate=${Math.round(ratePer10g / 10)}&weight=${weight || 10}&purity=${carat}&city=${encodeURIComponent(selectedCity.city)}`,
+                      locale
+                    )}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-black transition hover:bg-amber-400"
+                  >
+                    <Scale className="h-3.5 w-3.5" />
+                    {isHi ? "ज्वेलरी बिल जांचें" : "Check my jewellery bill"}
+                  </Link>
+                  <Link
+                    href={withLocalePrefix(
+                      `/goldverse/calculators/jewellery-price-bill?mode=compare&rate=${Math.round(ratePer10g / 10)}&weight=${weight || 10}&purity=${carat}`,
+                      locale
+                    )}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 px-3 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/10"
+                  >
+                    {isHi ? "2 कोट तुलना करें" : "Compare two jeweller quotes"}
+                  </Link>
+                </div>
               </div>
             </div>
           </div>

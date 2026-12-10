@@ -327,13 +327,31 @@
         {
           "key": "Referrer-Policy",
           "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000; includeSubDomains"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(self), geolocation=(self)"
+        },
+        {
+          "key": "X-Permitted-Cross-Domain-Policies",
+          "value": "none"
         }
       ],
       "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
     }
   ],
   "rewrites": {
-    "beforeFiles": [],
+    "beforeFiles": [
+      {
+        "source": "/hi/:path*",
+        "destination": "/:path*",
+        "regex": "^/hi(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+      }
+    ],
     "afterFiles": [],
     "fallback": []
   },
@@ -742,6 +760,14 @@
       "namedRegex": "^/finance/(?<nxtPtopic>[^/]+?)(?:/)?$"
     },
     {
+      "page": "/goldverse/calculators/[tool]",
+      "regex": "^/goldverse/calculators/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPtool": "nxtPtool"
+      },
+      "namedRegex": "^/goldverse/calculators/(?<nxtPtool>[^/]+?)(?:/)?$"
+    },
+    {
       "page": "/guides/[section]",
       "regex": "^/guides/([^/]+?)(?:/)?$",
       "routeKeys": {
@@ -759,6 +785,14 @@
       "namedRegex": "^/guides/(?<nxtPsection>[^/]+?)/(?<nxtPslug>[^/]+?)(?:/)?$"
     },
     {
+      "page": "/jobs/tools/[tool]",
+      "regex": "^/jobs/tools/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPtool": "nxtPtool"
+      },
+      "namedRegex": "^/jobs/tools/(?<nxtPtool>[^/]+?)(?:/)?$"
+    },
+    {
       "page": "/profile/[username]",
       "regex": "^/profile/([^/]+?)(?:/)?$",
       "routeKeys": {
@@ -773,6 +807,14 @@
         "nxtPid": "nxtPid"
       },
       "namedRegex": "^/reels/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/s/[code]",
+      "regex": "^/s/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPcode": "nxtPcode"
+      },
+      "namedRegex": "^/s/(?<nxtPcode>[^/]+?)(?:/)?$"
     },
     {
       "page": "/sports/match/[id]",
@@ -815,6 +857,62 @@
       "namedRegex": "^/sports/team/(?<nxtPid>[^/]+?)(?:/)?$"
     },
     {
+      "page": "/tools/business/[tool]",
+      "regex": "^/tools/business/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPtool": "nxtPtool"
+      },
+      "namedRegex": "^/tools/business/(?<nxtPtool>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/tools/developer/[tool]",
+      "regex": "^/tools/developer/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPtool": "nxtPtool"
+      },
+      "namedRegex": "^/tools/developer/(?<nxtPtool>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/tools/docverse/[tool]",
+      "regex": "^/tools/docverse/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPtool": "nxtPtool"
+      },
+      "namedRegex": "^/tools/docverse/(?<nxtPtool>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/tools/education/[tool]",
+      "regex": "^/tools/education/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPtool": "nxtPtool"
+      },
+      "namedRegex": "^/tools/education/(?<nxtPtool>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/tools/finance/[tool]",
+      "regex": "^/tools/finance/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPtool": "nxtPtool"
+      },
+      "namedRegex": "^/tools/finance/(?<nxtPtool>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/tools/india/[tool]",
+      "regex": "^/tools/india/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPtool": "nxtPtool"
+      },
+      "namedRegex": "^/tools/india/(?<nxtPtool>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/tools/lifestyle/[tool]",
+      "regex": "^/tools/lifestyle/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPtool": "nxtPtool"
+      },
+      "namedRegex": "^/tools/lifestyle/(?<nxtPtool>[^/]+?)(?:/)?$"
+    },
+    {
       "page": "/tools/locations/[city]/[category]",
       "regex": "^/tools/locations/([^/]+?)/([^/]+?)(?:/)?$",
       "routeKeys": {
@@ -822,6 +920,38 @@
         "nxtPcategory": "nxtPcategory"
       },
       "namedRegex": "^/tools/locations/(?<nxtPcity>[^/]+?)/(?<nxtPcategory>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/tools/media/[tool]",
+      "regex": "^/tools/media/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPtool": "nxtPtool"
+      },
+      "namedRegex": "^/tools/media/(?<nxtPtool>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/tools/seo/[tool]",
+      "regex": "^/tools/seo/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPtool": "nxtPtool"
+      },
+      "namedRegex": "^/tools/seo/(?<nxtPtool>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/tools/social/[tool]",
+      "regex": "^/tools/social/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPtool": "nxtPtool"
+      },
+      "namedRegex": "^/tools/social/(?<nxtPtool>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/tools/text/[tool]",
+      "regex": "^/tools/text/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPtool": "nxtPtool"
+      },
+      "namedRegex": "^/tools/text/(?<nxtPtool>[^/]+?)(?:/)?$"
     },
     {
       "page": "/tools/[slug]",
@@ -920,6 +1050,18 @@
       "namedRegex": "^/admin/categories(?:/)?$"
     },
     {
+      "page": "/admin/editorial",
+      "regex": "^/admin/editorial(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/editorial(?:/)?$"
+    },
+    {
+      "page": "/admin/enquiries",
+      "regex": "^/admin/enquiries(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/enquiries(?:/)?$"
+    },
+    {
       "page": "/admin/meta-publishing",
       "regex": "^/admin/meta\\-publishing(?:/)?$",
       "routeKeys": {},
@@ -930,6 +1072,18 @@
       "regex": "^/admin/moderation(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/admin/moderation(?:/)?$"
+    },
+    {
+      "page": "/admin/monetization",
+      "regex": "^/admin/monetization(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/monetization(?:/)?$"
+    },
+    {
+      "page": "/admin/profitability",
+      "regex": "^/admin/profitability(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/profitability(?:/)?$"
     },
     {
       "page": "/admin/reels-moderation",
@@ -962,10 +1116,22 @@
       "namedRegex": "^/admin/settings(?:/)?$"
     },
     {
+      "page": "/admin/settings/exam-presets",
+      "regex": "^/admin/settings/exam\\-presets(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/settings/exam\\-presets(?:/)?$"
+    },
+    {
       "page": "/admin/telegram-share",
       "regex": "^/admin/telegram\\-share(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/admin/telegram\\-share(?:/)?$"
+    },
+    {
+      "page": "/admin/tools-control",
+      "regex": "^/admin/tools\\-control(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/tools\\-control(?:/)?$"
     },
     {
       "page": "/admin/translations",
@@ -1124,6 +1290,12 @@
       "namedRegex": "^/dashboard/settings(?:/)?$"
     },
     {
+      "page": "/editorial-standards",
+      "regex": "^/editorial\\-standards(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/editorial\\-standards(?:/)?$"
+    },
+    {
       "page": "/favicon.ico",
       "regex": "^/favicon\\.ico(?:/)?$",
       "routeKeys": {},
@@ -1146,6 +1318,12 @@
       "regex": "^/goldverse(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/goldverse(?:/)?$"
+    },
+    {
+      "page": "/goldverse/calculators",
+      "regex": "^/goldverse/calculators(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/goldverse/calculators(?:/)?$"
     },
     {
       "page": "/guides",
@@ -1200,6 +1378,12 @@
       "regex": "^/jobs/private(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/jobs/private(?:/)?$"
+    },
+    {
+      "page": "/jobs/tools",
+      "regex": "^/jobs/tools(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/jobs/tools(?:/)?$"
     },
     {
       "page": "/leaderboard",
@@ -1304,6 +1488,12 @@
       "namedRegex": "^/site\\-map(?:/)?$"
     },
     {
+      "page": "/sitemap-index.xml",
+      "regex": "^/sitemap\\-index\\.xml(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/sitemap\\-index\\.xml(?:/)?$"
+    },
+    {
       "page": "/sitemap.xml",
       "regex": "^/sitemap\\.xml(?:/)?$",
       "routeKeys": {},
@@ -1344,6 +1534,96 @@
       "regex": "^/tools(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/tools(?:/)?$"
+    },
+    {
+      "page": "/tools/alerts",
+      "regex": "^/tools/alerts(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/tools/alerts(?:/)?$"
+    },
+    {
+      "page": "/tools/business",
+      "regex": "^/tools/business(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/tools/business(?:/)?$"
+    },
+    {
+      "page": "/tools/developer",
+      "regex": "^/tools/developer(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/tools/developer(?:/)?$"
+    },
+    {
+      "page": "/tools/docverse",
+      "regex": "^/tools/docverse(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/tools/docverse(?:/)?$"
+    },
+    {
+      "page": "/tools/education",
+      "regex": "^/tools/education(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/tools/education(?:/)?$"
+    },
+    {
+      "page": "/tools/finance",
+      "regex": "^/tools/finance(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/tools/finance(?:/)?$"
+    },
+    {
+      "page": "/tools/image",
+      "regex": "^/tools/image(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/tools/image(?:/)?$"
+    },
+    {
+      "page": "/tools/india",
+      "regex": "^/tools/india(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/tools/india(?:/)?$"
+    },
+    {
+      "page": "/tools/lifestyle",
+      "regex": "^/tools/lifestyle(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/tools/lifestyle(?:/)?$"
+    },
+    {
+      "page": "/tools/media",
+      "regex": "^/tools/media(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/tools/media(?:/)?$"
+    },
+    {
+      "page": "/tools/pdf",
+      "regex": "^/tools/pdf(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/tools/pdf(?:/)?$"
+    },
+    {
+      "page": "/tools/seo",
+      "regex": "^/tools/seo(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/tools/seo(?:/)?$"
+    },
+    {
+      "page": "/tools/social",
+      "regex": "^/tools/social(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/tools/social(?:/)?$"
+    },
+    {
+      "page": "/tools/text",
+      "regex": "^/tools/text(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/tools/text(?:/)?$"
+    },
+    {
+      "page": "/tools-sitemap.xml",
+      "regex": "^/tools\\-sitemap\\.xml(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/tools\\-sitemap\\.xml(?:/)?$"
     },
     {
       "page": "/trending",

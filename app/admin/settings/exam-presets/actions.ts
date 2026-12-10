@@ -27,6 +27,16 @@ export async function savePreset(form: FormData): Promise<PresetFormState> {
     format: form.get(`${category}-format`),
     instructions: form.get(`${category}-instructions`),
   });
+  const deskEntries = {
+    noticeNumber: String(form.get("desk-noticeNumber") || "").trim() || undefined,
+    hindiExam: String(form.get("desk-hindiExam") || "").trim() || undefined,
+    deadlineLabelEn: String(form.get("desk-deadlineLabelEn") || "").trim() || undefined,
+    deadlineLabelHi: String(form.get("desk-deadlineLabelHi") || "").trim() || undefined,
+    applyUrl: String(form.get("desk-applyUrl") || "").trim() || undefined,
+    eligibilitySummaryEn: String(form.get("desk-eligibilitySummaryEn") || "").trim() || undefined,
+  };
+  const hasDesk = Object.values(deskEntries).some(Boolean);
+
   const result = examPresetSchema.safeParse({
     exam: form.get("exam"),
     cycle: form.get("cycle"),
@@ -36,6 +46,7 @@ export async function savePreset(form: FormData): Promise<PresetFormState> {
     published: form.get("published") === "on",
     photo: readImage("photo"),
     signature: readImage("signature"),
+    ...(hasDesk ? { desk: deskEntries } : {}),
   });
   if (!result.success) {
     const issue = result.error.issues[0];

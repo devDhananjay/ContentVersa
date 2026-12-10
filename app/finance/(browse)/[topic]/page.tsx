@@ -10,7 +10,7 @@ import { buildLocaleHubMetadata } from "@/lib/i18n/locale-metadata";
 import { buildMetadata } from "@/lib/seo";
 import { isNoindexFinanceTopic } from "@/lib/seo/content-redirects";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() {
   return MONEY_TOPIC_SLUGS.map((topic) => ({ topic }));

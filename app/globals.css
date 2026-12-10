@@ -4,6 +4,8 @@
 
 @layer base {
   :root {
+    --font-display: Georgia, "Times New Roman", serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     --background: 40 25% 97%;
     --foreground: 235 25% 11%;
 

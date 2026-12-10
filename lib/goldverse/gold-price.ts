@@ -10,19 +10,25 @@ import { cache } from "@/lib/redis";
 
 const INDIA_CACHE_KEY = "goldverse:gold:5paisa";
 const INDIA_CACHE_TTL = 1800;
+const INDICATIVE_BENCHMARK_ISO = "2026-12-10T00:00:00.000Z";
 
 async function fetchIndiaGoldCached(): Promise<GoldPriceSnapshot | null> {
   const hit = await cache.get<GoldPriceSnapshot>(INDIA_CACHE_KEY);
-  if (hit) return hit;
+  if (hit && typeof hit.isIndicative === "boolean") return hit;
 
   const rates = await fetch5paisaGoldRates();
   if (!rates?.length) return null;
 
+  const nowIso = new Date().toISOString();
   const snapshot: GoldPriceSnapshot = {
     rates,
     unit: "per 10g",
     currency: "INR",
-    updatedAt: new Date().toISOString(),
+    updatedAt: nowIso,
+    fetchedAt: nowIso,
+    marketTime: null,
+    isIndicative: false,
+    dataReliability: "live_city",
     source: "5paisa",
   };
 
@@ -30,18 +36,23 @@ async function fetchIndiaGoldCached(): Promise<GoldPriceSnapshot | null> {
   return snapshot;
 }
 
-/** India retail gold rates (per 10g) via 5paisa. */
+/** India retail gold rates (per 10g) via 5paisa, with explicit freshness & indicative fallback separation. */
 export async function getGoldPriceSnapshot(): Promise<GoldPriceSnapshot> {
   const india = await fetchIndiaGoldCached();
   if (india) return india;
 
   const yahoo = await fetchYahooGoldRatesCached();
   if (yahoo) {
+    const nowIso = new Date().toISOString();
     return {
       rates: yahoo.rates,
       unit: "per 10g",
       currency: "INR",
-      updatedAt: new Date().toISOString(),
+      updatedAt: yahoo.spot.marketTime ?? nowIso,
+      fetchedAt: nowIso,
+      marketTime: yahoo.spot.marketTime ?? null,
+      isIndicative: false,
+      dataReliability: "derived_spread",
       source: "yahoo",
     };
   }
@@ -55,7 +66,7 @@ export async function getGoldPriceSnapshot(): Promise<GoldPriceSnapshot> {
       const url = `${base}/latest?api_key=${apiKey}&base=INR&currencies=XAU`;
       const res = await fetch(url, { next: { revalidate: 1800 } });
       if (res.ok) {
-        const json = (await res.json()) as { rates?: { XAU?: number } };
+        const json = (await res.json()) as { timestamp?: number; rates?: { XAU?: number } };
         const xauInr = json.rates?.XAU;
         if (xauInr && xauInr > 0) {
           const perGram24k = 1 / xauInr;
@@ -64,11 +75,20 @@ export async function getGoldPriceSnapshot(): Promise<GoldPriceSnapshot> {
             const spread = row.gold24k - INDICATIVE_GOLD_RATES[0].gold24k;
             return rowWithCarats(per10g24k + spread, row.city);
           });
+          const nowIso = new Date().toISOString();
+          const marketTime =
+            typeof json.timestamp === "number" && Number.isFinite(json.timestamp)
+              ? new Date(json.timestamp * 1000).toISOString()
+              : null;
           return {
             rates,
             unit: "per 10g",
             currency: "INR",
-            updatedAt: new Date().toISOString(),
+            updatedAt: marketTime ?? nowIso,
+            fetchedAt: nowIso,
+            marketTime,
+            isIndicative: false,
+            dataReliability: "derived_spread",
             source: "api",
           };
         }
@@ -82,7 +102,11 @@ export async function getGoldPriceSnapshot(): Promise<GoldPriceSnapshot> {
     rates: INDICATIVE_GOLD_RATES,
     unit: "per 10g",
     currency: "INR",
-    updatedAt: new Date().toISOString(),
+    updatedAt: INDICATIVE_BENCHMARK_ISO,
+    fetchedAt: null,
+    marketTime: null,
+    isIndicative: true,
+    dataReliability: "indicative",
     source: "indicative",
   };
 }

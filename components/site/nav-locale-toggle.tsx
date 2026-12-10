@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { Languages } from "lucide-react";
 import {
   readSiteLocale,
   writeSiteLocale,
@@ -57,7 +58,7 @@ export function NavLocaleToggle({
   return (
     <div
       className={cn(
-        "inline-flex shrink-0 rounded-full border p-0.5",
+        "inline-flex shrink-0 items-center gap-0.5 rounded-full border p-0.5 pl-1.5",
         immersive ? "border-white/25" : "border-border/60",
         className
       )}
@@ -65,6 +66,13 @@ export function NavLocaleToggle({
       aria-label="Language"
       data-ready={ready ? "1" : "0"}
     >
+      <Languages
+        className={cn(
+          "mr-0.5 h-3 w-3 shrink-0",
+          immersive ? "text-white/75" : "text-muted-foreground"
+        )}
+        aria-hidden="true"
+      />
       {(["hi", "en"] as const).map((code) => (
         <button
           key={code}

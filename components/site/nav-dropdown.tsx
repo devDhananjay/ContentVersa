@@ -74,7 +74,17 @@ export function NavDropdown({
                 )}
               >
                 {ItemIcon ? (
-                  <ItemIcon className="mt-0.5 h-4 w-4 shrink-0 text-neon-purple" />
+                  <span
+                    className={cn(
+                      "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors",
+                      itemActive
+                        ? "bg-neon-purple/20 text-neon-purple"
+                        : "bg-primary/10 text-primary"
+                    )}
+                    aria-hidden="true"
+                  >
+                    <ItemIcon className="h-4 w-4" />
+                  </span>
                 ) : null}
                 <span>
                   <span className="block text-sm font-semibold">{label}</span>

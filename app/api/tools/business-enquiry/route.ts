@@ -4,7 +4,7 @@ import { createBusinessEnquiry, StorageUnavailableError } from "@/lib/tools/aler
 import { checkRateLimit, clientIpFromRequest } from "@/lib/tools/rate-limit";
 
 const enquirySchema = z.object({
-  kind: z.enum(["school_erp", "sponsorship", "api_access"]),
+  kind: z.enum(["school_erp", "sponsorship", "api_access", "seller_pilot"]),
   institution: z.string().trim().min(2).max(120),
   contactName: z.string().trim().min(2).max(100),
   email: z.string().trim().email().max(120),

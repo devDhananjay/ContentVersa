@@ -17,7 +17,22 @@ export type YahooGoldSpot = {
   goldUsdPerOz: number;
   usdInr: number;
   base24kPer10g: number;
+  marketTime: string | null;
 };
+
+function toIsoTime(val: unknown): string | null {
+  if (val instanceof Date && Number.isFinite(val.getTime())) return val.toISOString();
+  if (typeof val === "number" && Number.isFinite(val)) {
+    const ms = val > 1e12 ? val : val * 1000;
+    const d = new Date(ms);
+    return Number.isFinite(d.getTime()) ? d.toISOString() : null;
+  }
+  if (typeof val === "string") {
+    const d = new Date(val);
+    return Number.isFinite(d.getTime()) ? d.toISOString() : null;
+  }
+  return null;
+}
 
 export async function fetchYahooGoldSpot(): Promise<YahooGoldSpot | null> {
   try {
@@ -35,8 +50,9 @@ export async function fetchYahooGoldSpot(): Promise<YahooGoldSpot | null> {
 
     const inrPerGram24k = (goldUsdPerOz * usdInr) / TROY_OZ_GRAMS;
     const base24kPer10g = roundGold10g(inrPerGram24k * 10);
+    const marketTime = toIsoTime((gold as { regularMarketTime?: unknown }).regularMarketTime);
 
-    return { goldUsdPerOz, usdInr, base24kPer10g };
+    return { goldUsdPerOz, usdInr, base24kPer10g, marketTime };
   } catch {
     return null;
   }

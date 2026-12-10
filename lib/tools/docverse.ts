@@ -51,6 +51,61 @@ export const docverseTools = {
     description: "Turn a JPG, PNG or WebP image into a Base64 data URL, or recover an image from Base64 text.",
     guide: "Choose a file up to 3 MB or paste Base64 including or excluding its data URL prefix. Converting changes the representation and preserves the original image bytes, including embedded metadata. The converter does not sanitize images or convert executable formats.",
   },
+  "compress-image-20kb": {
+    title: "Compress Image to 20 KB",
+    description: "Compress photos and signatures to 20 KB or under for SSC, UPSC, banking and government exam forms.",
+    guide: "Upload JPG, PNG or WebP images. Target is pre-set to 20 KB with iterative quality and dimension scaling, and batch ZIP download for multiple images.",
+  },
+  "compress-image-50kb": {
+    title: "Compress Image to 50 KB",
+    description: "Compress passport photos and documents to 50 KB or under locally in your browser with preview and ZIP export.",
+    guide: "Upload one or up to 10 images. Output is verified against the 50 KB ceiling before download.",
+  },
+  "jpg-to-png": {
+    title: "JPG to PNG Converter",
+    description: "Convert JPEG images to lossless PNG format in your browser with EXIF metadata stripped.",
+    guide: "Select up to 10 JPG files to convert to PNG locally without server uploads.",
+  },
+  "png-to-jpg": {
+    title: "PNG to JPG Converter",
+    description: "Convert PNG images to lightweight JPG format with adjustable quality and white transparency fill.",
+    guide: "Transparent PNG pixels are filled with white before JPG encoding.",
+  },
+  "jpg-to-webp": {
+    title: "JPG to WebP Converter",
+    description: "Convert JPEG photos to modern smaller WebP images for faster websites and lower bandwidth.",
+    guide: "Convert up to 10 JPGs to WebP locally and download individually or as a ZIP archive.",
+  },
+  "webp-to-jpg": {
+    title: "WebP to JPG Converter",
+    description: "Convert WebP images to universally compatible JPG files right in your browser.",
+    guide: "Useful when portals or apps do not accept .webp uploads.",
+  },
+  "svg-to-png": {
+    title: "SVG to PNG Converter",
+    description: "Render sanitized SVG vector graphics into crisp PNG raster images locally in your browser.",
+    guide: "Scripts and foreignObjects inside SVGs are rejected for safety. Output PNG preserves transparency.",
+  },
+  "image-exif-metadata": {
+    title: "Image EXIF Metadata Viewer & Remover",
+    description: "Inspect embedded camera, software and GPS location metadata in JPG/PNG photos and export a clean stripped copy.",
+    guide: "Runs 100% locally in your browser. Re-encoding strips EXIF, XMP and GPS tags before you share photos online.",
+  },
+  "image-color-palette": {
+    title: "Image Color Picker & Palette Extractor",
+    description: "Click any pixel on an image to copy HEX, RGB and HSL values and extract the top 8 dominant palette colors.",
+    guide: "Upload JPG, PNG, WebP or SVG, inspect pixel colors or copy palette swatches in one click.",
+  },
+  "pixelate-image": {
+    title: "Pixelate Image Tool",
+    description: "Pixelate images with adjustable block size to obscure faces, license plates or private details before sharing.",
+    guide: "Adjust block size and download the flattened pixelized JPG, PNG or WebP.",
+  },
+  "grayscale-dpi-aspect": {
+    title: "Grayscale, DPI Metadata & Aspect Ratio Tool",
+    description: "Convert images to grayscale (B&W), embed 300+ print DPI metadata, and calculate simplified image aspect ratios.",
+    guide: "Set your print DPI and download grayscale JPG/PNG/WebP locally.",
+  },
   "passport-photo": {
     title: "Passport Photo Maker",
     description: "Crop a portrait to custom dimensions and download a JPG or a printable A4 sheet at the selected physical size.",
@@ -85,6 +140,41 @@ export const docverseTools = {
     title: "Word and Character Counter",
     description: "Count words, characters, sentences, and paragraphs, estimate reading and speaking time, and change text case.",
     guide: "Reading time defaults to 200 words per minute and speaking time to 130. Adjust either rate for your audience. Character counts include punctuation and count combined characters, such as many emoji and Hindi conjuncts, as displayed units where supported by your browser. Line count follows explicit line breaks in the text.",
+  },
+  "text-to-pdf": {
+    title: "Text to PDF Converter",
+    description: "Convert plain text or notes into a clean A4 or Letter PDF locally in your browser with title and custom font size.",
+    guide: "Paste your text, choose A4 or US Letter page size, and download your generated PDF without uploading text to any server.",
+  },
+  "pdf-metadata-size": {
+    title: "PDF Metadata Editor & Page Size Converter",
+    description: "Inspect, edit or strip PDF Title/Author/Subject metadata and convert PDF pages to standard A4, Letter or Legal dimensions.",
+    guide: "Open an unlocked PDF, update or clear document metadata, optionally standardize page dimensions, and export locally.",
+  },
+  "pdf-form-filler": {
+    title: "Fill PDF Forms (AcroForm)",
+    description: "Fill interactive PDF text fields and checkboxes locally in your browser and optionally flatten before downloading.",
+    guide: "Works on PDFs containing interactive AcroForm fields. For flat non-fillable PDFs, use Watermark, Number and Sign PDF.",
+  },
+  "compare-pdfs": {
+    title: "Compare Two PDFs",
+    description: "Extract selectable text from two PDF documents and inspect added or removed lines side by side.",
+    guide: "Works on digital PDFs containing selectable embedded text. Scanned image-only PDFs require OCR.",
+  },
+  "document-validator": {
+    title: "Exam Document Size & Dimension Validator",
+    description: "Check whether your JPG, PNG, WebP or PDF matches exact KB file-size limits and pixel dimensions before uploading to an exam portal.",
+    guide: "Enter the minimum/maximum KB and required width/height from your official notification to verify compliance locally.",
+  },
+  "handwritten-declaration-resizer": {
+    title: "Handwritten Declaration Resizer",
+    description: "Prepare scanned handwritten declarations (white paper, black ink) to custom pixel dimensions and KB size limits for bank/govt exams.",
+    guide: "Check your IBPS/SBI/govt exam notification for exact dimensions (commonly 800×400 px, 50–100 KB JPG) and confirm preview clarity before upload.",
+  },
+  "thumb-impression-resizer": {
+    title: "Left Thumb Impression Resizer",
+    description: "Resize and compress scanned thumb impression images to exact pixel dimensions and KB size ranges in your browser.",
+    guide: "Scan on plain white paper and verify dimensions/KB against your official application instructions.",
   },
 } as const;
 

@@ -10,7 +10,17 @@ export const metadata = buildMetadata({
 });
 
 export default function PdfToolsHubPage() {
-  const docPdfSlugs = ["organize-pdf", "edit-pdf", "scan-to-pdf", "pdf-text-extract"] as const;
+  const docPdfSlugs = [
+    "organize-pdf",
+    "edit-pdf",
+    "scan-to-pdf",
+    "pdf-text-extract",
+    "text-to-pdf",
+    "pdf-metadata-size",
+    "pdf-form-filler",
+    "compare-pdfs",
+    "document-validator",
+  ] as const;
   return (
     <VerseHubPage
       title="PDF Tools"

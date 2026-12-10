@@ -1,7 +1,13 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { isDatabaseConfigured, prisma, safeDbQuery } from "@/lib/prisma";
-import { examPresetSchema, isActiveExamPreset, type ExamPreset, type SavedExamPreset } from "./exam-preset";
+import {
+  DEFAULT_ACTIVE_EXAM_PRESETS,
+  examPresetSchema,
+  isActiveExamPreset,
+  type ExamPreset,
+  type SavedExamPreset,
+} from "./exam-preset";
 
 const prefix = "docverse.exam.";
 
@@ -22,9 +28,20 @@ export async function readExamPresets(): Promise<SavedExamPreset[]> {
   });
 }
 
-export async function listActiveExamPresets() {
-  const presets = await safeDbQuery([], readExamPresets, "DocVerse examination presets");
-  return presets.filter((preset) => isActiveExamPreset(preset)).map(({ revision: _revision, ...preset }) => preset);
+export async function listActiveExamPresets(): Promise<Array<ExamPreset & { id: string }>> {
+  const dbPresets = await safeDbQuery([], readExamPresets, "DocVerse examination presets");
+  const dbKeys = new Set(dbPresets.map((p) => `${p.exam.toLowerCase()}::${p.cycle.toLowerCase()}`));
+  const activeDb = dbPresets
+    .filter((preset) => isActiveExamPreset(preset))
+    .map(({ revision: _revision, ...preset }) => preset);
+
+  const activeBuiltIn = DEFAULT_ACTIVE_EXAM_PRESETS.filter(
+    (preset) =>
+      isActiveExamPreset(preset) &&
+      !dbKeys.has(`${preset.exam.toLowerCase()}::${preset.cycle.toLowerCase()}`),
+  );
+
+  return [...activeDb, ...activeBuiltIn];
 }
 
 export async function saveExamPreset(preset: ExamPreset, updatedBy: string, previous?: { id: string; revision: Date }) {

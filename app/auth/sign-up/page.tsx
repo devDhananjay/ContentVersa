@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Loader2 } from "lucide-react";
+import { AtSign, Loader2, Lock, Mail, User, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -68,47 +68,63 @@ export default function SignUpPage() {
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <Label htmlFor="name">{t("auth.name")}</Label>
-            <Input
-              id="name"
-              placeholder="Aarav Mehta"
-              value={form.name}
-              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-              required
-            />
+            <div className="relative">
+              <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <Input
+                id="name"
+                placeholder="Aarav Mehta"
+                value={form.name}
+                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                className="pl-9"
+                required
+              />
+            </div>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="username">{t("auth.username")}</Label>
-            <Input
-              id="username"
-              placeholder="aarav"
-              value={form.username}
-              onChange={(e) => setForm((f) => ({ ...f, username: e.target.value }))}
-              required
-            />
+            <div className="relative">
+              <AtSign className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <Input
+                id="username"
+                placeholder="aarav"
+                value={form.username}
+                onChange={(e) => setForm((f) => ({ ...f, username: e.target.value }))}
+                className="pl-9"
+                required
+              />
+            </div>
           </div>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="email">{t("auth.email")}</Label>
-          <Input
-            id="email"
-            type="email"
-            placeholder="you@yourbrand.com"
-            value={form.email}
-            onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-            required
-          />
+          <div className="relative">
+            <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Input
+              id="email"
+              type="email"
+              placeholder="you@yourbrand.com"
+              value={form.email}
+              onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+              className="pl-9"
+              required
+            />
+          </div>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="password">{t("auth.password")}</Label>
-          <Input
-            id="password"
-            type="password"
-            placeholder="At least 8 characters"
-            value={form.password}
-            onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-            required
-            minLength={8}
-          />
+          <div className="relative">
+            <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Input
+              id="password"
+              type="password"
+              placeholder="At least 8 characters"
+              value={form.password}
+              onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+              className="pl-9"
+              required
+              minLength={8}
+            />
+          </div>
         </div>
 
         {error && (
@@ -121,10 +137,10 @@ export default function SignUpPage() {
           type="submit"
           variant="gradient"
           size="lg"
-          className="w-full"
+          className="w-full gap-2"
           disabled={loading}
         >
-          {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
           {t("auth.createAccountCta")}
         </Button>
       </form>

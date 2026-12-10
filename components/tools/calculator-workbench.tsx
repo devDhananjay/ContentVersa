@@ -1,12 +1,42 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  BarChart3,
+  Calendar,
+  Check,
+  ChevronDown,
+  Copy,
+  Download,
+  Hash,
+  History,
+  IndianRupee,
+  ListFilter,
+  Percent,
+  RotateCcw,
+  Type,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { trackToolEvent } from "@/lib/analytics/tool-events";
 import type { FinanceRuleVersion } from "@/lib/tools/finance-rules";
 import type { CalcField, CalcOutput } from "@/lib/tools/verse-types";
+
+function getFieldIcon(field: CalcField) {
+  if (field.type === "date") return Calendar;
+  const hay = `${field.id} ${field.label} ${field.unit ?? ""}`.toLowerCase();
+  if (hay.includes("%") || hay.includes("rate") || hay.includes("tax") || hay.includes("gst") || hay.includes("margin") || hay.includes("discount") || hay.includes("percent")) {
+    return Percent;
+  }
+  if (hay.includes("₹") || hay.includes("inr") || hay.includes("amount") || hay.includes("salary") || hay.includes("price") || hay.includes("loan") || hay.includes("emi") || hay.includes("sip") || hay.includes("cost") || hay.includes("income") || hay.includes("ctc") || hay.includes("fee") || hay.includes("corpus")) {
+    return IndianRupee;
+  }
+  if (hay.includes("year") || hay.includes("month") || hay.includes("day") || hay.includes("tenure") || hay.includes("age")) {
+    return Calendar;
+  }
+  return field.type === "text" ? Type : Hash;
+}
 
 export function CalculatorWorkbench({
   title,
@@ -30,9 +60,11 @@ export function CalculatorWorkbench({
   const [values, setValues] = useState<Record<string, string | number | boolean>>(initialValues);
   const [copied, setCopied] = useState(false);
   const [history, setHistory] = useState<Array<{ at: string; summary: string }>>([]);
+  const completedSent = useRef(false);
 
   const slug = useMemo(() => title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), [title]);
   useEffect(() => {
+    completedSent.current = false;
     trackToolEvent("tool_opened", { tool_slug: slug });
     try {
       const raw = localStorage.getItem(`cv_calc_hist_${slug}`);
@@ -44,8 +76,17 @@ export function CalculatorWorkbench({
 
   const result = useMemo(() => compute(values, rules), [compute, rules, values]);
 
+  function markCompletedIfValid() {
+    if (completedSent.current) return;
+    if (!result.error && result.metrics.length > 0) {
+      completedSent.current = true;
+      trackToolEvent("tool_completed", { tool_slug: slug });
+    }
+  }
+
   function saveSnapshot() {
     if (result.error || !result.metrics.length) return;
+    markCompletedIfValid();
     const summary = result.metrics.map((m) => `${m.label}: ${m.value}`).join(" | ");
     const entry = { at: new Date().toLocaleString("en-IN"), summary };
     const next = [entry, ...history].slice(0, 5);
@@ -60,6 +101,10 @@ export function CalculatorWorkbench({
   function update(id: string, val: string | number | boolean) {
     setCopied(false);
     setValues((prev) => ({ ...prev, [id]: val }));
+    if (!completedSent.current) {
+      completedSent.current = true;
+      trackToolEvent("tool_completed", { tool_slug: slug });
+    }
   }
 
   function reset() {
@@ -127,39 +172,48 @@ export function CalculatorWorkbench({
               return (
                 <label key={field.id} className="block space-y-1.5 text-sm font-medium">
                   <span>{field.label}</span>
-                  <select
-                    aria-label={field.label}
-                    value={String(val)}
-                    onChange={(e) => update(field.id, e.target.value)}
-                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-                  >
-                    {field.options?.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative">
+                    <ListFilter className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                    <select
+                      aria-label={field.label}
+                      value={String(val)}
+                      onChange={(e) => update(field.id, e.target.value)}
+                      className="h-10 w-full appearance-none rounded-md border border-input bg-background pl-9 pr-8 text-sm"
+                    >
+                      {field.options?.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                  </div>
                   {field.help && <span className="block text-xs font-normal text-muted-foreground">{field.help}</span>}
                 </label>
               );
             }
+            const FieldIcon = getFieldIcon(field);
             return (
               <label key={field.id} className="block space-y-1.5 text-sm font-medium">
                 <span className="flex items-center justify-between gap-2">
                   <span>{field.label}</span>
                   {field.unit && <span className="text-xs text-muted-foreground">{field.unit}</span>}
                 </span>
-                <Input
-                  type={field.type}
-                  value={String(val ?? "")}
-                  min={field.min}
-                  max={field.max}
-                  step={field.step}
-                  placeholder={field.placeholder}
-                  onChange={(e) =>
-                    update(field.id, field.type === "number" ? (e.target.value === "" ? "" : Number(e.target.value)) : e.target.value)
-                  }
-                />
+                <div className="relative">
+                  <FieldIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                  <Input
+                    type={field.type}
+                    value={String(val ?? "")}
+                    min={field.min}
+                    max={field.max}
+                    step={field.step}
+                    placeholder={field.placeholder}
+                    className="pl-9"
+                    onChange={(e) =>
+                      update(field.id, field.type === "number" ? (e.target.value === "" ? "" : Number(e.target.value)) : e.target.value)
+                    }
+                  />
+                </div>
                 {field.slider && field.type === "number" && field.min != null && field.max != null && (
                   <input
                     type="range"
@@ -179,19 +233,27 @@ export function CalculatorWorkbench({
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" onClick={reset}>
-            Reset
+          <Button type="button" variant="outline" onClick={reset} className="gap-1.5">
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Reset</span>
           </Button>
           {!result.error && result.metrics.length > 0 && (
             <>
-              <Button type="button" variant="outline" onClick={copySummary}>
-                {copied ? "Copied summary" : "Copy summary"}
+              <Button type="button" variant="outline" onClick={copySummary} className="gap-1.5">
+                {copied ? (
+                  <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span>{copied ? "Copied summary" : "Copy summary"}</span>
               </Button>
-              <Button type="button" variant="outline" onClick={downloadCsv}>
-                Download CSV report
+              <Button type="button" variant="outline" onClick={downloadCsv} className="gap-1.5">
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Download CSV report</span>
               </Button>
-              <Button type="button" variant="outline" onClick={saveSnapshot}>
-                Save to local history
+              <Button type="button" variant="outline" onClick={saveSnapshot} className="gap-1.5">
+                <History className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Save to local history</span>
               </Button>
             </>
           )}
@@ -221,8 +283,9 @@ export function CalculatorWorkbench({
 
             {result.chart?.length ? (
               <div className="space-y-2 rounded-xl border p-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Visual breakdown
+                <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <BarChart3 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                  <span>Visual breakdown</span>
                 </p>
                 <div className="space-y-2.5">
                   {result.chart.map((bar) => {
@@ -285,7 +348,10 @@ export function CalculatorWorkbench({
             )}
             {history.length > 0 && (
               <div className="rounded-lg border bg-muted/20 p-3 text-xs space-y-1">
-                <p className="font-semibold">Recent saved calculations (on this device)</p>
+                <p className="inline-flex items-center gap-1.5 font-semibold">
+                  <History className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                  <span>Recent saved calculations (on this device)</span>
+                </p>
                 {history.map((h, i) => (
                   <p key={i} className="text-muted-foreground">{h.at} — {h.summary}</p>
                 ))}

@@ -227,18 +227,60 @@ export const lifestyleCalcTools: CalcToolDef[] = [
 ];
 
 export interface LifestyleInteractiveTool extends VerseToolMeta {
-  kind: "clock-timer-timezone";
+  kind:
+    | "clock-timer-timezone"
+    | "online-notepad"
+    | "smart-calculator"
+    | "daily-planner-todo"
+    | "wellness-trackers";
 }
 
 export const lifestyleInteractiveTools: LifestyleInteractiveTool[] = [
   {
+    slug: "online-notepad",
+    hub: "lifestyle",
+    kind: "online-notepad",
+    title: "Online Notepad & Markdown Notes (Auto-Save)",
+    description: "Write, search, import and export plain text or Markdown notes locally in your browser with automatic saving and word counts.",
+    keywords: ["online notepad", "markdown notes", "browser notepad auto save", "free text editor"],
+    lastUpdated: UPDATED,
+  },
+  {
+    slug: "smart-calculator",
+    hub: "lifestyle",
+    kind: "smart-calculator",
+    title: "Smart Calculator with Percentage, GST & History Tape",
+    description: "Evaluate math expressions, Indian GST/percentage shortcuts (+18%), memory keys and local calculation history tape.",
+    keywords: ["smart calculator online", "calculator with history tape", "percentage calculator"],
+    lastUpdated: UPDATED,
+  },
+  {
+    slug: "daily-planner-todo",
+    hub: "lifestyle",
+    kind: "daily-planner-todo",
+    title: "Daily To-Do List, Habit Tracker, Grocery & Journal",
+    description: "Manage daily tasks, shopping lists, personal goals, birthday reminders, habit streaks and daily journal locally in your browser.",
+    keywords: ["daily to do list", "habit tracker online", "daily planner", "grocery list maker"],
+    lastUpdated: UPDATED,
+  },
+  {
     slug: "clock-timer-timezone",
     hub: "lifestyle",
     kind: "clock-timer-timezone",
-    title: "Online Clock, Countdown Timer, Stopwatch & Time Zone Converter",
-    description: "Live IST & world clocks, custom countdown timer, lap stopwatch and time-duration / timezone converter.",
-    keywords: ["online clock IST", "stopwatch", "countdown timer", "time zone converter"],
+    title: "Online Clock, Countdown Timer, Stopwatch, Alarm & Time Zone Converter",
+    description: "Live IST & world clocks, timestamp-accurate countdown timer, stopwatch, browser alarm and timezone converter.",
+    keywords: ["online clock IST", "stopwatch", "countdown timer", "time zone converter", "online alarm"],
     lastUpdated: UPDATED,
+  },
+  {
+    slug: "wellness-trackers",
+    hub: "lifestyle",
+    kind: "wellness-trackers",
+    title: "Daily Water, Weight, Sleep Tracker & Wellness Medicine Reminders",
+    description: "Log daily water intake, weight progress, sleep duration and personal wellness/medicine reminders privately in your browser with full data export and deletion.",
+    keywords: ["water intake tracker", "weight tracker", "sleep duration calculator", "medicine reminder", "healthverse"],
+    lastUpdated: UPDATED,
+    disclaimer: "For general wellness tracking only — not medical advice, diagnosis, or prescription guidance. Data stays in your browser.",
   },
 ];
 

@@ -18,7 +18,7 @@ export default function JobToolsHubPage() {
       tools={allJobToolsMeta}
       extraLinks={[
         { title: "JobPilot Resume & Tracker", path: "/jobpilot", description: "ATS resume checks, cover letters & application tracker" },
-        { title: "Exam Photo & Signature Prep", path: "/tools/docverse/exam-documents", description: "Prepare UPSC/SSC/IBPS photos & signatures" },
+        { title: "Exam Application Desk (CDS I & NDA I 2027)", path: "/tools/docverse/exam-documents", description: "Official checklist, calendar reminder, UPSC/SSC photo & signature presets (EN/HI)" },
         { title: "Job & Exam Deadline Alerts", path: "/tools/alerts", description: "Optional explicit-consent email alerts" },
       ]}
     />

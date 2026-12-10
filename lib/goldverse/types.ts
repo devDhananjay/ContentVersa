@@ -38,10 +38,16 @@ export type GoldRateRow = {
   gold18k: number;
 };
 
+export type GoldRateReliability = "live_city" | "derived_spread" | "indicative";
+
 export type GoldPriceSnapshot = {
   rates: GoldRateRow[];
   unit: "per 10g";
   currency: "INR";
   updatedAt: string;
+  fetchedAt: string | null;
+  marketTime: string | null;
+  isIndicative: boolean;
+  dataReliability: GoldRateReliability;
   source: "5paisa" | "yahoo" | "api" | "indicative";
 };

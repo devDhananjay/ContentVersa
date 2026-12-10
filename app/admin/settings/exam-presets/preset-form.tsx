@@ -75,6 +75,17 @@ export function PresetForm({ today, preset }: { today: string; preset?: SavedExa
           <Field label="Valid through (India date)"><Input name="validThrough" type="date" defaultValue={preset?.validThrough} required /></Field>
         </div>
         <Field label="Official notice URL"><Input name="source" type="url" maxLength={1500} defaultValue={preset?.source} required /></Field>
+        <details className="rounded-lg border p-3 text-sm">
+          <summary className="cursor-pointer font-medium">Optional Exam Desk metadata (notice number, Hindi title, deadline, apply portal, eligibility)</summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <Field label="Notice number (optional)"><Input name="desk-noticeNumber" maxLength={80} defaultValue={preset?.desk?.noticeNumber} placeholder="e.g. Notice No. 04/2027-CDS-I" /></Field>
+            <Field label="Hindi exam title (optional)"><Input name="desk-hindiExam" maxLength={140} defaultValue={preset?.desk?.hindiExam} /></Field>
+            <Field label="Deadline label EN (optional)"><Input name="desk-deadlineLabelEn" maxLength={120} defaultValue={preset?.desk?.deadlineLabelEn} placeholder="22 Dec 2026, 6:00 PM IST" /></Field>
+            <Field label="Deadline label HI (optional)"><Input name="desk-deadlineLabelHi" maxLength={120} defaultValue={preset?.desk?.deadlineLabelHi} /></Field>
+            <Field label="Official apply portal URL (optional)"><Input name="desk-applyUrl" type="url" maxLength={1500} defaultValue={preset?.desk?.applyUrl} placeholder="https://upsconline.nic.in/" /></Field>
+            <Field label="Eligibility summary EN (optional)"><Input name="desk-eligibilitySummaryEn" maxLength={500} defaultValue={preset?.desk?.eligibilitySummaryEn} /></Field>
+          </div>
+        </details>
         <div className="grid gap-4 lg:grid-cols-2">
           <ImageFields category="photo" spec={preset?.photo} />
           <ImageFields category="signature" spec={preset?.signature} />

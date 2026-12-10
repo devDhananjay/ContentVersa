@@ -16,6 +16,7 @@ import { HubAdSense } from "@/components/ads/hub-adsense";
 import { PageBack } from "@/components/site/page-back";
 import { useDictionary } from "@/components/i18n/use-dictionary";
 import { tf } from "@/lib/i18n/get-dictionary";
+import { ToolFeedback } from "./tool-feedback";
 import { ToolIcon } from "./tool-icon";
 
 /**
@@ -67,6 +68,8 @@ export function ToolPageShell({
 
       {/* Calculators/forms only — no AdSense beside interactive inputs. */}
       {children}
+
+      <ToolFeedback toolSlug={slug} moduleHub="tools" />
 
       {/* Wide horizontal — after tool UI, before guide copy */}
       <BandAd slotKey="horizontal" />

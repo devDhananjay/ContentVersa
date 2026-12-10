@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { HomeHeroShell } from "@/components/home/home-hero-shell";
 import { Hero } from "@/components/home/hero";
+import { UtilityToolsShowcase } from "@/components/home/utility-tools-showcase";
 import { HomeStickySidebar } from "@/components/home/home-sticky-sidebar";
 import { HomeModuleSpotlight } from "@/components/home/home-module-spotlight";
 import { PlatformModulesStrip } from "@/components/home/platform-modules-strip";
@@ -85,6 +86,7 @@ export default async function HomePage() {
 
   const homeSidebarSections = [
     { id: "home-top", label: t(dict, "home.sidebarHome") },
+    { id: "everyday-tools", label: locale === "hi" ? "टूल्स" : "Tools" },
     { id: "home-reels", label: t(dict, "home.sidebarReels") },
     { id: "home-live-news", label: t(dict, "home.sidebarLiveNews") },
     { id: "home-guides", label: t(dict, "home.sidebarGuides") },
@@ -277,6 +279,8 @@ export default async function HomePage() {
       </div>
 
       <div className="xl:[&_.container]:pl-16 2xl:[&_.container]:pl-20">
+        <UtilityToolsShowcase />
+
         <div id="home-reels" className="scroll-mt-[calc(var(--site-header-offset)+1rem)]">
           <ReelsStripSection />
         </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Loader2, Send } from "lucide-react";
+import { Loader2, Mail, MessageSquare, Send, Tag, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -43,31 +43,45 @@ export function ContactForm() {
 
   return (
     <form onSubmit={onSubmit} className="rounded-2xl border bg-card p-6 md:p-8 space-y-5">
-      <h2 className="font-display text-xl font-bold">{t("forms.sendMessage")}</h2>
+      <h2 className="inline-flex items-center gap-2 font-display text-xl font-bold">
+        <MessageSquare className="h-5 w-5 text-primary" aria-hidden="true" />
+        <span>{t("forms.sendMessage")}</span>
+      </h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
           <Label htmlFor="name">{t("forms.name")}</Label>
-          <Input id="name" name="name" required placeholder={t("forms.name")} />
+          <div className="relative">
+            <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Input id="name" name="name" required placeholder={t("forms.name")} className="pl-9" />
+          </div>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="email">{t("forms.email")}</Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            required
-            placeholder={t("forms.email")}
-          />
+          <div className="relative">
+            <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              required
+              placeholder={t("forms.email")}
+              className="pl-9"
+            />
+          </div>
         </div>
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="subject">{t("forms.subject")}</Label>
-        <Input
-          id="subject"
-          name="subject"
-          required
-          placeholder={t("forms.subject")}
-        />
+        <div className="relative">
+          <Tag className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Input
+            id="subject"
+            name="subject"
+            required
+            placeholder={t("forms.subject")}
+            className="pl-9"
+          />
+        </div>
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="message">{t("forms.message")}</Label>

@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 import { PageBack } from "@/components/site/page-back";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { buildMetadata } from "@/lib/seo";
 import { DOCVERSE_PATH, docverseTools } from "@/lib/tools/docverse";
 import { getToolFlags, isToolActiveInFlags } from "@/lib/tools/feature-flags";
 import { TEXTVERSE_PATH, textverseTools } from "@/lib/tools/textverse";
+import { resolveHubVisual } from "@/lib/tools/verse-icons";
 
 const description = "Count, clean, compare and convert text. Generate placeholder text and random passwords on your device.";
 
@@ -31,16 +33,26 @@ export default async function TextVerseDirectory() {
         <p className="text-muted-foreground">{description}</p>
       </header>
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="TextVerse directory">
-        {entries.map(({ path, title, description }) => (
-          <Link key={path} href={path} className="group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <Card className="h-full group-hover:border-primary">
-              <CardHeader>
-                <CardTitle className="text-lg">{title}</CardTitle>
-                <CardDescription>{description}</CardDescription>
-              </CardHeader>
-            </Card>
-          </Link>
-        ))}
+        {entries.map(({ path, title, description }) => {
+          const visual = resolveHubVisual(path);
+          const CardIcon = visual.icon;
+          return (
+            <Link key={path} href={path} className="group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Card className="h-full transition-colors group-hover:border-primary">
+                <CardHeader className="space-y-2">
+                  <div className="flex items-center gap-3">
+                    <span aria-hidden="true" className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${visual.boxClass}`}>
+                      <CardIcon className="h-4 w-4" />
+                    </span>
+                    <CardTitle className="min-w-0 flex-1 text-base leading-snug group-hover:text-primary sm:text-lg">{title}</CardTitle>
+                    <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
+                  </div>
+                  <CardDescription>{description}</CardDescription>
+                </CardHeader>
+              </Card>
+            </Link>
+          );
+        })}
       </section>
     </div>
   );

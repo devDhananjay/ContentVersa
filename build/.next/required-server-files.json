@@ -385,6 +385,16 @@
     "turbopack": {
       "root": "/Users/meondev/Desktop/ContentVerse"
     },
+    "_originalRewrites": {
+      "beforeFiles": [
+        {
+          "source": "/hi/:path*",
+          "destination": "/:path*"
+        }
+      ],
+      "afterFiles": [],
+      "fallback": []
+    },
     "_originalRedirects": [
       {
         "source": "/:path*",

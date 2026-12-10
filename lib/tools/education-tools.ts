@@ -115,6 +115,42 @@ export const educationCalcTools: CalcToolDef[] = [
       };
     },
   },
+  {
+    slug: "fraction-average-ratio",
+    hub: "education",
+    title: "Fraction, Average, Ratio & Proportion Calculator",
+    description: "Simplify fractions, compute decimal/percentage equivalents, calculate arithmetic averages and solve A:B = C:X proportions.",
+    keywords: ["fraction calculator", "average calculator", "ratio calculator", "proportion solver"],
+    adEligible: false,
+    lastUpdated: UPDATED,
+    fields: [
+      { id: "numA", label: "Numerator / Value A", type: "number", defaultValue: 18, step: 1 },
+      { id: "denB", label: "Denominator / Value B", type: "number", defaultValue: 24, step: 1 },
+      { id: "scaleC", label: "Target Ratio Left Side (C for C:X)", type: "number", defaultValue: 60, step: 1 },
+      { id: "list", label: "Numbers for Average (comma-separated)", type: "text", defaultValue: "78, 84, 91, 67, 85" },
+    ],
+    compute(v) {
+      const a = Math.round(num(v.numA));
+      const b = Math.round(num(v.denB));
+      if (b === 0) return { metrics: [], error: "Denominator / Value B cannot be zero." };
+      const gcd = (x: number, y: number): number => (y === 0 ? Math.abs(x) : gcd(y, x % y));
+      const d = gcd(a, b) || 1;
+      const xSolved = (num(v.scaleC) * b) / (a || 1);
+      const nums = String(v.list || "")
+        .split(/[\s,]+/)
+        .map(Number)
+        .filter((n) => Number.isFinite(n));
+      const avg = nums.length ? nums.reduce((s, n) => s + n, 0) / nums.length : 0;
+      return {
+        metrics: [
+          { label: "Simplified Fraction & Ratio", value: `${a / d}/${b / d} (${a / d}:${b / d})`, highlight: true },
+          { label: "Decimal & Percentage", value: `${(a / b).toFixed(4)} (${((a / b) * 100).toFixed(2)}%)` },
+          { label: "Solved Proportion (C : X)", value: `${num(v.scaleC)} : ${xSolved.toFixed(2)}` },
+          { label: `Average of ${nums.length} Numbers`, value: nums.length ? avg.toFixed(2) : "—" },
+        ],
+      };
+    },
+  },
 ];
 
 export interface EducationInteractiveTool extends VerseToolMeta {

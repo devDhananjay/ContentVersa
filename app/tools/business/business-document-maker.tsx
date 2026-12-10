@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Building2, ChevronDown, FileText, Globe, Hash, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -224,13 +225,20 @@ export function BusinessDocumentMaker() {
         <div className="grid gap-4 sm:grid-cols-3">
           <label className="space-y-1.5 text-sm font-medium">
             <span>Document type</span>
-            <select aria-label="Document type" value={docType} onChange={(e) => setDocType(e.target.value)} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
-              {DOC_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
-            </select>
+            <div className="relative">
+              <FileText className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <select aria-label="Document type" value={docType} onChange={(e) => setDocType(e.target.value)} className="h-10 w-full appearance-none rounded-md border bg-background pl-9 pr-8 text-sm">
+                {DOC_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            </div>
           </label>
           <label className="space-y-1.5 text-sm font-medium">
             <span>Document #</span>
-            <Input value={docNumber} onChange={(e) => setDocNumber(e.target.value)} />
+            <div className="relative">
+              <Hash className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <Input className="pl-9" value={docNumber} onChange={(e) => setDocNumber(e.target.value)} />
+            </div>
           </label>
           <label className="space-y-1.5 text-sm font-medium">
             <span>Date</span>
@@ -240,7 +248,10 @@ export function BusinessDocumentMaker() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-3 rounded-lg border p-3.5">
-            <p className="text-sm font-semibold">Your business details</p>
+            <p className="inline-flex items-center gap-1.5 text-sm font-semibold">
+              <Building2 className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span>Your business details</span>
+            </p>
             <Input placeholder="Business Name" value={sellerName} onChange={(e) => setSellerName(e.target.value)} />
             <Input placeholder="GSTIN (optional)" value={sellerGstin} onChange={(e) => setSellerGstin(e.target.value)} />
             <Input placeholder="Address" value={sellerAddress} onChange={(e) => setSellerAddress(e.target.value)} />
@@ -261,7 +272,10 @@ export function BusinessDocumentMaker() {
             </label>
           </div>
           <div className="space-y-3 rounded-lg border p-3.5">
-            <p className="text-sm font-semibold">Customer / Recipient details</p>
+            <p className="inline-flex items-center gap-1.5 text-sm font-semibold">
+              <User className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span>Customer / Recipient details</span>
+            </p>
             <Input placeholder="Customer Name" value={buyerName} onChange={(e) => setBuyerName(e.target.value)} />
             <Input placeholder="Customer GSTIN (optional)" value={buyerGstin} onChange={(e) => setBuyerGstin(e.target.value)} />
             <Input placeholder="Customer Address" value={buyerAddress} onChange={(e) => setBuyerAddress(e.target.value)} />
@@ -272,10 +286,14 @@ export function BusinessDocumentMaker() {
               </label>
               <label className="space-y-1 text-xs">
                 <span>GST Supply Type</span>
-                <select value={supplyMode} onChange={(e) => setSupplyMode(e.target.value as "intra" | "inter")} className="h-10 w-full rounded-md border bg-background px-2 text-xs">
-                  <option value="intra">Intra-State (CGST + SGST)</option>
-                  <option value="inter">Inter-State (IGST)</option>
-                </select>
+                <div className="relative">
+                  <Globe className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                  <select value={supplyMode} onChange={(e) => setSupplyMode(e.target.value as "intra" | "inter")} className="h-10 w-full appearance-none rounded-md border bg-background pl-8 pr-7 text-xs">
+                    <option value="intra">Intra-State (CGST + SGST)</option>
+                    <option value="inter">Inter-State (IGST)</option>
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                </div>
               </label>
             </div>
           </div>

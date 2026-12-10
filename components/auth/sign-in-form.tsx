@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2, Lock, LogIn, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -120,17 +120,21 @@ export function SignInForm() {
       <form onSubmit={onSubmit} className="space-y-4">
         <div className="space-y-1.5">
           <Label htmlFor="email">{t("auth.email")}</Label>
-          <Input
-            id="email"
-            name="email"
-            type="text"
-            autoComplete={rememberMe ? "username" : "off"}
-            list="cv-login-suggestions"
-            placeholder="you@email.com or username"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+          <div className="relative">
+            <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Input
+              id="email"
+              name="email"
+              type="text"
+              autoComplete={rememberMe ? "username" : "off"}
+              list="cv-login-suggestions"
+              placeholder="you@email.com or username"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="pl-9"
+              required
+            />
+          </div>
           {suggestions.length > 0 && (
             <datalist id="cv-login-suggestions">
               {suggestions.map((item) => (
@@ -150,6 +154,7 @@ export function SignInForm() {
             </Link>
           </div>
           <div className="relative">
+            <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <Input
               id="password"
               name="password"
@@ -158,6 +163,7 @@ export function SignInForm() {
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              className="pl-9 pr-10"
               required
             />
             <button
@@ -190,10 +196,10 @@ export function SignInForm() {
           type="submit"
           variant="gradient"
           size="lg"
-          className="w-full"
+          className="w-full gap-2"
           disabled={loading}
         >
-          {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />}
           {loading ? t("auth.signingIn") : t("auth.signIn")}
         </Button>
       </form>

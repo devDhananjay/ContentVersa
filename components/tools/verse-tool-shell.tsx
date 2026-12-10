@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Server, ShieldCheck } from "lucide-react";
 import { BandAd } from "@/components/ads/band-ad";
 import { HubAdSense } from "@/components/ads/hub-adsense";
 import { PageBack } from "@/components/site/page-back";
 import { RelatedToolsNav } from "@/components/tools/related-tools-nav";
+import { ToolFeedback } from "@/components/tools/tool-feedback";
 import { YmylDisclaimer } from "@/components/seo/ymyl-disclaimer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SITE } from "@/lib/seo";
 import { getToolFlags, isToolActiveInFlags } from "@/lib/tools/feature-flags";
+import { resolveHubVisual } from "@/lib/tools/verse-icons";
 import type { VerseToolMeta } from "@/lib/tools/verse-types";
 
 export async function VerseToolShell({
@@ -31,6 +34,8 @@ export async function VerseToolShell({
     .filter((r) => isToolActiveInFlags(flags, tool.hub, r.slug))
     .map((r) => ({ slug: r.slug, title: r.title }));
   const canonicalUrl = `${SITE.url}${hubPath}/${tool.slug}`;
+  const visual = resolveHubVisual(`${hubPath}/${tool.slug}`);
+  const ToolHeaderIcon = visual.icon;
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -75,7 +80,7 @@ export async function VerseToolShell({
       />
       <PageBack href={hubPath} label={hubTitle} />
 
-      <header className="space-y-2">
+      <header className="space-y-2.5">
         <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground">
           <Link href="/tools" className="hover:underline">Tools</Link>
           {" / "}
@@ -83,15 +88,32 @@ export async function VerseToolShell({
           {" / "}
           <span className="text-foreground">{tool.title}</span>
         </nav>
-        <h1 className="font-display text-3xl font-bold tracking-tight md:text-4xl">
-          {tool.title}
-        </h1>
-        <p className="text-muted-foreground">{tool.description}</p>
-        <p className="text-xs text-muted-foreground">
-          {tool.processing === "server"
-            ? "Processed securely on request without storing your inputs."
-            : "Processed locally in your browser — no login required."}
-          {" · "}Last reviewed <time dateTime={tool.lastUpdated}>{tool.lastUpdated}</time>
+        <div className="flex items-start gap-3">
+          <span
+            aria-hidden="true"
+            className={`mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${visual.boxClass}`}
+          >
+            <ToolHeaderIcon className="h-5 w-5" />
+          </span>
+          <div className="space-y-1">
+            <h1 className="font-display text-3xl font-bold tracking-tight md:text-4xl">
+              {tool.title}
+            </h1>
+            <p className="text-muted-foreground">{tool.description}</p>
+          </div>
+        </div>
+        <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+          {tool.processing === "server" ? (
+            <Server className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+          ) : (
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+          )}
+          <span>
+            {tool.processing === "server"
+              ? "Processed securely on request without storing your inputs."
+              : "Processed locally in your browser — no login required."}
+            {" · "}Last reviewed <time dateTime={tool.lastUpdated}>{tool.lastUpdated}</time>
+          </span>
         </p>
       </header>
 
@@ -179,6 +201,7 @@ export async function VerseToolShell({
       ) : null}
 
       <RelatedToolsNav hubTitle={hubTitle} hubPath={hubPath} items={activeRelated} />
+      <ToolFeedback toolSlug={tool.slug} moduleHub={tool.hub} />
     </div>
   );
 }

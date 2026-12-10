@@ -18,7 +18,7 @@ export interface AlertSubscriptionRecord {
 }
 
 export interface BusinessEnquiryRecord {
-  kind: "school_erp" | "sponsorship" | "api_access";
+  kind: "school_erp" | "sponsorship" | "api_access" | "seller_pilot";
   institution: string;
   contactName: string;
   email: string;
@@ -130,7 +130,7 @@ export async function listAlertSubscriptions() {
 }
 
 export async function createBusinessEnquiry(input: {
-  kind: "school_erp" | "sponsorship" | "api_access";
+  kind: BusinessEnquiryRecord["kind"];
   institution: string;
   contactName: string;
   email: string;

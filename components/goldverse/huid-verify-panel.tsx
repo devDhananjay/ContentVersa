@@ -153,7 +153,16 @@ export function HuidVerifyPanel({
               <p className="mt-1 max-w-lg text-sm text-muted-foreground">
                 Official BIS database check — 6-character code on your gold jewellery.
                 Sign in required.{" "}
-                <strong className="text-foreground">3 free checks</strong> per account.
+                <strong className="text-foreground">3 free checks</strong> per account, or verify directly on{" "}
+                <a
+                  href="https://www.bis.gov.in/hallmarking-overview/consumer-protection/?lang=en"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-amber-400 underline hover:text-amber-300"
+                >
+                  official BIS Care
+                </a>
+                .
               </p>
             </div>
             {quota?.loggedIn ? (

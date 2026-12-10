@@ -10,6 +10,7 @@ import { RecordSiteVisit } from "@/components/site/record-site-visit";
 import { TrackPageVisit } from "@/components/site/track-page-visit";
 import { ScrollToTop } from "@/components/site/scroll-to-top";
 import { FloatingActionDock } from "@/components/site/floating-action-dock";
+import { SwRegister } from "@/components/pwa/sw-register";
 
 export function AppEffects() {
   return (
@@ -24,6 +25,7 @@ export function AppEffects() {
           <TrackPageVisit />
           <AutoPushPermission />
           <FloatingActionDock />
+          <SwRegister />
         </ColorVisionProvider>
       </ScreenReaderProvider>
     </A11yAnnouncerProvider>

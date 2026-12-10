@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Home, Compass, PenSquare, Bell, User } from "lucide-react";
+import { Home, Wrench, Sparkles, Wallet, User } from "lucide-react";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { useDictionary } from "@/components/i18n/use-dictionary";
 import { stripLocalePrefix } from "@/lib/i18n/config";
@@ -9,9 +9,9 @@ import { cn } from "@/lib/utils";
 
 const MOBILE_TABS = [
   { href: "/", labelKey: "mobile.home", icon: Home },
-  { href: "/blogs", labelKey: "mobile.explore", icon: Compass },
-  { href: "/dashboard/create", labelKey: "mobile.write", icon: PenSquare, primary: true },
-  { href: "/dashboard/notifications", labelKey: "mobile.alerts", icon: Bell },
+  { href: "/tools", labelKey: "mobile.tools", icon: Wrench },
+  { href: "/ai", labelKey: "mobile.ai", icon: Sparkles, primary: true },
+  { href: "/moneyverse", labelKey: "mobile.money", icon: Wallet },
   { href: "/dashboard", labelKey: "mobile.profile", icon: User },
 ] as const;
 

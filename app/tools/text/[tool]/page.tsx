@@ -7,6 +7,7 @@ import { DOCVERSE_PATH } from "@/lib/tools/docverse";
 import { getToolFlags, isToolActive, isToolActiveInFlags } from "@/lib/tools/feature-flags";
 import { TEXTVERSE_PATH, isTextverseTool, textverseTools, YOUTUBE_TITLE_SOURCE } from "@/lib/tools/textverse";
 import { CharacterCounter } from "../character-counter";
+import { HindiVoiceAndTtsTool, KrutiDevUnicodeTool, LetterApplicationMakerTool } from "../hindi-tools";
 import { HtmlConverter, TextCleanup, TextCompare } from "../text-editors";
 import { PasswordGenerator, PlaceholderText } from "../text-generators";
 
@@ -17,6 +18,9 @@ const components = {
   "placeholder-text": PlaceholderText,
   "password-generator": PasswordGenerator,
   "character-limits": CharacterCounter,
+  "kruti-dev-unicode": KrutiDevUnicodeTool,
+  "hindi-voice-typing": HindiVoiceAndTtsTool,
+  "letter-application-maker": LetterApplicationMakerTool,
 };
 
 export const dynamic = "force-dynamic";

@@ -51,6 +51,9 @@
   },
   "mobile": {
     "home": "Home",
+    "tools": "Tools",
+    "ai": "AI",
+    "money": "Money",
     "explore": "Explore",
     "write": "Write",
     "alerts": "Alerts",

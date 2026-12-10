@@ -10,8 +10,10 @@ import {
 
 const PROTECTED = ["/dashboard", "/admin"];
 
-// Set DEMO_MODE=0 in your env to enforce authentication on protected routes.
-const DEMO_MODE = process.env.DEMO_MODE !== "0";
+// Demo mode is strictly opt-in for non-production environments (DEMO_MODE=1).
+// Production builds always enforce session authentication on protected routes.
+const DEMO_MODE =
+  process.env.NODE_ENV !== "production" && process.env.DEMO_MODE === "1";
 
 type DynamicRedirect = { source: string; destination: string; code: number };
 let redirectCache: { at: number; rules: DynamicRedirect[] } | null = null;

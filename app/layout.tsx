@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { JetBrains_Mono, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SessionProvider } from "@/components/auth/use-session";
@@ -34,23 +33,6 @@ const satoshi = localFont({
   display: "swap",
 });
 
-/**
- * Headings — Source Serif 4 (Medium-style editorial serif).
- * Lighter than Clash Display at large sizes; pairs with Satoshi body.
- */
-const sourceSerif = Source_Serif_4({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
-
 export async function generateMetadata(): Promise<Metadata> {
   return buildMetadata({});
 }
@@ -79,7 +61,7 @@ export default async function RootLayout({
         <PageLevelAds />
       </head>
       <body
-        className={`${satoshi.variable} ${sourceSerif.variable} ${mono.variable} font-sans antialiased min-h-screen min-w-0 flex flex-col`}
+        className={`${satoshi.variable} font-sans antialiased min-h-screen min-w-0 flex flex-col`}
       >
         <ThemeProvider
           attribute="class"

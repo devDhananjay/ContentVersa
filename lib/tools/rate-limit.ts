@@ -1,3 +1,5 @@
+import { getRedisClient } from "@/lib/redis";
+
 const buckets = new Map<string, number[]>();
 
 export function checkRateLimit(
@@ -27,6 +29,33 @@ export function checkRateLimit(
   }
 
   return { allowed: true, retryAfterSec: 0 };
+}
+
+/** Multi-worker safe Redis sliding counter with in-memory fallback when Redis is unavailable. */
+export async function checkRateLimitAsync(
+  key: string,
+  maxRequests: number,
+  windowMs: number,
+): Promise<{ allowed: boolean; retryAfterSec: number }> {
+  const redis = await getRedisClient();
+  if (!redis) {
+    return checkRateLimit(key, maxRequests, windowMs);
+  }
+  try {
+    const redisKey = `rl:${key}`;
+    const count = await redis.incr(redisKey);
+    if (count === 1) {
+      await redis.pexpire(redisKey, windowMs);
+    }
+    if (count > maxRequests) {
+      const ttlMs = await redis.pttl(redisKey);
+      const retryAfterSec = Math.max(1, Math.ceil((ttlMs > 0 ? ttlMs : windowMs) / 1000));
+      return { allowed: false, retryAfterSec };
+    }
+    return { allowed: true, retryAfterSec: 0 };
+  } catch {
+    return checkRateLimit(key, maxRequests, windowMs);
+  }
 }
 
 export function clientIpFromRequest(req: Request): string {

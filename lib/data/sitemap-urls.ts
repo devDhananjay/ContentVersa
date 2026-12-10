@@ -24,6 +24,8 @@ import { seoTools, SEO_TOOLS_PATH } from "@/lib/tools/seo-tools";
 import { allLifestyleToolsMeta, LIFESTYLE_TOOLS_PATH } from "@/lib/tools/lifestyle-tools";
 import { allGoldToolsMeta, GOLD_TOOLS_PATH } from "@/lib/tools/gold-tools";
 import { TEXTVERSE_PATH, textverseTools } from "@/lib/tools/textverse";
+import { socialTools, SOCIAL_TOOLS_PATH } from "@/lib/tools/social-tools";
+import { mediaTools, MEDIA_TOOLS_PATH } from "@/lib/tools/media-tools";
 import { guideSitemapEntries } from "@/lib/guides/registry";
 import { getToolFlags, hubAndSlugFromPath, isToolActiveInFlags } from "@/lib/tools/feature-flags";
 import { MONEY_TOPIC_SLUGS } from "@/lib/finance/money-topics";
@@ -171,6 +173,18 @@ const STATIC_PAGES: Array<{
     path: `${GOLD_TOOLS_PATH}/${t.slug}`,
     changeFrequency: "monthly" as SitemapFreq,
     priority: 0.75,
+  })),
+  { path: SOCIAL_TOOLS_PATH, changeFrequency: "weekly", priority: 0.8 },
+  ...socialTools.map((t) => ({
+    path: `${SOCIAL_TOOLS_PATH}/${t.slug}`,
+    changeFrequency: "monthly" as SitemapFreq,
+    priority: 0.76,
+  })),
+  { path: MEDIA_TOOLS_PATH, changeFrequency: "weekly", priority: 0.78 },
+  ...mediaTools.map((t) => ({
+    path: `${MEDIA_TOOLS_PATH}/${t.slug}`,
+    changeFrequency: "monthly" as SitemapFreq,
+    priority: 0.74,
   })),
   ...guideSitemapEntries(),
   ...TOOL_REGISTRY.filter((t) => isIndexableTool(t.slug)).map((t) => ({

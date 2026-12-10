@@ -57,23 +57,35 @@ class RedisDriver implements CacheDriver {
 }
 
 let driver: CacheDriver | null = null;
+let rawRedisClient: Redis | null = null;
 const inflight = new Map<string, Promise<unknown>>();
+
+export async function getRedisClient(): Promise<Redis | null> {
+  if (rawRedisClient) return rawRedisClient;
+  if (!process.env.REDIS_URL) return null;
+  try {
+    const { default: IORedis } = await import("ioredis");
+    const client = new IORedis(process.env.REDIS_URL, {
+      maxRetriesPerRequest: 1,
+      lazyConnect: true,
+    });
+    await client.connect();
+    rawRedisClient = client;
+    return rawRedisClient;
+  } catch {
+    return null;
+  }
+}
 
 async function getDriver(): Promise<CacheDriver> {
   if (driver) return driver;
+  const client = await getRedisClient();
+  if (client) {
+    driver = new RedisDriver(client);
+    return driver;
+  }
   if (process.env.REDIS_URL) {
-    try {
-      const { default: IORedis } = await import("ioredis");
-      const client = new IORedis(process.env.REDIS_URL, {
-        maxRetriesPerRequest: 1,
-        lazyConnect: true,
-      });
-      await client.connect();
-      driver = new RedisDriver(client);
-      return driver;
-    } catch (err) {
-      console.warn("[cache] Redis unavailable, falling back to memory:", err);
-    }
+    console.warn("[cache] Redis unavailable, falling back to memory.");
   }
   driver = new MemoryDriver();
   return driver;

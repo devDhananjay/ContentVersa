@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { PageBack } from "@/components/site/page-back";
+import { getRequestLocale } from "@/lib/i18n/locale-server";
+import { withLocalePrefix } from "@/lib/i18n/config";
 import { buildMetadata } from "@/lib/seo";
 import { isToolActive } from "@/lib/tools/feature-flags";
 import { DOCVERSE_PATH, docverseTools, examDocumentSources, isDocverseTool } from "@/lib/tools/docverse";
@@ -17,11 +19,14 @@ import { ImageCropper } from "../image-cropper";
 import { ImageEditor } from "../image-editor";
 import { ImageRedactor } from "../image-redactor";
 import { ImageTool } from "../image-tool";
+import { ImageColorPaletteTool, ImageExifTool, ImageFilterDpiTool } from "../image-utilities";
 import { PhotoSignature } from "../photo-signature";
 import { PdfStamper } from "../pdf-stamper";
 import { PdfOrganizer } from "../pdf-organizer";
 import { PdfTextExtractor } from "../pdf-text-extractor";
+import { PdfMetadataPageSizeTool, PdfFormFillerTool, ComparePdfsTool, DocumentValidatorTool, TextToPdfTool } from "../pdf-utilities";
 import { WordCounter } from "../word-counter";
+import { ToolFeedback } from "@/components/tools/tool-feedback";
 
 type Props = { params: Promise<{ tool: string }> };
 
@@ -43,47 +48,93 @@ export default async function DocverseToolPage({ params }: Props) {
   const { tool } = await params;
   if (!isDocverseTool(tool)) notFound();
   if (!(await isToolActive("docverse", tool))) notFound();
+  const locale = await getRequestLocale();
+  const isHi = locale === "hi";
   const { title, description, guide } = docverseTools[tool];
   const isExam = tool === "exam-documents";
   const presets = isExam ? await connection().then(listActiveExamPresets) : [];
 
+  const heading = isExam && isHi ? "परीक्षा आवेदन डेस्क — फोटो, हस्ताक्षर व चेकलिस्ट" : title;
+  const subhead = isExam && isHi
+    ? "आधिकारिक नोटिस के अनुसार सही साइज की फोटो, हस्ताक्षर, पात्रता जांच, दस्तावेज़ चेकलिस्ट और कैलेंडर रिमाइंडर एक जगह तैयार करें।"
+    : description;
+
   return (
     <div className="container max-w-4xl space-y-8 py-8 md:py-10">
-      <PageBack href={DOCVERSE_PATH} label="DocVerse" />
+      <PageBack href={withLocalePrefix(DOCVERSE_PATH, locale)} label="DocVerse" />
       <header className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>
-        <p className="text-muted-foreground">{description}</p>
+        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{heading}</h1>
+        <p className="text-muted-foreground">{subhead}</p>
         {!isExam && tool !== "pdf-text-extract" && (
-          <p className="text-sm text-muted-foreground">Your files and text are processed on this device.</p>
+          <p className="text-sm text-muted-foreground">
+            {isHi ? "आपकी फ़ाइलें और टेक्स्ट केवल इसी डिवाइस पर प्रोसेस होते हैं।" : "Your files and text are processed on this device."}
+          </p>
         )}
       </header>
       {isExam ? (
         <>
           <ExamPreparation presets={presets} />
           <section className="space-y-4 rounded-xl border p-5">
-            <h2 className="text-xl font-semibold">Find your official exam notice</h2>
-            <p className="text-sm text-muted-foreground">{guide}</p>
+            <h2 className="text-xl font-semibold">
+              {isHi ? "अपना आधिकारिक परीक्षा नोटिस खोजें" : "Find your official exam notice"}
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {isHi
+                ? "अपनी परीक्षा के आधिकारिक नोटिस में फोटो, हस्ताक्षर और लाइव फोटो निर्देश अवश्य जांचें।"
+                : guide}
+            </p>
             <ul className="grid gap-3 sm:grid-cols-2">
               {examDocumentSources.map(([label, url]) => (
-                <li key={url}><a className="text-primary hover:underline" href={url}>{label}</a></li>
+                <li key={url}><a className="text-primary hover:underline" target="_blank" rel="noopener noreferrer" href={url}>{label}</a></li>
               ))}
             </ul>
           </section>
         </>
       ) : (
         <>
-          {tool === "organize-pdf" ? <PdfOrganizer /> : tool === "edit-pdf" ? <PdfStamper /> : tool === "scan-to-pdf" ? <DocumentScanner /> : tool === "pdf-text-extract" ? <PdfTextExtractor /> : tool === "photo-signature-merge" ? <PhotoSignature /> : tool === "word-counter" ? <WordCounter /> : tool === "edit-image" ? <ImageEditor /> : tool === "crop-image" ? <ImageCropper /> : tool === "remove-background" ? <BackgroundRemover /> : tool === "redact-image" ? <ImageRedactor /> : tool === "image-collage" ? <ImageCollage /> : tool === "image-base64" ? <ImageBase64 /> : <ImageTool mode={tool} />}
+          {tool === "organize-pdf" ? <PdfOrganizer />
+            : tool === "edit-pdf" ? <PdfStamper />
+            : tool === "scan-to-pdf" ? <DocumentScanner />
+            : tool === "pdf-text-extract" ? <PdfTextExtractor />
+            : tool === "photo-signature-merge" ? <PhotoSignature />
+            : tool === "word-counter" ? <WordCounter />
+            : tool === "edit-image" ? <ImageEditor />
+            : tool === "crop-image" ? <ImageCropper />
+            : tool === "remove-background" ? <BackgroundRemover />
+            : tool === "redact-image" ? <ImageRedactor />
+            : tool === "image-collage" ? <ImageCollage />
+            : tool === "image-base64" ? <ImageBase64 />
+            : tool === "image-exif-metadata" ? <ImageExifTool />
+            : tool === "image-color-palette" ? <ImageColorPaletteTool />
+            : tool === "pixelate-image" ? <ImageFilterDpiTool defaultMode="pixelate" />
+            : tool === "grayscale-dpi-aspect" ? <ImageFilterDpiTool defaultMode="grayscale" />
+            : tool === "compress-image-20kb" ? <ImageTool mode="compress-image" presetTargetKb={20} analyticsSlug={tool} />
+            : tool === "compress-image-50kb" ? <ImageTool mode="compress-image" presetTargetKb={50} analyticsSlug={tool} />
+            : tool === "jpg-to-png" ? <ImageTool mode="compress-image" presetTargetKb={12288} presetMime="image/png" analyticsSlug={tool} />
+            : tool === "png-to-jpg" ? <ImageTool mode="compress-image" presetTargetKb={12288} presetMime="image/jpeg" analyticsSlug={tool} />
+            : tool === "jpg-to-webp" ? <ImageTool mode="compress-image" presetTargetKb={12288} presetMime="image/webp" analyticsSlug={tool} />
+            : tool === "webp-to-jpg" ? <ImageTool mode="compress-image" presetTargetKb={12288} presetMime="image/jpeg" analyticsSlug={tool} />
+            : tool === "svg-to-png" ? <ImageTool mode="compress-image" presetTargetKb={12288} presetMime="image/png" allowExtendedInput analyticsSlug={tool} />
+            : tool === "text-to-pdf" ? <TextToPdfTool />
+            : tool === "pdf-metadata-size" ? <PdfMetadataPageSizeTool />
+            : tool === "pdf-form-filler" ? <PdfFormFillerTool />
+            : tool === "compare-pdfs" ? <ComparePdfsTool />
+            : tool === "document-validator" ? <DocumentValidatorTool />
+            : tool === "handwritten-declaration-resizer" ? <ImageTool mode="resize-image" examSpec={{ width: 800, height: 400, minKb: 50, maxKb: 100, format: "image/jpeg", instructions: "Default 800×400 px JPG (50–100 KB). Always verify against your specific notification." }} analyticsSlug={tool} />
+            : tool === "thumb-impression-resizer" ? <ImageTool mode="resize-image" examSpec={{ width: 240, height: 240, minKb: 20, maxKb: 50, format: "image/jpeg", instructions: "Default 240×240 px JPG (20–50 KB). Always verify against your specific notification." }} analyticsSlug={tool} />
+            : <ImageTool mode={tool} />}
           <section className="space-y-2">
             <h2 className="text-xl font-semibold">How to use it</h2>
             <p className="text-sm text-muted-foreground">{guide}</p>
           </section>
         </>
       )}
+      <ToolFeedback toolSlug={tool} moduleHub="docverse" />
       <nav className="flex flex-wrap gap-x-5 gap-y-2 border-t pt-4" aria-label="Related DocVerse tools">
         {Object.entries(docverseTools).filter(([slug]) => slug !== tool).map(([slug, related]) => (
-          <Link key={slug} href={`${DOCVERSE_PATH}/${slug}`} className="text-sm text-primary hover:underline">{related.title}</Link>
+          <Link key={slug} href={withLocalePrefix(`${DOCVERSE_PATH}/${slug}`, locale)} className="text-sm text-primary hover:underline">{related.title}</Link>
         ))}
-        {tool === "word-counter" && <Link href={TEXTVERSE_PATH} className="text-sm text-primary hover:underline">TextVerse</Link>}
+        {tool === "word-counter" && <Link href={withLocalePrefix(TEXTVERSE_PATH, locale)} className="text-sm text-primary hover:underline">TextVerse</Link>}
       </nav>
     </div>
   );

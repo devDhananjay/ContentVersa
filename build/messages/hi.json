@@ -51,6 +51,9 @@
   },
   "mobile": {
     "home": "होम",
+    "tools": "टूल्स",
+    "ai": "AI",
+    "money": "पैसा",
     "explore": "खोजें",
     "write": "लिखें",
     "alerts": "अलर्ट",

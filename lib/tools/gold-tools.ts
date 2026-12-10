@@ -15,13 +15,16 @@ export const goldCalcTools: CalcToolDef[] = [
   {
     slug: "jewellery-price-bill",
     hub: "finance",
-    title: "Gold & Silver Jewellery Price, Making Charges & GST Estimator",
-    description: "Calculate net jewellery bill from metal weight, purity rate per gram, making charges (₹/g or %) and 3% GST.",
-    keywords: ["gold jewellery price calculator", "making charges calculator", "jewellery GST 3%"],
+    title: "Check My Jewellery Bill, Making Charges & 3% GST",
+    description: "Verify your jeweller's quote against metal weight, 22K/24K/18K purity rate, making charges (₹/g or %), 3% GST, and compare two shop quotes.",
+    keywords: ["check jewellery bill", "gold jewellery price calculator", "making charges calculator", "22K jewellery bill", "jewellery GST 3%"],
     ymylKind: "finance",
     lastUpdated: UPDATED,
     disclaimer: GOLD_DISCLAIMER,
-    sources: [{ label: "BIS Hallmark / HUID", href: "https://www.bis.gov.in/" }],
+    sources: [
+      { label: "BIS Consumer Protection & HUID", href: "https://www.bis.gov.in/hallmarking-overview/consumer-protection/?lang=en" },
+      { label: "IBJA Benchmark Rates", href: "https://www.ibjarates.com/index.html" },
+    ],
     fields: [
       { id: "ratePerGram", label: "Metal Rate per Gram (₹/g)", type: "number", defaultValue: 7400, min: 10, step: 50 },
       { id: "weight", label: "Net Jewellery Weight (Grams)", type: "number", defaultValue: 10, min: 0.1, step: 0.5 },
@@ -41,6 +44,23 @@ export const goldCalcTools: CalcToolDef[] = [
           { label: "Making Charges + 3% GST", value: `${formatInr(making)} + ${formatInr(gst)}` },
         ],
       };
+    },
+  },
+  {
+    slug: "compare-jeweller-quotes",
+    hub: "finance",
+    title: "Compare Two Jeweller Quotes (Making Charges, Rate & Savings)",
+    description: "Compare two gold jewellery quotes side by side on gold rate, making charges (% vs ₹/g), stone fees, 3% GST, and save or share the comparison link.",
+    keywords: ["compare two jeweller quotes", "gold making charges comparison", "22k jewellery quote check"],
+    ymylKind: "finance",
+    lastUpdated: UPDATED,
+    disclaimer: GOLD_DISCLAIMER,
+    sources: [
+      { label: "BIS Consumer Protection & HUID", href: "https://www.bis.gov.in/hallmarking-overview/consumer-protection/?lang=en" },
+    ],
+    fields: [],
+    compute() {
+      return { metrics: [] };
     },
   },
   {

@@ -4,10 +4,13 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { useLocale } from "@/components/i18n/use-dictionary";
+import { trackToolEvent } from "@/lib/analytics/tool-events";
 import type { DocverseTool } from "@/lib/tools/docverse";
 import type { ExamImageSpec } from "@/lib/tools/exam-preset";
+import { createZipBlob } from "@/lib/tools/zip-store";
 import { FilePicker, downloadName, formatSize, useObjectUrl } from "./file-controls";
-import { IMAGE_TYPES, checkImageSize, drawImage, embedImageDpi, encodeImage, makeA4Sheet, openImage, type Fit, type ImageMime } from "./image-processing";
+import { IMAGE_TYPES, checkImageSize, drawImage, embedImageDpi, encodeImage, makePhotoSheet, openExtendedImage, openImage, type Fit, type ImageMime } from "./image-processing";
 
 type Mode = Extract<DocverseTool, "compress-image" | "resize-image" | "passport-photo" | "resize-signature">;
 type Result = {
@@ -25,9 +28,28 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   return <label className="block min-w-0 space-y-1.5 text-sm font-medium"><span>{label}</span>{children}</label>;
 }
 
-function ImageResult({ result, name, enforceLimits }: { result: Result; name: string; enforceLimits: boolean }) {
+function ImageResult({
+  result,
+  name,
+  enforceLimits,
+  isHi,
+  analyticsSlug,
+  onDownloaded,
+}: {
+  result: Result;
+  name: string;
+  enforceLimits: boolean;
+  isHi: boolean;
+  analyticsSlug: string;
+  onDownloaded?: () => void;
+}) {
   const url = useObjectUrl(result.blob);
   const extension = result.blob.type === "image/jpeg" ? "jpg" : result.blob.type.split("/")[1];
+
+  const savingsPct =
+    result.file.size > 0
+      ? Math.round(((result.file.size - result.blob.size) / result.file.size) * 100)
+      : 0;
 
   return (
     <li className="flex flex-col items-start gap-4 rounded-lg border p-4 sm:flex-row sm:items-center">
@@ -35,17 +57,58 @@ function ImageResult({ result, name, enforceLimits }: { result: Result; name: st
       {url && <img src={url} alt={`Processed preview of ${result.file.name}`} className="h-24 w-28 rounded border bg-white object-contain" />}
       <div className="min-w-0 flex-1 space-y-1 text-sm">
         <p className="break-all font-medium">{result.file.name}</p>
-        <p>{formatSize(result.file.size)} → {formatSize(result.blob.size)} · {result.width} × {result.height} px</p>
+        <p>
+          {formatSize(result.file.size)} → {formatSize(result.blob.size)} · {result.width} × {result.height} px
+          {savingsPct > 0 && (
+            <span className="ml-2 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              -{savingsPct}%
+            </span>
+          )}
+        </p>
         {result.status && <p className="text-muted-foreground">{result.status}</p>}
       </div>
       {url && (!enforceLimits || !result.outsideLimits) && (
-        <Button asChild><a href={url} download={downloadName(name, extension)}>Download image</a></Button>
+        <Button asChild>
+          <a
+            href={url}
+            download={downloadName(name, extension)}
+            onClick={() => {
+              trackToolEvent("file_downloaded", {
+                tool_slug: analyticsSlug,
+                module_hub: "docverse",
+                format: extension,
+              });
+              onDownloaded?.();
+            }}
+          >
+            {isHi ? "इमेज डाउनलोड करें" : "Download image"}
+          </a>
+        </Button>
       )}
     </li>
   );
 }
 
-export function ImageTool({ mode, examSpec }: { mode: Mode; examSpec?: ExamImageSpec }) {
+export function ImageTool({
+  mode,
+  examSpec,
+  analyticsSlug,
+  presetTargetKb,
+  presetMime,
+  allowExtendedInput = false,
+  onCompleted,
+}: {
+  mode: Mode;
+  examSpec?: ExamImageSpec;
+  analyticsSlug?: string;
+  presetTargetKb?: number;
+  presetMime?: ImageMime;
+  allowExtendedInput?: boolean;
+  onCompleted?: () => void;
+}) {
+  const locale = useLocale();
+  const isHi = locale === "hi";
+  const toolSlug = analyticsSlug ?? mode;
   const compress = mode === "compress-image";
   const passport = mode === "passport-photo";
   const signature = mode === "resize-signature";
@@ -58,28 +121,43 @@ export function ImageTool({ mode, examSpec }: { mode: Mode; examSpec?: ExamImage
   const [errors, setErrors] = useState<string[]>([]);
   const [progress, setProgress] = useState("");
   const [name, setName] = useState(defaultName);
-  const [target, setTarget] = useState(examSpec ? String(examSpec.maxKb) : compress ? "100" : "");
+  const [target, setTarget] = useState(
+    examSpec ? String(examSpec.maxKb) : presetTargetKb ? String(presetTargetKb) : compress ? "100" : "",
+  );
   const [minimum, setMinimum] = useState(examSpec?.minKb != null ? String(examSpec.minKb) : "");
   const [width, setWidth] = useState(examSpec?.width != null ? String(examSpec.width) : passport ? "3.5" : signature ? "300" : "800");
   const [height, setHeight] = useState(examSpec?.height != null ? String(examSpec.height) : passport ? "4.5" : signature ? "100" : "600");
   const [unit, setUnit] = useState(passport ? "cm" : "px");
   const [dpi, setDpi] = useState("300");
   const [fit, setFit] = useState<Fit>(examSpec && resize ? "cover" : "contain");
-  const [mime, setMime] = useState<ImageMime>(examSpec?.format ?? "image/jpeg");
+  const [mime, setMime] = useState<ImageMime>(examSpec?.format ?? presetMime ?? "image/jpeg");
   const [quality, setQuality] = useState(examSpec ? 100 : 90);
   const [focusX, setFocusX] = useState(50);
   const [focusY, setFocusY] = useState(50);
   const [passportName, setPassportName] = useState("");
   const [passportDate, setPassportDate] = useState("");
   const [passportBackground, setPassportBackground] = useState("#ffffff");
+  const [sheetPaper, setSheetPaper] = useState<"a4" | "4x6">("a4");
+  const [sheetCopies, setSheetCopies] = useState("8");
   const [sheet, setSheet] = useState<Blob | null>(null);
+  const [zipBlob, setZipBlob] = useState<Blob | null>(null);
   const sheetUrl = useObjectUrl(sheet);
+  const zipUrl = useObjectUrl(zipBlob);
   const busy = Boolean(progress);
 
   function clearResults() {
     setResults([]);
     setErrors([]);
     setSheet(null);
+    setZipBlob(null);
+  }
+
+  function resetAll() {
+    setFiles([]);
+    clearResults();
+    setName(defaultName);
+    setTarget(examSpec ? String(examSpec.maxKb) : presetTargetKb ? String(presetTargetKb) : compress ? "100" : "");
+    setMime(examSpec?.format ?? presetMime ?? "image/jpeg");
   }
 
   function selectFiles(chosen: File[]) {
@@ -87,11 +165,16 @@ export function ImageTool({ mode, examSpec }: { mode: Mode; examSpec?: ExamImage
     if (!chosen.length) return;
     if (chosen.length > (compress ? 10 : 1)) {
       setFiles([]);
-      setErrors([compress ? "Choose up to 10 images at a time." : "Choose one image."]);
+      setErrors([
+        compress
+          ? isHi ? "एक बार में अधिकतम 10 इमेज चुनें।" : "Choose up to 10 images at a time."
+          : isHi ? "कृपया एक इमेज चुनें।" : "Choose one image.",
+      ]);
       return;
     }
     setFiles(chosen);
     setName(defaultName);
+    trackToolEvent("tool_started", { tool_slug: toolSlug, module_hub: "docverse" });
   }
 
   async function processImages(event: FormEvent) {
@@ -107,11 +190,13 @@ export function ImageTool({ mode, examSpec }: { mode: Mode; examSpec?: ExamImage
 
     try {
       if (!allowDownscale) checkImageSize(dimensions.width, dimensions.height);
-      if (maxBytes != null && minBytes > maxBytes) throw new Error("Minimum size must be at or below maximum size.");
+      if (maxBytes != null && minBytes > maxBytes) {
+        throw new Error(isHi ? "न्यूनतम आकार अधिकतम आकार से कम या बराबर होना चाहिए।" : "Minimum size must be at or below maximum size.");
+      }
       for (const [index, file] of files.entries()) {
-        setProgress(`Processing ${index + 1} of ${files.length}`);
+        setProgress(isHi ? `${index + 1} / ${files.length} प्रोसेस हो रहा है` : `Processing ${index + 1} of ${files.length}`);
         try {
-          const bitmap = await openImage(file);
+          const bitmap = allowExtendedInput ? await openExtendedImage(file) : await openImage(file);
           try {
             let size = allowDownscale ? { width: bitmap.width, height: bitmap.height } : dimensions;
             const modeFit = compress ? "stretch" : passport ? "cover" : signature ? "contain" : fit;
@@ -135,11 +220,11 @@ export function ImageTool({ mode, examSpec }: { mode: Mode; examSpec?: ExamImage
               blob = await embedImageDpi(blob, Number(dpi));
             }
             const status = maxBytes != null && blob.size > maxBytes
-              ? "Output exceeds the maximum size."
+              ? (isHi ? "आउटपुट अधिकतम KB सीमा से अधिक है।" : "Output exceeds the maximum size.")
               : blob.size < minBytes
-                ? "Output falls below the minimum size."
+                ? (isHi ? "आउटपुट न्यूनतम KB सीमा से कम है।" : "Output falls below the minimum size.")
                 : maxBytes != null || minBytes
-                  ? "Output meets the specified size limits."
+                  ? (isHi ? "आउटपुट निर्धारित साइज सीमा के भीतर है।" : "Output meets the specified size limits.")
                   : undefined;
             const outsideLimits = (maxBytes != null && blob.size > maxBytes) || blob.size < minBytes;
             completed.push({ file, blob, ...size, status, outsideLimits });
@@ -147,12 +232,29 @@ export function ImageTool({ mode, examSpec }: { mode: Mode; examSpec?: ExamImage
             bitmap.close();
           }
         } catch (error) {
-          failures.push(`${file.name}: ${error instanceof Error ? error.message : "Could not process this file."}`);
+          failures.push(`${file.name}: ${error instanceof Error ? error.message : (isHi ? "यह फ़ाइल प्रोसेस नहीं हो सकी।" : "Could not process this file.")}`);
         }
       }
       setResults(completed);
+      if (completed.length > 1) {
+        const zipEntries = completed.map((res, idx) => {
+          const baseName = res.file.name.replace(/\.[^.]+$/, "");
+          const ext = res.blob.type === "image/jpeg" ? "jpg" : res.blob.type.split("/")[1];
+          const fname = name ? `${name}-${idx + 1}.${ext}` : `${baseName}-edited.${ext}`;
+          return { name: fname, blob: res.blob };
+        });
+        setZipBlob(await createZipBlob(zipEntries));
+      }
+      if (completed.length > 0 && completed.some((item) => !item.outsideLimits)) {
+        trackToolEvent("tool_completed", {
+          tool_slug: toolSlug,
+          module_hub: "docverse",
+          format: mime.split("/")[1],
+        });
+        onCompleted?.();
+      }
     } catch (error) {
-      failures.push(error instanceof Error ? error.message : "Could not process the selected files.");
+      failures.push(error instanceof Error ? error.message : (isHi ? "चुनी गई फ़ाइलें प्रोसेस नहीं हो सकीं।" : "Could not process the selected files."));
     } finally {
       setErrors(failures);
       setProgress("");
@@ -162,12 +264,20 @@ export function ImageTool({ mode, examSpec }: { mode: Mode; examSpec?: ExamImage
   async function generateSheet() {
     if (!passport || busy || !results[0]) return;
     const millimetresPerUnit = unit === "cm" ? 10 : 25.4;
-    setProgress("Creating A4 sheet");
+    setProgress(`Creating ${sheetPaper.toUpperCase()} sheet`);
     setErrors([]);
     try {
-      setSheet(await makeA4Sheet(results[0].blob, Number(width) * millimetresPerUnit, Number(height) * millimetresPerUnit));
+      setSheet(
+        await makePhotoSheet(
+          results[0].blob,
+          Number(width) * millimetresPerUnit,
+          Number(height) * millimetresPerUnit,
+          sheetPaper,
+          Number(sheetCopies) || undefined,
+        ),
+      );
     } catch (error) {
-      setErrors([error instanceof Error ? error.message : "The A4 sheet could not be created."]);
+      setErrors([error instanceof Error ? error.message : "The photo sheet could not be created."]);
     } finally {
       setProgress("");
     }
@@ -177,8 +287,12 @@ export function ImageTool({ mode, examSpec }: { mode: Mode; examSpec?: ExamImage
     <Card>
       <CardContent className="space-y-5 p-4 sm:p-6">
         <FilePicker
-          accept="image/jpeg,image/png,image/webp"
-          hint="JPG, PNG or WebP. Up to 12 MB and 16 megapixels per image."
+          accept={allowExtendedInput ? "image/jpeg,image/png,image/webp,image/svg+xml,image/bmp" : "image/jpeg,image/png,image/webp"}
+          hint={
+            isHi
+              ? "JPG, PNG या WebP चुनें। अधिकतम 12 MB और 16 मेगापिक्सल प्रति इमेज।"
+              : "JPG, PNG or WebP. Up to 12 MB and 16 megapixels per image."
+          }
           multiple={compress}
           disabled={busy}
           onFiles={selectFiles}
@@ -188,7 +302,7 @@ export function ImageTool({ mode, examSpec }: { mode: Mode; examSpec?: ExamImage
           <fieldset className="space-y-4" disabled={busy}>
             {compress ? (
               <div className="space-y-2">
-                <Field label="Maximum size per image (KB)">
+                <Field label={isHi ? "अधिकतम आकार (KB)" : "Maximum size per image (KB)"}>
                   <Input type="number" min="1" max="12288" step="0.1" value={target} onChange={(e) => setTarget(e.target.value)} required />
                 </Field>
                 <div className="flex flex-wrap gap-2">
@@ -201,10 +315,10 @@ export function ImageTool({ mode, examSpec }: { mode: Mode; examSpec?: ExamImage
               </div>
             ) : fixedDimensions ? (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <Field label="Width"><Input type="number" min={unit === "px" ? 1 : 0.01} step={unit === "px" ? 1 : 0.01} value={width} readOnly={Boolean(examSpec)} required onChange={(e) => setWidth(e.target.value)} /></Field>
-                <Field label="Height"><Input type="number" min={unit === "px" ? 1 : 0.01} step={unit === "px" ? 1 : 0.01} value={height} readOnly={Boolean(examSpec)} required onChange={(e) => setHeight(e.target.value)} /></Field>
+                <Field label={isHi ? "चौड़ाई (Width)" : "Width"}><Input type="number" min={unit === "px" ? 1 : 0.01} step={unit === "px" ? 1 : 0.01} value={width} readOnly={Boolean(examSpec)} required onChange={(e) => setWidth(e.target.value)} /></Field>
+                <Field label={isHi ? "ऊंचाई (Height)" : "Height"}><Input type="number" min={unit === "px" ? 1 : 0.01} step={unit === "px" ? 1 : 0.01} value={height} readOnly={Boolean(examSpec)} required onChange={(e) => setHeight(e.target.value)} /></Field>
                 {!signature && !examSpec && (
-                  <Field label="Dimensions unit">
+                  <Field label={isHi ? "इकाई (Unit)" : "Dimensions unit"}>
                     <select aria-label="Dimensions unit" className={selectClass} value={unit} onChange={(e) => setUnit(e.target.value)}>
                       {resize && <option value="px">Pixels</option>}
                       <option value="cm">Centimetres</option>
@@ -214,13 +328,13 @@ export function ImageTool({ mode, examSpec }: { mode: Mode; examSpec?: ExamImage
                 )}
                 {unit !== "px" && <Field label="DPI for conversion"><Input type="number" min="36" max="1200" value={dpi} required onChange={(e) => setDpi(e.target.value)} /></Field>}
               </div>
-            ) : <p className="text-sm text-muted-foreground">This preset keeps the image proportions and reduces dimensions if needed to meet the file-size limit.</p>}
+            ) : <p className="text-sm text-muted-foreground">{isHi ? "यह प्रीसेट इमेज का अनुपात बनाए रखता है और फ़ाइल साइज सीमा पूरी करने के लिए आवश्यकतानुसार डाइमेंशन कम करता है।" : "This preset keeps the image proportions and reduces dimensions if needed to meet the file-size limit."}</p>}
             {resize && fixedDimensions && (
-              <Field label="How to fit the image">
+              <Field label={isHi ? "इमेज फ़िट करने का तरीका" : "How to fit the image"}>
                 <select aria-label="How to fit the image" className={selectClass} value={fit} onChange={(e) => setFit(e.target.value as Fit)}>
-                  <option value="contain">Fit with padding</option>
-                  <option value="cover">Crop to fill</option>
-                  <option value="stretch">Stretch to size</option>
+                  <option value="contain">{isHi ? "पैडिंग के साथ फ़िट करें (Contain)" : "Fit with padding"}</option>
+                  <option value="cover">{isHi ? "फ़्रेम भरने के लिए क्रॉप करें (Cover)" : "Crop to fill"}</option>
+                  <option value="stretch">{isHi ? "साइज के अनुसार स्ट्रेच करें (Stretch)" : "Stretch to size"}</option>
                 </select>
               </Field>
             )}
@@ -243,45 +357,92 @@ export function ImageTool({ mode, examSpec }: { mode: Mode; examSpec?: ExamImage
             )}
             {!compress && (
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Minimum size (KB, optional)"><Input type="number" min="0.1" max="12288" step="0.1" value={minimum} readOnly={Boolean(examSpec)} onChange={(e) => setMinimum(e.target.value)} /></Field>
-                <Field label="Maximum size (KB, optional)"><Input type="number" min="0.1" max="12288" step="0.1" value={target} readOnly={Boolean(examSpec)} onChange={(e) => setTarget(e.target.value)} /></Field>
+                <Field label={isHi ? "न्यूनतम साइज (KB, वैकल्पिक)" : "Minimum size (KB, optional)"}><Input type="number" min="0.1" max="12288" step="0.1" value={minimum} readOnly={Boolean(examSpec)} onChange={(e) => setMinimum(e.target.value)} /></Field>
+                <Field label={isHi ? "अधिकतम साइज (KB, वैकल्पिक)" : "Maximum size (KB, optional)"}><Input type="number" min="0.1" max="12288" step="0.1" value={target} readOnly={Boolean(examSpec)} onChange={(e) => setTarget(e.target.value)} /></Field>
               </div>
             )}
             <div className="grid gap-3 sm:grid-cols-2">
               {!passport && (
-                <Field label="Output format">
+                <Field label={isHi ? "आउटपुट फ़ॉर्मेट" : "Output format"}>
                   <select aria-label="Output format" className={selectClass} value={mime} disabled={Boolean(examSpec)} onChange={(e) => setMime(e.target.value as ImageMime)}>
                     {Object.entries(IMAGE_TYPES).map(([type, label]) => <option key={type} value={type}>{label}</option>)}
                   </select>
                 </Field>
               )}
               {mime !== "image/png" && (
-                <Field label={`Image quality (${quality}%)`}>
+                <Field label={isHi ? `इमेज क्वालिटी (${quality}%)` : `Image quality (${quality}%)`}>
                   <input className="w-full accent-primary" type="range" min="1" max="100" value={quality} onChange={(e) => setQuality(Number(e.target.value))} />
                 </Field>
               )}
             </div>
-            <Button type="submit" disabled={busy || !files.length}>{compress ? "Compress images" : "Create preview"}</Button>
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" disabled={busy || !files.length}>
+                {compress
+                  ? isHi ? "इमेज कंप्रेस करें" : "Compress images"
+                  : isHi ? "प्रीव्यू तैयार करें" : "Create preview"}
+              </Button>
+              <Button type="button" variant="outline" disabled={busy} onClick={resetAll}>
+                {isHi ? "रीसेट करें" : "Reset"}
+              </Button>
+            </div>
           </fieldset>
         </form>
         {progress && <p role="status" className="text-sm text-muted-foreground">{progress}</p>}
         {errors.length > 0 && <ul role="alert" className="space-y-1 break-words text-sm text-destructive">{errors.map((error, index) => <li key={index}>{error}</li>)}</ul>}
         {results.length > 0 && (
           <section aria-label="Results" className="space-y-4" aria-live="polite">
-            <Field label={results.length > 1 ? "Download filename prefix (optional)" : "Download filename (optional)"}>
-              <Input value={name} maxLength={100} onChange={(e) => setName(e.target.value)} />
-            </Field>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <Field label={results.length > 1 ? (isHi ? "फ़ाइलनाम प्रीफ़िक्स (वैकल्पिक)" : "Download filename prefix (optional)") : (isHi ? "डाउनलोड फ़ाइलनाम (वैकल्पिक)" : "Download filename (optional)")}>
+                <Input value={name} maxLength={100} onChange={(e) => setName(e.target.value)} />
+              </Field>
+              {zipUrl && results.length > 1 && (
+                <Button asChild variant="secondary">
+                  <a
+                    href={zipUrl}
+                    download={downloadName(name ? `${name}-batch` : "contentverse-images", "zip")}
+                    onClick={() => trackToolEvent("file_downloaded", { tool_slug: toolSlug, module_hub: "docverse", format: "zip" })}
+                  >
+                    {isHi ? `सभी ${results.length} इमेज ZIP में डाउनलोड करें` : `Download all (${results.length}) as ZIP`}
+                  </a>
+                </Button>
+              )}
+            </div>
             <ul className="space-y-3">
               {results.map((result, index) => {
                 const baseName = result.file.name.replace(/\.[^.]+$/, "");
                 const output = name ? (results.length > 1 ? `${name}-${index + 1}` : name) : `${baseName}-edited`;
-                return <ImageResult key={index} result={result} name={output} enforceLimits={Boolean(examSpec)} />;
+                return <ImageResult key={index} result={result} name={output} enforceLimits={Boolean(examSpec)} isHi={isHi} analyticsSlug={toolSlug} />;
               })}
             </ul>
             {passport && (
-              <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="outline" disabled={busy} onClick={generateSheet}>Create A4 photo sheet</Button>
-                {sheetUrl && <Button asChild><a href={sheetUrl} download={downloadName(name ? `${name}-a4` : "passport-photos-a4", "pdf")}>Download A4 PDF</a></Button>}
+              <div className="space-y-3 rounded-lg border p-3">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label="Printable sheet size">
+                    <select aria-label="Printable sheet size" className={selectClass} value={sheetPaper} onChange={(e) => setSheetPaper(e.target.value as "a4" | "4x6")}>
+                      <option value="a4">A4 Sheet (210 × 297 mm)</option>
+                      <option value="4x6">4 × 6 inch Photo Paper (101.6 × 152.4 mm)</option>
+                    </select>
+                  </Field>
+                  <Field label="Copies on sheet (max)">
+                    <Input type="number" min="1" max="100" value={sheetCopies} onChange={(e) => setSheetCopies(e.target.value)} />
+                  </Field>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" variant="outline" disabled={busy} onClick={generateSheet}>
+                    Create {sheetPaper.toUpperCase()} photo sheet
+                  </Button>
+                  {sheetUrl && (
+                    <Button asChild>
+                      <a
+                        href={sheetUrl}
+                        download={downloadName(name ? `${name}-${sheetPaper}` : `passport-photos-${sheetPaper}`, "pdf")}
+                        onClick={() => trackToolEvent("file_downloaded", { tool_slug: toolSlug, module_hub: "docverse", format: "pdf" })}
+                      >
+                        Download {sheetPaper.toUpperCase()} PDF
+                      </a>
+                    </Button>
+                  )}
+                </div>
               </div>
             )}
           </section>

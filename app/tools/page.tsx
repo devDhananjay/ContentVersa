@@ -22,6 +22,7 @@ import { getToolFlags, hubAndSlugFromPath, isToolActiveInFlags } from "@/lib/too
 import { TEXTVERSE_PATH } from "@/lib/tools/textverse";
 import { DOCVERSE_PATH } from "@/lib/tools/docverse";
 import { TOOLS_HUB_PATH } from "@/lib/tools/registry";
+import { resolveHubVisual } from "@/lib/tools/verse-icons";
 import { toolsHubJsonLd } from "@/lib/tools/tools-seo";
 
 export const dynamic = "force-dynamic";
@@ -131,13 +132,19 @@ export default async function ToolsHubPage() {
             ["DeveloperVerse", "/tools/developer", "developer"],
             ["SEO Toolkit", "/tools/seo", "seo"],
             ["Lifestyle", "/tools/lifestyle", "lifestyle"],
+            ["SocialVerse", "/tools/social", "social"],
+            ["MediaVerse", "/tools/media", "media"],
             ["Gold Calculators", "/goldverse/calculators", "finance"],
             ["Job & Typing Tools", "/jobs/tools", "education"],
-          ].filter(([, , hub]) => isToolActiveInFlags(flags, hub)).map(([label, href]) => (
-            <Link key={href} href={href} className="rounded-full border bg-background px-3 py-1 text-xs font-medium text-primary hover:border-primary">
-              {label}
-            </Link>
-          ))}
+          ].filter(([, , hub]) => isToolActiveInFlags(flags, hub)).map(([label, href]) => {
+            const HubPillIcon = resolveHubVisual(href).icon;
+            return (
+              <Link key={href} href={href} className="inline-flex items-center gap-1.5 rounded-full border bg-background px-3 py-1 text-xs font-medium text-primary hover:border-primary">
+                <HubPillIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{label}</span>
+              </Link>
+            );
+          })}
         </nav>
       </section>
 
@@ -167,7 +174,7 @@ export default async function ToolsHubPage() {
             subtitle={t(dict, "hubs.toolsTopicClustersSub")}
           />
 
-          <HubAdSense />
+          <HubAdSense className="px-0" />
 
           <section className="max-w-3xl rounded-xl border border-border/60 bg-muted/20 p-5 text-sm text-muted-foreground">
             <p className="font-medium text-foreground">

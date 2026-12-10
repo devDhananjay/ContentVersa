@@ -3,7 +3,7 @@ import type { ElementType } from "react";
 import { Logo } from "./logo";
 import { FooterVisitorCount } from "./footer-visitor-count";
 import { getSiteLogoUrl } from "@/lib/branding/site-logo";
-import { Github, Twitter, Instagram, Youtube } from "lucide-react";
+import { Building2, Compass, Github, Twitter, Instagram, Youtube, PenTool, ShieldCheck, Wrench } from "lucide-react";
 import { SITE } from "@/lib/seo";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { TelegramIcon } from "@/components/icons/telegram-icon";
@@ -46,16 +46,19 @@ function FooterLink({ href, label }: { href: string; label: string }) {
 function FooterNavColumn({
   title,
   links,
+  icon: Icon,
   className,
 }: {
   title: string;
   links: readonly { label: string; href: string }[];
+  icon?: ElementType;
   className?: string;
 }) {
   return (
     <nav aria-label={title} className={className}>
-      <h4 className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-foreground/80">
-        {title}
+      <h4 className="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-foreground/80">
+        {Icon ? <Icon className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> : null}
+        <span>{title}</span>
       </h4>
       <ul className="space-y-2.5">
         {links.map((l) => (
@@ -172,10 +175,10 @@ export async function Footer() {
           </div>
 
           <div className="grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-4">
-            <FooterNavColumn title={t(dict, "footer.explore")} links={explore} />
-            <FooterNavColumn title={t(dict, "footer.tools")} links={tools} />
-            <FooterNavColumn title={t(dict, "footer.creators")} links={creators} />
-            <FooterNavColumn title={t(dict, "footer.company")} links={company} />
+            <FooterNavColumn title={t(dict, "footer.explore")} links={explore} icon={Compass} />
+            <FooterNavColumn title={t(dict, "footer.tools")} links={tools} icon={Wrench} />
+            <FooterNavColumn title={t(dict, "footer.creators")} links={creators} icon={PenTool} />
+            <FooterNavColumn title={t(dict, "footer.company")} links={company} icon={Building2} />
           </div>
         </div>
 
@@ -189,6 +192,7 @@ export async function Footer() {
             aria-label={t(dict, "footer.legal")}
             className="flex flex-wrap items-center gap-x-4 gap-y-2"
           >
+            <ShieldCheck className="h-3.5 w-3.5 text-primary/80" aria-hidden="true" />
             {legal.map((l) => (
               <Link
                 key={l.href}

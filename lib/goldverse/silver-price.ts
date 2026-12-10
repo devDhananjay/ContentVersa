@@ -17,15 +17,19 @@ export type SilverPriceSnapshot = {
   usdInr: number;
   currency: "INR";
   updatedAt: string;
+  fetchedAt: string | null;
+  marketTime: string | null;
+  isIndicative: boolean;
   source: "yahoo" | "indicative";
 };
 
 /** Offline fallback ≈ ₹/g when feeds fail (updated periodically). */
 const INDICATIVE_SILVER_PER_GRAM = 95;
+const INDICATIVE_SILVER_BENCHMARK_ISO = "2026-12-10T00:00:00.000Z";
 
 export async function getSilverPriceSnapshot(): Promise<SilverPriceSnapshot> {
   const hit = await cache.get<SilverPriceSnapshot>(CACHE_KEY);
-  if (hit) return hit;
+  if (hit && typeof hit.isIndicative === "boolean") return hit;
 
   try {
     const [silver, inr] = await Promise.all([
@@ -36,6 +40,12 @@ export async function getSilverPriceSnapshot(): Promise<SilverPriceSnapshot> {
     const usdInr = inr.regularMarketPrice;
     if (usdPerOz && usdInr && usdPerOz > 0 && usdInr > 0) {
       const perGram = Math.round(((usdPerOz * usdInr) / TROY_OZ_GRAMS) * 100) / 100;
+      const nowIso = new Date().toISOString();
+      const rawTime = (silver as { regularMarketTime?: unknown }).regularMarketTime;
+      const marketTime =
+        rawTime instanceof Date && Number.isFinite(rawTime.getTime())
+          ? rawTime.toISOString()
+          : null;
       const snapshot: SilverPriceSnapshot = {
         perGram,
         per10g: Math.round(perGram * 10),
@@ -43,7 +53,10 @@ export async function getSilverPriceSnapshot(): Promise<SilverPriceSnapshot> {
         usdPerOz,
         usdInr,
         currency: "INR",
-        updatedAt: new Date().toISOString(),
+        updatedAt: marketTime ?? nowIso,
+        fetchedAt: nowIso,
+        marketTime,
+        isIndicative: false,
         source: "yahoo",
       };
       await cache.set(CACHE_KEY, snapshot, CACHE_TTL);
@@ -61,7 +74,10 @@ export async function getSilverPriceSnapshot(): Promise<SilverPriceSnapshot> {
     usdPerOz: 0,
     usdInr: 0,
     currency: "INR",
-    updatedAt: new Date().toISOString(),
+    updatedAt: INDICATIVE_SILVER_BENCHMARK_ISO,
+    fetchedAt: null,
+    marketTime: null,
+    isIndicative: true,
     source: "indicative",
   };
 }
