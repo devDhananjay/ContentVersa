@@ -36,6 +36,7 @@ export function MobileNav() {
               <LocaleLink
                 key={tab.href}
                 href={tab.href}
+                prefetch={false}
                 className="flex items-center justify-center -mt-6"
                 aria-label={t(tab.labelKey)}
               >
@@ -49,6 +50,7 @@ export function MobileNav() {
             <LocaleLink
               key={tab.href}
               href={tab.href}
+              prefetch={tab.href.startsWith("/dashboard") ? false : undefined}
               className={cn(
                 "flex flex-col items-center justify-center py-3 gap-1 text-[10px]",
                 active ? "text-foreground" : "text-muted-foreground"

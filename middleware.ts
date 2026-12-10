@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { verifySession, SESSION_COOKIE_NAME } from "@/lib/auth";
+import { verifySession, SESSION_COOKIE_NAME } from "@/lib/auth/session-token";
 import {
   LOCALE_COOKIE,
   LOCALE_HEADER,
@@ -12,6 +12,37 @@ const PROTECTED = ["/dashboard", "/admin"];
 
 // Set DEMO_MODE=0 in your env to enforce authentication on protected routes.
 const DEMO_MODE = process.env.DEMO_MODE !== "0";
+
+type DynamicRedirect = { source: string; destination: string; code: number };
+let redirectCache: { at: number; rules: DynamicRedirect[] } | null = null;
+
+async function getDynamicRedirects(port: string): Promise<DynamicRedirect[]> {
+  const now = Date.now();
+  if (redirectCache && now - redirectCache.at < 10_000) return redirectCache.rules;
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}/api/seo/redirects-map`, {
+      headers: { "x-cv-redirect-fetch": "1" },
+      signal: AbortSignal.timeout(400),
+    });
+    if (!res.ok) return redirectCache?.rules ?? [];
+    const data = (await res.json()) as { rules?: DynamicRedirect[] };
+    const rules = Array.isArray(data.rules) ? data.rules : [];
+    redirectCache = { at: now, rules };
+    return rules;
+  } catch {
+    return redirectCache?.rules ?? [];
+  }
+}
+
+function redirectBase(req: NextRequest): URL {
+  const url = new URL(req.nextUrl.origin);
+  const host = req.headers.get("host");
+  if (host && /^(?:[\w.-]+|\[[a-f\d:]+\])(?::\d+)?$/i.test(host)) {
+    const origin = `${url.protocol}//${host}`;
+    if (URL.canParse(origin)) return new URL(origin);
+  }
+  return url;
+}
 
 function setLocaleHeaders(res: NextResponse, locale: AppLocale) {
   res.headers.set(LOCALE_HEADER, locale);
@@ -27,6 +58,25 @@ export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const locale = localeFromPathname(pathname);
   const stripped = stripLocalePrefix(pathname);
+
+  // Apply dynamic admin-configured SEO redirects strictly on non-homepage, non-admin, non-API routes.
+  const normPath = stripped.replace(/\/+$/, "") || "/";
+  if (
+    normPath !== "/" &&
+    !normPath.startsWith("/api") &&
+    !normPath.startsWith("/admin") &&
+    !normPath.startsWith("/_next") &&
+    !req.headers.get("x-cv-redirect-fetch")
+  ) {
+    const rules = await getDynamicRedirects(process.env.PORT || req.nextUrl.port || "3000");
+    const match = rules.find((r) => r.source === normPath && r.destination !== normPath);
+    if (match) {
+      const targetPath = locale === "hi" && !match.destination.startsWith("/hi") ? `/hi${match.destination}` : match.destination;
+      if (targetPath !== pathname && /^\/(?![\/\\])[^\\\u0000-\u0020\u007f]*$/.test(targetPath)) {
+        return NextResponse.redirect(new URL(targetPath, redirectBase(req)), match.code === 302 ? 302 : 301);
+      }
+    }
+  }
 
   // Rewrite /hi/... → internal path without prefix; keep URL as /hi/...
   let res: NextResponse;
@@ -48,8 +98,7 @@ export async function middleware(req: NextRequest) {
   const user = token ? await verifySession(token) : null;
 
   if (!user) {
-    const url = req.nextUrl.clone();
-    url.pathname = locale === "hi" ? "/hi/auth/sign-in" : "/auth/sign-in";
+    const url = new URL(locale === "hi" ? "/hi/auth/sign-in" : "/auth/sign-in", redirectBase(req));
     url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
   }
@@ -58,7 +107,7 @@ export async function middleware(req: NextRequest) {
     const adminRoles = ["MODERATOR", "ADMIN", "SUPER_ADMIN"];
     if (!adminRoles.includes(user.role)) {
       return NextResponse.redirect(
-        new URL(locale === "hi" ? "/hi/dashboard" : "/dashboard", req.url)
+        new URL(locale === "hi" ? "/hi/dashboard" : "/dashboard", redirectBase(req))
       );
     }
   }

@@ -3,7 +3,7 @@
  * Run: npm run build:server
  */
 import { cpSync, rmSync, existsSync, mkdirSync, writeFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 const root = process.cwd();
 const standalone = join(root, ".next", "standalone");
@@ -14,22 +14,9 @@ if (!existsSync(standalone)) {
   process.exit(1);
 }
 
-if (existsSync(buildDir)) {
-  rmSync(buildDir, { recursive: true, force: true });
-}
-
-mkdirSync(buildDir, { recursive: true });
-
-cpSync(standalone, buildDir, { recursive: true });
-
 const staticSrc = join(root, ".next", "static");
-const staticDest = join(buildDir, ".next", "static");
 if (existsSync(staticSrc)) {
-  mkdirSync(join(buildDir, ".next"), { recursive: true });
-  cpSync(staticSrc, staticDest, { recursive: true });
-
-  // `next dev --turbopack` can pollute .next while a prod build runs — refuse
-  // packaging if any nested HMR / next-devtools assets are present.
+  // Reject dev assets left by builds made before dev got its own output directory.
   const bad = [];
   const walk = (dir) => {
     for (const name of readdirSync(dir, { withFileTypes: true })) {
@@ -40,15 +27,29 @@ if (existsSync(staticSrc)) {
       }
     }
   };
-  walk(staticDest);
+  walk(staticSrc);
   if (bad.length > 0) {
     console.error(
       "Refusing to package a polluted build — found HMR/devtools assets:\n  " +
         bad.slice(0, 8).join("\n  ") +
-        "\nStop `next dev`, run `rm -rf .next build`, then `NODE_ENV=production npm run build:server`."
+        "\nClear the stale .next output and rerun npm run build:server."
     );
     process.exit(1);
   }
+}
+
+if (existsSync(buildDir)) {
+  rmSync(buildDir, { recursive: true, force: true });
+}
+
+cpSync(standalone, buildDir, {
+  recursive: true,
+  filter: (source) => !/^\.env(?:\.|$)/.test(basename(source)),
+});
+
+if (existsSync(staticSrc)) {
+  mkdirSync(join(buildDir, ".next"), { recursive: true });
+  cpSync(staticSrc, join(buildDir, ".next", "static"), { recursive: true });
 }
 
 const publicSrc = join(root, "public");

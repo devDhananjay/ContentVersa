@@ -70,6 +70,10 @@ export default async function GoldVersePage() {
           <Link href="/tools/silver-rate" className="font-medium text-amber-400 hover:underline">
             silver rate
           </Link>
+          {" and "}
+          <Link href="/goldverse/calculators" className="font-medium text-amber-400 hover:underline">
+            GoldVerse jewellery calculators
+          </Link>
           . Sign in for <strong>3 free BIS HUID checks</strong> per account.
         </p>
       </HubEditorialIntro>

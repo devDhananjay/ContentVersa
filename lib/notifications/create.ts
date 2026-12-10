@@ -93,7 +93,8 @@ export async function createUserNotification(payload: NotificationPayload) {
 }
 
 export async function createUserNotificationsBulk(
-  payloads: NotificationPayload[]
+  payloads: NotificationPayload[],
+  { sendPush = true }: { sendPush?: boolean } = {}
 ) {
   if (!isDatabaseConfigured() || payloads.length === 0) return 0;
 
@@ -111,11 +112,13 @@ export async function createUserNotificationsBulk(
     created += result.count;
 
     for (const p of slice) {
-      void sendPushToUser(p.userId, {
-        title: p.title,
-        body: p.message,
-        link: p.link ?? undefined,
-      });
+      if (sendPush) {
+        void sendPushToUser(p.userId, {
+          title: p.title,
+          body: p.message,
+          link: p.link ?? undefined,
+        });
+      }
       void emailUserForNotification(p.userId, p);
     }
   }

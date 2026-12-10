@@ -1,0 +1,123 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import type { AlertSubscriptionRecord, BusinessEnquiryRecord } from "@/lib/tools/alerts-store";
+import { dispatchAlertDigestAction, updateEnquiryAction } from "./actions";
+
+export function EnquiriesClient({
+  enquiries,
+  subscriptions,
+  smtpConfigured,
+}: {
+  enquiries: Array<BusinessEnquiryRecord & { key: string }>;
+  subscriptions: Array<AlertSubscriptionRecord & { key: string }>;
+  smtpConfigured: boolean;
+}) {
+  const [pending, start] = useTransition();
+  const [msg, setMsg] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  const filtered = enquiries.filter((e) => statusFilter === "all" || e.status === statusFilter);
+  const activeSubs = subscriptions.filter((s) => s.active);
+
+  return (
+    <div className="space-y-8">
+      {msg && <p role="status" className="rounded-lg border bg-muted/40 px-4 py-2 text-sm">{msg}</p>}
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between gap-4">
+          <CardTitle>Business &amp; School ERP Enquiries ({filtered.length})</CardTitle>
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-9 rounded-md border bg-background px-3 text-xs">
+            <option value="all">All statuses</option>
+            <option value="new">New</option>
+            <option value="reviewed">Reviewed</option>
+            <option value="contacted">Contacted</option>
+            <option value="closed">Closed</option>
+          </select>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {filtered.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No business enquiries recorded yet.</p>
+          ) : (
+            filtered.map((item) => (
+              <form
+                key={item.key}
+                className="space-y-3 rounded-xl border p-4 text-sm"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const fd = new FormData(e.currentTarget);
+                  start(async () => {
+                    const res = await updateEnquiryAction(fd);
+                    setMsg(res.message);
+                  });
+                }}
+              >
+                <input type="hidden" name="key" value={item.key} />
+                <input type="hidden" name="replyEmail" value={item.email} />
+                <div className="flex flex-wrap justify-between gap-2">
+                  <div>
+                    <p className="font-semibold">{item.institution} ({item.kind})</p>
+                    <p className="text-xs text-muted-foreground">
+                      {item.contactName} · {item.email} {item.studentCount ? `· ${item.studentCount}` : ""} · Submitted {item.createdAt.slice(0, 10)}
+                    </p>
+                  </div>
+                  <select name="status" defaultValue={item.status} className="h-9 rounded-md border bg-background px-2 text-xs">
+                    <option value="new">New</option>
+                    <option value="reviewed">Reviewed</option>
+                    <option value="contacted">Contacted</option>
+                    <option value="closed">Closed</option>
+                  </select>
+                </div>
+                <Input name="followUpNotes" defaultValue={item.followUpNotes} placeholder="Internal follow-up notes" />
+                <div className="space-y-2 border-t pt-2">
+                  <label className="flex items-center gap-2 text-xs">
+                    <input type="checkbox" name="sendReply" /> Send follow-up email to {item.email} {!smtpConfigured && "(SMTP not configured)"}
+                  </label>
+                  <Input name="replyMessage" placeholder="Optional follow-up email message" />
+                </div>
+                <div className="flex items-center justify-between">
+                  <Button type="submit" size="sm" disabled={pending}>Save &amp; update</Button>
+                  {item.lastEmailedAt && <span className="text-xs text-muted-foreground">Last emailed {item.lastEmailedAt.slice(0, 10)}</span>}
+                </div>
+              </form>
+            ))
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Opted-in Alert Subscribers ({activeSubs.length} active / {subscriptions.length} total) &amp; Digest Dispatch</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <form
+            className="grid gap-3 sm:grid-cols-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const fd = new FormData(e.currentTarget);
+              start(async () => {
+                const res = await dispatchAlertDigestAction(fd);
+                setMsg(res.message);
+              });
+            }}
+          >
+            <select name="topic" className="h-10 rounded-md border bg-background px-3 text-sm">
+              <option value="job_alerts">Job Alerts ({activeSubs.filter((s) => s.topic === "job_alerts").length} active)</option>
+              <option value="exam_alerts">Exam Alerts ({activeSubs.filter((s) => s.topic === "exam_alerts").length} active)</option>
+              <option value="gold_price_alerts">Gold Alerts ({activeSubs.filter((s) => s.topic === "gold_price_alerts").length} active)</option>
+            </select>
+            <Input name="testEmail" type="email" placeholder="Optional staging test email (sends only here)" />
+            <Input name="subject" placeholder="Digest Email Subject" className="sm:col-span-2" required />
+            <textarea name="body" rows={3} placeholder="Digest message body..." className="sm:col-span-2 rounded-md border bg-background p-3 text-sm" required />
+            <div className="sm:col-span-2">
+              <Button type="submit" disabled={pending}>{pending ? "Dispatching..." : "Send alert digest"}</Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

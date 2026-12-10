@@ -1,3 +1,6 @@
+"use client";
+
+import { useAdOverride } from "@/components/ads/ad-config-context";
 import { GoogleAdSense } from "@/components/ads/google-adsense";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +14,8 @@ export function MrecAd({
   className?: string;
   label?: string;
 }) {
+  const override = useAdOverride();
+  if (override.hidden) return null;
   return (
     <aside
       aria-label={label}

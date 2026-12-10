@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useAdOverride } from "@/components/ads/ad-config-context";
 import { GoogleAdSense } from "@/components/ads/google-adsense";
 import { cn } from "@/lib/utils";
 
@@ -26,11 +27,14 @@ export function BandAd({
   slotKey?: "sidebar" | "hub" | "horizontal" | "inArticle";
   className?: string;
 }) {
+  const override = useAdOverride();
   const [size, setSize] = React.useState<Size | null>(null);
 
   React.useEffect(() => {
     setSize(pickSize());
   }, []);
+
+  if (override.hidden) return null;
 
   // Reserve the desktop height before mount to avoid layout shift
   const reserveH = size?.h ?? 90;

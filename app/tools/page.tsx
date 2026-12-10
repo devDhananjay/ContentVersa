@@ -16,6 +16,11 @@ import {
   TOOLS_HUB_FAQS,
 } from "@/lib/seo/hub-seo";
 import { buildMetadata } from "@/lib/seo";
+import { getPopularTools } from "@/lib/tools/directory-usage";
+import { directoryTools } from "@/lib/tools/directory";
+import { getToolFlags, hubAndSlugFromPath, isToolActiveInFlags } from "@/lib/tools/feature-flags";
+import { TEXTVERSE_PATH } from "@/lib/tools/textverse";
+import { DOCVERSE_PATH } from "@/lib/tools/docverse";
 import { TOOLS_HUB_PATH } from "@/lib/tools/registry";
 import { toolsHubJsonLd } from "@/lib/tools/tools-seo";
 
@@ -46,7 +51,17 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ToolsHubPage() {
   const { getRequestLocale } = await import("@/lib/i18n/locale-server");
   const { getDictionary, t } = await import("@/lib/i18n/get-dictionary");
-  const locale = await getRequestLocale();
+  const [locale, popularPaths, flags] = await Promise.all([
+    getRequestLocale(),
+    getPopularTools(),
+    getToolFlags(),
+  ]);
+  const disabledPaths = directoryTools
+    .filter((tool) => {
+      const info = hubAndSlugFromPath(tool.path);
+      return !isToolActiveInFlags(flags, info.hub, info.slug);
+    })
+    .map((tool) => tool.path);
   const dict = getDictionary(locale);
   const blocks = [
     toolsHubJsonLd(),
@@ -90,17 +105,62 @@ export default async function ToolsHubPage() {
         </p>
       </HubEditorialIntro>
 
+      <section className="rounded-xl border border-border/60 bg-muted/20 p-5 space-y-3">
+        <div>
+          <h2 className="text-lg font-semibold">
+            <Link href={DOCVERSE_PATH} className="text-primary hover:underline">DocVerse</Link>
+            {" & "}
+            <Link href="/tools/finance" className="text-primary hover:underline">Specialized Tool Hubs</Link>
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {locale === "hi"
+              ? "फ़ोटो का आकार बदलें, हस्ताक्षर तैयार करें, PDF पेज व्यवस्थित करें, और वित्त/बिज़नेस/शिक्षा व डेवलपर टूल खोलें।"
+              : "Resize and compress images, prepare exam documents, organize PDFs, or browse specialized Finance, Business, Education, India, Developer, SEO and Lifestyle hubs."}
+          </p>
+        </div>
+        <nav aria-label="Tool module hubs" className="flex flex-wrap gap-2">
+          {[
+            ["DocVerse", DOCVERSE_PATH, "docverse"],
+            ["PDF Tools", "/tools/pdf", "docverse"],
+            ["Image Tools", "/tools/image", "docverse"],
+            ["TextVerse", TEXTVERSE_PATH, "text"],
+            ["MoneyVerse Calculators", "/tools/finance", "finance"],
+            ["BizVerse", "/tools/business", "business"],
+            ["EduVerse", "/tools/education", "education"],
+            ["IndiaVerse", "/tools/india", "india"],
+            ["DeveloperVerse", "/tools/developer", "developer"],
+            ["SEO Toolkit", "/tools/seo", "seo"],
+            ["Lifestyle", "/tools/lifestyle", "lifestyle"],
+            ["Gold Calculators", "/goldverse/calculators", "finance"],
+            ["Job & Typing Tools", "/jobs/tools", "education"],
+          ].filter(([, , hub]) => isToolActiveInFlags(flags, hub)).map(([label, href]) => (
+            <Link key={href} href={href} className="rounded-full border bg-background px-3 py-1 text-xs font-medium text-primary hover:border-primary">
+              {label}
+            </Link>
+          ))}
+        </nav>
+      </section>
+
       {/* Horizontal band ATF */}
       <BandAd slotKey="horizontal" />
 
       <div className="flex flex-col gap-8 xl:flex-row xl:items-start">
         <div className="min-w-0 flex-1 space-y-10">
-          <ToolsHubGrid />
+          <ToolsHubGrid popularPaths={popularPaths} disabledPaths={disabledPaths} />
 
           {/* Rectangle MREC after grid */}
           <div className="flex justify-center">
             <MrecAd slotKey="hub" />
           </div>
+
+          <section className="rounded-xl border border-border/60 bg-muted/20 p-5">
+            <h2 className="text-lg font-semibold"><Link href={TEXTVERSE_PATH} className="text-primary hover:underline">TextVerse</Link></h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {locale === "hi"
+                ? "शब्द गिनें, टेक्स्ट साफ़ करें और दो संस्करणों की तुलना करें।"
+                : "Count words, clean up drafts, and compare text in your browser."}
+            </p>
+          </section>
 
           <TopicClustersHubStrip
             title={t(dict, "hubs.topicClusters")}

@@ -129,7 +129,7 @@ export function Navbar({
             className="hidden max-w-[7.5rem] lg:inline-flex"
           />
 
-          <LocaleLink href="/dashboard/create" className="shrink-0">
+          <LocaleLink href="/dashboard/create" prefetch={false} className="shrink-0">
             <Button
               size="sm"
               className="h-9 gap-1.5 rounded-full px-2.5 xl:px-3.5 bg-black text-white hover:bg-neutral-900 hover:text-white"
@@ -261,6 +261,7 @@ export function Navbar({
               })}
               <LocaleLink
                 href="/dashboard"
+                prefetch={false}
                 className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm hover:bg-muted"
               >
                 <LayoutDashboard className="h-4 w-4" />
@@ -269,7 +270,7 @@ export function Navbar({
               <AdminViewButton fullWidth variant="gradient" className="mt-2 w-full" />
               <div className="sticky bottom-0 flex gap-2 bg-background/95 pb-1 pt-3">
                 <MobileUserNav />
-                <LocaleLink href="/dashboard/create" className="flex-1">
+                <LocaleLink href="/dashboard/create" prefetch={false} className="flex-1">
                   <Button className="w-full rounded-full bg-black text-white hover:bg-neutral-900 hover:text-white">
                     {t("nav.write")}
                   </Button>

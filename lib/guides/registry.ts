@@ -2,6 +2,7 @@ import { PILLAR_GUIDE_ARTICLES } from "./pillar-articles";
 import { TOP_30_TOPIC_ARTICLES } from "./top-30-topics";
 import { EVERGREEN_PACK_OCT_2026 } from "./evergreen-pack-oct2026";
 import { HIGH_CPC_PACK_OCT_2026 } from "./high-cpc-pack-oct2026";
+import { TOOL_EXPANSION_GUIDES } from "./tool-expansion-guides";
 
 export const GUIDES_HUB_PATH = "/guides";
 
@@ -196,6 +197,7 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
   ...TOP_30_TOPIC_ARTICLES,
   ...EVERGREEN_PACK_OCT_2026,
   ...HIGH_CPC_PACK_OCT_2026,
+  ...TOOL_EXPANSION_GUIDES,
   {
     slug: "why-topics-trend-in-india",
     section: "trending",

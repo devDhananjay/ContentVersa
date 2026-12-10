@@ -9,7 +9,7 @@ export function isSportsDbCacheEnabled(): boolean {
   );
 }
 
-async function useDbSportsCache(): Promise<boolean> {
+async function shouldReadSportsDbCache(): Promise<boolean> {
   if (!isSportsDbCacheEnabled()) return false;
   return isSportsDbReady();
 }
@@ -42,7 +42,7 @@ export async function readSportsPayload<T>(
   staleTtl: number,
   loader: () => Promise<T>
 ): Promise<T | null> {
-  if (await useDbSportsCache()) {
+  if (await shouldReadSportsDbCache()) {
     const cached = await getSportsDbCache<T>(cacheKey);
     if (cached !== null) return cached;
 

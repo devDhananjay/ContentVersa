@@ -1,0 +1,299 @@
+import { formatInr } from "./finance-rules";
+import type { CalcToolDef, VerseToolMeta } from "./verse-types";
+
+export const INDIA_TOOLS_PATH = "/tools/india";
+const UPDATED = "2026-12-10";
+
+function num(v: unknown, fallback = 0) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+const ONES = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+const TENS = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+
+function twoDigits(n: number): string {
+  if (n < 20) return ONES[n];
+  return `${TENS[Math.floor(n / 10)]}${n % 10 ? " " + ONES[n % 10] : ""}`;
+}
+
+function threeDigits(n: number): string {
+  const h = Math.floor(n / 100);
+  const rem = n % 100;
+  return `${h ? ONES[h] + " Hundred" : ""}${h && rem ? " " : ""}${rem ? twoDigits(rem) : ""}`;
+}
+
+export function numberToIndianWords(val: number): string {
+  const n = Math.floor(Math.abs(val));
+  if (n === 0) return "Zero";
+  if (n > 999_99_99_999) return "Number exceeds 999 Crore limit";
+  const crore = Math.floor(n / 1_00_00_000);
+  const lakh = Math.floor((n % 1_00_00_000) / 1_00_000);
+  const thousand = Math.floor((n % 1_00_000) / 1_000);
+  const rest = n % 1_000;
+  const parts: string[] = [];
+  if (crore) parts.push(`${threeDigits(crore)} Crore`);
+  if (lakh) parts.push(`${twoDigits(lakh)} Lakh`);
+  if (thousand) parts.push(`${twoDigits(thousand)} Thousand`);
+  if (rest) parts.push(threeDigits(rest));
+  return `${val < 0 ? "Minus " : ""}${parts.join(" ")}`;
+}
+
+const HI_ONES = ["शून्य", "एक", "दो", "तीन", "चार", "पाँच", "छह", "सात", "आठ", "नौ", "दस", "ग्यारह", "बारह", "तेरह", "चौदह", "पंद्रह", "सोलह", "सत्रह", "अठारह", "उन्नीस"];
+const HI_TENS = ["", "", "बीस", "तीस", "चालीस", "पचास", "साठ", "सत्तर", "अस्सी", "नब्बे"];
+function hiUnder100(n: number): string {
+  if (n < 20) return HI_ONES[n];
+  const t = Math.floor(n / 10), u = n % 10;
+  return u === 0 ? HI_TENS[t] : `${HI_TENS[t]} ${HI_ONES[u]}`;
+}
+function numberToHindiWords(val: number): string {
+  const n = Math.floor(Math.abs(val));
+  if (n === 0) return HI_ONES[0];
+  if (n > 999_99_99_999) return "999 करोड़ की सीमा से अधिक";
+  const crore = Math.floor(n / 1_00_00_000);
+  const lakh = Math.floor((n % 1_00_00_000) / 1_00_000);
+  const thousand = Math.floor((n % 1_00_000) / 1_000);
+  const hundred = Math.floor((n % 1_000) / 100);
+  const rem = n % 100;
+  const parts: string[] = [];
+  if (crore) parts.push(`${crore >= 100 ? numberToHindiWords(crore) : hiUnder100(crore)} करोड़`);
+  if (lakh) parts.push(`${hiUnder100(lakh)} लाख`);
+  if (thousand) parts.push(`${hiUnder100(thousand)} हज़ार`);
+  if (hundred) parts.push(`${HI_ONES[hundred]} सौ`);
+  if (rem) parts.push(hiUnder100(rem));
+  return parts.join(" ");
+}
+
+const STATE_SQFT: Record<string, { label: string; bighaSqFt: number; note: string }> = {
+  UP_WEST: { label: "Uttar Pradesh (Pucca Bigha = 27,225 sq ft)", bighaSqFt: 27225, note: "20 Biswa = 1 Pucca Bigha" },
+  RAJ_STD: { label: "Rajasthan (Pucca Bigha = 27,225 sq ft)", bighaSqFt: 27225, note: "1 Bigha = 27,225 sq ft" },
+  BIHAR: { label: "Bihar / Jharkhand (1 Bigha = 27,220 sq ft · 20 Kattha)", bighaSqFt: 27220, note: "1 Kattha ≈ 1,361 sq ft" },
+  WB: { label: "West Bengal (1 Bigha = 14,400 sq ft · 20 Cottah)", bighaSqFt: 14400, note: "1 Cottah = 720 sq ft" },
+  ASSAM: { label: "Assam (1 Bigha = 14,400 sq ft · 5 Katha)", bighaSqFt: 14400, note: "1 Katha = 2,880 sq ft" },
+  MP: { label: "Madhya Pradesh (1 Bigha = 12,000 sq ft)", bighaSqFt: 12000, note: "1 Bigha = 12,000 sq ft" },
+  PB_HR: { label: "Punjab / Haryana (1 Bigha = 10,890 sq ft · 1/4 Acre)", bighaSqFt: 10890, note: "1 Kanal = 5,445 sq ft" },
+  GUJ: { label: "Gujarat (1 Vigha = 17,424 sq ft)", bighaSqFt: 17424, note: "16 Guntha ≈ 1 Vigha" },
+};
+
+export const indiaCalcTools: CalcToolDef[] = [
+  {
+    slug: "indian-number-words",
+    hub: "india",
+    title: "Indian Number & Rupee Amount to Words Converter",
+    description: "Convert numbers and ₹ currency amounts into Indian Lakhs & Crores words (for cheques, invoices and agreements).",
+    keywords: ["number to words Indian", "rupees in words", "lakh crore converter"],
+    lastUpdated: UPDATED,
+    fields: [
+      { id: "amount", label: "Number / Amount (₹)", type: "number", defaultValue: 125450.5, min: 0, max: 9999999999, step: 0.01 },
+    ],
+    compute(v) {
+      const val = num(v.amount);
+      const rupees = Math.floor(val);
+      const paise = Math.round((val - rupees) * 100);
+      const rupeeWords = `${numberToIndianWords(rupees)} Rupees${paise ? ` and ${numberToIndianWords(paise)} Paise` : ""} Only`;
+      return {
+        metrics: [
+          { label: "Indian Currency Words (EN)", value: rupeeWords, highlight: true },
+          { label: "Hindi Number Words (HI)", value: `${numberToHindiWords(rupees)} रुपये` },
+          { label: "Indian Comma Format", value: new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(val) },
+        ],
+      };
+    },
+  },
+  {
+    slug: "date-working-days",
+    hub: "india",
+    title: "Date Difference & Working Days Calculator",
+    description: "Calculate exact calendar days, weeks, weekdays (Mon–Fri / Mon–Sat) and working days excluding holidays.",
+    keywords: ["date difference calculator", "working days calculator India", "business days"],
+    lastUpdated: UPDATED,
+    fields: [
+      { id: "start", label: "Start Date", type: "date", defaultValue: "2026-01-01" },
+      { id: "end", label: "End Date", type: "date", defaultValue: "2026-03-31" },
+      {
+        id: "weekMode",
+        label: "Working Week",
+        type: "select",
+        defaultValue: "5",
+        options: [
+          { label: "5-day week (Mon–Fri)", value: "5" },
+          { label: "6-day week (Mon–Sat)", value: "6" },
+        ],
+      },
+      { id: "holidays", label: "Public Holidays in Period", type: "number", defaultValue: 3, min: 0, max: 100, step: 1 },
+    ],
+    compute(v) {
+      const t1 = Date.parse(String(v.start));
+      const t2 = Date.parse(String(v.end));
+      if (!Number.isFinite(t1) || !Number.isFinite(t2)) return { metrics: [], error: "Select valid start and end dates." };
+      const minT = Math.min(t1, t2);
+      const maxT = Math.max(t1, t2);
+      const totalDays = Math.round((maxT - minT) / 86_400_000) + 1;
+      const sixDay = String(v.weekMode) === "6";
+      let work = 0;
+      const cur = new Date(minT);
+      for (let i = 0; i < Math.min(totalDays, 36500); i++) {
+        const d = cur.getUTCDay();
+        if (d !== 0 && (sixDay || d !== 6)) work++;
+        cur.setUTCDate(cur.getUTCDate() + 1);
+      }
+      const netWork = Math.max(0, work - num(v.holidays));
+      return {
+        metrics: [
+          { label: "Net Working Days", value: `${netWork} days`, highlight: true },
+          { label: "Total Calendar Days (Inclusive)", value: `${totalDays} days` },
+          { label: "Weeks + Remainder", value: `${Math.floor(totalDays / 7)} wk ${totalDays % 7} d` },
+        ],
+      };
+    },
+  },
+  {
+    slug: "indian-land-converter",
+    hub: "india",
+    title: "Indian Land Area Converter (State-Wise Bigha, Acre, Sq.ft, Guntha)",
+    description: "Convert Square Feet, Square Meters, Acres, Hectares, Guntha, Cent and state-specific Bigha units accurately.",
+    keywords: ["bigha to acre", "sqft to sqm", "Indian land area converter", "guntha to sqft"],
+    lastUpdated: UPDATED,
+    disclaimer: "Traditional land units such as Bigha and Katha vary by district/tehsil; confirm local revenue registry conversion on your state Bhulekh portal.",
+    fields: [
+      {
+        id: "state",
+        label: "State Bigha Standard",
+        type: "select",
+        defaultValue: "UP_WEST",
+        options: Object.entries(STATE_SQFT).map(([k, info]) => ({ label: info.label, value: k })),
+      },
+      { id: "value", label: "Area Value", type: "number", defaultValue: 1, min: 0.0001, step: 0.1 },
+      {
+        id: "unit",
+        label: "Input Unit",
+        type: "select",
+        defaultValue: "bigha",
+        options: [
+          { label: "Bigha / Vigha (selected state)", value: "bigha" },
+          { label: "Square Feet (sq ft)", value: "sqft" },
+          { label: "Square Meter (sq m)", value: "sqm" },
+          { label: "Acre", value: "acre" },
+          { label: "Hectare", value: "hectare" },
+          { label: "Guntha (1,089 sq ft)", value: "guntha" },
+          { label: "Cent (435.6 sq ft)", value: "cent" },
+          { label: "Gaj / Sq Yard (9 sq ft)", value: "sqyd" },
+        ],
+      },
+    ],
+    compute(v) {
+      const stateInfo = STATE_SQFT[String(v.state)] ?? STATE_SQFT.UP_WEST;
+      const val = num(v.value);
+      const u = String(v.unit);
+      const factorToSqFt: Record<string, number> = {
+        bigha: stateInfo.bighaSqFt,
+        sqft: 1,
+        sqm: 10.7639104,
+        acre: 43560,
+        hectare: 107639.104,
+        guntha: 1089,
+        cent: 435.6,
+        sqyd: 9,
+      };
+      const sqft = val * (factorToSqFt[u] ?? 1);
+      return {
+        metrics: [
+          { label: "Square Feet (sq ft)", value: sqft.toLocaleString("en-IN", { maximumFractionDigits: 2 }), highlight: true },
+          { label: "Square Meters (sq m)", value: (sqft / 10.7639104).toLocaleString("en-IN", { maximumFractionDigits: 2 }) },
+          { label: "Acres", value: (sqft / 43560).toFixed(4) },
+        ],
+        breakdown: [
+          { label: "State Bigha / Vigha", value: (sqft / stateInfo.bighaSqFt).toFixed(4) },
+          { label: "Hectares", value: (sqft / 107639.104).toFixed(4) },
+          { label: "Guntha", value: (sqft / 1089).toFixed(2) },
+          { label: "Cent", value: (sqft / 435.6).toFixed(2) },
+          { label: "Gaj (Sq Yards)", value: (sqft / 9).toLocaleString("en-IN", { maximumFractionDigits: 2 }) },
+        ],
+        note: stateInfo.note,
+      };
+    },
+  },
+  {
+    slug: "electricity-lpg-bill",
+    hub: "india",
+    title: "Electricity Bill & LPG Consumption Estimator",
+    description: "Estimate monthly home electricity charges from kWh units/appliance load plus LPG cylinder days & monthly gas cost.",
+    keywords: ["electricity bill calculator India", "kWh unit cost", "LPG cylinder estimator"],
+    lastUpdated: UPDATED,
+    fields: [
+      { id: "units", label: "Monthly Electricity Units (kWh)", type: "number", defaultValue: 280, min: 0, step: 10 },
+      { id: "tariff", label: "Average Rate per Unit (₹/kWh)", type: "number", defaultValue: 6.5, min: 0, step: 0.25 },
+      { id: "fixedCharge", label: "Monthly Fixed / Meter Charge (₹)", type: "number", defaultValue: 150, min: 0, step: 25 },
+      { id: "lpgPrice", label: "14.2 kg LPG Cylinder Price (₹)", type: "number", defaultValue: 850, min: 0, step: 10 },
+      { id: "lpgDays", label: "Average Days per Cylinder", type: "number", defaultValue: 45, min: 5, max: 180, step: 1 },
+    ],
+    compute(v) {
+      const elec = num(v.units) * num(v.tariff) + num(v.fixedCharge);
+      const lpgMonthly = (num(v.lpgPrice) / Math.max(1, num(v.lpgDays))) * 30;
+      return {
+        metrics: [
+          { label: "Estimated Electricity Bill", value: formatInr(elec), highlight: true },
+          { label: "Estimated Monthly LPG Cost", value: formatInr(lpgMonthly) },
+          { label: "Combined Monthly Utility", value: formatInr(elec + lpgMonthly) },
+        ],
+      };
+    },
+  },
+  {
+    slug: "mileage-travel-expense",
+    hub: "india",
+    title: "Vehicle Mileage, Fuel Cost & Travel Expense Calculator",
+    description: "Calculate real km/litre mileage, trip fuel cost, cost per km and per-person split for road trips.",
+    keywords: ["mileage calculator", "fuel cost calculator", "trip expense split"],
+    lastUpdated: UPDATED,
+    fields: [
+      { id: "distance", label: "Trip Distance (km)", type: "number", defaultValue: 420, min: 1, step: 10 },
+      { id: "mileage", label: "Vehicle Mileage (km/litre)", type: "number", defaultValue: 18, min: 1, max: 120, step: 0.5 },
+      { id: "fuelPrice", label: "Fuel Price (₹/litre)", type: "number", defaultValue: 96, min: 1, step: 1 },
+      { id: "tolls", label: "FASTag / Tolls & Parking (₹)", type: "number", defaultValue: 650, min: 0, step: 50 },
+      { id: "people", label: "Travellers Splitting Cost", type: "number", defaultValue: 4, min: 1, max: 50, step: 1 },
+    ],
+    compute(v) {
+      const dist = num(v.distance);
+      const litres = dist / Math.max(0.5, num(v.mileage, 15));
+      const fuelCost = litres * num(v.fuelPrice);
+      const total = fuelCost + num(v.tolls);
+      const perPerson = total / Math.max(1, num(v.people));
+      return {
+        metrics: [
+          { label: "Total Trip Cost", value: formatInr(total), highlight: true },
+          { label: "Cost per Traveller", value: formatInr(perPerson), highlight: true },
+          { label: "Fuel Needed / Cost per km", value: `${litres.toFixed(1)} L · ${formatInr(total / Math.max(1, dist), 2)}/km` },
+        ],
+      };
+    },
+  },
+];
+
+export interface IndiaPortalTool extends VerseToolMeta {
+  kind: "govt-services-guide";
+}
+
+export const indiaInteractiveTools: IndiaPortalTool[] = [
+  {
+    slug: "govt-services-guide",
+    hub: "india",
+    kind: "govt-services-guide",
+    title: "Official Indian Citizen Portals, STD Codes & MICR Reference",
+    description: "Verified .gov.in portal directory for Passport, PAN, Voter ID, Driving Licence, Govt Schemes plus major Indian city STD codes and MICR guide.",
+    keywords: ["passport application guide", "PAN portal", "voter ID portal", "STD code finder", "MICR code guide"],
+    lastUpdated: UPDATED,
+    disclaimer: "ContentVerse is an independent information platform and never collects Aadhaar numbers, PAN numbers, OTPs or bank credentials. Always complete official applications on .gov.in portals.",
+  },
+];
+
+export const allIndiaToolsMeta: VerseToolMeta[] = [...indiaCalcTools, ...indiaInteractiveTools];
+export const indiaCalcMap = new Map(indiaCalcTools.map((t) => [t.slug, t]));
+
+export const existingIndiaLinks = [
+  { title: "PIN Code Finder", path: "/tools/pincode-finder", description: "India Post office & PIN lookup" },
+  { title: "IFSC Code Finder", path: "/tools/ifsc-finder", description: "Bank branch, IFSC & MICR details" },
+  { title: "RTO Code Finder", path: "/tools/rto-finder", description: "Indian RTO vehicle state/city codes" },
+  { title: "Indian Holidays Calendar", path: "/tools/indian-holidays", description: "National & bank holidays" },
+  { title: "Age Calculator", path: "/tools/age-calculator", description: "Exact age for exam eligibility" },
+];

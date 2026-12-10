@@ -32,6 +32,6 @@ export default function robots(): MetadataRoute.Robots {
         ],
       },
     ],
-    sitemap: [`${SITE.url}/sitemap.xml`, `${SITE.url}/news-sitemap.xml`],
+    sitemap: [`${SITE.url}/sitemap-index.xml`, `${SITE.url}/sitemap.xml`, `${SITE.url}/news-sitemap.xml`, `${SITE.url}/tools-sitemap.xml`],
   };
 }

@@ -1,0 +1,71 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowRight } from "lucide-react";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageBack } from "@/components/site/page-back";
+import { buildMetadata } from "@/lib/seo";
+import { DOCVERSE_PATH, docverseTools, existingPdfTools } from "@/lib/tools/docverse";
+import { getToolFlags, isToolActiveInFlags } from "@/lib/tools/feature-flags";
+import { TEXTVERSE_PATH } from "@/lib/tools/textverse";
+
+const description = "Compress, resize and edit images, prepare passport photos and signatures, organize PDF pages and count words in your browser.";
+
+export const metadata = buildMetadata({
+  title: "DocVerse | Free Image, PDF and Text Tools",
+  description,
+  path: DOCVERSE_PATH,
+  keywords: ["DocVerse", "image compression", "passport photo maker", "PDF page organizer", "word counter"],
+});
+
+export const dynamic = "force-dynamic";
+
+export default async function DocversePage() {
+  const flags = await getToolFlags();
+  if (!isToolActiveInFlags(flags, "docverse")) notFound();
+  const activeDocTools = Object.entries(docverseTools).filter(([slug]) => isToolActiveInFlags(flags, "docverse", slug));
+
+  return (
+    <div className="container max-w-5xl space-y-8 py-8 md:py-10">
+      <PageBack href="/tools" label="India Tools" />
+      <header className="space-y-2">
+        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">DocVerse</h1>
+        <p className="max-w-2xl text-muted-foreground">{description}</p>
+      </header>
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Document and text tools</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {activeDocTools.map(([slug, tool]) => (
+            <Link key={slug} href={`${DOCVERSE_PATH}/${slug}`} className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Card className="h-full transition-colors group-hover:border-primary">
+                <CardHeader>
+                  <CardTitle className="flex items-start justify-between gap-2 text-lg">
+                    {tool.title}
+                    <ArrowRight aria-hidden="true" className="mt-1 size-4 shrink-0 text-primary" />
+                  </CardTitle>
+                  <CardDescription>{tool.description}</CardDescription>
+                </CardHeader>
+              </Card>
+            </Link>
+          ))}
+        </div>
+      </section>
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">More PDF tools</h2>
+        <ul className="flex flex-wrap gap-x-6 gap-y-2">
+          {existingPdfTools.map(({ title, path }) => (
+            <li key={path}><Link className="text-primary hover:underline" href={path}>{title}</Link></li>
+          ))}
+        </ul>
+      </section>
+      <section className="space-y-2 rounded-xl border bg-muted/20 p-5 text-sm text-muted-foreground">
+        <h2 className="text-base font-semibold text-foreground">Format &amp; conversion limitations</h2>
+        <ul className="list-disc space-y-1 pl-5">
+          <li><strong>Images:</strong> JPG, PNG, WebP, SVG and BMP convert reliably in modern browsers. HEIC and TIFF decoding depends on browser/OS codec support.</li>
+          <li><strong>PDFs:</strong> Merge, split, compress, organize, watermark, page numbering, visible signature placement, scan-to-PDF and selectable text extraction are supported.</li>
+          <li><strong>Not offered without native server engines:</strong> Image-only PDF OCR, PDF-to-Word/Excel/PowerPoint conversion, encrypted PDF password unlocking/locking, and permanent vector-PDF redaction (use Permanent Image Redactor for rasterized documents) are intentionally omitted rather than producing unreliable or insecure output.</li>
+        </ul>
+      </section>
+      <Link className="inline-block text-primary hover:underline" href={TEXTVERSE_PATH}>Browse all TextVerse tools</Link>
+    </div>
+  );
+}

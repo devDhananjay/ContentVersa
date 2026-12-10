@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Save } from "lucide-react";
 import { BrandingAssetsSetup } from "@/components/admin/branding-assets";
 import { FirebasePushSetup } from "@/components/admin/firebase-push-setup";
@@ -22,6 +23,7 @@ export default function CMSSettingsPage() {
       <div className="mt-8 space-y-6">
         <BrandingAssetsSetup />
         <FirebasePushSetup />
+        <Button asChild variant="outline"><Link href="/admin/settings/exam-presets">Manage exam document presets</Link></Button>
 
         <section className="rounded-2xl border bg-card p-6">
           <h2 className="font-display text-xl font-bold mb-5">Site identity</h2>

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser, clearSessionCookie } from "@/lib/auth";
+import { readSessionCookie, clearSessionCookie } from "@/lib/auth";
 import { refreshSessionIfStale } from "@/lib/auth/refresh-session";
 import { resolveUserId } from "@/lib/auth/resolve-user-id";
 import { getUserReadingStats } from "@/lib/data/reading-history";
@@ -15,7 +15,7 @@ const NO_STORE = {
 };
 
 export async function GET() {
-  const current = await getCurrentUser();
+  const current = await readSessionCookie();
   if (!current) {
     return NextResponse.json({ user: null }, { headers: NO_STORE });
   }

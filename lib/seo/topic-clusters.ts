@@ -397,6 +397,52 @@ export const TOPIC_CLUSTERS: TopicCluster[] = [
       },
     ],
   },
+  {
+    id: "docverse-exam",
+    title: "Exam Documents, Photos & PDFs",
+    description: "Prepare exam-ready photos, signatures, passport sheets and organized PDFs locally in your browser.",
+    pillarHref: "/tools/docverse/exam-documents",
+    pillarLabel: "Exam photo & signature preparation",
+    toolSlugs: ["merge-pdf", "split-pdf", "compress-pdf", "images-to-pdf"],
+    links: [
+      { href: "/tools/docverse/compress-image", label: "Compress image to KB" },
+      { href: "/tools/docverse/resize-signature", label: "Resize signature" },
+      { href: "/tools/docverse/passport-photo", label: "Passport photo maker" },
+      { href: "/tools/docverse/organize-pdf", label: "Organize PDF pages" },
+      { href: "/guides/money/how-to-compress-image-to-20kb-india", label: "Compress image to 20KB guide" },
+      { href: "/guides/jobs/how-to-prepare-signature-for-ssc-application", label: "SSC signature prep guide" },
+    ],
+  },
+  {
+    id: "bizverse-gst",
+    title: "Business, GST Invoices & E-Commerce Profit",
+    description: "Calculate marketplace payouts, margins, GST breakdowns and export professional PDF invoices.",
+    pillarHref: "/tools/business",
+    pillarLabel: "BizVerse Business Hub",
+    toolSlugs: ["gst-calculator", "pan-gstin-checker"],
+    links: [
+      { href: "/tools/business/marketplace-seller-profit", label: "Amazon/Flipkart/Meesho profit" },
+      { href: "/tools/business/invoice-generator", label: "GST Invoice Generator" },
+      { href: "/tools/business/upi-qr-generator", label: "UPI Payment QR" },
+      { href: "/guides/money/how-to-calculate-amazon-seller-profit-india", label: "Seller profit guide" },
+      { href: "/guides/money/how-to-create-a-gst-invoice-india", label: "GST invoice guide" },
+    ],
+  },
+  {
+    id: "developer-seo",
+    title: "Developer & Digital Marketing Utilities",
+    description: "Format JSON, test regex, decode JWTs, build UTM links, schema markup and meta previews.",
+    pillarHref: "/tools/developer",
+    pillarLabel: "DeveloperVerse",
+    toolSlugs: ["uuid-generator"],
+    links: [
+      { href: "/tools/developer/json-tools", label: "JSON formatter & CSV/YAML" },
+      { href: "/tools/seo/utm-builder", label: "UTM Link Builder" },
+      { href: "/tools/seo/meta-serp-preview", label: "Google SERP & OG Preview" },
+      { href: "/guides/ai-tools/how-to-format-and-validate-json", label: "JSON formatting guide" },
+      { href: "/guides/ai-tools/how-to-create-utm-tracking-link-ga4", label: "GA4 UTM guide" },
+    ],
+  },
 ];
 
 export function getTopicCluster(id: string): TopicCluster | undefined {

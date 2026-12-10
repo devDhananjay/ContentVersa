@@ -1,4 +1,4 @@
-import { setToken, getToken, getApiBase, setApiBase } from "../shared/api";
+import { setToken, getApiBase, setApiBase } from "../shared/api";
 import { DEFAULT_API_BASE } from "../shared/types";
 
 // On install/update, ensure api_base is valid

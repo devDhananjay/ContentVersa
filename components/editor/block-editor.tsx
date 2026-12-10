@@ -317,6 +317,10 @@ function BlockRenderer({
   onChange: (v: string) => void;
   onKeyDown: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
 }) {
+  const textareaRef = React.useRef<HTMLTextAreaElement>(null);
+  const resizable = RESIZABLE_BLOCK_TYPES.has(block.type);
+  useAutoResizeTextarea(textareaRef, block.content, resizable);
+
   if (block.type === "image") {
     return <ImageBlock block={block} onChange={onChange} />;
   }
@@ -328,10 +332,6 @@ function BlockRenderer({
   if (block.type === "poll") {
     return <PollBlock block={block} onChange={onChange} />;
   }
-
-  const textareaRef = React.useRef<HTMLTextAreaElement>(null);
-  const resizable = RESIZABLE_BLOCK_TYPES.has(block.type);
-  useAutoResizeTextarea(textareaRef, block.content, resizable);
 
   const className = cn(
     "w-full bg-transparent border-0 outline-none placeholder:text-muted-foreground/60",

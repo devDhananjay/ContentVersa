@@ -149,6 +149,10 @@ export async function runToiNewsIngest(options?: {
   if (!isDatabaseConfigured()) {
     throw new Error("Database not configured");
   }
+  if (process.env.TOI_FEED_AUTHORIZED !== "true") {
+    console.warn("[toi-news] Blocked automated third-party news ingestion: TOI_FEED_AUTHORIZED is not set to 'true' (licensing review required).");
+    return { scanned: 0, created: 0, skipped: 0, failed: 0, published: 0, slugs: [] };
+  }
   // Gemini optional — OpenAI / Groq / local editorial expand still work.
 
   if (!options?.force) {

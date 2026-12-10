@@ -138,7 +138,8 @@ export async function fetchToiArticleText(
       console.warn(`[toi-article] HTTP ${res.status} for ${url}`);
       return null;
     }
-    const html = (await res.text()).slice(0, 500_000);
+    // TOI embeds the NewsArticle JSON-LD after the main page scripts.
+    const html = await res.text();
     const fromLd = parseNewsArticleLd(html);
     if (fromLd) return fromLd;
 

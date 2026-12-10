@@ -190,7 +190,7 @@ export async function getOwnerUser() {
 export async function getUserByUsername(username: string) {
   if (!isDatabaseConfigured()) return null;
   return prisma.user.findUnique({
-    where: { username },
+    where: { username, banned: false },
     include: {
       profile: true,
       blogs: {
@@ -455,6 +455,7 @@ export async function getFeaturedCreatorsHybrid(limit = 6) {
   const users = await safeDbQuery([] as FeaturedCreatorRow[], () =>
     prisma.user.findMany({
       where: {
+        banned: false,
         blogs: { some: { status: "PUBLISHED" } },
       },
       include: {

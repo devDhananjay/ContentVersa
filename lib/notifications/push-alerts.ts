@@ -29,9 +29,9 @@ function matchStartsInReminderWindow(startDate: string): boolean {
 async function notifyUsers(payloads: NotificationPayload[]) {
   if (!payloads.length) return { sent: 0, push: 0 };
 
-  const sent = await createUserNotificationsBulk(payloads);
+  const sent = await createUserNotificationsBulk(payloads, { sendPush: false });
 
-  await Promise.all(
+  const accepted = await Promise.all(
     payloads.map((p) =>
       sendPushToUser(p.userId, {
         title: p.title,
@@ -41,7 +41,7 @@ async function notifyUsers(payloads: NotificationPayload[]) {
     )
   );
 
-  return { sent, push: payloads.length };
+  return { sent, push: accepted.reduce((total, count) => total + count, 0) };
 }
 
 /** 30 minutes before a cricket match — only users who subscribed to cricket alerts. */

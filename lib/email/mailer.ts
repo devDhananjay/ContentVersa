@@ -1,6 +1,24 @@
+import { createHash } from "node:crypto";
 import nodemailer from "nodemailer";
 import type Transporter from "nodemailer/lib/mailer";
 import type SMTPTransport from "nodemailer/lib/smtp-transport";
+import { isDatabaseConfigured, prisma, safeDbQuery } from "@/lib/prisma";
+
+const EMAIL_SUPPRESSION_KEY = "email-hard-bounce-suppressions";
+
+async function isSuppressedRecipient(email: string): Promise<boolean> {
+  if (!isDatabaseConfigured()) return false;
+
+  const setting = await safeDbQuery(
+    null,
+    () => prisma.siteSetting.findUnique({ where: { key: EMAIL_SUPPRESSION_KEY } }),
+    "email suppressions"
+  );
+  if (!Array.isArray(setting?.valueJson)) return false;
+
+  const recipientHash = createHash("sha256").update(email.trim().toLowerCase()).digest("hex");
+  return setting.valueJson.includes(recipientHash);
+}
 
 export function isEmailConfigured(): boolean {
   return Boolean(
@@ -57,6 +75,8 @@ export async function sendEmail(input: SendEmailInput): Promise<boolean> {
     }
     return false;
   }
+
+  if (await isSuppressedRecipient(input.to)) return false;
 
   const fromAddr =
     input.from?.trim() ||

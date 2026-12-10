@@ -1,47 +1,18 @@
-// JWT-based auth using `jose`. Sessions stored in HTTP-only cookies.
-import { SignJWT, jwtVerify, type JWTPayload } from "jose";
+import { cache } from "react";
 import { cookies } from "next/headers";
-const SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "dev-secret-change-me-please-change-me-please"
-);
-const SESSION_COOKIE = "cv_session";
-const SESSION_TTL = 60 * 60 * 24 * 365; // 1 year — stay signed in
+import { isDatabaseConfigured, prisma, safeDbQuery } from "@/lib/prisma";
+import {
+  SESSION_COOKIE_NAME,
+  SESSION_TTL,
+  verifySession,
+  type SessionUser,
+} from "@/lib/auth/session-token";
 
-export interface SessionUser extends JWTPayload {
-  sub: string;
-  email: string;
-  username: string;
-  role:
-    | "GUEST"
-    | "USER"
-    | "VERIFIED_CREATOR"
-    | "MODERATOR"
-    | "ADMIN"
-    | "SUPER_ADMIN";
-  name?: string;
-  image?: string;
-}
-
-export async function signSession(user: Omit<SessionUser, "iat" | "exp">) {
-  return await new SignJWT(user as JWTPayload)
-    .setProtectedHeader({ alg: "HS256" })
-    .setIssuedAt()
-    .setExpirationTime(`${SESSION_TTL}s`)
-    .sign(SECRET);
-}
-
-export async function verifySession(token: string): Promise<SessionUser | null> {
-  try {
-    const { payload } = await jwtVerify(token, SECRET);
-    return payload as SessionUser;
-  } catch {
-    return null;
-  }
-}
+export { signSession, verifySession, type SessionUser } from "@/lib/auth/session-token";
 
 export async function setSessionCookie(token: string) {
   const jar = await cookies();
-  jar.set(SESSION_COOKIE, token, {
+  jar.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -52,7 +23,7 @@ export async function setSessionCookie(token: string) {
 
 export async function clearSessionCookie() {
   const jar = await cookies();
-  jar.set(SESSION_COOKIE, "", {
+  jar.set(SESSION_COOKIE_NAME, "", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -61,12 +32,25 @@ export async function clearSessionCookie() {
   });
 }
 
-export async function getCurrentUser(): Promise<SessionUser | null> {
+export async function readSessionCookie(): Promise<SessionUser | null> {
   const jar = await cookies();
-  const token = jar.get(SESSION_COOKIE)?.value;
+  const token = jar.get(SESSION_COOKIE_NAME)?.value;
   if (!token) return null;
   return verifySession(token);
 }
+
+export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
+  const session = await readSessionCookie();
+  if (!session || !isDatabaseConfigured()) return session;
+
+  return safeDbQuery(null, async () => {
+    const banned = await prisma.user.findFirst({
+      where: { banned: true, OR: [{ id: session.sub }, { email: session.email }] },
+      select: { id: true },
+    });
+    return banned ? null : session;
+  }, "active session");
+});
 
 export async function requireUser(): Promise<SessionUser> {
   const user = await getCurrentUser();
@@ -81,5 +65,3 @@ export async function requireRole(
   if (!roles.includes(user.role)) throw new Error("FORBIDDEN");
   return user;
 }
-
-export const SESSION_COOKIE_NAME = SESSION_COOKIE;

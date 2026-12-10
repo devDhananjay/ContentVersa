@@ -12,7 +12,19 @@ import {
   MIN_NEWS_INDEXABLE_READING_MINUTES,
 } from "@/lib/seo/crawl-policy";
 import { TOOL_REGISTRY, TOOLS_HUB_PATH } from "@/lib/tools/registry";
+import { DOCVERSE_PATH, docverseTools } from "@/lib/tools/docverse";
+import { FINANCE_TOOLS_PATH, financeTools } from "@/lib/tools/finance-tools";
+import { allBusinessToolsMeta, BUSINESS_TOOLS_PATH } from "@/lib/tools/business-tools";
+import { allEducationToolsMeta, EDUCATION_TOOLS_PATH } from "@/lib/tools/education-tools";
+import { allIndiaToolsMeta, INDIA_TOOLS_PATH } from "@/lib/tools/india-tools";
+import { allJobToolsMeta, JOB_TOOLS_PATH } from "@/lib/tools/job-tools";
+import { developerTools, DEV_TOOLS_PATH } from "@/lib/tools/developer-tools";
+import { seoTools, SEO_TOOLS_PATH } from "@/lib/tools/seo-tools";
+import { allLifestyleToolsMeta, LIFESTYLE_TOOLS_PATH } from "@/lib/tools/lifestyle-tools";
+import { allGoldToolsMeta, GOLD_TOOLS_PATH } from "@/lib/tools/gold-tools";
+import { TEXTVERSE_PATH, textverseTools } from "@/lib/tools/textverse";
 import { guideSitemapEntries } from "@/lib/guides/registry";
+import { getToolFlags, hubAndSlugFromPath, isToolActiveInFlags } from "@/lib/tools/feature-flags";
 import { MONEY_TOPIC_SLUGS } from "@/lib/finance/money-topics";
 import { isRedirectedPath, isNoindexFinanceTopic } from "@/lib/seo/content-redirects";
 import { getCineverseMovieSitemapEntries } from "@/lib/cineverse/sitemap-movies";
@@ -66,6 +78,7 @@ const STATIC_PAGES: Array<{
   { path: "/press", changeFrequency: "monthly", priority: 0.45 },
   { path: "/press-kit", changeFrequency: "monthly", priority: 0.5 },
   { path: "/policy", changeFrequency: "yearly", priority: 0.35 },
+  { path: "/editorial-standards", changeFrequency: "monthly", priority: 0.45 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
   { path: "/terms", changeFrequency: "yearly", priority: 0.3 },
   { path: "/cookies", changeFrequency: "yearly", priority: 0.3 },
@@ -89,6 +102,75 @@ const STATIC_PAGES: Array<{
   { path: "/moneyverse", changeFrequency: "daily", priority: 0.86 },
   { path: "/huid-verification", changeFrequency: "daily", priority: 0.9 },
   { path: "/tools", changeFrequency: "daily", priority: 0.92 },
+  { path: "/tools/alerts", changeFrequency: "monthly", priority: 0.55 },
+  { path: DOCVERSE_PATH, changeFrequency: "weekly", priority: 0.8 },
+  ...Object.keys(docverseTools).map((slug) => ({
+    path: `${DOCVERSE_PATH}/${slug}`,
+    changeFrequency: "monthly" as SitemapFreq,
+    priority: 0.75,
+  })),
+  { path: TEXTVERSE_PATH, changeFrequency: "weekly", priority: 0.8 },
+  ...Object.keys(textverseTools).map((slug) => ({
+    path: `${TEXTVERSE_PATH}/${slug}`,
+    changeFrequency: "monthly" as SitemapFreq,
+    priority: 0.75,
+  })),
+  { path: "/tools/pdf", changeFrequency: "weekly", priority: 0.8 },
+  { path: "/tools/image", changeFrequency: "weekly", priority: 0.8 },
+  { path: FINANCE_TOOLS_PATH, changeFrequency: "weekly", priority: 0.84 },
+  ...financeTools.map((t) => ({
+    path: `${FINANCE_TOOLS_PATH}/${t.slug}`,
+    changeFrequency: "monthly" as SitemapFreq,
+    priority: 0.78,
+  })),
+  { path: BUSINESS_TOOLS_PATH, changeFrequency: "weekly", priority: 0.84 },
+  ...allBusinessToolsMeta.map((t) => ({
+    path: `${BUSINESS_TOOLS_PATH}/${t.slug}`,
+    changeFrequency: "monthly" as SitemapFreq,
+    priority: 0.78,
+  })),
+  { path: EDUCATION_TOOLS_PATH, changeFrequency: "weekly", priority: 0.82 },
+  ...allEducationToolsMeta.map((t) => ({
+    path: `${EDUCATION_TOOLS_PATH}/${t.slug}`,
+    changeFrequency: "monthly" as SitemapFreq,
+    priority: 0.76,
+  })),
+  { path: INDIA_TOOLS_PATH, changeFrequency: "weekly", priority: 0.82 },
+  ...allIndiaToolsMeta.map((t) => ({
+    path: `${INDIA_TOOLS_PATH}/${t.slug}`,
+    changeFrequency: "monthly" as SitemapFreq,
+    priority: 0.76,
+  })),
+  { path: JOB_TOOLS_PATH, changeFrequency: "weekly", priority: 0.8 },
+  ...allJobToolsMeta.map((t) => ({
+    path: `${JOB_TOOLS_PATH}/${t.slug}`,
+    changeFrequency: "monthly" as SitemapFreq,
+    priority: 0.75,
+  })),
+  { path: DEV_TOOLS_PATH, changeFrequency: "weekly", priority: 0.82 },
+  ...developerTools.map((t) => ({
+    path: `${DEV_TOOLS_PATH}/${t.slug}`,
+    changeFrequency: "monthly" as SitemapFreq,
+    priority: 0.76,
+  })),
+  { path: SEO_TOOLS_PATH, changeFrequency: "weekly", priority: 0.82 },
+  ...seoTools.map((t) => ({
+    path: `${SEO_TOOLS_PATH}/${t.slug}`,
+    changeFrequency: "monthly" as SitemapFreq,
+    priority: 0.76,
+  })),
+  { path: LIFESTYLE_TOOLS_PATH, changeFrequency: "weekly", priority: 0.8 },
+  ...allLifestyleToolsMeta.map((t) => ({
+    path: `${LIFESTYLE_TOOLS_PATH}/${t.slug}`,
+    changeFrequency: "monthly" as SitemapFreq,
+    priority: 0.74,
+  })),
+  { path: GOLD_TOOLS_PATH, changeFrequency: "weekly", priority: 0.8 },
+  ...allGoldToolsMeta.map((t) => ({
+    path: `${GOLD_TOOLS_PATH}/${t.slug}`,
+    changeFrequency: "monthly" as SitemapFreq,
+    priority: 0.75,
+  })),
   ...guideSitemapEntries(),
   ...TOOL_REGISTRY.filter((t) => isIndexableTool(t.slug)).map((t) => ({
     path: `${TOOLS_HUB_PATH}/${t.slug}`,
@@ -251,7 +333,7 @@ async function dynamicDbEntries(now: Date): Promise<MetadataRoute.Sitemap> {
   let profileEntries: MetadataRoute.Sitemap = [];
   if (eligibleAuthorIds.length) {
     const authors = await prisma.user.findMany({
-      where: { id: { in: eligibleAuthorIds } },
+      where: { id: { in: eligibleAuthorIds }, banned: false },
       select: { username: true, updatedAt: true },
     });
     profileEntries = authors
@@ -281,14 +363,26 @@ function dedupeSitemap(entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap {
 
 export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
+  const staticReviewDate = new Date("2026-12-10T00:00:00Z");
+  const flags = await getToolFlags();
   const staticPaths = new Set(STATIC_PAGES.map((p) => p.path || "/"));
 
   const staticEntries: MetadataRoute.Sitemap = [
-    ...STATIC_PAGES.filter((page) => !isRedirectedPath(page.path || "/")),
+    ...STATIC_PAGES.filter((page) => {
+      const p = page.path || "/";
+      if (isRedirectedPath(p)) return false;
+      if (p.startsWith("/tools/") || p.startsWith("/jobs/tools") || p.startsWith("/goldverse/calculators")) {
+        const info = hubAndSlugFromPath(p);
+        return isToolActiveInFlags(flags, info.hub, info.slug);
+      }
+      return true;
+    }),
     ...HI_STATIC_HUBS,
   ].map((page) =>
     entry(page.path, {
-      lastModified: now,
+      lastModified: page.path.startsWith("/tools") || page.path.startsWith("/jobs/tools") || page.path.startsWith("/goldverse/calculators")
+        ? staticReviewDate
+        : now,
       changeFrequency: page.changeFrequency,
       priority: page.priority,
     })

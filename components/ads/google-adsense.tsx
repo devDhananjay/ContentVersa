@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useAdOverride } from "@/components/ads/ad-config-context";
 import { cn } from "@/lib/utils";
 import { normalizeAdSenseClientId } from "@/lib/adsense";
 
@@ -53,17 +54,21 @@ export function GoogleAdSense({
   width,
   height,
 }: Props) {
-  if (!ADSENSE_ID) return null;
-
+  const override = useAdOverride();
+  const effectiveClient = override.clientId || ADSENSE_ID;
+  const overrideSlots = override.slots as Record<string, string>;
   const resolvedSlot =
-    slot || (slotKey ? DEFAULT_SLOTS[slotKey] : undefined) || undefined;
+    slot ||
+    (slotKey && override.active && overrideSlots[slotKey] ? overrideSlots[slotKey] : undefined) ||
+    (slotKey ? DEFAULT_SLOTS[slotKey] : undefined) ||
+    undefined;
 
   const rootRef = React.useRef<HTMLDivElement>(null);
   const pushedRef = React.useRef(false);
   const [active, setActive] = React.useState(!lazy);
 
   React.useEffect(() => {
-    if (!lazy) return;
+    if (!effectiveClient || override.hidden || !lazy) return;
     const el = rootRef.current;
     if (!el) return;
     if (typeof IntersectionObserver === "undefined") {
@@ -81,10 +86,10 @@ export function GoogleAdSense({
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [lazy]);
+  }, [effectiveClient, override.hidden, lazy]);
 
   React.useEffect(() => {
-    if (!active || pushedRef.current) return;
+    if (!effectiveClient || override.hidden || !active || pushedRef.current) return;
     if (typeof window === "undefined") return;
     pushedRef.current = true;
     try {
@@ -93,7 +98,9 @@ export function GoogleAdSense({
     } catch {
       /* ad blockers */
     }
-  }, [active]);
+  }, [effectiveClient, override.hidden, active]);
+
+  if (!effectiveClient || override.hidden) return null;
 
   const isFixed = typeof width === "number" && typeof height === "number";
 
@@ -115,7 +122,7 @@ export function GoogleAdSense({
               height,
               background: "transparent",
             }}
-            data-ad-client={ADSENSE_ID}
+            data-ad-client={effectiveClient}
             data-ad-slot={resolvedSlot}
           />
         ) : null}
@@ -166,7 +173,7 @@ export function GoogleAdSense({
                   }
                 : { display: "block", width: "100%", background: "transparent" }
           }
-          data-ad-client={ADSENSE_ID}
+          data-ad-client={effectiveClient}
           data-ad-slot={resolvedSlot}
           data-ad-format={
             isVertical ? "vertical" : isRectangle ? "rectangle" : format

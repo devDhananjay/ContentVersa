@@ -76,6 +76,10 @@ export default async function JobsHubPage() {
           <Link href="/guides/jobs" className="text-primary hover:underline">
             job guides
           </Link>
+          {" and "}
+          <Link href="/jobs/tools" className="text-primary hover:underline">
+            career &amp; typing tools
+          </Link>
           .
         </p>
       </HubEditorialIntro>

@@ -1,0 +1,180 @@
+import type { CalcToolDef, VerseToolMeta } from "./verse-types";
+
+export const EDUCATION_TOOLS_PATH = "/tools/education";
+const UPDATED = "2026-12-10";
+
+function num(v: unknown, fallback = 0) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+export const educationCalcTools: CalcToolDef[] = [
+  {
+    slug: "percentage-grade-marks",
+    hub: "education",
+    title: "Percentage, Marks & Grade Calculator",
+    description: "Calculate exam percentage, pass/division status and letter grade from obtained and maximum marks.",
+    keywords: ["percentage calculator marks", "grade calculator", "exam marks percentage"],
+    adEligible: false,
+    lastUpdated: UPDATED,
+    formula: "Percentage = (Obtained Marks ÷ Maximum Marks) × 100",
+    fields: [
+      { id: "obtained", label: "Marks Obtained", type: "number", defaultValue: 432, min: 0, step: 1 },
+      { id: "total", label: "Maximum Marks", type: "number", defaultValue: 500, min: 1, step: 1 },
+    ],
+    compute(v) {
+      const obt = num(v.obtained);
+      const tot = Math.max(1, num(v.total, 100));
+      if (obt > tot) return { metrics: [], error: "Obtained marks cannot exceed maximum marks." };
+      const pct = (obt / tot) * 100;
+      const grade = pct >= 90 ? "A+ (Outstanding)" : pct >= 80 ? "A (Excellent)" : pct >= 70 ? "B+ (Very Good)" : pct >= 60 ? "B (First Division)" : pct >= 50 ? "C (Second Division)" : pct >= 33 ? "D (Pass)" : "Below 33%";
+      return {
+        metrics: [
+          { label: "Percentage", value: `${pct.toFixed(2)}%`, highlight: true },
+          { label: "Indicative Grade / Division", value: grade },
+          { label: "Marks Remaining for Full Score", value: String(tot - obt) },
+        ],
+      };
+    },
+  },
+  {
+    slug: "cgpa-percentage",
+    hub: "education",
+    title: "CGPA, SGPA & GPA to Percentage Converter",
+    description: "Convert 10-point CGPA or SGPA to percentage using CBSE (×9.5), engineering (−0.75×10) or custom university scales.",
+    keywords: ["CGPA to percentage", "SGPA calculator", "GPA converter"],
+    adEligible: false,
+    lastUpdated: UPDATED,
+    fields: [
+      { id: "cgpa", label: "CGPA / SGPA Score", type: "number", defaultValue: 8.4, min: 0, max: 10, step: 0.05 },
+      {
+        id: "scale",
+        label: "Conversion Formula",
+        type: "select",
+        defaultValue: "cbse",
+        options: [
+          { label: "CBSE / Standard 9.5× (CGPA × 9.5)", value: "cbse" },
+          { label: "Mumbai / VTU style ((CGPA − 0.75) × 10)", value: "minus075" },
+          { label: "SPPU / Engineering ((CGPA − 0.5) × 10)", value: "minus050" },
+          { label: "Direct 10× (CGPA × 10)", value: "ten" },
+        ],
+      },
+    ],
+    compute(v) {
+      const c = Math.min(10, Math.max(0, num(v.cgpa)));
+      const sc = String(v.scale);
+      const pct = sc === "cbse" ? c * 9.5 : sc === "minus075" ? Math.max(0, (c - 0.75) * 10) : sc === "minus050" ? Math.max(0, (c - 0.5) * 10) : c * 10;
+      const gpa4 = (c / 10) * 4;
+      return {
+        metrics: [
+          { label: "Converted Percentage", value: `${pct.toFixed(2)}%`, highlight: true },
+          { label: "Approximate 4.0 GPA Equivalent", value: `${gpa4.toFixed(2)} / 4.0` },
+        ],
+        note: "Always verify the exact conversion formula printed on your university or board transcript.",
+      };
+    },
+  },
+  {
+    slug: "attendance-calculator",
+    hub: "education",
+    title: "Attendance Percentage & Required Classes Calculator",
+    description: "Check your current class attendance percentage and calculate how many classes you must attend or can miss to keep 75% or 85%.",
+    keywords: ["attendance calculator", "75% attendance calculator", "bunk calculator"],
+    adEligible: false,
+    lastUpdated: UPDATED,
+    fields: [
+      { id: "attended", label: "Classes Attended", type: "number", defaultValue: 42, min: 0, step: 1 },
+      { id: "total", label: "Total Classes Conducted", type: "number", defaultValue: 60, min: 1, step: 1 },
+      { id: "target", label: "Target Attendance (%)", type: "number", defaultValue: 75, min: 50, max: 99, step: 1 },
+    ],
+    compute(v) {
+      const att = num(v.attended);
+      const tot = num(v.total);
+      const targetPct = num(v.target);
+      if (tot <= 0 || targetPct <= 0 || targetPct >= 100) {
+        return { metrics: [], error: "Enter total classes greater than 0 and target percentage between 1% and 99%." };
+      }
+      const target = targetPct / 100;
+      if (att > tot) return { metrics: [], error: "Attended classes cannot exceed total conducted classes." };
+      const cur = (att / tot) * 100;
+      if (att / tot >= target) {
+        const canMiss = Math.floor(att / target - tot);
+        return {
+          metrics: [
+            { label: "Current Attendance", value: `${cur.toFixed(2)}%`, highlight: true },
+            { label: "Buffer Available", value: `You can miss up to ${canMiss} class(es)` },
+          ],
+        };
+      }
+      const need = Math.ceil((target * tot - att) / (1 - target));
+      return {
+        metrics: [
+          { label: "Current Attendance", value: `${cur.toFixed(2)}%`, highlight: true },
+          { label: `Classes Needed for ${Math.round(target * 100)}%`, value: `Attend next ${need} consecutive class(es)`, highlight: true },
+        ],
+      };
+    },
+  },
+];
+
+export interface EducationInteractiveTool extends VerseToolMeta {
+  kind: "study-planner" | "scientific-calc" | "school-docs" | "erp-enquiry";
+}
+
+export const educationInteractiveTools: EducationInteractiveTool[] = [
+  {
+    slug: "study-exam-planner",
+    hub: "education",
+    kind: "study-planner",
+    title: "Study Timetable, Pomodoro Timer, Exam Countdown & Flashcards",
+    description: "Plan daily study blocks, run a 25/5 Pomodoro focus timer, track exam countdowns and practice flashcards locally in your browser.",
+    keywords: ["study planner", "pomodoro timer", "exam countdown", "flashcard maker"],
+    adEligible: false,
+    lastUpdated: UPDATED,
+  },
+  {
+    slug: "scientific-unit-calc",
+    hub: "education",
+    kind: "scientific-calc",
+    title: "Scientific Calculator & Physics/Math Unit Converter",
+    description: "Evaluate trigonometric, logarithmic, power and factorial expressions plus convert length, mass, temperature and energy units.",
+    keywords: ["scientific calculator online", "unit converter students"],
+    adEligible: false,
+    lastUpdated: UPDATED,
+  },
+  {
+    slug: "school-document-maker",
+    hub: "education",
+    kind: "school-docs",
+    title: "Teacher & School Document Generator (Templates & PDF)",
+    description: "Create printable Report Cards, Marksheets, Timetables, Attendance Sheets, Fee Receipts, Certificates, Bonafide Templates, Lesson Plans, Question Papers, Seating Plans, Exam Schedules, Admission Forms, ID Cards & PTM Schedules.",
+    keywords: ["report card generator", "marksheet maker", "bonafide certificate template", "question paper builder", "school timetable"],
+    adEligible: false,
+    lastUpdated: UPDATED,
+    disclaimer: "All school document inputs stay on your device and are exported directly to print/PDF without storing student personal data on our servers.",
+  },
+  {
+    slug: "school-erp-enquiry",
+    hub: "education",
+    kind: "erp-enquiry",
+    title: "School ERP & CRM Demo Enquiry (For Administrators)",
+    description: "Request a non-intrusive demonstration of institution-ready school ERP and CRM workflows for your school or college.",
+    keywords: ["school ERP demo", "school CRM enquiry"],
+    processing: "server",
+    adEligible: false,
+    lastUpdated: UPDATED,
+  },
+];
+
+export const allEducationToolsMeta: VerseToolMeta[] = [
+  ...educationCalcTools,
+  ...educationInteractiveTools,
+];
+
+export const educationCalcMap = new Map(educationCalcTools.map((t) => [t.slug, t]));
+
+export const existingEducationLinks = [
+  { title: "Word & Reading Time Counter", path: "/tools/docverse/word-counter", description: "Count essay words, reading & speaking time" },
+  { title: "Character Limit Counter", path: "/tools/text/character-limits", description: "Check short-answer and form character limits" },
+  { title: "Age Calculator", path: "/tools/age-calculator", description: "Exact age in years, months & days" },
+];

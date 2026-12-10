@@ -9,7 +9,7 @@ import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { TelegramIcon } from "@/components/icons/telegram-icon";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { getDictionary, t } from "@/lib/i18n/get-dictionary";
-import { withLocalePrefix } from "@/lib/i18n/config";
+import { stripLocalePrefix, withLocalePrefix } from "@/lib/i18n/config";
 
 const SOCIAL_LINKS: { label: string; href: string; Icon: ElementType }[] = [
   { label: "Twitter / X", href: SITE.sameAs[0] || "https://twitter.com/contentverse", Icon: Twitter },
@@ -35,6 +35,7 @@ function FooterLink({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
+      prefetch={stripLocalePrefix(href).startsWith("/dashboard") ? false : undefined}
       className="text-sm text-muted-foreground transition-colors hover:text-foreground"
     >
       {label}

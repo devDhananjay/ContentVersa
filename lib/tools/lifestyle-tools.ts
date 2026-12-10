@@ -1,0 +1,246 @@
+import type { CalcToolDef, VerseToolMeta } from "./verse-types";
+
+export const LIFESTYLE_TOOLS_PATH = "/tools/lifestyle";
+const UPDATED = "2026-12-10";
+const HEALTH_DISCLAIMER = "This calculator provides educational wellness estimates only and is not medical advice, diagnosis or treatment.";
+
+function num(v: unknown, fallback = 0) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+export const lifestyleCalcTools: CalcToolDef[] = [
+  {
+    slug: "bmi-bmr-calories",
+    hub: "lifestyle",
+    title: "BMI, BMR, Calorie & Water Intake Estimator",
+    description: "Estimate Body Mass Index (BMI), Basal Metabolic Rate (Mifflin-St Jeor), daily calorie needs and hydration targets.",
+    keywords: ["BMI calculator", "BMR calculator", "calorie requirement", "water intake estimator"],
+    ymylKind: "health",
+    lastUpdated: UPDATED,
+    disclaimer: HEALTH_DISCLAIMER,
+    fields: [
+      { id: "sex", label: "Sex", type: "select", defaultValue: "male", options: [{ label: "Male", value: "male" }, { label: "Female", value: "female" }] },
+      { id: "age", label: "Age (Years)", type: "number", defaultValue: 28, min: 10, max: 100, step: 1 },
+      { id: "weight", label: "Weight (kg)", type: "number", defaultValue: 70, min: 20, max: 250, step: 0.5 },
+      { id: "height", label: "Height (cm)", type: "number", defaultValue: 172, min: 90, max: 230, step: 1 },
+      {
+        id: "activity",
+        label: "Activity Level",
+        type: "select",
+        defaultValue: "1.375",
+        options: [
+          { label: "Sedentary (desk job)", value: "1.2" },
+          { label: "Lightly active (1–3 days/wk)", value: "1.375" },
+          { label: "Moderately active (3–5 days/wk)", value: "1.55" },
+          { label: "Very active (6–7 days/wk)", value: "1.725" },
+        ],
+      },
+    ],
+    compute(v) {
+      const w = num(v.weight);
+      const h = num(v.height);
+      const age = num(v.age);
+      const hm = h / 100;
+      const bmi = hm > 0 ? w / (hm * hm) : 0;
+      const cat = bmi < 18.5 ? "Underweight" : bmi < 25 ? "Standard range" : bmi < 30 ? "Overweight" : "Obese range";
+      const bmr = 10 * w + 6.25 * h - 5 * age + (v.sex === "male" ? 5 : -161);
+      const tdee = bmr * num(v.activity, 1.375);
+      const waterL = w * 0.035;
+      return {
+        metrics: [
+          { label: "BMI (Educational)", value: `${bmi.toFixed(1)} (${cat})`, highlight: true },
+          { label: "BMR / Daily Maintenance Calories", value: `${Math.round(bmr)} / ${Math.round(tdee)} kcal` },
+          { label: "Suggested Hydration Guide", value: `${waterL.toFixed(1)} L / day` },
+        ],
+        note: "BMI does not distinguish between muscle mass and body fat, and South Asian thresholds may differ. Consult a clinician for personal advice.",
+      };
+    },
+  },
+  {
+    slug: "walking-steps-pace",
+    hub: "lifestyle",
+    title: "Walking Distance, Steps to Km, Pace & Sleep Cycle Calculator",
+    description: "Convert daily steps into kilometers and walking time, compute running pace per km and plan 90-minute sleep cycles.",
+    keywords: ["steps to km", "walking distance calculator", "pace calculator", "sleep duration calculator"],
+    lastUpdated: UPDATED,
+    fields: [
+      { id: "steps", label: "Daily Steps", type: "number", defaultValue: 8000, min: 0, step: 500 },
+      { id: "strideCm", label: "Average Stride Length (cm)", type: "number", defaultValue: 74, min: 40, max: 120, step: 1 },
+      { id: "runKm", label: "Run / Walk Distance (km)", type: "number", defaultValue: 5, min: 0.1, step: 0.5 },
+      { id: "runMinutes", label: "Duration (Minutes)", type: "number", defaultValue: 32, min: 1, step: 1 },
+      { id: "sleepHours", label: "Planned Sleep Hours", type: "number", defaultValue: 7.5, min: 3, max: 12, step: 0.5 },
+    ],
+    compute(v) {
+      const distKm = (num(v.steps) * num(v.strideCm)) / 100_000;
+      const paceMin = num(v.runMinutes) / Math.max(0.1, num(v.runKm));
+      const pM = Math.floor(paceMin);
+      const pS = Math.round((paceMin - pM) * 60);
+      const cycles = (num(v.sleepHours) / 1.5).toFixed(1);
+      return {
+        metrics: [
+          { label: "Walking Distance from Steps", value: `${distKm.toFixed(2)} km`, highlight: true },
+          { label: "Running / Walking Pace", value: `${pM}:${String(pS).padStart(2, "0")} min/km` },
+          { label: "90-Minute Sleep Cycles", value: `${cycles} cycles` },
+        ],
+      };
+    },
+  },
+  {
+    slug: "unit-measurement-converter",
+    hub: "lifestyle",
+    title: "Universal Unit & Cooking Measurement Converter",
+    description: "Convert Temperature, Length, Weight, Area, Volume, Speed and Cooking Cups/Tablespoons/Millilitres.",
+    keywords: ["unit converter", "cooking converter", "temperature converter", "speed volume area converter"],
+    lastUpdated: UPDATED,
+    fields: [
+      {
+        id: "category",
+        label: "Measurement Category",
+        type: "select",
+        defaultValue: "cooking",
+        options: [
+          { label: "Cooking (Metric Cup 250 ml / Tbsp 15 ml / Tsp 5 ml)", value: "cooking" },
+          { label: "Temperature (°C / °F / K)", value: "temp" },
+          { label: "Speed (km/h / mph / m/s)", value: "speed" },
+          { label: "Volume (Litre / ml / Gallon / Fl oz)", value: "volume" },
+          { label: "Weight (kg / g / lb / oz)", value: "weight" },
+          { label: "Length (m / km / mile / ft / inch)", value: "length" },
+          { label: "Area (sq m / sq ft / acre / hectare)", value: "area" },
+        ],
+      },
+      { id: "value", label: "Value to Convert", type: "number", defaultValue: 2, step: 0.1 },
+    ],
+    compute(v) {
+      const val = num(v.value);
+      const c = String(v.category);
+      if (c === "cooking") {
+        return {
+          metrics: [
+            { label: `${val} Metric Cup(s) (250 ml)`, value: `${(val * 250).toFixed(0)} ml · ${(val * 16.67).toFixed(1)} tbsp`, highlight: true },
+            { label: `${val} Tablespoon(s)`, value: `${(val * 15).toFixed(1)} ml · ${(val * 3).toFixed(1)} tsp` },
+            { label: `${val} ml`, value: `${(val / 250).toFixed(3)} cups · ${(val / 15).toFixed(2)} tbsp` },
+          ],
+        };
+      }
+      if (c === "temp") {
+        return {
+          metrics: [
+            { label: `${val} °C`, value: `${((val * 9) / 5 + 32).toFixed(2)} °F · ${(val + 273.15).toFixed(2)} K`, highlight: true },
+            { label: `${val} °F`, value: `${(((val - 32) * 5) / 9).toFixed(2)} °C` },
+          ],
+        };
+      }
+      if (c === "speed") {
+        return {
+          metrics: [
+            { label: `${val} km/h`, value: `${(val * 0.621371).toFixed(2)} mph · ${(val / 3.6).toFixed(2)} m/s`, highlight: true },
+            { label: `${val} mph`, value: `${(val * 1.60934).toFixed(2)} km/h` },
+          ],
+        };
+      }
+      if (c === "volume") {
+        return {
+          metrics: [
+            { label: `${val} Litre(s)`, value: `${(val * 1000).toFixed(0)} ml · ${(val * 0.264172).toFixed(3)} US gal`, highlight: true },
+            { label: `${val} US Gallon(s)`, value: `${(val * 3.78541).toFixed(3)} L` },
+          ],
+        };
+      }
+      if (c === "weight") {
+        return {
+          metrics: [
+            { label: `${val} kg`, value: `${(val * 1000).toFixed(0)} g · ${(val * 2.20462).toFixed(3)} lb`, highlight: true },
+            { label: `${val} lb`, value: `${(val * 0.453592).toFixed(3)} kg · ${(val * 16).toFixed(1)} oz` },
+          ],
+        };
+      }
+      if (c === "area") {
+        return {
+          metrics: [
+            { label: `${val} sq m`, value: `${(val * 10.7639).toFixed(2)} sq ft`, highlight: true },
+            { label: `${val} acre`, value: `${(val * 43560).toLocaleString("en-IN")} sq ft · ${(val * 0.404686).toFixed(4)} ha` },
+          ],
+        };
+      }
+      return {
+        metrics: [
+          { label: `${val} km`, value: `${(val * 1000).toFixed(0)} m · ${(val * 0.621371).toFixed(3)} miles`, highlight: true },
+          { label: `${val} ft`, value: `${(val * 12).toFixed(1)} in · ${(val * 0.3048).toFixed(3)} m` },
+        ],
+      };
+    },
+  },
+  {
+    slug: "percentage-tip-bill-split",
+    hub: "lifestyle",
+    title: "Percentage, Discount, Tip & Bill Split Calculator",
+    description: "Split restaurant bills with optional tip/service charge, calculate percentage of a number or discount savings.",
+    keywords: ["bill split calculator", "tip calculator", "percentage calculator", "discount calculator"],
+    lastUpdated: UPDATED,
+    fields: [
+      { id: "bill", label: "Base Bill / Original Price (₹)", type: "number", defaultValue: 2400, min: 0, step: 50 },
+      { id: "discountPct", label: "Discount (%)", type: "number", defaultValue: 0, min: 0, max: 100, step: 5 },
+      { id: "tipPct", label: "Tip / Service Charge (%)", type: "number", defaultValue: 10, min: 0, max: 50, step: 2 },
+      { id: "people", label: "Split Between People", type: "number", defaultValue: 4, min: 1, max: 100, step: 1 },
+    ],
+    compute(v) {
+      const b = num(v.bill);
+      const afterDisc = b * (1 - num(v.discountPct) / 100);
+      const tip = (afterDisc * num(v.tipPct)) / 100;
+      const total = afterDisc + tip;
+      const perPerson = total / Math.max(1, num(v.people));
+      return {
+        metrics: [
+          { label: "Per Person Share", value: `₹${perPerson.toFixed(2)}`, highlight: true },
+          { label: "Final Payable Total", value: `₹${total.toFixed(2)}` },
+          { label: "Discount Saved / Tip Added", value: `₹${(b - afterDisc).toFixed(2)} / ₹${tip.toFixed(2)}` },
+        ],
+      };
+    },
+  },
+  {
+    slug: "appliance-power-cost",
+    hub: "lifestyle",
+    title: "Appliance Wattage, Time Duration & Running Cost Calculator",
+    description: "Estimate electricity kWh and monthly ₹ cost for AC, geyser, fridge or PC based on wattage and daily runtime hours.",
+    keywords: ["appliance running cost calculator", "electricity consumption calculator", "wattage kWh"],
+    lastUpdated: UPDATED,
+    fields: [
+      { id: "watts", label: "Appliance Power Rating (Watts)", type: "number", defaultValue: 1500, min: 1, step: 50 },
+      { id: "hoursDay", label: "Daily Usage (Hours)", type: "number", defaultValue: 6, min: 0.1, max: 24, step: 0.5 },
+      { id: "days", label: "Days per Month", type: "number", defaultValue: 30, min: 1, max: 31, step: 1 },
+      { id: "rate", label: "Tariff Rate (₹ per kWh unit)", type: "number", defaultValue: 7, min: 0.5, step: 0.5 },
+    ],
+    compute(v) {
+      const kwh = (num(v.watts) * num(v.hoursDay) * num(v.days)) / 1000;
+      const cost = kwh * num(v.rate);
+      return {
+        metrics: [
+          { label: "Estimated Monthly Cost", value: `₹${cost.toFixed(2)}`, highlight: true },
+          { label: "Monthly Energy Consumed", value: `${kwh.toFixed(2)} kWh (units)` },
+          { label: "Daily Cost", value: `₹${(cost / Math.max(1, num(v.days))).toFixed(2)}` },
+        ],
+      };
+    },
+  },
+];
+
+export interface LifestyleInteractiveTool extends VerseToolMeta {
+  kind: "clock-timer-timezone";
+}
+
+export const lifestyleInteractiveTools: LifestyleInteractiveTool[] = [
+  {
+    slug: "clock-timer-timezone",
+    hub: "lifestyle",
+    kind: "clock-timer-timezone",
+    title: "Online Clock, Countdown Timer, Stopwatch & Time Zone Converter",
+    description: "Live IST & world clocks, custom countdown timer, lap stopwatch and time-duration / timezone converter.",
+    keywords: ["online clock IST", "stopwatch", "countdown timer", "time zone converter"],
+    lastUpdated: UPDATED,
+  },
+];
+
+export const allLifestyleToolsMeta: VerseToolMeta[] = [...lifestyleCalcTools, ...lifestyleInteractiveTools];
+export const lifestyleCalcMap = new Map(lifestyleCalcTools.map((t) => [t.slug, t]));

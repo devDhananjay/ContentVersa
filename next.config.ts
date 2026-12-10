@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { nextContentRedirects } from "./lib/seo/content-redirects";
 
 const nextConfig: NextConfig = {
+  distDir: process.env.NODE_ENV === "development" ? ".next-dev" : ".next",
   output: "standalone",
   reactStrictMode: true,
   serverExternalPackages: ["pdf-parse"],
