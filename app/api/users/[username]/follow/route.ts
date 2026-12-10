@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser, requireUser } from "@/lib/auth";
 import { resolveUserId } from "@/lib/auth/resolve-user-id";
+import { getDemoAuthor } from "@/lib/data/blogs";
 import { getFollowStatus, getPublicFollowCounts, toggleFollow } from "@/lib/data/follow";
 import { isDatabaseConfigured } from "@/lib/prisma";
 
@@ -13,12 +14,21 @@ export async function GET(
 ) {
   try {
     const { username } = await ctx.params;
+    const demoAuthor = getDemoAuthor(username);
+    const demoStatus = demoAuthor && {
+      following: false,
+      followerCount: demoAuthor.followers,
+      followingCount: 0,
+      followable: false,
+      demo: true,
+    };
 
     if (!isDatabaseConfigured()) {
       return NextResponse.json({
         following: false,
         followerCount: 0,
         followingCount: 0,
+        ...demoStatus,
         database: false,
       });
     }
@@ -26,30 +36,19 @@ export async function GET(
     const session = await getCurrentUser();
     const followerId = session ? await resolveUserId(session) : null;
 
-    if (!followerId) {
-      const pub = await getPublicFollowCounts(username);
-      if (!pub.targetUserId) {
-        return NextResponse.json({ error: "User not found" }, { status: 404 });
-      }
-      return NextResponse.json({
-        following: false,
-        followerCount: pub.followerCount,
-        followingCount: pub.followingCount,
-        signedIn: false,
-      });
-    }
+    const { targetUserId, ...counts } = followerId
+      ? await getFollowStatus(followerId, username)
+      : { following: false, ...await getPublicFollowCounts(username) };
 
-    const status = await getFollowStatus(followerId, username);
-    if (!status.targetUserId) {
+    if (!targetUserId) {
+      if (demoStatus) return NextResponse.json({ ...demoStatus, signedIn: Boolean(followerId) });
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
     return NextResponse.json({
-      following: status.following,
-      followerCount: status.followerCount,
-      followingCount: status.followingCount,
-      signedIn: true,
-      isSelf: followerId === status.targetUserId,
+      ...counts,
+      signedIn: Boolean(followerId),
+      ...(followerId ? { isSelf: followerId === targetUserId } : {}),
     });
   } catch (err) {
     console.error("[follow GET]", err);

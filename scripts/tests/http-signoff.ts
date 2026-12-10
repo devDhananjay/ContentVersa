@@ -142,6 +142,31 @@ async function main() {
   });
   assert.equal(meBanned.status, 403, "Banned user must be rejected with 403 on /api/auth/me");
 
+  for (const username of ["zaracodes", "kai", "aaravbuilds", "riya", "jordan", "mayatalks"]) {
+    const response = await fetch(`${BASE}/api/users/${username}/follow`);
+    assert.equal(response.status, 200, `${username} follow status failed`);
+    const status = await response.json();
+    assert.equal(status.demo, true);
+    assert.equal(status.followable, false);
+    assert.equal(status.following, false);
+  }
+  const unknownFollow = await fetch(`${BASE}/api/users/qa-missing-${suffix}/follow`);
+  assert.equal(unknownFollow.status, 404);
+
+  const followUrl = `${BASE}/api/users/${normalUser.username}/follow`;
+  const viewerHeaders = { Cookie: `${SESSION_COOKIE_NAME}=${adminToken}` };
+  const publicFollowStatus = await fetch(followUrl);
+  assert.equal(publicFollowStatus.status, 200);
+  assert.equal((await publicFollowStatus.json()).signedIn, false);
+  for (const expected of [true, false]) {
+    const toggle = await fetch(followUrl, { method: "POST", headers: viewerHeaders });
+    assert.equal(toggle.status, 200);
+    assert.equal((await toggle.json()).following, expected);
+    const status = await fetch(followUrl, { headers: viewerHeaders });
+    assert.equal(status.status, 200);
+    assert.equal((await status.json()).following, expected);
+  }
+
   const homeSignedIn = await fetch(`${BASE}/`, {
     headers: { Cookie: `${SESSION_COOKIE_NAME}=${userToken}` },
   });

@@ -105,6 +105,10 @@ export const AUTHORS: Author[] = [
   },
 ];
 
+export function getDemoAuthor(username: string) {
+  return AUTHORS.find((author) => author.username === username);
+}
+
 const baseCover = (id: string, q = 1600) =>
   `https://images.unsplash.com/${id}?w=${q}&auto=format&fit=crop`;
 

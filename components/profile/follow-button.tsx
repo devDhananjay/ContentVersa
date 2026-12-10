@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, UserCheck, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { getDemoAuthor } from "@/lib/data/blogs";
 
 type Props = {
   username: string;
@@ -26,9 +27,11 @@ export function FollowButton({
   const [busy, setBusy] = React.useState(false);
   const [signedIn, setSignedIn] = React.useState(true);
   const [isSelf, setIsSelf] = React.useState(false);
+  const canFollow = Boolean(targetUserId && getDemoAuthor(username)?.id !== targetUserId);
+  const signInHref = `/auth/sign-in?${new URLSearchParams({ next: `/profile/${encodeURIComponent(username)}` })}`;
 
   React.useEffect(() => {
-    if (!targetUserId) {
+    if (!canFollow) {
       setLoading(false);
       return;
     }
@@ -53,12 +56,12 @@ export function FollowButton({
       )
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, [username, targetUserId]);
+  }, [username, targetUserId, canFollow]);
 
   const toggle = async () => {
-    if (!targetUserId) return;
+    if (!canFollow) return;
     if (!signedIn) {
-      router.push(`/sign-in?next=/profile/${encodeURIComponent(username)}`);
+      router.push(signInHref);
       return;
     }
     setBusy(true);
@@ -74,7 +77,7 @@ export function FollowButton({
       };
       if (!res.ok) {
         if (res.status === 401) {
-          router.push(`/sign-in?next=/profile/${encodeURIComponent(username)}`);
+          router.push(signInHref);
         }
         return;
       }
@@ -88,7 +91,7 @@ export function FollowButton({
     }
   };
 
-  if (!targetUserId) {
+  if (!canFollow) {
     return (
       <Button variant="gradient" className={className} disabled title="Demo profile">
         Follow
