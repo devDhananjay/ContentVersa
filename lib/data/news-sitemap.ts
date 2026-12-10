@@ -70,6 +70,7 @@ export async function getNewsSitemapRows(
   const blogs = await prisma.blog.findMany({
     where: {
       status: BlogStatus.PUBLISHED,
+      author: { banned: false },
       metaKeywords: { contains: "toi-rewrite" },
       readingTime: { gte: MIN_NEWS_INDEXABLE_READING_MINUTES },
       publishedAt: { gte: since },

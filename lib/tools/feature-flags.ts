@@ -6,6 +6,22 @@ export interface ToolFeatureFlags {
   disabledSlugs: string[];
 }
 
+const TOOL_HUB_PATHS = {
+  "/tools/docverse": "docverse",
+  "/tools/pdf": "docverse",
+  "/tools/image": "docverse",
+  "/tools/text": "text",
+  "/tools/finance": "finance",
+  "/tools/business": "business",
+  "/tools/education": "education",
+  "/tools/developer": "developer",
+  "/tools/seo": "seo",
+  "/tools/india": "india",
+  "/tools/lifestyle": "lifestyle",
+  "/jobs/tools": "education",
+  "/goldverse/calculators": "finance",
+};
+
 export const DEFAULT_TOOL_FLAGS: ToolFeatureFlags = {
   disabledHubs: [],
   disabledSlugs: [],
@@ -33,19 +49,11 @@ export async function isToolActive(hub: string, slug?: string): Promise<boolean>
 /** Map a tool path like /tools/docverse/crop-image or /tools/emi-calculator to its hub & slug. */
 export function hubAndSlugFromPath(path: string): { hub: string; slug: string } {
   const clean = path.replace(/^\/hi(?=\/)/, "");
-  if (clean.startsWith("/tools/docverse/")) return { hub: "docverse", slug: clean.slice("/tools/docverse/".length) };
-  if (clean === "/tools/docverse") return { hub: "docverse", slug: "" };
-  if (clean.startsWith("/tools/text/")) return { hub: "text", slug: clean.slice("/tools/text/".length) };
-  if (clean === "/tools/text") return { hub: "text", slug: "" };
-  if (clean.startsWith("/tools/finance/")) return { hub: "finance", slug: clean.slice("/tools/finance/".length) };
-  if (clean.startsWith("/tools/business/")) return { hub: "business", slug: clean.slice("/tools/business/".length) };
-  if (clean.startsWith("/tools/education/")) return { hub: "education", slug: clean.slice("/tools/education/".length) };
-  if (clean.startsWith("/tools/developer/")) return { hub: "developer", slug: clean.slice("/tools/developer/".length) };
-  if (clean.startsWith("/tools/seo/")) return { hub: "seo", slug: clean.slice("/tools/seo/".length) };
-  if (clean.startsWith("/tools/india/")) return { hub: "india", slug: clean.slice("/tools/india/".length) };
-  if (clean.startsWith("/tools/lifestyle/")) return { hub: "lifestyle", slug: clean.slice("/tools/lifestyle/".length) };
-  if (clean.startsWith("/jobs/tools/")) return { hub: "education", slug: clean.slice("/jobs/tools/".length) };
-  if (clean.startsWith("/goldverse/calculators/")) return { hub: "finance", slug: clean.slice("/goldverse/calculators/".length) };
+  for (const [prefix, hub] of Object.entries(TOOL_HUB_PATHS)) {
+    if (clean === prefix || clean.startsWith(`${prefix}/`)) {
+      return { hub, slug: clean.slice(prefix.length + 1) };
+    }
+  }
   if (clean.startsWith("/tools/")) return { hub: "legacy", slug: clean.slice("/tools/".length) };
   return { hub: "other", slug: clean };
 }

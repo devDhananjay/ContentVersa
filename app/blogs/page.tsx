@@ -174,6 +174,7 @@ export default async function BlogsPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <PageBack href="/" label={t(dict, "common.home")} className="mb-6" />
+      <h1 className="sr-only">{t(dict, "hubs.blogsTitle")}</h1>
       <Suspense fallback={<div className="h-20 rounded-2xl bg-muted/40 animate-pulse mb-6" />}>
         <BlogFilters
           defaultQuery={sp.q}

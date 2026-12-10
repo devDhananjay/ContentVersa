@@ -11,12 +11,13 @@ import { MERGE_BLOG_SLUGS } from "@/lib/seo/content-redirects";
 /** Public listings / homepage — hide thin, syndicated, nightly AI, and merged twins. */
 export const publicListingBlogWhere: Prisma.BlogWhereInput = {
   status: "PUBLISHED",
+  author: { banned: false },
   readingTime: { gte: MIN_INDEXABLE_READING_MINUTES },
   slug: { notIn: MERGE_BLOG_SLUGS },
+  OR: [{ metaKeywords: null }, { metaKeywords: { not: { contains: "ai-daily" } } }],
   NOT: [
     { slug: { startsWith: "discover-" } },
     { slug: { contains: "-daily-" } },
-    { metaKeywords: { contains: "ai-daily" } },
   ],
 };
 
@@ -316,8 +317,12 @@ export async function getPublishedBlogsLiteHybrid(limit?: number) {
   return limit ? merged.slice(0, limit) : merged;
 }
 
+export const getCategoryListingBlogs = cache((limit = 48) =>
+  getPublishedBlogsLiteHybrid(Math.max(limit * 3, 120))
+);
+
 export async function getBlogsByCategoryHybrid(categorySlug: string, limit = 48) {
-  const all = await getPublishedBlogsLiteHybrid(Math.max(limit * 3, 120));
+  const all = await getCategoryListingBlogs(limit);
   return all.filter((b) => b.category === categorySlug).slice(0, limit);
 }
 

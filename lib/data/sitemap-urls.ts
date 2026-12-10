@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { BlogStatus } from "@prisma/client";
 import { BLOGS } from "@/lib/data/blogs";
+import { getCategoryListingBlogs } from "@/lib/data/blog-db";
 import { CATEGORIES, categoryPageHref } from "@/lib/data/categories";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { SITE } from "@/lib/seo";
@@ -230,14 +231,13 @@ async function dynamicDbEntries(now: Date): Promise<MetadataRoute.Sitemap> {
   const blogs = await prisma.blog.findMany({
       where: {
         status: BlogStatus.PUBLISHED,
+        author: { banned: false },
         slug: { not: { startsWith: "discover-" } },
         OR: [
           {
             readingTime: { gte: MIN_INDEXABLE_READING_MINUTES },
-            NOT: [
-              { slug: { contains: "-daily-" } },
-              { metaKeywords: { contains: "ai-daily" } },
-            ],
+            NOT: { slug: { contains: "-daily-" } },
+            OR: [{ metaKeywords: null }, { metaKeywords: { not: { contains: "ai-daily" } } }],
           },
           {
             metaKeywords: { contains: "toi-rewrite" },
@@ -281,7 +281,7 @@ async function dynamicDbEntries(now: Date): Promise<MetadataRoute.Sitemap> {
       where: {
         locale: "hi",
         status: "PUBLISHED",
-        blog: { status: BlogStatus.PUBLISHED },
+        blog: { status: BlogStatus.PUBLISHED, author: { banned: false } },
       },
       select: {
         updatedAt: true,
@@ -364,7 +364,8 @@ function dedupeSitemap(entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap {
 export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const staticReviewDate = new Date("2026-12-10T00:00:00Z");
-  const flags = await getToolFlags();
+  const [flags, categoryBlogs] = await Promise.all([getToolFlags(), getCategoryListingBlogs()]);
+  const listedCategories = new Set(categoryBlogs.map((blog) => blog.category));
   const staticPaths = new Set(STATIC_PAGES.map((p) => p.path || "/"));
 
   const staticEntries: MetadataRoute.Sitemap = [
@@ -389,7 +390,7 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
   );
 
   const categoryEntries: MetadataRoute.Sitemap = CATEGORIES.filter(
-    (c) => !staticPaths.has(categoryPageHref(c.slug))
+    (c) => listedCategories.has(c.slug) && !staticPaths.has(categoryPageHref(c.slug))
   ).map((c) =>
     entry(categoryPageHref(c.slug), {
       lastModified: now,

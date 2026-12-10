@@ -78,15 +78,10 @@ export async function middleware(req: NextRequest) {
     }
   }
 
-  // Rewrite /hi/... → internal path without prefix; keep URL as /hi/...
-  let res: NextResponse;
-  if (locale === "hi") {
-    const url = req.nextUrl.clone();
-    url.pathname = stripped;
-    res = NextResponse.rewrite(url);
-  } else {
-    res = NextResponse.next();
-  }
+  // Forward the original URL's locale through Next.js's internal rewrite.
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set(LOCALE_HEADER, locale);
+  const res = NextResponse.next({ request: { headers: requestHeaders } });
   setLocaleHeaders(res, locale);
 
   if (DEMO_MODE) return res;

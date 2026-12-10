@@ -10,7 +10,9 @@ function escapeXml(value: string) {
 /** GET /tools-sitemap.xml — Module-specific XML sitemap for ContentVerse Tools & Verse hubs */
 export async function GET() {
   const all = await buildSitemapEntries();
-  const toolEntries = all.filter((entry) => entry.url.includes("/tools"));
+  const toolEntries = all.filter(({ url }) =>
+    /^\/(?:tools|hi\/tools|jobs\/tools|goldverse\/calculators)(?:\/|$)/.test(new URL(url).pathname)
+  );
   const body = toolEntries
     .map((entry) => {
       const lastmod = entry.lastModified instanceof Date

@@ -35,6 +35,9 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ["lucide-react", "framer-motion", "date-fns"],
   },
+  async rewrites() {
+    return { beforeFiles: [{ source: "/hi/:path*", destination: "/:path*" }] };
+  },
   async redirects() {
     return [
       // Collapse www → apex so crawl equity isn't split (canonical alone isn't enough).

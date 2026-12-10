@@ -153,14 +153,14 @@ export default async function ToolsHubPage() {
             <MrecAd slotKey="hub" />
           </div>
 
-          <section className="rounded-xl border border-border/60 bg-muted/20 p-5">
+          {isToolActiveInFlags(flags, "text") && <section className="rounded-xl border border-border/60 bg-muted/20 p-5">
             <h2 className="text-lg font-semibold"><Link href={TEXTVERSE_PATH} className="text-primary hover:underline">TextVerse</Link></h2>
             <p className="mt-1 text-sm text-muted-foreground">
               {locale === "hi"
                 ? "शब्द गिनें, टेक्स्ट साफ़ करें और दो संस्करणों की तुलना करें।"
                 : "Count words, clean up drafts, and compare text in your browser."}
             </p>
-          </section>
+          </section>}
 
           <TopicClustersHubStrip
             title={t(dict, "hubs.topicClusters")}

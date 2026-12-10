@@ -195,8 +195,8 @@ async function main() {
   const prevFlags = await prisma.siteSetting.findUnique({ where: { key: "platform.tools.flags" } });
   await prisma.siteSetting.upsert({
     where: { key: "platform.tools.flags" },
-    create: { key: "platform.tools.flags", valueJson: { disabledHubs: [], disabledSlugs: ["redact-image", "pdf-text-extract"] } },
-    update: { valueJson: { disabledHubs: [], disabledSlugs: ["redact-image", "pdf-text-extract"] } },
+    create: { key: "platform.tools.flags", valueJson: { disabledHubs: ["business"], disabledSlugs: ["redact-image", "pdf-text-extract"] } },
+    update: { valueJson: { disabledHubs: ["business"], disabledSlugs: ["redact-image", "pdf-text-extract"] } },
   });
 
   const disabledPage = await fetch(`${BASE}/tools/docverse/redact-image`);
@@ -210,6 +210,9 @@ async function main() {
   const disabledSitemap = await fetch(`${BASE}/tools-sitemap.xml`);
   const disabledSitemapXml = await disabledSitemap.text();
   assert.ok(!disabledSitemapXml.includes("/tools/docverse/redact-image"), "Disabled tool leaked into /tools-sitemap.xml");
+  assert.ok(!disabledSitemapXml.includes("/tools/business"), "Disabled business hub leaked into /tools-sitemap.xml");
+  const disabledBusinessHub = await fetch(`${BASE}/tools/business`);
+  assert.equal(disabledBusinessHub.status, 404, "Disabled business hub must return 404");
 
   const disabledPdfForm = new FormData();
   disabledPdfForm.append("file", new File([Buffer.from("%PDF-1.4")], "x.pdf", { type: "application/pdf" }));
@@ -338,6 +341,7 @@ async function main() {
     assert.ok(!xml.includes("Invalid Date"), `Invalid Date found in ${xmlPath}`);
     assert.ok(xml.includes("<loc>"), `Missing <loc> in ${xmlPath}`);
     if (xmlPath === "/tools-sitemap.xml" || xmlPath === "/sitemap.xml") {
+      assert.ok(xml.includes("/goldverse/calculators/jewellery-price-bill</loc>"), `Gold calculator missing from ${xmlPath}`);
       const docMatches = xml.match(/<loc>[^<]*\/tools\/docverse(?:\/[^<]+)?<\/loc>/g) || [];
       const textMatches = xml.match(/<loc>[^<]*\/tools\/text(?:\/[^<]+)?<\/loc>/g) || [];
       console.log(`${xmlPath} counts -> docverse: ${docMatches.length}, text: ${textMatches.length}`);
@@ -374,6 +378,15 @@ async function main() {
   ]) {
     const r = await fetch(`${BASE}${pRoute}`);
     assert.equal(r.status, 200, `${pRoute} failed with ${r.status}`);
+  }
+
+  for (const path of ["/hi", "/hi/tools", "/hi/jobs"]) {
+    const response = await fetch(`${BASE}${path}`, { headers: { "User-Agent": "Googlebot", Cookie: "cv-site-locale=en" } });
+    assert.equal(response.status, 200, `Hindi route failed: ${path}`);
+    const html = await response.text();
+    assert.match(html, /<html\b[^>]*\blang="hi"/, `Hindi HTML language missing on ${path}`);
+    assert.ok(html.includes(`${path}"`) && html.match(/rel="canonical" href="([^"]+)"/)?.[1]?.endsWith(path), `Hindi canonical missing on ${path}`);
+    assert.ok(html.includes('hreflang="hi"') || html.includes('hrefLang="hi"'), `Hindi alternate missing on ${path}`);
   }
 
   // Cleanup QA temporary settings (keep DB clean)
