@@ -189,7 +189,7 @@
         "transform": "lodash/{{member}}"
       }
     },
-    "outputFileTracingRoot": "/Users/meondev/Desktop/.contentverse-release.VkgXwA",
+    "outputFileTracingRoot": "/Users/meondev/Desktop/ContentVerse",
     "experimental": {
       "useSkewCookie": false,
       "cacheLife": {
@@ -383,7 +383,7 @@
       "pdf-parse"
     ],
     "turbopack": {
-      "root": "/Users/meondev/Desktop/.contentverse-release.VkgXwA"
+      "root": "/Users/meondev/Desktop/ContentVerse"
     },
     "_originalRewrites": {
       "beforeFiles": [
@@ -629,7 +629,7 @@
       }
     ]
   },
-  "appDir": "/Users/meondev/Desktop/.contentverse-release.VkgXwA",
+  "appDir": "/Users/meondev/Desktop/ContentVerse",
   "relativeAppDir": "",
   "files": [
     ".next/routes-manifest.json",

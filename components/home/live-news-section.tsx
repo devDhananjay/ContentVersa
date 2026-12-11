@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Radio } from "lucide-react";
 import type { LiveNewsCard } from "@/lib/data/live-news";
 import { markReturnToLiveNews } from "@/components/home/live-news-return-scroll";
@@ -24,10 +23,8 @@ function formatRelative(
 }
 
 function LiveNewsHeading({
-  reduce,
   title,
 }: {
-  reduce: boolean | null;
   title: string;
 }) {
   const [first, ...rest] = title.split(/\s+/);
@@ -35,19 +32,11 @@ function LiveNewsHeading({
   return (
     <h2 className="font-display flex flex-nowrap items-center gap-2.5 text-3xl font-bold tracking-tight md:text-4xl">
       <span
-        className={cn(
-          "relative inline-flex h-2.5 w-2.5 shrink-0 rounded-full bg-red-500",
-          !reduce && "live-news-dot"
-        )}
+        className="live-news-dot relative inline-flex h-2.5 w-2.5 shrink-0 rounded-full bg-red-500 motion-reduce:animate-none"
         aria-hidden
       />
       <span className="whitespace-nowrap">
-        <span
-          className={cn(
-            "text-red-600 dark:text-red-400",
-            !reduce && "live-news-title-blink"
-          )}
-        >
+        <span className="live-news-title-blink text-red-600 dark:text-red-400 motion-reduce:animate-none">
           {first}
         </span>
         {second ? (
@@ -63,23 +52,13 @@ function LiveNewsHeading({
 
 function NewsBox({
   card,
-  index,
-  reduce,
   t,
 }: {
   card: LiveNewsCard;
-  index: number;
-  reduce: boolean | null;
   t: (key: string, fallback?: string) => string;
 }) {
   return (
-    <motion.div
-      className="h-full"
-      initial={reduce ? false : { opacity: 0, y: 12 }}
-      whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.35, delay: Math.min(index, 6) * 0.04 }}
-    >
+    <div className="h-full">
       <LocaleLink
         href={card.hasBriefing ? card.href : "/news"}
         onClick={() => {
@@ -94,12 +73,7 @@ function NewsBox({
       >
         <div className="mb-2.5 flex items-start justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/25 bg-red-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-red-600 dark:text-red-400">
-            <span
-              className={cn(
-                "h-1.5 w-1.5 rounded-full bg-red-500",
-                !reduce && "animate-pulse"
-              )}
-            />
+            <span className="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse motion-reduce:animate-none" />
             {t("news.title").split(/\s+/)[0] || "Live"}
           </span>
           <span className="text-[11px] tabular-nums text-muted-foreground">
@@ -153,7 +127,7 @@ function NewsBox({
           <ArrowRight className="h-3.5 w-3.5 text-red-500/80 transition-transform group-hover:translate-x-0.5" />
         </div>
       </LocaleLink>
-    </motion.div>
+    </div>
   );
 }
 
@@ -163,7 +137,6 @@ interface Props {
 
 /** Home Live News — TOI headlines + ContentVerse briefings, under Reels. */
 export function LiveNewsSection({ items }: Props) {
-  const reduce = useReducedMotion();
   const { t } = useDictionary();
   if (!items.length) return null;
 
@@ -180,7 +153,7 @@ export function LiveNewsSection({ items }: Props) {
               <Radio className="h-3.5 w-3.5" />
               {t("news.updating")}
             </p>
-            <LiveNewsHeading reduce={reduce} title={t("news.title")} />
+            <LiveNewsHeading title={t("news.title")} />
             <p className="mt-2 max-w-xl text-sm text-muted-foreground md:text-base">
               {t("news.homeIntro")}
             </p>
@@ -194,8 +167,8 @@ export function LiveNewsSection({ items }: Props) {
         </div>
 
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-          {items.slice(0, 8).map((card, i) => (
-            <NewsBox key={card.id} card={card} index={i} reduce={reduce} t={t} />
+          {items.slice(0, 8).map((card) => (
+            <NewsBox key={card.id} card={card} t={t} />
           ))}
         </div>
       </div>

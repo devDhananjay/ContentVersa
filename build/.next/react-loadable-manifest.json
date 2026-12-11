@@ -54,6 +54,13 @@
       "static/chunks/587.bb5b8bf8db43f2ff.js"
     ]
   },
+  "components/site/floating-action-dock.tsx -> @/components/help/help-chat-widget": {
+    "id": 11961,
+    "files": [
+      "static/chunks/8566-42b65aa0913c6cb3.js",
+      "static/chunks/1961-030aa6015586f73d.js"
+    ]
+  },
   "lib/firebase-messaging.ts -> firebase/messaging": {
     "id": 77804,
     "files": [

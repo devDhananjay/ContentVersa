@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
 import { Crown, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -115,13 +114,9 @@ export function EditorPick({ blogs }: Props) {
       </div>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {picks.map((b, i) => (
-          <motion.article
+        {picks.map((b) => (
+          <article
             key={b.id}
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.06 }}
             className="v2-raised v2-lift group flex flex-col overflow-hidden"
           >
             <Link href={b.href} className="relative aspect-[16/10] shrink-0 bg-muted/50">
@@ -172,7 +167,7 @@ export function EditorPick({ blogs }: Props) {
                 </span>
               </div>
             </div>
-          </motion.article>
+          </article>
         ))}
       </div>
 

@@ -66,7 +66,7 @@ export function FeaturedCreators({ creators }: Props) {
   return (
     <section
       id="featured-creators"
-      className="scroll-mt-[calc(var(--site-header-offset)+1rem)] border-y border-border/60 bg-muted/40"
+      className="scroll-mt-[calc(var(--site-header-offset)+1rem)] border-y border-border/60 bg-muted/40 [content-visibility:auto] [contain-intrinsic-size:auto_320px]"
     >
       <div className="container py-10 md:py-12">
         <div className="mb-5 flex items-end justify-between gap-4">

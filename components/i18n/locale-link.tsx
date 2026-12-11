@@ -18,7 +18,7 @@ type Props = React.ComponentProps<typeof Link> & {
 /**
  * Link that preserves /hi prefix when user is on Hindi routes.
  */
-export function LocaleLink({ href, locale, className, ...rest }: Props) {
+export function LocaleLink({ href, locale, className, prefetch = false, ...rest }: Props) {
   const pathname = usePathname() || "/";
   const current = locale ?? localeFromPathname(pathname);
   const raw = typeof href === "string" ? href : href.pathname || "/";
@@ -27,5 +27,5 @@ export function LocaleLink({ href, locale, className, ...rest }: Props) {
       ? withLocalePrefix(raw, current)
       : { ...href, pathname: withLocalePrefix(raw, current) };
 
-  return <Link href={nextHref} className={cn(className)} {...rest} />;
+  return <Link href={nextHref} prefetch={prefetch} className={cn(className)} {...rest} />;
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -65,7 +64,6 @@ interface Props {
 
 /** Home Jobs & Results — colourful discovery cards (listing + portals + guides). */
 export function JobsResultsSection({ cards }: Props) {
-  const reduce = useReducedMotion();
   const { t } = useDictionary();
   if (!cards.length) return null;
 
@@ -104,19 +102,15 @@ export function JobsResultsSection({ cards }: Props) {
             <JobCard
               card={featured}
               featured
-              index={0}
-              reduce={reduce}
               kindLabel={t(KIND_LABEL_KEY[featured.kind])}
               featuredNote={t("home.jobsFeaturedNote")}
               className="md:col-span-2 lg:col-span-1 lg:row-span-2"
             />
           ) : null}
-          {grid.map((card, i) => (
+          {grid.map((card) => (
             <JobCard
               key={`${card.href}-${card.title}`}
               card={card}
-              index={i + 1}
-              reduce={reduce}
               kindLabel={t(KIND_LABEL_KEY[card.kind])}
             />
           ))}
@@ -142,16 +136,12 @@ export function JobsResultsSection({ cards }: Props) {
 function JobCard({
   card,
   featured,
-  index,
-  reduce,
   kindLabel,
   featuredNote,
   className,
 }: {
   card: JobsResultCard;
   featured?: boolean;
-  index: number;
-  reduce: boolean | null;
   kindLabel: string;
   featuredNote?: string;
   className?: string;
@@ -160,13 +150,7 @@ function JobCard({
   const Icon = kind.icon;
 
   return (
-    <motion.div
-      initial={reduce ? false : { opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ delay: index * 0.05, duration: 0.4 }}
-      className={cn(className)}
-    >
+    <div className={cn(className)}>
       <Link
         href={card.href}
         className={cn(
@@ -209,6 +193,6 @@ function JobCard({
           <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition group-hover:text-primary" />
         </div>
       </Link>
-    </motion.div>
+    </div>
   );
 }

@@ -132,7 +132,10 @@ export function HomeModuleSpotlight({
   return (
     <section
       id={id}
-      className={cn("scroll-mt-24", tint && "border-y border-border/60 bg-muted/40")}
+      className={cn(
+        "scroll-mt-24 [content-visibility:auto] [contain-intrinsic-size:auto_420px]",
+        tint && "border-y border-border/60 bg-muted/40"
+      )}
     >
       <div className="container py-12 md:py-16">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, BookOpen, Megaphone, Sparkles, TrendingUp } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { StickyRailAd } from "@/components/ads/sticky-rail-ad";
@@ -13,16 +12,19 @@ import { categoryPageHref } from "@/lib/data/categories";
 import { isHomeHeroVideoEnabled } from "@/lib/site/home-hero-video";
 import { cn } from "@/lib/utils";
 
-const easeOut = [0.22, 1, 0.36, 1] as const;
-
 /**
  * Typewriter without a reserved “longest-word” slot — that caused a visible
  * gap before the rest of the line when a shorter word (e.g. Build) was shown.
  */
-function TypewriterWord({ words, reduce }: { words: string[]; reduce: boolean | null }) {
+function TypewriterWord({ words }: { words: string[] }) {
   const [wordIndex, setWordIndex] = React.useState(0);
   const [text, setText] = React.useState(words[0] ?? "");
   const [phase, setPhase] = React.useState<"typing" | "pause" | "deleting">("typing");
+  const [reduce, setReduce] = React.useState(false);
+
+  React.useEffect(() => {
+    setReduce(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
 
   React.useEffect(() => {
     if (reduce) {
@@ -66,15 +68,9 @@ function TypewriterWord({ words, reduce }: { words: string[]; reduce: boolean | 
   return (
     <span className="text-gradient inline-flex items-baseline whitespace-nowrap">
       <span>{display}</span>
-      <motion.span
+      <span
         aria-hidden
-        className="ml-[2px] inline-block h-[0.78em] w-[2px] translate-y-[0.06em] rounded-[1px] bg-gradient-to-b from-primary to-[hsl(var(--saffron))]"
-        animate={reduce ? { opacity: 1 } : { opacity: [1, 1, 0, 0] }}
-        transition={
-          reduce
-            ? undefined
-            : { duration: 1, repeat: Infinity, times: [0, 0.45, 0.55, 1], ease: "linear" }
-        }
+        className="ml-[2px] inline-block h-[0.78em] w-[2px] translate-y-[0.06em] rounded-[1px] bg-gradient-to-b from-primary to-[hsl(var(--saffron))] animate-pulse motion-reduce:animate-none"
       />
     </span>
   );
@@ -156,7 +152,6 @@ interface Props {
 }
 
 export function Hero({ categories, trendingKeywords = [] }: Props) {
-  const reduce = useReducedMotion();
   const { t } = useDictionary();
   const cinematic = isHomeHeroVideoEnabled();
   const topics = categories.slice(0, 7);
@@ -198,19 +193,11 @@ export function Hero({ categories, trendingKeywords = [] }: Props) {
             />
           </div>
 
-          <motion.div
-            initial={reduce ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, ease: easeOut }}
+          <div
             className="mx-auto flex w-full min-w-0 max-w-[36rem] flex-1 flex-col items-center justify-evenly gap-3 px-3 py-2 text-center sm:gap-3.5 sm:px-6 sm:py-3"
           >
             {/* Advertise CTA — compact pill above the editorial eyebrow */}
-            <motion.div
-              className="flex justify-center"
-              initial={reduce ? false : { opacity: 0, y: 8, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ delay: 0.02, duration: 0.45, ease: easeOut }}
-            >
+            <div className="flex justify-center">
               <LocaleLink
                 href="/advertise"
                 className={cn(
@@ -224,7 +211,7 @@ export function Hero({ categories, trendingKeywords = [] }: Props) {
               >
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute inset-0 rounded-full p-px"
+                  className="pointer-events-none absolute inset-0 rounded-full p-px motion-reduce:animate-none"
                   style={{
                     background:
                       "linear-gradient(120deg, hsl(var(--primary)), hsl(var(--saffron)), hsl(var(--primary)))",
@@ -233,60 +220,25 @@ export function Hero({ categories, trendingKeywords = [] }: Props) {
                       "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
                     WebkitMaskComposite: "xor",
                     maskComposite: "exclude",
-                    animation: reduce ? undefined : "cv-ad-border-shift 3.2s linear infinite",
+                    animation: "cv-ad-border-shift 3.2s linear infinite",
                   }}
                 />
-                {!reduce ? (
-                  <motion.span
-                    aria-hidden
-                    className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 skew-x-[-18deg] bg-gradient-to-r from-transparent via-white/20 to-transparent dark:via-white/10"
-                    animate={{ x: ["0%", "380%"] }}
-                    transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut", repeatDelay: 1.4 }}
-                  />
-                ) : null}
 
                 <span className="relative z-[1] flex h-7 w-7 shrink-0 items-center justify-center">
-                  {!reduce ? (
-                    <>
-                      <motion.span
-                        className="absolute inset-0 rounded-full bg-primary/25"
-                        animate={{ scale: [1, 1.5, 1], opacity: [0.5, 0, 0.5] }}
-                        transition={{ duration: 1.35, repeat: Infinity, ease: "easeOut" }}
-                      />
-                      <motion.span
-                        className="absolute inset-0 rounded-full border border-[hsl(var(--saffron))]/45"
-                        animate={{ scale: [1, 1.75], opacity: [0.65, 0] }}
-                        transition={{ duration: 1.35, repeat: Infinity, ease: "easeOut", delay: 0.2 }}
-                      />
-                    </>
-                  ) : null}
-                  <motion.span
+                  <span className="hidden md:inline-flex absolute inset-0 rounded-full bg-primary/20 animate-ping motion-reduce:animate-none" />
+                  <span
                     className={cn(
                       "relative flex h-7 w-7 items-center justify-center rounded-full",
                       "bg-gradient-to-br from-primary via-primary/85 to-[hsl(var(--saffron))]",
                       "shadow-[0_4px_12px_-4px_hsl(var(--primary)/0.65)]"
                     )}
-                    animate={
-                      reduce
-                        ? undefined
-                        : {
-                            rotate: [0, -12, 10, -6, 5, 0],
-                            y: [0, -1.5, 0],
-                            scale: [1, 1.05, 1],
-                          }
-                    }
-                    transition={
-                      reduce
-                        ? undefined
-                        : { duration: 1.3, repeat: Infinity, ease: "easeInOut" }
-                    }
                     aria-hidden
                   >
                     <Megaphone className="h-3 w-3 text-white" strokeWidth={2.4} />
-                  </motion.span>
+                  </span>
                 </span>
 
-                  <span className="relative z-[1] flex flex-col items-start gap-0.5 text-left leading-none">
+                <span className="relative z-[1] flex flex-col items-start gap-0.5 text-left leading-none">
                   <span className="font-display text-[12px] font-bold tracking-tight text-gradient">
                     {t("home.advertise")}
                   </span>
@@ -311,15 +263,10 @@ export function Hero({ categories, trendingKeywords = [] }: Props) {
                   />
                 </span>
               </LocaleLink>
-            </motion.div>
+            </div>
 
             {/* Badge */}
-            <motion.div
-              className="flex justify-center"
-              initial={reduce ? false : { opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.05, duration: 0.4 }}
-            >
+            <div className="flex justify-center">
               <Badge
                 variant="neon"
                 className={cn(
@@ -327,16 +274,12 @@ export function Hero({ categories, trendingKeywords = [] }: Props) {
                   cinematic && "dark:border-white/20 dark:bg-white/10 dark:text-white"
                 )}
               >
-                <motion.span
-                  animate={reduce ? undefined : { rotate: [0, 12, -8, 0] }}
-                  transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-                  className="inline-flex shrink-0"
-                >
+                <span className="inline-flex shrink-0">
                   <Sparkles className="h-3 w-3 text-accent" />
-                </motion.span>
+                </span>
                 {t("home.badge")}
               </Badge>
-            </motion.div>
+            </div>
 
             {/* Brand */}
             <h1
@@ -345,57 +288,36 @@ export function Hero({ categories, trendingKeywords = [] }: Props) {
                 cinematic && "dark:drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]"
               )}
             >
-              <motion.span
-                className="block text-balance text-gradient"
-                initial={reduce ? false : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1, duration: 0.55, ease: easeOut }}
-              >
+              <span className="block text-balance text-gradient">
                 ContentVerse India
-              </motion.span>
+              </span>
             </h1>
 
-            <motion.div
-              className="h-px w-10 origin-center bg-gradient-to-r from-transparent via-primary/55 to-transparent"
-              initial={reduce ? false : { scaleX: 0, opacity: 0 }}
-              animate={{ scaleX: 1, opacity: 1 }}
-              transition={{ delay: 0.18, duration: 0.45 }}
-            />
+            <div className="h-px w-10 origin-center bg-gradient-to-r from-transparent via-primary/55 to-transparent" />
 
-            <motion.p
+            <p
               className={cn(
                 "inline-flex max-w-full flex-wrap items-baseline justify-center gap-x-1.5 font-display text-[clamp(0.95rem,2vw,1.15rem)] font-medium leading-[1.4] tracking-[-0.012em]",
                 "text-foreground/80",
                 cinematic && "dark:text-white/85"
               )}
-              initial={reduce ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.22, duration: 0.5 }}
             >
-              <TypewriterWord words={rotatingWords} reduce={reduce} />
+              <TypewriterWord words={rotatingWords} />
               <span className="text-muted-foreground/85">
                 {t("home.taglineRest")}
               </span>
-            </motion.p>
+            </p>
 
-            <motion.p
+            <p
               className={cn(
                 "max-w-lg text-pretty text-[13px] leading-relaxed text-muted-foreground sm:text-sm",
                 cinematic && "dark:text-white/65"
               )}
-              initial={reduce ? false : { opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.28, duration: 0.4 }}
             >
               <HeroBodyLinks cinematic={cinematic} />
-            </motion.p>
+            </p>
 
-            <motion.div
-              className="w-full"
-              initial={reduce ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.36, duration: 0.45 }}
-            >
+            <div className="w-full">
               <SiteVoiceSearch
                 size="hero"
                 searchPath="/search"
@@ -406,14 +328,11 @@ export function Hero({ categories, trendingKeywords = [] }: Props) {
                     "dark:bg-white/10 dark:border-white/20 dark:text-white dark:placeholder:text-white/45"
                 )}
               />
-            </motion.div>
+            </div>
 
             {trendChips.length > 0 ? (
-              <motion.div
+              <div
                 className="flex w-full max-w-xl flex-wrap items-center justify-center gap-2"
-                initial={reduce ? false : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4, duration: 0.4 }}
                 aria-label={t("home.trendSearchesTitle", "Trending searches")}
               >
                 <span
@@ -441,16 +360,11 @@ export function Hero({ categories, trendingKeywords = [] }: Props) {
                     <span className="truncate">{kw.title}</span>
                   </LocaleLink>
                 ))}
-              </motion.div>
+              </div>
             ) : null}
 
-            <motion.div
-              className="flex items-center justify-center gap-2.5"
-              initial={reduce ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.44, duration: 0.4 }}
-            >
-              <motion.div whileHover={reduce ? undefined : { y: -1 }} whileTap={{ scale: 0.98 }}>
+            <div className="flex items-center justify-center gap-2.5">
+              <div className="transition-transform hover:-translate-y-0.5 active:scale-[0.98]">
                 <LocaleLink
                   href="/guides"
                   className={cn(
@@ -463,8 +377,8 @@ export function Hero({ categories, trendingKeywords = [] }: Props) {
                   {t("home.ctaGuides")}
                   <ArrowUpRight className="h-3.5 w-3.5 opacity-55 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </LocaleLink>
-              </motion.div>
-              <motion.div whileHover={reduce ? undefined : { y: -1 }} whileTap={{ scale: 0.98 }}>
+              </div>
+              <div className="transition-transform hover:-translate-y-0.5 active:scale-[0.98]">
                 <LocaleLink
                   href="/blogs"
                   className={cn(
@@ -477,15 +391,10 @@ export function Hero({ categories, trendingKeywords = [] }: Props) {
                   {t("home.ctaArticles")}
                   <ArrowUpRight className="h-3.5 w-3.5 opacity-45 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </LocaleLink>
-              </motion.div>
-            </motion.div>
+              </div>
+            </div>
 
-            <motion.div
-              className="flex w-full flex-col items-center gap-3 border-t border-border/40 pt-4"
-              initial={reduce ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.52, duration: 0.4 }}
-            >
+            <div className="flex w-full flex-col items-center gap-3 border-t border-border/40 pt-4">
               {topics.length > 0 ? (
                 <div className="flex flex-wrap items-center justify-center gap-1.5">
                   {topics.map((cat) => (
@@ -557,8 +466,8 @@ export function Hero({ categories, trendingKeywords = [] }: Props) {
                   </React.Fragment>
                 ))}
               </p>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
 
           <div className="hidden w-[160px] shrink-0 justify-end pt-2 xl:flex 2xl:w-[180px]">
             <StickyRailAd

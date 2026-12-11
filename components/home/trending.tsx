@@ -1,6 +1,5 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
 import { Flame, ArrowRight } from "lucide-react";
 import { BlogCard } from "@/components/blog/blog-card";
 import { Button } from "@/components/ui/button";
@@ -16,7 +15,6 @@ interface Props {
 
 export function TrendingSection({ blogs }: Props) {
   const [first, ...rest] = blogs;
-  const reduce = useReducedMotion();
   const { t } = useDictionary();
   // Keep room for the MREC column on large screens
   const gridCards = rest.slice(0, 4);
@@ -40,11 +38,11 @@ export function TrendingSection({ blogs }: Props) {
             </h2>
           </div>
           <LocaleLink href="/blogs?sort=trending" className="hidden sm:block">
-            <motion.div whileHover={reduce ? undefined : { x: 4 }}>
+            <div className="transition-transform hover:translate-x-1">
               <Button variant="outline" className="gap-2 rounded-full">
                 {t("common.viewAll")} <ArrowRight className="h-4 w-4" />
               </Button>
-            </motion.div>
+            </div>
           </LocaleLink>
         </div>
       </Reveal>

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
 import { Clock, Eye, Heart, MessageCircle } from "lucide-react";
 import { BookmarkButton } from "@/components/blog/bookmark-button";
 import { Badge } from "@/components/ui/badge";
@@ -33,13 +32,8 @@ export function BlogCard({
 
   if (variant === "featured") {
     return (
-      <motion.article
-        initial={eager ? false : { opacity: 0, y: 28, scale: 0.98 }}
-        whileInView={{ opacity: 1, y: 0, scale: 1 }}
-        viewport={{ once: true, margin: "-40px" }}
-        transition={{ duration: 0.65, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
-        whileHover={{ y: -4 }}
-        className="group relative col-span-1 h-full min-h-[280px] overflow-hidden rounded-3xl border bg-card transition-shadow duration-500 hover:shadow-neon md:col-span-2 md:row-span-2 md:min-h-0"
+      <article
+        className="group relative col-span-1 h-full min-h-[280px] overflow-hidden rounded-3xl border bg-card transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-neon md:col-span-2 md:row-span-2 md:min-h-0"
       >
         <Link href={`/blog/${blog.slug}`} className="absolute inset-0 block">
           <Image
@@ -81,17 +75,13 @@ export function BlogCard({
             </div>
           </div>
         </Link>
-      </motion.article>
+      </article>
     );
   }
 
   if (variant === "horizontal") {
     return (
-      <motion.article
-        initial={{ opacity: 0, y: 12 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.3, delay: index * 0.04 }}
+      <article
         className="group flex gap-4 rounded-2xl p-3 hover:bg-muted/40 transition-colors"
       >
         <Link href={`/blog/${blog.slug}`} className="relative shrink-0">
@@ -125,7 +115,7 @@ export function BlogCard({
             </span>
           </div>
         </div>
-      </motion.article>
+      </article>
     );
   }
 
@@ -150,19 +140,11 @@ export function BlogCard({
     );
   }
 
+  void index;
+  void eager;
   return (
-    <motion.article
-      initial={eager ? false : { opacity: 0, y: 24 }}
-      animate={eager ? { opacity: 1, y: 0 } : undefined}
-      whileInView={eager ? undefined : { opacity: 1, y: 0 }}
-      viewport={eager ? undefined : { once: true, margin: "-40px" }}
-      transition={{
-        duration: eager ? 0.2 : 0.5,
-        delay: eager ? 0 : index * 0.05,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-      whileHover={{ y: -6 }}
-      className="group relative overflow-hidden rounded-2xl border bg-card hover:border-neon-purple/40 hover:shadow-neon transition-shadow duration-300"
+    <article
+      className="group relative overflow-hidden rounded-2xl border bg-card transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1.5 hover:border-neon-purple/40 hover:shadow-neon"
     >
       <Link href={`/blog/${blog.slug}`} className="block">
         <div className="relative aspect-[16/10] overflow-hidden">
@@ -232,6 +214,6 @@ export function BlogCard({
           </div>
         </div>
       </Link>
-    </motion.article>
+    </article>
   );
 }

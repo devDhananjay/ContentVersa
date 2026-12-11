@@ -1,6 +1,5 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   Briefcase,
@@ -288,14 +287,10 @@ const GROUPS: Array<{
 
 function ModuleCardView({
   module,
-  index,
-  reduce,
   preview,
   t,
 }: {
   module: ModuleCard;
-  index: number;
-  reduce: boolean | null;
   preview?: string | null;
   t: (key: string, fallback?: string) => string;
 }) {
@@ -309,14 +304,9 @@ function ModuleCardView({
     : module.badge;
 
   return (
-    <motion.article
-      initial={reduce ? false : { opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.25), ease: [0.22, 1, 0.36, 1] }}
-      whileHover={reduce ? undefined : { y: -4, transition: { type: "spring", stiffness: 380, damping: 22 } }}
+    <article
       className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card p-5 md:p-6",
+        "group relative flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card p-5 transition-transform duration-300 hover:-translate-y-1 md:p-6",
         module.group === "tools" && "sm:col-span-2 lg:col-span-3"
       )}
       style={{
@@ -423,7 +413,7 @@ function ModuleCardView({
           ))}
         </div>
       ) : null}
-    </motion.article>
+    </article>
   );
 }
 
@@ -433,7 +423,6 @@ export function PlatformModulesStrip({
 }: {
   previews?: HomeModulePreviews;
 }) {
-  const reduce = useReducedMotion();
   const { t } = useDictionary();
 
   return (
@@ -502,12 +491,10 @@ export function PlatformModulesStrip({
                   <span className="hidden h-px flex-1 bg-gradient-to-r from-border to-transparent sm:block" />
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {cards.map((module, index) => (
+                  {cards.map((module) => (
                     <ModuleCardView
                       key={module.href}
                       module={module}
-                      index={index}
-                      reduce={reduce}
                       preview={module.previewKey ? previews?.[module.previewKey] : null}
                       t={t}
                     />

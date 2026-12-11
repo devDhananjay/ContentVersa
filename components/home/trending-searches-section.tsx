@@ -1,6 +1,5 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Flame, Search, TrendingUp } from "lucide-react";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { useDictionary } from "@/components/i18n/use-dictionary";
@@ -11,16 +10,12 @@ import { cn } from "@/lib/utils";
 function TrendCard({
   trend,
   rank,
-  index,
-  reduce,
   searchesLabel,
   openLabel,
   badgeLabel,
 }: {
   trend: TrendItem;
   rank: number;
-  index: number;
-  reduce: boolean | null;
   searchesLabel: string;
   openLabel: string;
   badgeLabel: string;
@@ -28,13 +23,7 @@ function TrendCard({
   const blurb = shortTrendBlurb(trend);
 
   return (
-    <motion.div
-      className="h-full"
-      initial={reduce ? false : { opacity: 0, y: 12 }}
-      whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.35, delay: Math.min(index, 6) * 0.04 }}
-    >
+    <div className="h-full">
       <LocaleLink
         href={trend.href}
         className={cn(
@@ -79,7 +68,7 @@ function TrendCard({
           </div>
         </div>
       </LocaleLink>
-    </motion.div>
+    </div>
   );
 }
 
@@ -89,7 +78,6 @@ interface Props {
 
 /** Home Google Trends India — search spikes, styled like Live News. */
 export function TrendingSearchesSection({ items }: Props) {
-  const reduce = useReducedMotion();
   const { t } = useDictionary();
   if (!items.length) return null;
 
@@ -111,10 +99,7 @@ export function TrendingSearchesSection({ items }: Props) {
             </p>
             <h2 className="font-display flex flex-nowrap items-center gap-2.5 text-3xl font-bold tracking-tight md:text-4xl">
               <span
-                className={cn(
-                  "relative inline-flex h-2.5 w-2.5 shrink-0 rounded-full bg-orange-500",
-                  !reduce && "animate-pulse"
-                )}
+                className="relative inline-flex h-2.5 w-2.5 shrink-0 rounded-full bg-orange-500 animate-pulse motion-reduce:animate-none"
                 aria-hidden
               />
               <span className="whitespace-nowrap">
@@ -171,8 +156,6 @@ export function TrendingSearchesSection({ items }: Props) {
               key={trend.slug}
               trend={trend}
               rank={i + 1}
-              index={i}
-              reduce={reduce}
               searchesLabel={t("home.trendSearchesUnit", "searches")}
               openLabel={t("home.trendSearchesOpen", "Open briefing")}
               badgeLabel={t("home.trendSearchesTitleLead", "Trending")}

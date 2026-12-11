@@ -1,7 +1,12 @@
 "use client";
 
-import { HelpChatWidget } from "@/components/help/help-chat-widget";
+import dynamic from "next/dynamic";
 import { cn } from "@/lib/utils";
+
+const HelpChatWidget = dynamic(
+  () => import("@/components/help/help-chat-widget").then((m) => m.HelpChatWidget),
+  { ssr: false }
+);
 
 /** Bottom-right dock — help chat + accessibility buttons together */
 export function FloatingActionDock() {

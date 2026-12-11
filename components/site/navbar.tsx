@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
 import { PenSquare, Menu, X, LayoutDashboard } from "lucide-react";
 import { Logo } from "./logo";
 import { NavDropdown } from "./nav-dropdown";
@@ -102,17 +101,16 @@ export function Navbar({
                   </span>
                 </span>
                 {active && (
-                  <motion.div
-                    layoutId="nav-indicator"
+                  <span
+                    aria-hidden="true"
                     className={cn(
-                      "absolute inset-0 -z-10 rounded-full",
+                      "absolute inset-0 -z-10 rounded-full transition-colors duration-200",
                       immersive
                         ? "bg-white/15"
                         : link.live
                           ? "bg-red-500/10"
                           : "bg-primary/10"
                     )}
-                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
                   />
                 )}
               </LocaleLink>
@@ -210,16 +208,9 @@ export function Navbar({
         </div>
       </div>
 
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.2 }}
-            className="border-t bg-background/98 backdrop-blur-2xl lg:hidden"
-          >
-            <div className="container max-h-[min(70vh,520px)] space-y-1 overflow-y-auto py-4">
+      {mobileOpen && (
+        <div className="border-t bg-background/98 backdrop-blur-2xl lg:hidden">
+          <div className="container max-h-[min(70vh,520px)] space-y-1 overflow-y-auto py-4">
               {NAV_MOBILE_LINKS.map((link) => {
                 const Icon = link.icon;
                 const keys = NAV_ITEM_I18N[link.href] ?? {
@@ -277,9 +268,8 @@ export function Navbar({
                 </LocaleLink>
               </div>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </header>
   );
 }

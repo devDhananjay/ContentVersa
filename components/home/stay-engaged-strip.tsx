@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { Bookmark, Mail, PenSquare, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useDictionary } from "@/components/i18n/use-dictionary";
@@ -40,7 +39,7 @@ export function StayEngagedStrip() {
   return (
     <section
       id="stay-engaged"
-      className="scroll-mt-[calc(var(--site-header-offset)+1rem)] border-y border-border/60 bg-muted/30"
+      className="scroll-mt-[calc(var(--site-header-offset)+1rem)] border-y border-border/60 bg-muted/30 [content-visibility:auto] [contain-intrinsic-size:auto_340px]"
     >
       <div className="container py-10 md:py-12">
         <div className="mb-6">
@@ -54,17 +53,11 @@ export function StayEngagedStrip() {
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {cards.map((card, i) => {
+          {cards.map((card) => {
             const Icon = card.icon;
             return (
               <Link key={card.href} href={card.href} className="block h-full">
-                <motion.div
-                  initial={{ opacity: 0, y: 14 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-40px" }}
-                  transition={{ delay: i * 0.05, duration: 0.45 }}
-                  className="v2-raised v2-lift flex h-full flex-col p-5"
-                >
+                <div className="v2-raised v2-lift flex h-full flex-col p-5">
                   <span className="mb-3 grid h-10 w-10 place-items-center rounded-2xl bg-primary/10 text-primary">
                     <Icon className="h-5 w-5" />
                   </span>
@@ -72,7 +65,7 @@ export function StayEngagedStrip() {
                   <p className={cn("mt-1 text-xs leading-relaxed text-muted-foreground")}>
                     {card.desc}
                   </p>
-                </motion.div>
+                </div>
               </Link>
             );
           })}

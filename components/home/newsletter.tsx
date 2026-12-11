@@ -1,14 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { motion, useReducedMotion } from "framer-motion";
 import { BookOpen, CheckCircle2, Loader2, Mail, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { useDictionary } from "@/components/i18n/use-dictionary";
 
 export function Newsletter() {
-  const reduce = useReducedMotion();
   const { t } = useDictionary();
   const [email, setEmail] = React.useState("");
   const [submitted, setSubmitted] = React.useState(false);
@@ -47,15 +45,9 @@ export function Newsletter() {
   };
 
   return (
-    <section id="newsletter" className="container py-12 md:py-20 scroll-mt-24">
+    <section id="newsletter" className="container py-12 md:py-20 scroll-mt-24 [content-visibility:auto] [contain-intrinsic-size:auto_420px]">
       <div className="grid gap-5 md:grid-cols-2">
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className="v2-surface flex flex-col justify-between p-7 md:p-8"
-        >
+        <div className="v2-surface flex flex-col justify-between p-7 md:p-8">
           <div>
             <p className="v2-eyebrow">{t("home.newsletterEyebrow")}</p>
             <h2 className="mt-2 font-display text-2xl font-bold tracking-tight md:text-3xl">
@@ -79,15 +71,9 @@ export function Newsletter() {
           <p className="mt-8 text-xs text-muted-foreground">
             Weekly digest · made for Indian readers
           </p>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.55, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-          className="v2-raised relative overflow-hidden p-7 md:p-8"
-        >
+        <div className="v2-raised relative overflow-hidden p-7 md:p-8">
           <div className="v2-aurora opacity-70" aria-hidden />
           <div
             className="v2-dots pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(70%_60%_at_80%_0%,#000,transparent)]"
@@ -140,7 +126,7 @@ export function Newsletter() {
               </form>
             )}
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
