@@ -6,6 +6,7 @@ import { PageBack } from "@/components/site/page-back";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getToolFlags, hubAndSlugFromPath, isToolActiveInFlags } from "@/lib/tools/feature-flags";
 import { resolveHubVisual } from "@/lib/tools/verse-icons";
+import { SITE, toolHubCollectionJsonLd } from "@/lib/seo";
 
 export async function VerseHubPage({
   title,
@@ -33,9 +34,28 @@ export async function VerseHubPage({
 
   const hubVisual = resolveHubVisual(basePath);
   const HubIcon = hubVisual.icon;
+  const hubPath =
+    basePath === "/tools/docverse" && /image/i.test(title)
+      ? "/tools/image"
+      : basePath === "/tools/docverse" && /pdf/i.test(title)
+        ? "/tools/pdf"
+        : basePath;
+  const hubJsonLd = toolHubCollectionJsonLd({
+    name: title,
+    description,
+    url: `${SITE.url}${hubPath}`,
+    items: activeTools.map((tool) => ({
+      name: tool.title,
+      url: `${SITE.url}${basePath}/${tool.slug}`,
+    })),
+  });
 
   return (
     <div className="container max-w-5xl space-y-8 py-8 md:py-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(hubJsonLd) }}
+      />
       <PageBack href="/tools" label="India Tools" />
       <header className="flex items-start gap-3.5">
         <span

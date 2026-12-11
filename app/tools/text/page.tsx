@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { PageBack } from "@/components/site/page-back";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, SITE, toolHubCollectionJsonLd } from "@/lib/seo";
 import { DOCVERSE_PATH, docverseTools } from "@/lib/tools/docverse";
 import { getToolFlags, isToolActiveInFlags } from "@/lib/tools/feature-flags";
 import { TEXTVERSE_PATH, textverseTools } from "@/lib/tools/textverse";
@@ -25,8 +25,18 @@ export default async function TextVerseDirectory() {
       .filter(([slug]) => isToolActiveInFlags(flags, "text", slug))
       .map(([slug, tool]) => ({ path: `${TEXTVERSE_PATH}/${slug}`, ...tool })),
   ];
+  const hubJsonLd = toolHubCollectionJsonLd({
+    name: "TextVerse — Free Word, Compare and Hindi Text Tools",
+    description,
+    url: `${SITE.url}${TEXTVERSE_PATH}`,
+    items: entries.map((e) => ({ name: e.title, url: `${SITE.url}${e.path}` })),
+  });
   return (
     <div className="container max-w-5xl space-y-6 py-8 md:py-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(hubJsonLd) }}
+      />
       <PageBack href="/tools" label="India Tools" />
       <header className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight md:text-4xl">TextVerse</h1>

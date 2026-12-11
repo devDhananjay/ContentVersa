@@ -3,9 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { PageBack } from "@/components/site/page-back";
+import { buildHreflangAlternates } from "@/lib/i18n/hreflang";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { withLocalePrefix } from "@/lib/i18n/config";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, SITE, utilityToolJsonLd } from "@/lib/seo";
 import { isToolActive } from "@/lib/tools/feature-flags";
 import { DOCVERSE_PATH, docverseTools, examDocumentSources, isDocverseTool } from "@/lib/tools/docverse";
 import { TEXTVERSE_PATH } from "@/lib/tools/textverse";
@@ -41,6 +42,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { tool } = await params;
   if (!isDocverseTool(tool)) notFound();
   const { title, description } = docverseTools[tool];
+  if (tool === "exam-documents") {
+    const locale = await getRequestLocale();
+    const isHi = locale === "hi";
+    const enPath = `${DOCVERSE_PATH}/${tool}`;
+    return buildMetadata({
+      title: isHi ? "परीक्षा फोटो, सिग्नेचर व दस्तावेज़ तैयारी — UPSC, SSC, IBPS" : title,
+      description: isHi
+        ? "आधिकारिक परीक्षा नोटिस के अनुसार फोटो, हस्ताक्षर, पात्रता आयु, दस्तावेज़ चेकलिस्ट और आवेदन रिमाइंडर तैयार करें — UPSC, CDS, NDA, SSC और बैंक परीक्षाएँ।"
+        : description,
+      path: withLocalePrefix(enPath, locale),
+      locale,
+      alternates: buildHreflangAlternates(enPath),
+      keywords: [title, "DocVerse", "exam photo resizer", "CDS NDA photo signature size", "UPSC SSC photo resizer"],
+    });
+  }
   return buildMetadata({ title, description, path: `${DOCVERSE_PATH}/${tool}`, keywords: [title, "DocVerse"] });
 }
 
@@ -58,9 +74,21 @@ export default async function DocverseToolPage({ params }: Props) {
   const subhead = isExam && isHi
     ? "आधिकारिक नोटिस के अनुसार सही साइज की फोटो, हस्ताक्षर, पात्रता जांच, दस्तावेज़ चेकलिस्ट और कैलेंडर रिमाइंडर एक जगह तैयार करें।"
     : description;
+  const toolJsonLd = utilityToolJsonLd({
+    name: heading,
+    description: subhead,
+    url: `${SITE.url}${isExam ? withLocalePrefix(`${DOCVERSE_PATH}/${tool}`, locale) : `${DOCVERSE_PATH}/${tool}`}`,
+    hubTitle: "DocVerse",
+    hubUrl: `${SITE.url}${DOCVERSE_PATH}`,
+    inLanguage: isExam && isHi ? "hi-IN" : "en-IN",
+  });
 
   return (
     <div className="container max-w-4xl space-y-8 py-8 md:py-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(toolJsonLd) }}
+      />
       <PageBack href={withLocalePrefix(DOCVERSE_PATH, locale)} label="DocVerse" />
       <header className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{heading}</h1>

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight, Loader2, TrendingUp, X } from "lucide-react";
 import { BandAd } from "@/components/ads/band-ad";
 import { HubAdSense } from "@/components/ads/hub-adsense";
@@ -315,8 +316,9 @@ function NewsCard({
   dict: Dictionary;
   t: (path: string, fallback?: string) => string;
 }) {
+  const CardLink = card.hasBriefing ? Link : LocaleLink;
   return (
-    <LocaleLink
+    <CardLink
       href={card.hasBriefing ? card.href : "/news"}
       className={cn(
         "group flex gap-3 rounded-2xl border border-border/70 bg-background p-3.5 shadow-[var(--v2-shadow-sm)]",
@@ -366,6 +368,6 @@ function NewsCard({
           <ArrowRight className="h-3 w-3" />
         </p>
       </div>
-    </LocaleLink>
+    </CardLink>
   );
 }

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageBack } from "@/components/site/page-back";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, SITE, toolHubCollectionJsonLd } from "@/lib/seo";
 import { DOCVERSE_PATH, docverseTools, existingPdfTools } from "@/lib/tools/docverse";
 import { getToolFlags, isToolActiveInFlags } from "@/lib/tools/feature-flags";
 import { TEXTVERSE_PATH } from "@/lib/tools/textverse";
@@ -24,9 +24,22 @@ export default async function DocversePage() {
   const flags = await getToolFlags();
   if (!isToolActiveInFlags(flags, "docverse")) notFound();
   const activeDocTools = Object.entries(docverseTools).filter(([slug]) => isToolActiveInFlags(flags, "docverse", slug));
+  const hubJsonLd = toolHubCollectionJsonLd({
+    name: "DocVerse — Image, PDF and Exam Document Tools",
+    description,
+    url: `${SITE.url}${DOCVERSE_PATH}`,
+    items: activeDocTools.map(([slug, tool]) => ({
+      name: tool.title,
+      url: `${SITE.url}${DOCVERSE_PATH}/${slug}`,
+    })),
+  });
 
   return (
     <div className="container max-w-5xl space-y-8 py-8 md:py-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(hubJsonLd) }}
+      />
       <PageBack href="/tools" label="India Tools" />
       <header className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight md:text-4xl">DocVerse</h1>

@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { sponsoredProposalCopy as copy } from "@/lib/email/sponsored-proposal-copy";
 
 type Props = {
   open: boolean;
@@ -67,7 +68,7 @@ export function SendProposalDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg border-orange-500/20">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto] border-orange-500/20 sm:max-w-xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-display text-xl">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400">
@@ -81,7 +82,7 @@ export function SendProposalDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <div className="space-y-4 overflow-y-auto overscroll-contain pr-2">
           <div className="rounded-2xl border bg-muted/40 p-4 space-y-3">
             <div>
               <p className="text-[11px] uppercase tracking-widest text-muted-foreground">
@@ -107,19 +108,51 @@ export function SendProposalDialog({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground space-y-2">
-            <p className="font-medium text-foreground text-xs uppercase tracking-widest">
+          <section
+            aria-label="Email preview"
+            className="space-y-3 rounded-2xl border border-dashed p-4 text-sm leading-relaxed text-muted-foreground"
+          >
+            <h3 className="text-xs font-medium uppercase tracking-widest text-foreground">
               Email preview
-            </p>
+            </h3>
             <p className="font-medium text-foreground">
-              Subject: Sponsored Content Publishing Opportunity – ContentVerse
+              Subject: {copy.subject}
             </p>
-            <p className="leading-relaxed">
-              Thanks for interest in publishing on ContentVerse. We offer paid sponsored
-              article / brand promotion packages — not free promo placements. Reply to get
-              pricing.
+            <p>{copy.greeting}</p>
+            {copy.introduction.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+            <h4 className="font-semibold text-foreground">{copy.offersHeading}</h4>
+            <ul className="list-disc space-y-2 pl-5">
+              {copy.offers.map(({ title, description }) => (
+                <li key={title}>
+                  <strong className="text-foreground">{title}</strong> — {description}
+                </li>
+              ))}
+            </ul>
+            <h4 className="font-semibold text-foreground">{copy.visibilityHeading}</h4>
+            <p>{copy.visibility}</p>
+            <h4 className="font-semibold text-foreground">{copy.replyHeading}</h4>
+            <p className="rounded-xl bg-muted p-3">
+              {copy.replyLead}{" "}
+              <strong className="text-foreground">&quot;{copy.replyKeyword}&quot;</strong>,{" "}
+              {copy.replyDetails}
             </p>
-          </div>
+            <p>{copy.closing}</p>
+            <div>
+              {copy.signature.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+              <a
+                className="text-foreground underline underline-offset-2"
+                href={copy.website}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {copy.website}
+              </a>
+            </div>
+          </section>
         </div>
 
         <DialogFooter className="gap-2 sm:gap-0">

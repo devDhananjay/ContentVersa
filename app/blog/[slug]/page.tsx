@@ -135,9 +135,12 @@ export async function generateMetadata({
     imageAlt: localized.title,
     type: "article",
     publishedTime: blog.publishedAt,
+    modifiedTime: blog.updatedAt || blog.publishedAt,
     authors: [blog.author.name],
     keywords: keywordList.length ? keywordList : blog.tags,
-    noIndex: !indexable || (locale === "hi" && !isHindi),
+    // Indexable English articles viewed via /hi/blog/* already canonicalize to EN;
+    // omit noindex there so GSC reports clean canonical consolidation instead of Excluded by noindex.
+    noIndex: !indexable,
     alternates: isCanonical && hasPublishedHi ? buildHreflangAlternates(enPath) : undefined,
   });
 }
@@ -209,6 +212,7 @@ export default async function BlogPage({
           url: canonical,
           image: coverSrc,
           datePublished: blog.publishedAt,
+          dateModified: blog.updatedAt || blog.publishedAt,
           authorName: blog.author.name,
           authorUrl: `${SITE.url}/profile/${blog.author.username}`,
           type: isToiNewsBriefing(blog.metaKeywords) ? "NewsArticle" : "BlogPosting",

@@ -171,13 +171,10 @@ export function UtilityToolsShowcase() {
                   <span>{tool.shortName}</span>
                   {tool.offlineCapable && (
                     <span
-                      className="relative inline-flex h-2.5 w-2.5 shrink-0 items-center justify-center"
+                      className="trending-tool-dot inline-flex h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500"
                       title="Trending · Runs locally in browser"
                       aria-label="Trending · Runs locally in browser"
-                    >
-                      <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />
-                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    </span>
+                    />
                   )}
                 </LocaleLink>
               );

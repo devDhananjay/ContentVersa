@@ -3,6 +3,7 @@ import { getAppUrl } from "@/lib/app-url";
 import { PRODUCTION_SITE_URL } from "@/lib/site-config";
 import { DEFAULT_FAVICON_ICONS } from "@/lib/branding/favicon";
 import { htmlLang, localeFromPathname, withLocalePrefix, type AppLocale } from "@/lib/i18n/config";
+import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/site-contact";
 function siteUrl() {
   try {
     return getAppUrl();
@@ -234,6 +235,17 @@ export function organizationJsonLd() {
     },
     image: `${SITE.url}${SITE.ogImage}`,
     description: SITE.description,
+    email: CONTACT_EMAIL,
+    contactPoint: [
+      {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        email: CONTACT_EMAIL,
+        telephone: CONTACT_PHONE,
+        areaServed: "IN",
+        availableLanguage: ["en", "hi"],
+      },
+    ],
     sameAs: [
       ...SITE.sameAs,
       ...(process.env.NEXT_PUBLIC_WHATSAPP_CHANNEL_URL?.trim()
@@ -358,4 +370,78 @@ export function articleJsonLd(args: {
       ? { isAccessibleForFree: true }
       : {}),
   };
+}
+
+/** WebApplication + BreadcrumbList JSON-LD for DocVerse / TextVerse tool pages. */
+export function utilityToolJsonLd(args: {
+  name: string;
+  description: string;
+  url: string;
+  hubTitle: string;
+  hubUrl: string;
+  inLanguage?: string;
+}) {
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      name: args.name,
+      description: args.description,
+      url: args.url,
+      applicationCategory: "UtilityApplication",
+      operatingSystem: "Any",
+      inLanguage: args.inLanguage ?? "en-IN",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+      provider: { "@id": `${SITE.url}/#organization`, "@type": "Organization", name: SITE.name, url: SITE.url },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE.url },
+        { "@type": "ListItem", position: 2, name: "Tools", item: `${SITE.url}/tools` },
+        { "@type": "ListItem", position: 3, name: args.hubTitle, item: args.hubUrl },
+        { "@type": "ListItem", position: 4, name: args.name, item: args.url },
+      ],
+    },
+  ];
+}
+
+/** CollectionPage + BreadcrumbList JSON-LD for Verse tool directory hubs. */
+export function toolHubCollectionJsonLd(args: {
+  name: string;
+  description: string;
+  url: string;
+  items: Array<{ name: string; url: string }>;
+}) {
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: args.name,
+      description: args.description,
+      url: args.url,
+      inLanguage: "en-IN",
+      isPartOf: { "@id": `${SITE.url}/#website` },
+      mainEntity: {
+        "@type": "ItemList",
+        itemListElement: args.items.slice(0, 50).map((item, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: item.name,
+          url: item.url,
+        })),
+      },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE.url },
+        { "@type": "ListItem", position: 2, name: "Tools", item: `${SITE.url}/tools` },
+        { "@type": "ListItem", position: 3, name: args.name, item: args.url },
+      ],
+    },
+  ];
 }

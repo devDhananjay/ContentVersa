@@ -29,7 +29,7 @@ import { allGoldToolsMeta, GOLD_TOOLS_PATH } from "@/lib/tools/gold-tools";
 import { TEXTVERSE_PATH, textverseTools } from "@/lib/tools/textverse";
 import { socialTools, SOCIAL_TOOLS_PATH } from "@/lib/tools/social-tools";
 import { mediaTools, MEDIA_TOOLS_PATH } from "@/lib/tools/media-tools";
-import { guideSitemapEntries } from "@/lib/guides/registry";
+import { GUIDE_SECTIONS, guideSitemapEntries } from "@/lib/guides/registry";
 import { getToolFlags, hubAndSlugFromPath, isToolActiveInFlags } from "@/lib/tools/feature-flags";
 import { MONEY_TOPIC_SLUGS } from "@/lib/finance/money-topics";
 import { isRedirectedPath, isNoindexFinanceTopic } from "@/lib/seo/content-redirects";
@@ -200,9 +200,25 @@ const HI_STATIC_HUBS: Array<{
   { path: "/hi/blogs", changeFrequency: "hourly", priority: 0.85 },
   { path: "/hi/news", changeFrequency: "hourly", priority: 0.85 },
   { path: "/hi/categories", changeFrequency: "daily", priority: 0.75 },
+  { path: "/hi/guides", changeFrequency: "weekly", priority: 0.85 },
+  ...GUIDE_SECTIONS.map((s) => ({
+    path: `/hi/guides/${s.slug}`,
+    changeFrequency: "weekly" as SitemapFreq,
+    priority: 0.76,
+  })),
   { path: "/hi/about", changeFrequency: "monthly", priority: 0.45 },
+  { path: "/hi/contact", changeFrequency: "monthly", priority: 0.45 },
+  { path: "/hi/advertise", changeFrequency: "monthly", priority: 0.45 },
+  { path: "/hi/press", changeFrequency: "monthly", priority: 0.4 },
+  { path: "/hi/press-kit", changeFrequency: "monthly", priority: 0.45 },
+  { path: "/hi/creator-program", changeFrequency: "monthly", priority: 0.48 },
+  { path: "/hi/premium", changeFrequency: "monthly", priority: 0.45 },
+  { path: "/hi/site-map", changeFrequency: "monthly", priority: 0.4 },
   { path: "/hi/tools", changeFrequency: "daily", priority: 0.88 },
+  { path: "/hi/tools/docverse/exam-documents", changeFrequency: "weekly", priority: 0.82 },
   { path: "/hi/jobs", changeFrequency: "daily", priority: 0.75 },
+  { path: "/hi/jobs/govt", changeFrequency: "hourly", priority: 0.74 },
+  { path: "/hi/jobs/private", changeFrequency: "daily", priority: 0.68 },
   { path: "/hi/finance", changeFrequency: "hourly", priority: 0.8 },
   { path: "/hi/moneyverse", changeFrequency: "daily", priority: 0.8 },
   { path: "/hi/goldverse", changeFrequency: "hourly", priority: 0.8 },
@@ -251,6 +267,8 @@ async function dynamicDbEntries(): Promise<MetadataRoute.Sitemap> {
         canonicalUrl: true,
         readingTime: true,
         metaKeywords: true,
+        publishedAt: true,
+        updatedAt: true,
       },
       orderBy: { publishedAt: "desc" },
   });
@@ -263,6 +281,7 @@ async function dynamicDbEntries(): Promise<MetadataRoute.Sitemap> {
   const blogEntries: MetadataRoute.Sitemap = indexableBlogs.map((b) => {
     const isNews = isToiNewsBriefing(b.metaKeywords);
     return entry(`/blog/${b.slug}`, {
+      lastModified: b.updatedAt ?? b.publishedAt,
       changeFrequency: isNews ? "hourly" : "weekly",
       priority: isNews ? 0.88 : 0.65,
     });
@@ -361,23 +380,23 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
   const listedCategories = new Set(categoryBlogs.map((blog) => blog.category));
   const staticPaths = new Set(STATIC_PAGES.map((p) => p.path || "/"));
 
-  const staticEntries: MetadataRoute.Sitemap = [
-    ...STATIC_PAGES.filter((page) => {
+  const staticEntries: MetadataRoute.Sitemap = [...STATIC_PAGES, ...HI_STATIC_HUBS]
+    .filter((page) => {
       const p = page.path || "/";
       if (isRedirectedPath(p)) return false;
-      if (p.startsWith("/tools/") || p.startsWith("/jobs/tools") || p.startsWith("/goldverse/calculators")) {
-        const info = hubAndSlugFromPath(p);
+      const toolPath = stripLocalePrefix(p);
+      if (toolPath.startsWith("/tools/") || toolPath.startsWith("/jobs/tools") || toolPath.startsWith("/goldverse/calculators")) {
+        const info = hubAndSlugFromPath(toolPath);
         return isToolActiveInFlags(flags, info.hub, info.slug);
       }
       return true;
-    }),
-    ...HI_STATIC_HUBS,
-  ].map((page) =>
-    entry(page.path, {
-      changeFrequency: page.changeFrequency,
-      priority: page.priority,
     })
-  );
+    .map((page) =>
+      entry(page.path, {
+        changeFrequency: page.changeFrequency,
+        priority: page.priority,
+      })
+    );
 
   const categoryEntries: MetadataRoute.Sitemap = CATEGORIES.filter(
     (c) => listedCategories.has(c.slug) && !staticPaths.has(categoryPageHref(c.slug))

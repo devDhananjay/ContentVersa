@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageBack } from "@/components/site/page-back";
 import { Card, CardContent } from "@/components/ui/card";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, SITE, utilityToolJsonLd } from "@/lib/seo";
 import { DOCVERSE_PATH } from "@/lib/tools/docverse";
 import { getToolFlags, isToolActive, isToolActiveInFlags } from "@/lib/tools/feature-flags";
 import { TEXTVERSE_PATH, isTextverseTool, textverseTools, YOUTUBE_TITLE_SOURCE } from "@/lib/tools/textverse";
@@ -46,8 +46,19 @@ export default async function TextToolPage({ params }: Props) {
   const flags = await getToolFlags();
   const { title, description, guide, example } = textverseTools[tool];
   const Editor = components[tool];
+  const toolJsonLd = utilityToolJsonLd({
+    name: title,
+    description,
+    url: `${SITE.url}${TEXTVERSE_PATH}/${tool}`,
+    hubTitle: "TextVerse",
+    hubUrl: `${SITE.url}${TEXTVERSE_PATH}`,
+  });
   return (
     <div className="container max-w-4xl space-y-8 py-8 md:py-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(toolJsonLd) }}
+      />
       <PageBack href={TEXTVERSE_PATH} label="TextVerse" />
       <header className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>

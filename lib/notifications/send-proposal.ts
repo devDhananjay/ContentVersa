@@ -3,7 +3,6 @@ import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email/mailer";
 import { sponsoredProposalEmail } from "@/lib/email/templates";
 import { CONTACT_EMAIL } from "@/lib/site-contact";
-import { getAppUrl } from "@/lib/app-url";
 import { createUserNotification } from "@/lib/notifications/create";
 
 /** Official proposals From — must match SMTP_USER domain (contentverses.in). */
@@ -61,18 +60,13 @@ export async function sendSponsoredProposal(input: {
     process.env.SMTP_USER?.trim() ||
     PROPOSAL_FROM;
 
-  const site = getAppUrl();
-  const { subject, html } = sponsoredProposalEmail({
-    name: author.name,
-    blogTitle: blog.title,
-    advertiseUrl: `${site}/advertise`,
-    contactEmail: fromAddr,
-  });
+  const { subject, html, text } = sponsoredProposalEmail();
 
   const emailed = await sendEmail({
     to: author.email,
     subject,
     html,
+    text,
     from: fromAddr,
     fromName: "ContentVerse Business",
     replyTo: fromAddr,
