@@ -36,5 +36,5 @@ export function localeFromPathname(pathname: string): AppLocale {
 }
 
 export function htmlLang(locale: AppLocale): string {
-  return locale === "hi" ? "hi" : "en";
+  return locale === "hi" ? "hi-IN" : "en-IN";
 }

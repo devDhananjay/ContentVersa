@@ -4,8 +4,8 @@
 
 import { BlogStatus } from "@prisma/client";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
-import { SITE } from "@/lib/seo";
-import { formatSitemapLastMod } from "@/lib/data/sitemap-urls";
+import { blogCanonicalUrl, SITE } from "@/lib/seo";
+import { getSitemapRedirectSources } from "@/lib/data/sitemap-urls";
 import {
   isIndexableArticle,
   MIN_NEWS_INDEXABLE_READING_MINUTES,
@@ -16,7 +16,6 @@ export type NewsSitemapRow = {
   loc: string;
   title: string;
   publishedAt: Date;
-  updatedAt: Date;
 };
 
 /** Prefer India desk feeds in Google News sitemap (skip pure world wire). */
@@ -65,15 +64,17 @@ export async function getNewsSitemapRows(
 ): Promise<NewsSitemapRow[]> {
   if (!isDatabaseConfigured()) return [];
 
-  const since = new Date(Date.now() - 48 * 60 * 60 * 1000);
+  const now = new Date();
+  const since = new Date(now.getTime() - 48 * 60 * 60 * 1000);
   const capped = Math.min(1000, Math.max(1, limit));
+  const redirects = getSitemapRedirectSources().catch(() => new Set<string>());
   const blogs = await prisma.blog.findMany({
     where: {
       status: BlogStatus.PUBLISHED,
       author: { banned: false },
       metaKeywords: { contains: "toi-rewrite" },
       readingTime: { gte: MIN_NEWS_INDEXABLE_READING_MINUTES },
-      publishedAt: { gte: since },
+      publishedAt: { gte: since, lte: now },
       // Drop pure world wire from the News sitemap intake.
       NOT: { metaKeywords: { contains: "toi-feed:world" } },
     },
@@ -81,7 +82,7 @@ export async function getNewsSitemapRows(
       slug: true,
       title: true,
       publishedAt: true,
-      updatedAt: true,
+      canonicalUrl: true,
       readingTime: true,
       metaKeywords: true,
     },
@@ -89,6 +90,7 @@ export async function getNewsSitemapRows(
     take: Math.min(3000, capped * 3),
   });
 
+  const redirectSources = await redirects;
   return blogs
     .filter((b) =>
       isIndexableArticle({
@@ -103,29 +105,33 @@ export async function getNewsSitemapRows(
         metaKeywords: b.metaKeywords,
       })
     )
-    .filter((b) => !isRedirectedPath(`/blog/${b.slug}`))
+    .filter((b): b is typeof b & { publishedAt: Date } => {
+      const path = `/blog/${b.slug}`;
+      return b.publishedAt !== null &&
+        !isRedirectedPath(path) &&
+        !redirectSources.has(path) &&
+        blogCanonicalUrl(b.slug, b.canonicalUrl) === blogCanonicalUrl(b.slug);
+    })
     .slice(0, capped)
     .map((b) => ({
-      loc: `${SITE.url}/blog/${b.slug}`,
+      loc: blogCanonicalUrl(b.slug),
       title: b.title,
-      publishedAt: b.publishedAt ?? b.updatedAt,
-      updatedAt: b.updatedAt,
+      publishedAt: b.publishedAt,
     }));
 }
 
 export function renderNewsSitemapXml(rows: NewsSitemapRow[]): string {
   const items = rows
     .map((row) => {
-      const pub = formatSitemapLastMod(row.publishedAt, { style: "datetime" });
+      const pub = row.publishedAt.toISOString();
       const title = escapeXml(row.title);
       return `  <url>
     <loc>${escapeXml(row.loc)}</loc>
-    <lastmod>${pub}</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.9</priority>
     <news:news>
       <news:publication>
-        <news:name>ContentVerse India</news:name>
+        <news:name>${escapeXml(SITE.searchName)}</news:name>
         <news:language>en</news:language>
       </news:publication>
       <news:publication_date>${pub}</news:publication_date>

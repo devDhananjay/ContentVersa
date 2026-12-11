@@ -4,9 +4,12 @@ import { BLOGS } from "@/lib/data/blogs";
 import { getCategoryListingBlogs } from "@/lib/data/blog-db";
 import { CATEGORIES, categoryPageHref } from "@/lib/data/categories";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
-import { SITE } from "@/lib/seo";
+import { blogCanonicalUrl, canonicalPageUrl } from "@/lib/seo";
+import { listPrefixSettings, type RedirectRule } from "@/lib/admin/expansion-store";
+import { stripLocalePrefix } from "@/lib/i18n/config";
 import {
   isIndexableArticle,
+  isIndexableProfile,
   isIndexableTool,
   isToiNewsBriefing,
   MIN_INDEXABLE_READING_MINUTES,
@@ -34,35 +37,18 @@ import { getCineverseMovieSitemapEntries } from "@/lib/cineverse/sitemap-movies"
 
 type SitemapFreq = MetadataRoute.Sitemap[0]["changeFrequency"];
 
-/**
- * Google-safe sitemap lastmod (GSC "Invalid date"):
- * - default YYYY-MM-DD (Google's simplest accepted form)
- * - datetime style uses `+00:00` (not `Z` / `+0000` — GSC is picky)
- * - never future (TMDB "upcoming" release dates)
- * - never Invalid Date / NaN
- * - never absurdly old (classic films as lastmod confuse validators)
- */
-export function formatSitemapLastMod(
-  date: Date | string | number | null | undefined,
-  opts?: { style?: "date" | "datetime" }
-): string {
-  const now = new Date();
-  let d =
-    date instanceof Date
-      ? date
-      : date == null || date === ""
-        ? now
-        : new Date(date);
-  if (!Number.isFinite(d.getTime())) d = now;
-  if (d.getTime() > now.getTime()) d = now;
-  // Floor: don't emit theatrical release years from the 1950s–80s as page lastmod.
-  const min = new Date(now.getTime() - 10 * 365.25 * 24 * 3600 * 1000);
-  if (d.getTime() < min.getTime()) d = min;
-
-  if (opts?.style === "datetime") {
-    return d.toISOString().replace(/\.\d{3}Z$/, "+00:00");
+export async function getSitemapRedirectSources(): Promise<Set<string>> {
+  const rows = await listPrefixSettings<Omit<RedirectRule, "id">>("seo.redirect.");
+  const sources = new Set<string>();
+  for (const { data } of rows) {
+    if (!data?.active || !data.source || !data.destination) continue;
+    const source = data.source.replace(/\/+$/, "") || "/";
+    const destination = data.destination.replace(/\/+$/, "") || "/";
+    if (source !== "/" && source !== destination && /^\/(?![\/\\])[^\\\u0000-\u0020\u007f]*$/.test(destination)) {
+      sources.add(source);
+    }
   }
-  return d.toISOString().slice(0, 10);
+  return sources;
 }
 
 const STATIC_PAGES: Array<{
@@ -232,14 +218,16 @@ function entry(
   }
 ): MetadataRoute.Sitemap[0] {
   return {
-    url: `${SITE.url}${path}`,
-    lastModified: formatSitemapLastMod(opts.lastModified ?? new Date()),
+    url: canonicalPageUrl(path || "/"),
+    ...(opts.lastModified && opts.lastModified.getTime() <= Date.now()
+      ? { lastModified: opts.lastModified.toISOString() }
+      : {}),
     changeFrequency: opts.changeFrequency,
     priority: opts.priority,
   };
 }
 
-async function dynamicDbEntries(now: Date): Promise<MetadataRoute.Sitemap> {
+async function dynamicDbEntries(): Promise<MetadataRoute.Sitemap> {
   if (!isDatabaseConfigured()) return [];
 
   const blogs = await prisma.blog.findMany({
@@ -250,7 +238,6 @@ async function dynamicDbEntries(now: Date): Promise<MetadataRoute.Sitemap> {
         OR: [
           {
             readingTime: { gte: MIN_INDEXABLE_READING_MINUTES },
-            NOT: { slug: { contains: "-daily-" } },
             OR: [{ metaKeywords: null }, { metaKeywords: { not: { contains: "ai-daily" } } }],
           },
           {
@@ -260,30 +247,22 @@ async function dynamicDbEntries(now: Date): Promise<MetadataRoute.Sitemap> {
         ],
       },
       select: {
-        id: true,
         slug: true,
-        updatedAt: true,
-        publishedAt: true,
+        canonicalUrl: true,
         readingTime: true,
         metaKeywords: true,
       },
       orderBy: { publishedAt: "desc" },
   });
 
-  const indexableBlogs = blogs
-    .filter((b) =>
-      isIndexableArticle({
-        slug: b.slug,
-        readingTime: b.readingTime,
-        metaKeywords: b.metaKeywords,
-      })
-    )
-    .filter((b) => !isRedirectedPath(`/blog/${b.slug}`));
+  const indexableBlogs = blogs.filter((b) =>
+    isIndexableArticle(b) &&
+    blogCanonicalUrl(b.slug, b.canonicalUrl) === blogCanonicalUrl(b.slug)
+  );
 
   const blogEntries: MetadataRoute.Sitemap = indexableBlogs.map((b) => {
     const isNews = isToiNewsBriefing(b.metaKeywords);
     return entry(`/blog/${b.slug}`, {
-      lastModified: b.publishedAt ?? b.updatedAt,
       changeFrequency: isNews ? "hourly" : "weekly",
       priority: isNews ? 0.88 : 0.65,
     });
@@ -302,20 +281,19 @@ async function dynamicDbEntries(now: Date): Promise<MetadataRoute.Sitemap> {
         blog: {
           select: {
             slug: true,
-            publishedAt: true,
+            canonicalUrl: true,
             metaKeywords: true,
             readingTime: true,
           },
         },
       },
-      take: 2000,
     });
 
     hiBlogEntries = hiPublished
       .filter(
         (t) =>
           t.blog?.slug &&
-          !isRedirectedPath(`/blog/${t.blog.slug}`) &&
+          blogCanonicalUrl(t.blog.slug, t.blog.canonicalUrl) === blogCanonicalUrl(t.blog.slug) &&
           isIndexableArticle({
             slug: t.blog.slug,
             readingTime: t.blog.readingTime,
@@ -325,7 +303,7 @@ async function dynamicDbEntries(now: Date): Promise<MetadataRoute.Sitemap> {
       .map((t) => {
         const isNews = isToiNewsBriefing(t.blog.metaKeywords);
         return entry(`/hi/blog/${t.blog.slug}`, {
-          lastModified: t.blog.publishedAt ?? t.updatedAt,
+          lastModified: t.updatedAt,
           changeFrequency: isNews ? "hourly" : "weekly",
           priority: isNews ? 0.86 : 0.62,
         });
@@ -340,7 +318,7 @@ async function dynamicDbEntries(now: Date): Promise<MetadataRoute.Sitemap> {
     _count: { _all: true },
   });
   const eligibleAuthorIds = profileGroups
-    .filter((g) => g._count._all >= 2)
+    .filter((g) => isIndexableProfile(g._count._all))
     .map((g) => g.authorId)
     .slice(0, 200);
 
@@ -348,13 +326,12 @@ async function dynamicDbEntries(now: Date): Promise<MetadataRoute.Sitemap> {
   if (eligibleAuthorIds.length) {
     const authors = await prisma.user.findMany({
       where: { id: { in: eligibleAuthorIds }, banned: false },
-      select: { username: true, updatedAt: true },
+      select: { username: true },
     });
     profileEntries = authors
       .filter((a) => a.username)
       .map((a) =>
         entry(`/profile/${a.username}`, {
-          lastModified: a.updatedAt ?? now,
           changeFrequency: "weekly",
           priority: 0.45,
         })
@@ -376,9 +353,11 @@ function dedupeSitemap(entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap {
 }
 
 export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
-  const staticReviewDate = new Date("2026-12-10T00:00:00Z");
-  const [flags, categoryBlogs] = await Promise.all([getToolFlags(), getCategoryListingBlogs()]);
+  const [flags, categoryBlogs, redirectSources] = await Promise.all([
+    getToolFlags(),
+    getCategoryListingBlogs(),
+    getSitemapRedirectSources().catch(() => new Set<string>()),
+  ]);
   const listedCategories = new Set(categoryBlogs.map((blog) => blog.category));
   const staticPaths = new Set(STATIC_PAGES.map((p) => p.path || "/"));
 
@@ -395,9 +374,6 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
     ...HI_STATIC_HUBS,
   ].map((page) =>
     entry(page.path, {
-      lastModified: page.path.startsWith("/tools") || page.path.startsWith("/jobs/tools") || page.path.startsWith("/goldverse/calculators")
-        ? staticReviewDate
-        : now,
       changeFrequency: page.changeFrequency,
       priority: page.priority,
     })
@@ -407,7 +383,6 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
     (c) => listedCategories.has(c.slug) && !staticPaths.has(categoryPageHref(c.slug))
   ).map((c) =>
     entry(categoryPageHref(c.slug), {
-      lastModified: now,
       changeFrequency: "daily",
       priority: 0.7,
     })
@@ -415,7 +390,7 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
 
   let dbEntries: MetadataRoute.Sitemap = [];
   try {
-    dbEntries = await dynamicDbEntries(now);
+    dbEntries = await dynamicDbEntries();
   } catch {
     // Sitemap must not 500 when DB is briefly unavailable.
   }
@@ -427,7 +402,6 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
       .filter((m) => !isRedirectedPath(m.path))
       .map((m) =>
         entry(m.path, {
-          lastModified: m.lastModified,
           changeFrequency: "weekly",
           priority: 0.72,
         })
@@ -436,16 +410,7 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
     // TMDB optional — sitemap still returns blogs/static.
   }
 
-  if (dbEntries.length > 0) {
-    return dedupeSitemap([
-      ...staticEntries,
-      ...categoryEntries,
-      ...dbEntries,
-      ...movieEntries,
-    ]);
-  }
-
-  const fallbackBlogs: MetadataRoute.Sitemap = BLOGS.filter((b) =>
+  const fallbackBlogs: MetadataRoute.Sitemap = isDatabaseConfigured() ? [] : BLOGS.filter((b) =>
     isIndexableArticle({ slug: b.slug, readingTime: b.readingTime })
   ).map((b) =>
     entry(`/blog/${b.slug}`, {
@@ -455,10 +420,15 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
     })
   );
 
-  return dedupeSitemap([
+  const entries = [
     ...staticEntries,
     ...categoryEntries,
+    ...dbEntries,
     ...fallbackBlogs,
     ...movieEntries,
-  ]);
+  ];
+  return dedupeSitemap(entries.filter(({ url }) => {
+    const path = stripLocalePrefix(new URL(url).pathname);
+    return !isRedirectedPath(path) && !redirectSources.has(path);
+  }));
 }

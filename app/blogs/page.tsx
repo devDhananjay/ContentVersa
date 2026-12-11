@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { Metadata } from "next";
 import { BlogCard } from "@/components/blog/blog-card";
 import { BlogFilters } from "@/components/blog/blog-filters";
@@ -6,7 +6,7 @@ import { BlogPagination } from "@/components/blog/blog-pagination";
 import type { Blog } from "@/lib/data/blogs";
 import { getPublishedBlogsLiteHybrid } from "@/lib/data/blog-db";
 import { CATEGORIES } from "@/lib/data/categories";
-import { parseBlogPageSize } from "@/lib/blogs/list-params";
+import { BLOG_PAGE_SIZE_DEFAULT, parseBlogPageSize } from "@/lib/blogs/list-params";
 import { HubAdSense } from "@/components/ads/hub-adsense";
 import { PageBack } from "@/components/site/page-back";
 import { buildMetadata, SITE } from "@/lib/seo";
@@ -20,13 +20,39 @@ const CATEGORY_BY_NAME = new Map(
   CATEGORIES.map((c) => [c.name.toLowerCase(), c.slug])
 );
 
-export async function generateMetadata(): Promise<Metadata> {
+const getBlogListing = cache(() => getPublishedBlogsLiteHybrid());
+
+function isBlogListVariant({ q, category, tag, sort, limit }: Record<string, string | undefined>): boolean {
+  return Boolean(q || category || tag || (sort && sort !== "trending"))
+    || parseBlogPageSize(limit) !== BLOG_PAGE_SIZE_DEFAULT;
+}
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}): Promise<Metadata> {
   const locale = await getRequestLocale();
-  const dict = getDictionary(locale);
+  const query = await searchParams;
+  const variant = isBlogListVariant(query);
+  const rawPage = query.page;
+  const requestedPage = Math.max(1, Number.parseInt(rawPage || "1", 10) || 1);
+  const page = !variant && requestedPage > 1
+    ? Math.min(requestedPage, Math.max(1, Math.ceil((await getBlogListing()).length / BLOG_PAGE_SIZE_DEFAULT)))
+    : 1;
+  const paginated = page > 1;
+  const path = withLocalePrefix(paginated ? `/blogs?page=${page}` : "/blogs", locale);
+  const title = locale === "hi"
+    ? `भारतीय ब्लॉग और लेख${paginated ? ` · पेज ${page}` : ""}`
+    : `Indian Blogs & Articles${paginated ? ` · Page ${page}` : ""}`;
+  const description = locale === "hi"
+    ? "पैसे, करियर, टेक्नोलॉजी, क्रिकेट और रोज़मर्रा की ज़िंदगी पर ContentVerse India के लेख और कहानियाँ पढ़ें।"
+    : "Read articles and stories on money, careers, technology, cricket and everyday life from writers on ContentVerse India.";
   return buildMetadata({
-    title: `${t(dict, "hubs.blogsTitle")} | ContentVerse India`,
-    description: t(dict, "hubs.blogsSub"),
-    path: withLocalePrefix("/blogs", locale),
+    title,
+    description,
+    path,
+    noIndex: variant,
     keywords: [
       "ContentVerse India articles",
       "Indian blogs to read",
@@ -37,7 +63,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "creator stories India",
       "explore blogs India",
     ],
-    alternates: buildHreflangAlternates("/blogs"),
+    alternates: buildHreflangAlternates(paginated ? `/blogs?page=${page}` : "/blogs"),
   });
 }
 
@@ -147,7 +173,7 @@ export default async function BlogsPage({
     tag: spRaw.tag?.trim() || undefined,
   };
   const pageSize = parseBlogPageSize(sp.limit);
-  const all = await getPublishedBlogsLiteHybrid();
+  const all = await getBlogListing();
   const list = applyFilters(all, sp);
   const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
   const page = Math.min(
@@ -161,7 +187,7 @@ export default async function BlogsPage({
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: `${t(dict, "hubs.blogsTitle")} · ContentVerse India`,
-    url: `${SITE.url}${withLocalePrefix("/blogs", locale)}`,
+    url: `${SITE.url}${withLocalePrefix(page > 1 ? `/blogs?page=${page}` : "/blogs", locale)}`,
     description: t(dict, "hubs.blogsSub"),
     numberOfItems: list.length,
     isPartOf: { "@type": "WebSite", name: SITE.name, url: SITE.url },
@@ -169,10 +195,12 @@ export default async function BlogsPage({
 
   return (
     <div className="container pt-8 pb-8 md:pt-10 md:pb-12">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      {!isBlogListVariant(spRaw) ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      ) : null}
       <PageBack href="/" label={t(dict, "common.home")} className="mb-6" />
       <h1 className="sr-only">{t(dict, "hubs.blogsTitle")}</h1>
       <Suspense fallback={<div className="h-20 rounded-2xl bg-muted/40 animate-pulse mb-6" />}>

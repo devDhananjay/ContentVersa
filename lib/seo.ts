@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getAppUrl } from "@/lib/app-url";
 import { PRODUCTION_SITE_URL } from "@/lib/site-config";
 import { DEFAULT_FAVICON_ICONS } from "@/lib/branding/favicon";
+import { htmlLang, localeFromPathname, withLocalePrefix, type AppLocale } from "@/lib/i18n/config";
 function siteUrl() {
   try {
     return getAppUrl();
@@ -108,10 +109,42 @@ export const SITE = {
 /** Fallbacks if Google won't use SITE.searchName (ordered by preference). */
 export function siteNameAlternates(): string[] {
   return [
-    SITE.homeTitle,
     "ContentVerse",
     "contentverse.co.in",
   ];
+}
+
+/** Normalize same-site canonicals while preserving valid external overrides. */
+export function canonicalPageUrl(path: string, override?: string | null): string {
+  const base = new URL(SITE.url);
+  const fallback = new URL(path, base);
+  let url: URL;
+  try {
+    url = override?.trim() ? new URL(override.trim(), base) : fallback;
+  } catch {
+    return fallback.href;
+  }
+  if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) {
+    return fallback.href;
+  }
+  url.hash = "";
+  const localHosts = [base.hostname, "contentverse.co.in", "www.contentverse.co.in", "localhost", "127.0.0.1"];
+  if (!localHosts.includes(url.hostname)) return url.href;
+
+  const normalized = new URL(base);
+  normalized.pathname = url.pathname.replace(/\/+$/, "") || "/";
+  normalized.search = url.search;
+  return normalized.href;
+}
+
+export function blogCanonicalUrl(slug: string, override?: string | null, locale: AppLocale = "en"): string {
+  const path = `/blog/${slug}`;
+  const english = new URL(canonicalPageUrl(path));
+  const canonical = new URL(canonicalPageUrl(path, override));
+  // Article content is independent of its query string.
+  return canonical.origin === english.origin && canonical.pathname === english.pathname
+    ? canonicalPageUrl(withLocalePrefix(path, locale))
+    : canonical.href;
 }
 
 export function buildMetadata(input: {
@@ -121,6 +154,8 @@ export function buildMetadata(input: {
   /** Absolute URL override for canonical (external or preferred URL). */
   canonicalUrl?: string;
   image?: string;
+  imageAlt?: string;
+  locale?: AppLocale;
   noIndex?: boolean;
   keywords?: string[];
   type?: "website" | "article";
@@ -130,13 +165,12 @@ export function buildMetadata(input: {
   /** hreflang map from buildHreflangAlternates() */
   alternates?: { languages?: Record<string, string> };
 }): Metadata {
-  const title = input.title
-    ? input.title.includes(SITE.name) || input.title.includes("ContentVerse India")
-      ? input.title
-      : `${input.title} · ${SITE.name}`
+  const rawTitle = input.title?.trim().replace(/(?:\s*[·|–—-]\s*ContentVerse India){2,}$/i, ` · ${SITE.name}`);
+  const title = rawTitle
+    ? /\bContentVerse India\b/i.test(rawTitle) ? rawTitle : `${rawTitle} · ${SITE.name}`
     : SITE.homeTitle;
-  const url = input.canonicalUrl?.trim()
-    || (input.path ? `${SITE.url}${input.path}` : SITE.url);
+  const url = canonicalPageUrl(input.path || "/", input.canonicalUrl);
+  const locale = input.locale ?? localeFromPathname(input.path || "/");
   const image = input.image || SITE.ogImage;
   const verification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 
@@ -145,29 +179,17 @@ export function buildMetadata(input: {
     title,
     applicationName: SITE.searchName,
     description: input.description || SITE.description,
-    keywords:
-      input.keywords ??
-      [
-        "ContentVerse India",
-        "live cricket score India",
-        "Nifty Sensex live",
-        "sarkari naukri",
-        "HUID verification",
-        "free India tools",
-        "expense tracker India",
-        "OTT release date India",
-        "gold price today",
-      ],
+    keywords: input.keywords,
     authors: input.authors?.map((name) => ({ name })),
     alternates: {
       canonical: url,
-      ...(input.alternates?.languages
+      ...(!input.noIndex && input.alternates?.languages
         ? { languages: input.alternates.languages }
         : {}),
     },
     robots: input.noIndex
       ? { index: false, follow: true }
-      : { index: true, follow: true },
+      : { index: true, follow: true, "max-image-preview": "large" },
     icons: SITE.icons,
     ...(verification ? { verification: { google: verification } } : {}),
     openGraph: {
@@ -175,10 +197,14 @@ export function buildMetadata(input: {
       description: input.description || SITE.description,
       url,
       siteName: SITE.searchName,
+      locale: htmlLang(locale).replace("-", "_"),
       type: input.type || "website",
       publishedTime: input.publishedTime,
-      modifiedTime: input.modifiedTime || input.publishedTime,
-      images: [{ url: image, width: 1200, height: 630, alt: SITE.searchName }],
+      modifiedTime: input.modifiedTime,
+      authors: input.authors,
+      images: input.image && input.image !== SITE.ogImage
+        ? [{ url: image, alt: input.imageAlt }]
+        : [{ url: image, width: 1200, height: 630, alt: SITE.searchName }],
     },
     twitter: {
       card: "summary_large_image",
@@ -227,7 +253,7 @@ export function websiteJsonLd() {
     url: SITE.url,
     description: SITE.description,
     publisher: { "@id": `${SITE.url}/#organization` },
-    inLanguage: "en-IN",
+    inLanguage: ["en-IN", "hi-IN"],
     potentialAction: {
       "@type": "SearchAction",
       target: {
@@ -298,11 +324,11 @@ export function articleJsonLd(args: {
   /** Profile or about URL — helps Google disambiguate the byline. */
   authorUrl?: string;
   /** Live News briefings use NewsArticle for richer SERP signals. */
-  type?: "Article" | "NewsArticle";
+  type?: "Article" | "BlogPosting" | "NewsArticle";
+  locale?: AppLocale;
 }) {
   const datePublished = toSchemaDate(args.datePublished);
-  const dateModified =
-    toSchemaDate(args.dateModified) || datePublished;
+  const dateModified = toSchemaDate(args.dateModified);
   const images = args.image
     ? [args.image.startsWith("http") ? args.image : `${SITE.url}${args.image}`]
     : undefined;
@@ -315,19 +341,21 @@ export function articleJsonLd(args: {
     image: images,
     datePublished,
     dateModified,
+    inLanguage: htmlLang(args.locale ?? "en"),
     author: {
       "@type": "Person",
       name: args.authorName,
       ...(args.authorUrl ? { url: args.authorUrl } : {}),
     },
     publisher: {
+      "@id": `${SITE.url}/#organization`,
       "@type": "Organization",
       name: SITE.name,
       logo: { "@type": "ImageObject", url: `${SITE.url}${SITE_LOGO_URL}` },
     },
     mainEntityOfPage: { "@type": "WebPage", "@id": args.url },
     ...(args.type === "NewsArticle"
-      ? { isAccessibleForFree: true, inLanguage: "en-IN" }
+      ? { isAccessibleForFree: true }
       : {}),
   };
 }

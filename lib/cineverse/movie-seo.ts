@@ -2,6 +2,10 @@ import { SITE } from "@/lib/seo";
 import { SHOW_THIRD_PARTY_CREDITS } from "@/lib/site/third-party-credits";
 import type { CineMovieDetail } from "./types";
 
+export function isIndexableMovieOverview(overview?: string): boolean {
+  return (overview?.trim().length ?? 0) >= 160;
+}
+
 export function movieJsonLd(movie: CineMovieDetail) {
   const url = `${SITE.url}${movie.href}`;
   const actors = movie.cast.slice(0, 12).map((c) => ({
@@ -15,12 +19,6 @@ export function movieJsonLd(movie: CineMovieDetail) {
   const movieDescription =
     movie.overview ||
     `${movie.title} cast, OTT release, trailer and where to watch in India.`;
-  const uploadDate =
-    trailer?.publishedAt ||
-    movie.theatricalReleaseDate ||
-    movie.releaseDate ||
-    new Date().toISOString().slice(0, 10);
-
   return {
     "@context": "https://schema.org",
     "@type": "Movie",
@@ -46,7 +44,7 @@ export function movieJsonLd(movie: CineMovieDetail) {
     ...(movie.imdbId
       ? { sameAs: [`https://www.imdb.com/title/${movie.imdbId}/`] }
       : {}),
-    ...(trailer?.youtubeUrl
+    ...(trailer?.youtubeUrl && trailer.publishedAt
       ? {
           trailer: {
             "@type": "VideoObject",
@@ -54,9 +52,8 @@ export function movieJsonLd(movie: CineMovieDetail) {
             description:
               movie.overview?.slice(0, 300) ||
               `Official ${trailer.type.toLowerCase()} for ${movie.title} on ContentVerse India CineVerse.`,
-            uploadDate,
+            uploadDate: trailer.publishedAt,
             embedUrl: `https://www.youtube.com/embed/${trailer.key}`,
-            contentUrl: trailer.youtubeUrl,
             url: trailer.youtubeUrl,
             thumbnailUrl: `https://i.ytimg.com/vi/${trailer.key}/hqdefault.jpg`,
           },

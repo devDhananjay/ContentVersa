@@ -35,9 +35,8 @@ import {
   formatIstDateTime,
   timeAgo,
 } from "@/lib/utils";
-import { buildMetadata, articleJsonLd, SITE } from "@/lib/seo";
-import { isDiscoverSyndicatedSlug } from "@/lib/feeds/discover-blog";
-import { isIndexableArticle } from "@/lib/seo/crawl-policy";
+import { blogCanonicalUrl, buildMetadata, articleJsonLd, SITE } from "@/lib/seo";
+import { isIndexableArticle, isToiNewsBriefing } from "@/lib/seo/crawl-policy";
 import { redirectTargetFromCanonical } from "@/lib/seo/content-redirects";
 import { CATEGORIES } from "@/lib/data/categories";
 import { resolveBlogCoverImage } from "@/lib/upload";
@@ -59,10 +58,20 @@ import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { getDictionary, t } from "@/lib/i18n/get-dictionary";
 import { resolveLocalizedBlog } from "@/lib/i18n/blog-translations";
 import { buildHreflangAlternates } from "@/lib/i18n/hreflang";
-import { withLocalePrefix } from "@/lib/i18n/config";
+import { htmlLang, withLocalePrefix } from "@/lib/i18n/config";
 import { LocaleFallbackBanner } from "@/components/i18n/locale-fallback-banner";
+import { markdownToPlainText } from "@/lib/ai/article-summary";
 
 export const dynamic = "force-dynamic";
+
+function articleDescription(metaDescription: string | null, excerpt: string | null, content: string): string {
+  const summary = metaDescription?.trim() || excerpt?.trim();
+  if (summary) return summary.replace(/\s+/g, " ");
+  const text = markdownToPlainText(content)
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\s+/g, " ");
+  return text.length <= 160 ? text : `${text.slice(0, 161).replace(/\s+\S*$/, "")}…`;
+}
 
 export async function generateMetadata({
   params,
@@ -96,61 +105,40 @@ export async function generateMetadata({
     locale
   );
   const isPublic = blog.status === "PUBLISHED";
-  const syndicated = isDiscoverSyndicatedSlug(blog.slug);
-  const thin = !isIndexableArticle({
-    slug: blog.slug,
-    readingTime: blog.readingTime,
-    metaKeywords: blog.metaKeywords,
-  });
+  const indexable = isPublic && isIndexableArticle(blog);
   const keywordList = [
     ...(blog.metaKeywords
       ? blog.metaKeywords.split(",").map((k) => k.trim()).filter(Boolean)
       : []),
     ...blog.tags,
   ];
-  // True only when a published Hindi BlogTranslation exists (not soft EN fallback).
-  const hasPublishedHi =
-    locale === "hi"
-      ? !localized.usedFallback && localized.locale === "hi"
-      : false;
-
-  // For EN requests we still need to know if HI exists for hreflang pairing.
-  let hiPublishedForHreflang = hasPublishedHi;
-  if (locale === "en" && isDatabaseConfigured() && blog.id) {
+  const enPath = `/blog/${blog.slug}`;
+  const isHindi = locale === "hi" && !localized.usedFallback && localized.locale === "hi";
+  const contentLocale = isHindi ? "hi" : "en";
+  const isCanonical = blogCanonicalUrl(blog.slug, blog.canonicalUrl) === blogCanonicalUrl(blog.slug);
+  let hasPublishedHi = isHindi;
+  if (indexable && isCanonical && locale === "en" && isDatabaseConfigured() && blog.id) {
     const { getBlogTranslation } = await import("@/lib/i18n/blog-translations");
     const hi = await getBlogTranslation(blog.id, "hi");
-    hiPublishedForHreflang = hi?.status === "PUBLISHED";
+    hasPublishedHi = hi?.status === "PUBLISHED";
   }
 
-  const enPath = `/blog/${blog.slug}`;
-  // Free / missing HI: canonical stays EN (avoid duplicate /hi soft-fallback in index).
-  const path =
-    locale === "hi" && !hasPublishedHi
-      ? enPath
-      : withLocalePrefix(enPath, locale);
-  const languages = buildHreflangAlternates(enPath, {
-    includeHi: hiPublishedForHreflang,
-  }).languages;
+  const title = localized.metaTitle?.trim() || localized.title;
 
   return buildMetadata({
-    title: isPublic
-      ? localized.metaTitle?.trim() || localized.title
-      : `${localized.metaTitle?.trim() || localized.title} (Preview)`,
-    description: localized.metaDescription?.trim() || localized.excerpt || undefined,
-    path,
-    canonicalUrl: blog.canonicalUrl?.trim() || undefined,
-    image: resolveBlogCoverImage(blog.coverImage),
+    title: isPublic ? title : `${title} (Preview)`,
+    description: articleDescription(localized.metaDescription, localized.excerpt, localized.content),
+    path: withLocalePrefix(enPath, contentLocale),
+    canonicalUrl: blogCanonicalUrl(blog.slug, blog.canonicalUrl, contentLocale),
+    locale: contentLocale,
+    image: resolveBlogCoverImage(blog.coverImage || CATEGORIES.find((c) => c.slug === blog.category)?.banner),
+    imageAlt: localized.title,
     type: "article",
     publishedTime: blog.publishedAt,
-    modifiedTime: blog.updatedAt || blog.publishedAt,
     authors: [blog.author.name],
     keywords: keywordList.length ? keywordList : blog.tags,
-    noIndex:
-      !isPublic ||
-      syndicated ||
-      thin ||
-      (locale === "hi" && !hasPublishedHi),
-    alternates: { languages },
+    noIndex: !indexable || (locale === "hi" && !isHindi),
+    alternates: isCanonical && hasPublishedHi ? buildHreflangAlternates(enPath) : undefined,
   });
 }
 
@@ -200,7 +188,6 @@ export default async function BlogPage({
       : null;
 
   const reactionCount = engagement?.totalReactions ?? blog.likes;
-  const syndicated = isDiscoverSyndicatedSlug(blog.slug);
   const isOwnArticle =
     Boolean(userId && blog.author.id && userId === blog.author.id) ||
     Boolean(session?.username && session.username === blog.author.username);
@@ -210,30 +197,23 @@ export default async function BlogPage({
   const adSlots = blogAdSlots(getAdDensity());
   const ymylKind = ymylKindForBlogCategory(blog.category);
 
-  const thinArticle = !isIndexableArticle({
-    slug: blog.slug,
-    readingTime: blog.readingTime,
-    metaKeywords: blog.metaKeywords,
-  });
+  const contentLocale = localized.usedFallback ? "en" : localized.locale;
+  const canonical = blogCanonicalUrl(blog.slug, blog.canonicalUrl, contentLocale);
+  const coverSrc = resolveBlogCoverImage(blog.coverImage || category?.banner);
   const jsonLd =
-    !isPublic || syndicated || thinArticle
+    !isPublic || !isIndexableArticle(blog) || canonical !== url
       ? null
       : articleJsonLd({
           title: localized.title,
-          description: localized.excerpt || blog.excerpt,
-          url,
-          image: resolveBlogCoverImage(blog.coverImage),
+          description: articleDescription(null, localized.excerpt, bodyContent),
+          url: canonical,
+          image: coverSrc,
           datePublished: blog.publishedAt,
-          dateModified: blog.updatedAt || blog.publishedAt,
           authorName: blog.author.name,
           authorUrl: `${SITE.url}/profile/${blog.author.username}`,
-          type: isToiBriefing ? "NewsArticle" : "Article",
+          type: isToiNewsBriefing(blog.metaKeywords) ? "NewsArticle" : "BlogPosting",
+          locale: contentLocale,
         });
-
-  const coverSrc = resolveBlogCoverImage(
-    blog.coverImage ||
-      CATEGORIES.find((c) => c.slug === blog.category)?.banner
-  );
 
   const seriesMeta =
     blog.id && isDatabaseConfigured()
@@ -254,11 +234,11 @@ export default async function BlogPage({
       {jsonLd ? (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
       ) : null}
 
-      <article className="container max-w-5xl py-8 md:py-12">
+      <article lang={htmlLang(contentLocale)} className="container max-w-5xl py-8 md:py-12">
         <PageBack
           href={isToiBriefing ? "/news" : category ? `/category/${category.slug}` : "/blogs"}
           label={

@@ -13,6 +13,13 @@ Disallow: /auth/
 Disallow: /discover
 Disallow: /reels
 Disallow: /leaderboard
+Disallow: /hi/dashboard
+Disallow: /hi/admin
+Disallow: /hi/api
+Disallow: /hi/auth/
+Disallow: /hi/discover
+Disallow: /hi/reels
+Disallow: /hi/leaderboard
 
 Sitemap: https://contentverse.co.in/sitemap-index.xml
 Sitemap: https://contentverse.co.in/sitemap.xml

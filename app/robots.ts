@@ -2,9 +2,8 @@ import type { MetadataRoute } from "next";
 import { SITE } from "@/lib/seo";
 
 /**
- * Private app surfaces stay Disallow'd.
- * Thin public widgets (sports detail, stocks, reels, discover, leaderboard)
- * are crawlable but noindex via page metadata — see lib/seo/crawl-policy.ts.
+ * Restrict crawling of private surfaces and already-excluded public feeds.
+ * Other thin public pages use page-level noindex.
  */
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -29,6 +28,13 @@ export default function robots(): MetadataRoute.Robots {
           "/discover",
           "/reels",
           "/leaderboard",
+          "/hi/dashboard",
+          "/hi/admin",
+          "/hi/api",
+          "/hi/auth/",
+          "/hi/discover",
+          "/hi/reels",
+          "/hi/leaderboard",
         ],
       },
     ],

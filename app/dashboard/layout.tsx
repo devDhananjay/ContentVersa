@@ -4,6 +4,10 @@ import { getCurrentUser } from "@/lib/auth";
 import { isAdminRole } from "@/lib/auth/roles";
 import { getDashboardDataCached } from "@/lib/data/dashboard-data";
 import { getAdminPendingCount } from "@/lib/data/admin-data";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
+
 export default async function DashboardLayout({
   children,
 }: {

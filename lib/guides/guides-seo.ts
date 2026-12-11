@@ -121,7 +121,6 @@ export function guideArticleJsonLd(article: GuideArticle, section: GuideSection)
     headline: article.title,
     description: article.description,
     url,
-    dateModified: article.updatedLabel,
     author: { "@type": "Organization", name: SITE.legalName, url: SITE.url },
     publisher: {
       "@type": "Organization",

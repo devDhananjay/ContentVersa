@@ -45,7 +45,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     descriptionHi: article.description,
     keywords: article.keywords,
     type: "article",
-    modifiedTime: article.updatedLabel,
     bilingualIndex: false,
   });
 }

@@ -13,7 +13,7 @@ import { getPublishedReelsForAuthor } from "@/lib/reels/data";
 import { formatNumber, getInitials } from "@/lib/utils";
 import { HubAdSense } from "@/components/ads/hub-adsense";
 import { PageBack } from "@/components/site/page-back";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, canonicalPageUrl } from "@/lib/seo";
 import { isIndexableProfile } from "@/lib/seo/crawl-policy";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { getDictionary, t } from "@/lib/i18n/get-dictionary";
@@ -32,7 +32,7 @@ export async function generateMetadata({
     fromDb?.blogs.length ??
     BLOGS.filter((b) => b.author.username === username).length;
   return buildMetadata({
-    title: user ? `@${user.username}` : "Profile",
+    title: user ? `${user.name} (@${user.username}) – Author Profile` : "Profile",
     description: user?.bio,
     path: `/profile/${username}`,
     image: user?.avatar,
@@ -70,9 +70,29 @@ export default async function ProfilePage({
   const profileReels = targetUserId
     ? await getPublishedReelsForAuthor(targetUserId, 24)
     : [];
+  const profileUrl = canonicalPageUrl(`/profile/${user.username}`);
+  const profileSchema = {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    url: profileUrl,
+    mainEntity: {
+      "@type": "Person",
+      "@id": `${profileUrl}#author`,
+      name: user.name,
+      alternateName: user.username,
+      description: user.bio || undefined,
+      url: profileUrl,
+    },
+  };
 
   return (
     <div>
+      {locale === "en" && isIndexableProfile(blogCount) ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(profileSchema).replace(/</g, "\\u003c") }}
+        />
+      ) : null}
       <div className="relative h-56 md:h-72 overflow-hidden bg-gradient-to-br from-neon-blue/20 via-neon-purple/20 to-neon-pink/20">
         <div className="absolute inset-0 grid-noise opacity-30" />
       </div>

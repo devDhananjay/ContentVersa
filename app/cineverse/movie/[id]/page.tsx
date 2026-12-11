@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { fetchMovieDetail } from "@/lib/cineverse/tmdb-extras";
 import { buildMetadata } from "@/lib/seo";
+import { isIndexableMovieOverview } from "@/lib/cineverse/movie-seo";
 import { MovieDetailView } from "@/components/cineverse/movie-detail-view";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { getDictionary, t } from "@/lib/i18n/get-dictionary";
@@ -23,16 +24,22 @@ export async function generateMetadata({
     .join(", ");
 
   // AdSense-safe: only index movies with a real overview (raise bar vs thin TMDB shells).
-  const thin = !movie.overview || movie.overview.trim().length < 160;
+  const streaming = movie.providers.some((provider) => provider.type === "stream");
+  const details = [
+    movie.ottReleaseDate ? "OTT Release Date" : streaming ? "Where to Watch in India" : "Story",
+    movie.cast.length ? "Cast" : undefined,
+    movie.trailers.length && !movie.ottReleaseDate && !streaming ? "Trailers" : undefined,
+  ].filter(Boolean).join(", ");
 
   return buildMetadata({
-    title: `${movie.title} OTT Release Date, Cast & Where to Watch India`,
+    title: `${movie.title} – ${details}`,
     description:
-      movie.overview.slice(0, 140) ||
-      `${movie.title} cast, trailer, story, rating, OTT release date and where to watch in India on ContentVerse India CineVerse.`,
+      movie.overview ||
+      `Explore ${movie.title} on CineVerse${castHint ? `, featuring ${castHint}` : ""}.`,
     path: `/cineverse/movie/${id}`,
     image: movie.backdropUrl ?? movie.posterUrl,
-    noIndex: thin,
+    imageAlt: movie.title,
+    noIndex: !isIndexableMovieOverview(movie.overview),
     keywords: [
       `${movie.title} OTT Release Date`,
       `${movie.title} cast`,

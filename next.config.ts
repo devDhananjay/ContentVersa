@@ -1,10 +1,13 @@
 import type { NextConfig } from "next";
+import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/html-bots";
 import { nextContentRedirects } from "./lib/seo/content-redirects";
 
 const nextConfig: NextConfig = {
   distDir: process.env.NODE_ENV === "development" ? ".next-dev" : ".next",
   output: "standalone",
   reactStrictMode: true,
+  // Put canonicals, hreflang and robots directives in Googlebot's initial HTML head.
+  htmlLimitedBots: new RegExp(`${HTML_LIMITED_BOT_UA_RE.source}|Googlebot`, "i"),
   serverExternalPackages: ["pdf-parse"],
   images: {
     remotePatterns: [

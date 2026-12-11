@@ -3,15 +3,13 @@ import { withLocalePrefix } from "@/lib/i18n/config";
 
 /**
  * Build absolute alternates for a path (without locale prefix).
- * UI hubs: pass includeHi true (default). Blog posts: only when HI is PUBLISHED.
+ * Use only for pages with equivalent, indexable content in both languages.
  */
 export function buildHreflangAlternates(
-  pathWithoutLocale: string,
-  opts?: { includeHi?: boolean }
+  pathWithoutLocale: string
 ): {
   languages: Record<string, string>;
 } {
-  const includeHi = opts?.includeHi !== false;
   const base = SITE.url.replace(/\/$/, "");
   const clean =
     pathWithoutLocale === "/"
@@ -22,15 +20,11 @@ export function buildHreflangAlternates(
 
   const enPath = clean || "/";
   const enUrl = `${base}${enPath === "/" ? "/" : enPath}`;
-  const languages: Record<string, string> = {
-    en: enUrl,
-    "x-default": enUrl,
+  return {
+    languages: {
+      "en-IN": enUrl,
+      "hi-IN": `${base}${withLocalePrefix(enPath, "hi")}`,
+      "x-default": enUrl,
+    },
   };
-
-  if (includeHi) {
-    const hiPath = withLocalePrefix(enPath === "/" ? "/" : enPath, "hi");
-    languages.hi = `${base}${hiPath}`;
-  }
-
-  return { languages };
 }

@@ -3,10 +3,11 @@
  */
 
 import { fetchCineverseHubData } from "@/lib/cineverse/tmdb-hub";
+import { isIndexableMovieOverview } from "@/lib/cineverse/movie-seo";
 
 type TmdbRow = {
   id: number;
-  title?: string;
+  overview?: string;
   release_date?: string;
 };
 
@@ -49,7 +50,7 @@ async function fetchListIds(
       if (!res.ok) break;
       const data = (await res.json()) as { results?: TmdbRow[] };
       for (const row of data.results ?? []) {
-        if (!row?.id) continue;
+        if (!row?.id || !isIndexableMovieOverview(row.overview)) continue;
         const id = String(row.id);
         const d = row.release_date ? new Date(row.release_date) : new Date();
         const prev = out.get(id);
@@ -64,7 +65,6 @@ async function fetchListIds(
 
 export type CineverseSitemapMovie = {
   path: string;
-  lastModified: Date;
 };
 
 /**
@@ -80,7 +80,7 @@ export async function getCineverseMovieSitemapEntries(
   try {
     const hub = await fetchCineverseHubData();
     for (const m of [...hub.trending, ...hub.nowPlaying, ...hub.upcoming]) {
-      if (!m.id) continue;
+      if (!m.id || !isIndexableMovieOverview(m.overview)) continue;
       byId.set(
         m.id,
         m.releaseDate ? new Date(m.releaseDate) : new Date(hub.updatedAt)
@@ -104,14 +104,10 @@ export async function getCineverseMovieSitemapEntries(
     }
   }
 
-  // lastmod = when our page is considered current — NEVER TMDB theatrical
-  // release (future premieres / 1950s classics both trip GSC "Invalid date").
-  const now = new Date();
   return [...byId.entries()]
     .sort((a, b) => b[1].getTime() - a[1].getTime())
     .slice(0, limit)
     .map(([id]) => ({
       path: `/cineverse/movie/${id}`,
-      lastModified: now,
     }));
 }

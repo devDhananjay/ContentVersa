@@ -189,7 +189,7 @@
         "transform": "lodash/{{member}}"
       }
     },
-    "outputFileTracingRoot": "/Users/meondev/Desktop/ContentVerse",
+    "outputFileTracingRoot": "/Users/meondev/Desktop/ContentVerse-Search-Console/.seo-release-20261211/source",
     "experimental": {
       "useSkewCookie": false,
       "cacheLife": {
@@ -376,14 +376,14 @@
       "trustHostHeader": false,
       "isExperimentalCompile": false
     },
-    "htmlLimitedBots": "[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight",
+    "htmlLimitedBots": "[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight|Googlebot",
     "bundlePagesRouterDependencies": false,
     "configFileName": "next.config.ts",
     "serverExternalPackages": [
       "pdf-parse"
     ],
     "turbopack": {
-      "root": "/Users/meondev/Desktop/ContentVerse"
+      "root": "/Users/meondev/Desktop/ContentVerse-Search-Console/.seo-release-20261211/source"
     },
     "_originalRewrites": {
       "beforeFiles": [
@@ -629,7 +629,7 @@
       }
     ]
   },
-  "appDir": "/Users/meondev/Desktop/ContentVerse",
+  "appDir": "/Users/meondev/Desktop/ContentVerse-Search-Console/.seo-release-20261211/source",
   "relativeAppDir": "",
   "files": [
     ".next/routes-manifest.json",

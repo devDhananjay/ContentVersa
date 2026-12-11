@@ -18,7 +18,7 @@ import { PageBack } from "@/components/site/page-back";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { getDictionary, t } from "@/lib/i18n/get-dictionary";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
-import { withLocalePrefix } from "@/lib/i18n/config";
+import { htmlLang, withLocalePrefix } from "@/lib/i18n/config";
 import { buildHreflangAlternates } from "@/lib/i18n/hreflang";
 import { buildMetadata, SITE } from "@/lib/seo";
 
@@ -51,7 +51,7 @@ export async function generateMetadata({
   const path = `/category/${cat.slug}`;
 
   return buildMetadata({
-    title: name,
+    title: locale === "hi" ? `${name} के लेख` : `${name} Articles`,
     description,
     path: withLocalePrefix(path, locale),
     image: cat.banner,
@@ -87,7 +87,8 @@ export default async function CategoryPage({
     "@type": "CollectionPage",
     name: `${name} · ContentVerse India`,
     description,
-    url: `${SITE.url}/category/${cat.slug}`,
+    url: `${SITE.url}${withLocalePrefix(`/category/${cat.slug}`, locale)}`,
+    inLanguage: htmlLang(locale),
     numberOfItems: blogs.length,
     isPartOf: {
       "@type": "WebSite",
