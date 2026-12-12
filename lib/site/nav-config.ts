@@ -121,12 +121,6 @@ export const NAV_DROPDOWNS: NavDropdown[] = [
   },
 ];
 
-/** Flat list for mobile drawer & active-route checks */
-export const NAV_MOBILE_LINKS: NavLinkItem[] = [
-  ...NAV_DROPDOWNS.flatMap((d) => d.items),
-  ...NAV_TOP_LINKS,
-];
-
 export function isNavActive(pathname: string | null, href: string) {
   if (!pathname) return false;
   // Ignore /hi locale prefix for active-state matching

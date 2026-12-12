@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import * as React from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -59,9 +60,9 @@ export function CurrencyConverterTool() {
             </div>
             <div className="space-y-1">
               <Label htmlFor="from">From</Label>
-              <select
+              <GlassSelect
                 id="from"
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                className="h-10 w-full px-3 text-sm"
                 value={from}
                 onChange={(e) => setFrom(e.target.value)}
               >
@@ -70,13 +71,13 @@ export function CurrencyConverterTool() {
                     {c}
                   </option>
                 ))}
-              </select>
+              </GlassSelect>
             </div>
             <div className="space-y-1">
               <Label htmlFor="to">To</Label>
-              <select
+              <GlassSelect
                 id="to"
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                className="h-10 w-full px-3 text-sm"
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
               >
@@ -85,7 +86,7 @@ export function CurrencyConverterTool() {
                     {c}
                   </option>
                 ))}
-              </select>
+              </GlassSelect>
             </div>
             <div className="flex items-end">
               <Button type="submit" className="w-full" disabled={loading}>

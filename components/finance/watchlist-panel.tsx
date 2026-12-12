@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, Loader2, LogIn, Plus, Search, Star, X } from "lucide-react";
+import { Bell, ChartNoAxesCombined, Loader2, LogIn, Plus, Search, Star, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -212,7 +212,7 @@ export function WatchlistPanel({ defaultQuotes = [] }: WatchlistPanelProps) {
           )}
 
           {open && input.trim().length > 0 && !searching && (
-            <ul className="absolute z-20 left-0 right-0 top-full mt-1 max-h-40 overflow-y-auto rounded-md border border-border/60 bg-popover shadow-md">
+            <ul className="glass-menu absolute inset-x-0 top-full z-20 mt-1 max-h-40 overflow-y-auto rounded-xl p-1">
               {filteredResults.length === 0 ? (
                 <li className="px-2.5 py-2 text-[10px] text-muted-foreground">
                   No Nifty 50 match for &quot;{input.trim()}&quot;
@@ -223,8 +223,9 @@ export function WatchlistPanel({ defaultQuotes = [] }: WatchlistPanelProps) {
                     <button
                       type="button"
                       onClick={() => pickResult(row)}
-                      className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-[11px] hover:bg-muted/60"
+                      className="glass-menu-row flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[11px]"
                     >
+                      <span aria-hidden="true" className="glass-option-icon"><ChartNoAxesCombined /></span>
                       <span className="font-medium">{row.label}</span>
                       {row.hint ? (
                         <span className="text-[9px] text-muted-foreground truncate">

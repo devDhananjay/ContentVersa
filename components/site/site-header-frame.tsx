@@ -36,10 +36,10 @@ export function SiteHeaderFrame({
       id="site-header"
       data-immersive={immersive ? "true" : "false"}
       className={cn(
-        "fixed top-0 inset-x-0 z-50 overflow-x-hidden transition-[background-color,box-shadow,border-color] duration-500",
+        "site-header-safe-area fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,border-color] duration-500",
         immersive
           ? "border-b border-white/10 bg-gradient-to-b from-black/70 via-black/35 to-transparent shadow-none"
-          : "border-b border-border/70 bg-background shadow-[0_8px_30px_-14px_hsl(235_30%_20%/0.18)] dark:shadow-[0_10px_40px_-12px_rgba(0,0,0,0.65)]"
+          : "site-premium-header border-b border-border/70 shadow-[0_8px_30px_-14px_hsl(235_30%_20%/0.18)] dark:shadow-[0_10px_40px_-12px_rgba(0,0,0,0.65)]"
       )}
     >
       <HeaderHeightSync />

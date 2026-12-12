@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useState } from "react";
 import { Bookmark, CheckCircle2, ExternalLink, FileCheck2, Landmark, Search, ShieldAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -85,16 +86,16 @@ export function YojanaVerseFinder() {
           </label>
           <label className="text-xs font-medium space-y-1">
             <span>Category</span>
-            <select value={category} onChange={(e) => setCategory(e.target.value as SchemeCategory | "ALL")} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
+            <GlassSelect value={category} onChange={(e) => setCategory(e.target.value as SchemeCategory | "ALL")} className="h-10 w-full px-3 text-sm">
               <option value="ALL">All Categories</option>
               {["Farmer", "Women", "Student", "Senior Citizen", "Pension", "Housing", "Healthcare", "Employment", "MSME", "Education", "Citizen Services"].map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
-            </select>
+            </GlassSelect>
           </label>
           <label className="text-xs font-medium space-y-1">
             <span>Your Profile</span>
-            <select value={group} onChange={(e) => setGroup(e.target.value as typeof group)} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
+            <GlassSelect value={group} onChange={(e) => setGroup(e.target.value as typeof group)} className="h-10 w-full px-3 text-sm">
               <option value="all">All Citizens</option>
               <option value="farmer">Farmer</option>
               <option value="women">Women / Girl Child</option>
@@ -102,7 +103,7 @@ export function YojanaVerseFinder() {
               <option value="senior">Senior Citizen (60+)</option>
               <option value="msme">Business / MSME</option>
               <option value="worker">Artisan / Worker</option>
-            </select>
+            </GlassSelect>
           </label>
           <label className="text-xs font-medium space-y-1">
             <span>Age (Years, optional)</span>

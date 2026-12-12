@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import * as React from "react";
 import { ExternalLink } from "lucide-react";
 import { useAdvertisePreview } from "@/components/site/advertise-preview-context";
@@ -101,10 +102,10 @@ export function AdvertiseLiveInventory() {
               placeholder="Website (optional)"
               className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none ring-offset-background placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
             />
-            <select
+            <GlassSelect
               value={adType}
               onChange={(e) => setPreview({ adType: e.target.value })}
-              className="h-9 w-full rounded-lg border border-input bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-9 w-full px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <option value="">Any format</option>
               <option value="display-banner">Display / leaderboard</option>
@@ -112,7 +113,7 @@ export function AdvertiseLiveInventory() {
               <option value="sponsored-article">In-article / native</option>
               <option value="homepage">Homepage</option>
               <option value="hub-sponsor">Hub sponsorship</option>
-            </select>
+            </GlassSelect>
           </div>
           <p className="px-0.5 text-[10px] text-muted-foreground">
             Type here or fill the brief below — preview updates live.

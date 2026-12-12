@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -12,8 +13,7 @@ import {
   QrCode,
   Share2,
   Store,
-  Trash2,
-} from "lucide-react";
+  Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -231,10 +231,10 @@ export function BusinessVerseDukaan() {
                   <Input value={saleForm.item} onChange={(e) => setSaleForm((s) => ({ ...s, item: e.target.value }))} placeholder="Item / Bill description" required />
                   <Input type="number" min="1" value={saleForm.amount} onChange={(e) => setSaleForm((s) => ({ ...s, amount: e.target.value }))} placeholder="Amount ₹" required />
                   <div className="flex items-center gap-2">
-                    <select value={saleForm.paid ? "paid" : "due"} onChange={(e) => setSaleForm((s) => ({ ...s, paid: e.target.value === "paid" }))} className="h-10 flex-1 rounded-md border bg-background px-2 text-xs">
+                    <GlassSelect value={saleForm.paid ? "paid" : "due"} onChange={(e) => setSaleForm((s) => ({ ...s, paid: e.target.value === "paid" }))} className="h-10 flex-1 px-2 text-xs">
                       <option value="paid">Paid</option>
                       <option value="due">Credit / Due</option>
-                    </select>
+                    </GlassSelect>
                     <Button type="submit" size="sm"><Plus className="h-4 w-4" /></Button>
                   </div>
                 </form>

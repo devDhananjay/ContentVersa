@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useRef, useState } from "react";
 import { Download, Eye, FileText, Printer, ShieldAlert, ShieldCheck, Sparkles, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -100,10 +101,10 @@ export function SignatureBackgroundCleaner() {
               </label>
               <label className="text-xs font-medium space-y-1">
                 <span>Background</span>
-                <select value={bgMode} onChange={(e) => setBgMode(e.target.value as "white" | "transparent")} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
+                <GlassSelect value={bgMode} onChange={(e) => setBgMode(e.target.value as "white" | "transparent")} className="h-10 w-full px-3 text-sm">
                   <option value="white">Pure White (#FFFFFF — Govt Forms)</option>
                   <option value="transparent">Transparent (PNG — Digital Signing)</option>
-                </select>
+                </GlassSelect>
               </label>
               <label className="text-xs font-medium space-y-1">
                 <span>Max File Size (KB, optional)</span>
@@ -113,11 +114,11 @@ export function SignatureBackgroundCleaner() {
             {bgMode === "white" && (
               <label className="block max-w-xs text-xs font-medium space-y-1">
                 <span>Output Format</span>
-                <select value={outMime} onChange={(e) => setOutMime(e.target.value as ImageMime)} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
+                <GlassSelect value={outMime} onChange={(e) => setOutMime(e.target.value as ImageMime)} className="h-10 w-full px-3 text-sm">
                   <option value="image/jpeg">JPG (Standard Exam Portals)</option>
                   <option value="image/png">PNG (Lossless)</option>
                   <option value="image/webp">WebP</option>
-                </select>
+                </GlassSelect>
               </label>
             )}
             <div className="flex flex-wrap gap-2">
@@ -246,17 +247,17 @@ export function IdCardPrintLayout() {
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="text-xs font-medium space-y-1">
             <span>Print Paper Size</span>
-            <select value={paper} onChange={(e) => setPaper(e.target.value as "a4" | "4x6")} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
+            <GlassSelect value={paper} onChange={(e) => setPaper(e.target.value as "a4" | "4x6")} className="h-10 w-full px-3 text-sm">
               <option value="a4">A4 Sheet (210 × 297 mm — side by side)</option>
               <option value="4x6">4 × 6 inch Photo Paper (stacked)</option>
-            </select>
+            </GlassSelect>
           </label>
           <label className="text-xs font-medium space-y-1">
             <span>Card Standard Size</span>
-            <select value={cardPreset} onChange={(e) => setCardPreset(e.target.value as "cr80" | "aadhaar_long")} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
+            <GlassSelect value={cardPreset} onChange={(e) => setCardPreset(e.target.value as "cr80" | "aadhaar_long")} className="h-10 w-full px-3 text-sm">
               <option value="cr80">Standard CR80 Smart Card (85.6 × 54 mm)</option>
               <option value="aadhaar_long">Slightly Wider Margin (88 × 56 mm)</option>
-            </select>
+            </GlassSelect>
           </label>
         </div>
         {err && <p role="alert" className="text-xs text-destructive">{err}</p>}

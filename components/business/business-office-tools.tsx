@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpenCheck, Check, Copy, Download, Plus, Printer, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -225,10 +226,10 @@ export function DigitalKhataTool() {
 
         <form onSubmit={addEntry} className="grid gap-2 sm:grid-cols-5">
           <Input value={customer} onChange={(e) => setCustomer(e.target.value)} placeholder="Customer name" required />
-          <select value={kind} onChange={(e) => setKind(e.target.value as "gave" | "got")} className="h-10 rounded-md border bg-background px-2 text-sm">
+          <GlassSelect value={kind} onChange={(e) => setKind(e.target.value as "gave" | "got")} className="h-10 px-2 text-sm">
             <option value="gave">Gave (Udhar / Credit)</option>
             <option value="got">Got (Payment)</option>
-          </select>
+          </GlassSelect>
           <Input type="number" min="1" step="1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Amount ₹" required />
           <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Bill / note (optional)" />
           <Button type="submit" className="gap-1"><Plus className="h-4 w-4" /> Save Entry</Button>

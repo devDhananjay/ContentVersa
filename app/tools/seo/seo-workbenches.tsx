@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -141,11 +142,11 @@ export function SchemaBuilderWorkbench() {
     <Card>
       <CardContent className="space-y-4 p-4 sm:p-6">
         <div className="grid gap-3 sm:grid-cols-3">
-          <select value={type} onChange={(e) => setType(e.target.value as typeof type)} className="h-10 rounded-md border bg-background px-3 text-sm">
+          <GlassSelect value={type} onChange={(e) => setType(e.target.value as typeof type)} className="h-10 px-3 text-sm">
             <option value="Article">Article Schema</option>
             <option value="Organization">Organization Schema</option>
             <option value="BreadcrumbList">BreadcrumbList Schema</option>
-          </select>
+          </GlassSelect>
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Title / Org Name" />
           <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Canonical URL" />
         </div>

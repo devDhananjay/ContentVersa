@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useState } from "react";
 import { Check, Copy, FileKey2, GitCompare, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -88,11 +89,11 @@ export function DevExtraToolsWorkbench() {
             <h2 className="inline-flex items-center gap-1.5 font-semibold">
               <FileKey2 className="h-4 w-4 text-primary" /> Local File Checksum Generator (Web Crypto)
             </h2>
-            <select value={algo} onChange={(e) => setAlgo(e.target.value as typeof algo)} className="h-9 rounded-md border bg-background px-2.5 text-xs">
+            <GlassSelect value={algo} onChange={(e) => setAlgo(e.target.value as typeof algo)} className="h-9 px-2.5 text-xs">
               <option value="SHA-256">SHA-256</option>
               <option value="SHA-384">SHA-384</option>
               <option value="SHA-512">SHA-512</option>
-            </select>
+            </GlassSelect>
           </div>
           <Input
             type="file"

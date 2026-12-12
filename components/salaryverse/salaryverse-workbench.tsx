@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useMemo, useState } from "react";
 import { ArrowRightLeft, Calculator, FileText, Printer, Scale, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -127,34 +128,34 @@ export function SalaryVerseWorkbench() {
         <CardContent className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4 sm:p-5">
           <label className="text-xs font-medium space-y-1">
             <span>Financial Year (Versioned Rules)</span>
-            <select value={fy} onChange={(e) => setFy(e.target.value as FinancialYearId)} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
+            <GlassSelect value={fy} onChange={(e) => setFy(e.target.value as FinancialYearId)} className="h-10 w-full px-3 text-sm">
               {Object.values(SALARY_FY_RULES).map((r) => (
                 <option key={r.id} value={r.id}>{r.label}</option>
               ))}
-            </select>
+            </GlassSelect>
           </label>
           <label className="text-xs font-medium space-y-1">
             <span>Income Tax Regime</span>
-            <select value={regime} onChange={(e) => setRegime(e.target.value as TaxRegime)} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
+            <GlassSelect value={regime} onChange={(e) => setRegime(e.target.value as TaxRegime)} className="h-10 w-full px-3 text-sm">
               <option value="new">New Tax Regime (Default)</option>
               <option value="old">Old Tax Regime (With 80C/HRA/80D)</option>
-            </select>
+            </GlassSelect>
           </label>
           <label className="text-xs font-medium space-y-1">
             <span>Age Band (Old Regime Exemption)</span>
-            <select value={ageBand} onChange={(e) => setAgeBand(e.target.value as AgeBand)} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
+            <GlassSelect value={ageBand} onChange={(e) => setAgeBand(e.target.value as AgeBand)} className="h-10 w-full px-3 text-sm">
               <option value="general">General (below 60)</option>
               <option value="senior">Senior Citizen (60–79)</option>
               <option value="superSenior">Super Senior (80+)</option>
-            </select>
+            </GlassSelect>
           </label>
           <label className="text-xs font-medium space-y-1">
             <span>State (Professional Tax Rule)</span>
-            <select value={stateCode} onChange={(e) => setStateCode(e.target.value)} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
+            <GlassSelect value={stateCode} onChange={(e) => setStateCode(e.target.value)} className="h-10 w-full px-3 text-sm">
               {Object.entries(STATE_PT_MONTHLY).map(([k, v]) => (
                 <option key={k} value={k}>{v.label}</option>
               ))}
-            </select>
+            </GlassSelect>
           </label>
         </CardContent>
       </Card>

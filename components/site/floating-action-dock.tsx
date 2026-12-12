@@ -14,8 +14,8 @@ export function FloatingActionDock() {
     <div
       className={cn(
         "fixed z-[60] pointer-events-none flex flex-col items-end",
-        "bottom-[calc(6.5rem+env(safe-area-inset-bottom,0px))] right-4",
-        "sm:bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] sm:right-5",
+        "bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] right-[max(1rem,env(safe-area-inset-right,0px))]",
+        "sm:right-[max(1.25rem,env(safe-area-inset-right,0px))]",
         "md:bottom-6 md:right-6"
       )}
       data-a11y-exclude

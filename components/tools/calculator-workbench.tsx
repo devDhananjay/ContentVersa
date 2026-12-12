@@ -1,21 +1,19 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BarChart3,
   Calendar,
   Check,
-  ChevronDown,
   Copy,
   Download,
   Hash,
   History,
   IndianRupee,
-  ListFilter,
   Percent,
   RotateCcw,
-  Type,
-} from "lucide-react";
+  Type } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -173,20 +171,18 @@ export function CalculatorWorkbench({
                 <label key={field.id} className="block space-y-1.5 text-sm font-medium">
                   <span>{field.label}</span>
                   <div className="relative">
-                    <ListFilter className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                    <select
+                    <GlassSelect
                       aria-label={field.label}
                       value={String(val)}
                       onChange={(e) => update(field.id, e.target.value)}
-                      className="h-10 w-full appearance-none rounded-md border border-input bg-background pl-9 pr-8 text-sm"
+                      className="h-10 w-full text-sm"
                     >
                       {field.options?.map((opt) => (
                         <option key={opt.value} value={opt.value}>
                           {opt.label}
                         </option>
                       ))}
-                    </select>
-                    <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                    </GlassSelect>
                   </div>
                   {field.help && <span className="block text-xs font-normal text-muted-foreground">{field.help}</span>}
                 </label>

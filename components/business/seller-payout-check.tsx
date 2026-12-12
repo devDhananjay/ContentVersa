@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { AlertTriangle, CheckCircle2, Download, ExternalLink, FileSpreadsheet, Sparkles, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -141,7 +142,7 @@ export function SellerPayoutCheck() {
     }
   }
 
-  const selectClass = "h-10 w-full rounded-md border border-input bg-background px-3 text-sm";
+  const selectClass = "h-10 w-full px-3 text-sm";
 
   return (
     <div className="space-y-6">
@@ -204,17 +205,17 @@ export function SellerPayoutCheck() {
               <h3 className="text-sm font-semibold">
                 {isHi ? "2. मैनुअल शुल्क नियम (अपेक्षित पेआउट की गणना के लिए)" : "2. Manual fee assumptions (for expected payout baseline)"}
               </h3>
-              <select
+              <GlassSelect
                 aria-label="Marketplace preset"
                 value={marketplace}
                 onChange={(e) => selectMarketplace(e.target.value as MarketplaceId)}
-                className="h-9 rounded-md border border-input bg-background px-3 text-xs font-medium"
+                className="h-9 px-3 text-xs font-medium"
               >
                 <option value="meesho">Meesho Supplier (0% Comm.)</option>
                 <option value="amazon">Amazon India</option>
                 <option value="flipkart">Flipkart Seller</option>
                 <option value="shopify">Shopify D2C</option>
-              </select>
+              </GlassSelect>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -427,7 +428,7 @@ export function SellerPayoutCheck() {
                   placeholder="seller@store.com"
                 />
               </div>
-              <select
+              <GlassSelect
                 value={pilotVolume}
                 onChange={(e) => setPilotVolume(e.target.value)}
                 className={selectClass}
@@ -436,7 +437,7 @@ export function SellerPayoutCheck() {
                 <option value="Under 500 orders/month">Under 500 orders / month</option>
                 <option value="500–2,000 orders/month">500 – 2,000 orders / month</option>
                 <option value="2,000+ orders/month">2,000+ orders / month (Bulk / CA)</option>
-              </select>
+              </GlassSelect>
               <label className="flex items-start gap-2 text-xs text-muted-foreground">
                 <input
                   type="checkbox"

@@ -1,63 +1,50 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Home, Wrench, Sparkles, Wallet, User } from "lucide-react";
+import { House, Sparkles, UserRound, Wallet, Wrench } from "lucide-react";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { useDictionary } from "@/components/i18n/use-dictionary";
-import { stripLocalePrefix } from "@/lib/i18n/config";
+import { isNavActive } from "@/lib/site/nav-config";
 import { cn } from "@/lib/utils";
 
 const MOBILE_TABS = [
-  { href: "/", labelKey: "mobile.home", icon: Home },
+  { href: "/", labelKey: "mobile.home", icon: House },
   { href: "/tools", labelKey: "mobile.tools", icon: Wrench },
-  { href: "/ai", labelKey: "mobile.ai", icon: Sparkles, primary: true },
+  { href: "/ai", labelKey: "mobile.ai", icon: Sparkles },
   { href: "/moneyverse", labelKey: "mobile.money", icon: Wallet },
-  { href: "/dashboard", labelKey: "mobile.profile", icon: User },
+  { href: "/dashboard", labelKey: "mobile.profile", icon: UserRound },
 ] as const;
 
 export function MobileNav() {
   const pathname = usePathname();
-  const path = stripLocalePrefix(pathname || "/");
   const { t } = useDictionary();
 
   return (
-    <div
-      id="site-mobile-nav"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border/60 bg-background/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
-    >
-      <nav className="grid grid-cols-5">
+    <div id="site-mobile-nav" className="site-mobile-dock fixed inset-x-0 bottom-0 z-40 md:hidden">
+      <nav aria-label={t("nav.mobileNavigation")} className="glass-menu mx-auto grid max-w-md grid-cols-5 gap-0.5 rounded-[1.4rem] px-1.5 py-1 shadow-[var(--v2-shadow-lg)]">
         {MOBILE_TABS.map((tab) => {
-          const active =
-            tab.href === "/"
-              ? path === "/"
-              : path === tab.href || path.startsWith(`${tab.href}/`);
-          if ("primary" in tab && tab.primary) {
-            return (
-              <LocaleLink
-                key={tab.href}
-                href={tab.href}
-                prefetch={false}
-                className="flex items-center justify-center -mt-6"
-                aria-label={t(tab.labelKey)}
-              >
-                <div className="h-14 w-14 rounded-full bg-gradient-to-br from-neon-blue via-neon-purple to-neon-pink shadow-neon flex items-center justify-center text-white">
-                  <tab.icon className="h-6 w-6" />
-                </div>
-              </LocaleLink>
-            );
-          }
+          const active = isNavActive(pathname, tab.href);
+          const primary = tab.href === "/ai";
           return (
             <LocaleLink
               key={tab.href}
               href={tab.href}
-              prefetch={tab.href.startsWith("/dashboard") ? false : undefined}
+              aria-current={active ? "page" : undefined}
               className={cn(
-                "flex flex-col items-center justify-center py-3 gap-1 text-[10px]",
-                active ? "text-foreground" : "text-muted-foreground"
+                "flex min-h-[3.125rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-center text-[11px] font-semibold leading-tight text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                active && "bg-primary/[0.08] text-primary"
               )}
             >
-              <tab.icon className={cn("h-5 w-5", active && "text-neon-purple")} />
-              {t(tab.labelKey)}
+              <span
+                className={cn(
+                  "relative flex h-7 w-10 items-center justify-center rounded-full",
+                  primary && "bg-primary text-primary-foreground shadow-[var(--v2-shadow-sm)]",
+                  !primary && active && "bg-primary/10"
+                )}
+              >
+                <tab.icon aria-hidden="true" className="size-[1.125rem]" />
+              </span>
+              <span className="max-w-full break-words">{t(tab.labelKey)}</span>
             </LocaleLink>
           );
         })}

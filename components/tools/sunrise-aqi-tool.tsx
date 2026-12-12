@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useState } from "react";
 import { ExternalLink, Sun, Wind } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -99,9 +100,9 @@ export function SunriseAqiTool() {
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="text-xs font-medium space-y-1">
               <span>Indian City</span>
-              <select value={cityId} onChange={(e) => setCityId(e.target.value)} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
+              <GlassSelect value={cityId} onChange={(e) => setCityId(e.target.value)} className="h-10 w-full px-3 text-sm">
                 {INDIA_CITIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
-              </select>
+              </GlassSelect>
             </label>
             <label className="text-xs font-medium space-y-1">
               <span>Date (for Sunrise &amp; Sunset)</span>

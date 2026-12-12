@@ -226,10 +226,10 @@ export function PhoneOtpDialog({ open, onOpenChange, next = "/dashboard" }: Prop
               <button
                 type="button"
                 onClick={() => setCountryOpen((v) => !v)}
-                className="inline-flex items-center gap-1.5 rounded-xl border bg-background px-3 text-sm hover:bg-muted"
+                className="glass-select-trigger inline-flex items-center gap-1.5 rounded-xl border px-3 text-sm"
                 aria-expanded={countryOpen}
               >
-                <span className="text-base leading-none">{country.emoji}</span>
+                <span aria-hidden="true" className="glass-option-icon text-base leading-none">{country.emoji}</span>
                 <span className="font-medium">+{country.dial}</span>
                 <ChevronDown className="h-3.5 w-3.5 opacity-60" />
               </button>
@@ -245,7 +245,7 @@ export function PhoneOtpDialog({ open, onOpenChange, next = "/dashboard" }: Prop
             </div>
 
             {countryOpen && (
-              <div className="rounded-xl border bg-popover shadow-lg overflow-hidden">
+              <div className="glass-menu overflow-hidden rounded-2xl">
                 <div className="flex items-center gap-2 border-b px-3">
                   <Search className="h-3.5 w-3.5 text-muted-foreground" />
                   <input
@@ -256,7 +256,7 @@ export function PhoneOtpDialog({ open, onOpenChange, next = "/dashboard" }: Prop
                     className="w-full bg-transparent py-2 text-sm outline-none placeholder:text-muted-foreground"
                   />
                 </div>
-                <div className="max-h-56 overflow-auto">
+                <div className="max-h-56 overflow-auto p-1.5">
                   {filteredCountries.map((c) => (
                     <button
                       key={c.code}
@@ -267,11 +267,11 @@ export function PhoneOtpDialog({ open, onOpenChange, next = "/dashboard" }: Prop
                         setCountryQuery("");
                       }}
                       className={cn(
-                        "w-full flex items-center gap-3 px-3 py-2 text-left text-sm hover:bg-muted",
+                        "glass-menu-row flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm",
                         c.code === country.code && "bg-muted/60"
                       )}
                     >
-                      <span className="text-base">{c.emoji}</span>
+                      <span aria-hidden="true" className="glass-option-icon text-base">{c.emoji}</span>
                       <span className="flex-1">{c.name}</span>
                       <span className="text-muted-foreground">+{c.dial}</span>
                     </button>

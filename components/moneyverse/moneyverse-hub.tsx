@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import * as React from "react";
 import Link from "next/link";
 import {
@@ -12,8 +13,7 @@ import {
   Plus,
   Trash2,
   TrendingDown,
-  Wallet,
-} from "lucide-react";
+  Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { useSession } from "@/components/auth/use-session";
 import { Button } from "@/components/ui/button";
@@ -333,11 +333,11 @@ export function MoneyVerseHub() {
           </div>
           <div>
             <Label htmlFor="mv-cat">{t("moneyverseUi.category")}</Label>
-            <select
+            <GlassSelect
               id="mv-cat"
               value={category}
               onChange={(e) => setCategory(e.target.value as MoneyExpenseCategory)}
-              className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+              className="mt-1 h-10 w-full px-3 text-sm"
               disabled={!loggedIn || saving}
             >
               {EXPENSE_CATEGORIES.map((c) => (
@@ -345,15 +345,15 @@ export function MoneyVerseHub() {
                   {c.emoji} {c.label}
                 </option>
               ))}
-            </select>
+            </GlassSelect>
           </div>
           <div>
             <Label htmlFor="mv-method">Payment</Label>
-            <select
+            <GlassSelect
               id="mv-method"
               value={method}
               onChange={(e) => setMethod(e.target.value as MoneyPaymentMethod)}
-              className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+              className="mt-1 h-10 w-full px-3 text-sm"
               disabled={!loggedIn || saving}
             >
               {PAYMENT_METHODS.map((m) => (
@@ -361,7 +361,7 @@ export function MoneyVerseHub() {
                   {m.label}
                 </option>
               ))}
-            </select>
+            </GlassSelect>
           </div>
           <div>
             <Label htmlFor="mv-note">{t("moneyverseUi.note")}</Label>
@@ -479,10 +479,10 @@ export function MoneyVerseHub() {
           Reminders
         </p>
         <form onSubmit={addReminder} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <select
+          <GlassSelect
             value={remType}
             onChange={(e) => setRemType(e.target.value as typeof remType)}
-            className="flex h-10 rounded-md border border-input bg-background px-3 text-sm"
+            className="h-10 px-3 text-sm"
             disabled={!loggedIn}
           >
             {REMINDER_TYPES.map((t) => (
@@ -490,7 +490,7 @@ export function MoneyVerseHub() {
                 {t.label}
               </option>
             ))}
-          </select>
+          </GlassSelect>
           <Input
             placeholder="Title e.g. HDFC card"
             value={remTitle}

@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Car, CheckSquare, ExternalLink, Fuel, MapPin, Plus, Train, Trash2, Users } from "lucide-react";
@@ -232,9 +233,9 @@ export function TravelVerseWorkbench() {
             <div className="grid gap-3 sm:grid-cols-2 text-xs">
               <label className="space-y-1 font-medium">
                 <span>Metro Network</span>
-                <select value={metroId} onChange={(e) => setMetroId(e.target.value)} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
+                <GlassSelect value={metroId} onChange={(e) => setMetroId(e.target.value)} className="h-10 w-full px-3 text-sm">
                   {METRO_NETWORKS.map((m) => <option key={m.id} value={m.id}>{m.name} ({m.city})</option>)}
-                </select>
+                </GlassSelect>
               </label>
               <label className="space-y-1 font-medium">
                 <span>Approximate Distance (km)</span>

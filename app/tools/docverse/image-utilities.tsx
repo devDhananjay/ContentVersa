@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Download, Palette, ShieldCheck, Sliders } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -370,14 +371,14 @@ export function ImageFilterDpiTool({ defaultMode = "pixelate" }: { defaultMode?:
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <label className="text-xs font-medium space-y-1">
               <span>Effect Mode</span>
-              <select
+              <GlassSelect
                 value={mode}
                 onChange={(e) => setMode(e.target.value as "pixelate" | "grayscale")}
-                className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+                className="h-10 w-full px-3 text-sm"
               >
                 <option value="pixelate">Pixelate Image</option>
                 <option value="grayscale">Grayscale (B&amp;W)</option>
-              </select>
+              </GlassSelect>
             </label>
             {mode === "pixelate" && (
               <label className="text-xs font-medium space-y-1">
@@ -398,15 +399,15 @@ export function ImageFilterDpiTool({ defaultMode = "pixelate" }: { defaultMode?:
             </label>
             <label className="text-xs font-medium space-y-1">
               <span>Output Format</span>
-              <select
+              <GlassSelect
                 value={mime}
                 onChange={(e) => setMime(e.target.value as ImageMime)}
-                className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+                className="h-10 w-full px-3 text-sm"
               >
                 <option value="image/jpeg">JPG</option>
                 <option value="image/png">PNG</option>
                 <option value="image/webp">WebP</option>
-              </select>
+              </GlassSelect>
             </label>
           </div>
 

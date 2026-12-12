@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import * as React from "react";
 import { Loader2, Megaphone, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -30,7 +31,7 @@ const BUDGETS = [
 ] as const;
 
 const selectClass =
-  "flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm ring-offset-background transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "h-10 w-full px-3 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export function AdvertiseForm() {
   const { t } = useDictionary();
@@ -157,7 +158,7 @@ export function AdvertiseForm() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="adv-type">Ad format</Label>
-            <select
+            <GlassSelect
               id="adv-type"
               name="adType"
               required
@@ -173,11 +174,11 @@ export function AdvertiseForm() {
                   {t.label}
                 </option>
               ))}
-            </select>
+            </GlassSelect>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="adv-budget">{t("forms.budget")}</Label>
-            <select
+            <GlassSelect
               id="adv-budget"
               name="budget"
               defaultValue=""
@@ -188,7 +189,7 @@ export function AdvertiseForm() {
                   {b.label}
                 </option>
               ))}
-            </select>
+            </GlassSelect>
           </div>
         </div>
 

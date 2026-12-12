@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, ExternalLink, Scale, Share2, ShieldCheck, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -304,7 +305,7 @@ export function GoldBillChecker({ initialMode = "bill" }: { initialMode?: Mode }
     }
   }
 
-  const selectClass = "h-10 w-full rounded-md border border-input bg-background px-3 text-sm";
+  const selectClass = "h-10 w-full px-3 text-sm";
 
   return (
     <div className="space-y-6">
@@ -346,20 +347,20 @@ export function GoldBillChecker({ initialMode = "bill" }: { initialMode?: Mode }
             <div className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-xs">
               <label className="flex items-center gap-2 font-medium">
                 <span>{isHi ? "शहर चुनें:" : "Select city:"}</span>
-                <select
+                <GlassSelect
                   value={cityName}
                   onChange={(e) => {
                     const match = liveSnapshot.rates.find((r) => r.city === e.target.value);
                     if (match) applyCityRow(match.city, match);
                   }}
-                  className="h-8 rounded-md border bg-background px-2 text-xs"
+                  className="h-8 px-2 text-xs"
                 >
                   {liveSnapshot.rates.slice(0, 60).map((r) => (
                     <option key={r.city} value={r.city}>
                       {r.city} (22K ₹{Math.round(r.gold22k / 10).toLocaleString("en-IN")}/g)
                     </option>
                   ))}
-                </select>
+                </GlassSelect>
               </label>
               <span className="text-muted-foreground">
                 {liveSnapshot.isIndicative
@@ -378,7 +379,7 @@ export function GoldBillChecker({ initialMode = "bill" }: { initialMode?: Mode }
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <label className="block space-y-1.5 text-sm font-medium">
                   <span>{isHi ? "शुद्धता (Purity)" : "Purity (Karat)"}</span>
-                  <select
+                  <GlassSelect
                     value={purity}
                     onChange={(e) => {
                       const nextP = e.target.value;
@@ -393,7 +394,7 @@ export function GoldBillChecker({ initialMode = "bill" }: { initialMode?: Mode }
                     <option value="24k">24K (999)</option>
                     <option value="18k">18K (750)</option>
                     <option value="14k">14K (585)</option>
-                  </select>
+                  </GlassSelect>
                 </label>
 
                 <label className="block space-y-1.5 text-sm font-medium">
@@ -426,7 +427,7 @@ export function GoldBillChecker({ initialMode = "bill" }: { initialMode?: Mode }
 
                 <label className="block space-y-1.5 text-sm font-medium">
                   <span>{isHi ? "मेकिंग चार्ज प्रकार" : "Making Charge Mode"}</span>
-                  <select
+                  <GlassSelect
                     value={makingMode}
                     onChange={(e) => {
                       setMakingMode(e.target.value as MakingMode);
@@ -436,7 +437,7 @@ export function GoldBillChecker({ initialMode = "bill" }: { initialMode?: Mode }
                   >
                     <option value="pct">{isHi ? "मेटल वैल्यू का %" : "% of Metal Value"}</option>
                     <option value="perGram">{isHi ? "फ्लैट ₹ प्रति ग्राम" : "Flat ₹ per Gram"}</option>
-                  </select>
+                  </GlassSelect>
                 </label>
 
                 <label className="block space-y-1.5 text-sm font-medium">
@@ -584,14 +585,14 @@ export function GoldBillChecker({ initialMode = "bill" }: { initialMode?: Mode }
                         </label>
                         <label className="text-xs font-medium space-y-1">
                           <span>{isHi ? "मेकिंग प्रकार" : "Making type"}</span>
-                          <select
+                          <GlassSelect
                             value={quote.makingMode}
                             onChange={(e) => setter((p) => ({ ...p, makingMode: e.target.value as MakingMode }))}
                             className={selectClass}
                           >
                             <option value="pct">% of Metal</option>
                             <option value="perGram">₹ / Gram</option>
-                          </select>
+                          </GlassSelect>
                         </label>
                         <label className="text-xs font-medium space-y-1">
                           <span>{isHi ? "मेकिंग मान" : "Making value"}</span>

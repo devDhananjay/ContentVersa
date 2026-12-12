@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { Eye, EyeOff, Loader2, Lock, LogIn, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { GlassSuggestions } from "@/components/ui/glass-suggestions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SocialButtons } from "@/components/auth/social-buttons";
@@ -120,28 +121,18 @@ export function SignInForm() {
       <form onSubmit={onSubmit} className="space-y-4">
         <div className="space-y-1.5">
           <Label htmlFor="email">{t("auth.email")}</Label>
-          <div className="relative">
-            <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <Input
-              id="email"
-              name="email"
-              type="text"
-              autoComplete={rememberMe ? "username" : "off"}
-              list="cv-login-suggestions"
-              placeholder="you@email.com or username"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="pl-9"
-              required
-            />
-          </div>
-          {suggestions.length > 0 && (
-            <datalist id="cv-login-suggestions">
-              {suggestions.map((item) => (
-                <option key={item} value={item} />
-              ))}
-            </datalist>
-          )}
+          <GlassSuggestions
+            id="email"
+            name="email"
+            label={t("auth.email")}
+            autoComplete={rememberMe ? "username" : "off"}
+            placeholder="you@email.com or username"
+            value={email}
+            onChange={setEmail}
+            suggestions={suggestions}
+            icon={Mail}
+            required
+          />
         </div>
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">

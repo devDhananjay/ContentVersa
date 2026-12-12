@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -78,15 +79,15 @@ export function ImageEditor() {
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="space-y-1.5 text-sm font-medium">
                 <span>Rotation</span>
-                <select aria-label="Rotation" value={rotation} onChange={(e) => setRotation(Number(e.target.value))} className="h-10 w-full rounded-md border bg-background px-3">
+                <GlassSelect aria-label="Rotation" value={rotation} onChange={(e) => setRotation(Number(e.target.value))} className="h-10 w-full px-3">
                   {[0, 90, 180, 270].map((angle) => <option key={angle} value={angle}>{angle}° clockwise</option>)}
-                </select>
+                </GlassSelect>
               </label>
               <label className="space-y-1.5 text-sm font-medium">
                 <span>Output format</span>
-                <select aria-label="Output format" value={format} onChange={(e) => setFormat(e.target.value as ImageMime)} className="h-10 w-full rounded-md border bg-background px-3">
+                <GlassSelect aria-label="Output format" value={format} onChange={(e) => setFormat(e.target.value as ImageMime)} className="h-10 w-full px-3">
                   {Object.entries(IMAGE_TYPES).map(([mime, label]) => <option key={mime} value={mime}>{label}</option>)}
-                </select>
+                </GlassSelect>
               </label>
               <label className="space-y-1.5 text-sm font-medium">
                 <span>Brightness ({brightness}%)</span>
@@ -102,13 +103,13 @@ export function ImageEditor() {
               </label>
               <label className="space-y-1.5 text-sm font-medium">
                 <span>Print DPI metadata (optional)</span>
-                <select aria-label="Print DPI metadata" value={dpi} onChange={(e) => setDpi(e.target.value)} className="h-10 w-full rounded-md border bg-background px-3">
+                <GlassSelect aria-label="Print DPI metadata" value={dpi} onChange={(e) => setDpi(e.target.value)} className="h-10 w-full px-3">
                   <option value="">Default (browser)</option>
                   <option value="72">72 DPI</option>
                   <option value="150">150 DPI</option>
                   <option value="300">300 DPI</option>
                   <option value="600">600 DPI</option>
-                </select>
+                </GlassSelect>
               </label>
               <label className="space-y-1.5 text-sm font-medium">
                 <span>Text watermark (optional)</span>
@@ -118,11 +119,11 @@ export function ImageEditor() {
                 <>
                   <label className="space-y-1.5 text-sm font-medium">
                     <span>Watermark position</span>
-                    <select aria-label="Watermark position" value={watermarkPosition} onChange={(e) => setWatermarkPosition(e.target.value as "bottom-right" | "center" | "tiled")} className="h-10 w-full rounded-md border bg-background px-3">
+                    <GlassSelect aria-label="Watermark position" value={watermarkPosition} onChange={(e) => setWatermarkPosition(e.target.value as "bottom-right" | "center" | "tiled")} className="h-10 w-full px-3">
                       <option value="bottom-right">Bottom right</option>
                       <option value="center">Center</option>
                       <option value="tiled">Tiled diagonal</option>
-                    </select>
+                    </GlassSelect>
                   </label>
                   <label className="space-y-1.5 text-sm font-medium">
                     <span>Watermark opacity ({watermarkOpacity}%)</span>

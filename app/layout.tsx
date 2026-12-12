@@ -44,6 +44,7 @@ export const viewport: Viewport = {
   ],
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   maximumScale: 5,
 };
 
@@ -85,7 +86,7 @@ export default async function RootLayout({
             <main
               id="main-content"
               tabIndex={-1}
-              className="flex-1 pt-[var(--site-header-offset)] pb-24 md:pb-8 outline-none"
+              className="flex-1 pt-[var(--site-header-offset)] pb-8 outline-none"
             >
               {children}
             </main>

@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useState } from "react";
 import { Award, Brain, Calculator, Check, Copy, Flame, Gamepad2, Grid3X3, RotateCcw, Share2, Sparkles, Trophy } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -290,12 +291,12 @@ export function GameVerseArcade() {
           <CardHeader>
             <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-lg">
               <span className="inline-flex items-center gap-2"><Gamepad2 className="h-5 w-5 text-primary" /> Daily India &amp; GK Trivia</span>
-              <select aria-label="Quiz category" value={triviaCat} onChange={(e) => setTriviaCat(e.target.value)} className="h-9 rounded-md border bg-background px-3 text-xs">
+              <GlassSelect aria-label="Quiz category" value={triviaCat} onChange={(e) => setTriviaCat(e.target.value)} className="h-9 px-3 text-xs">
                 <option value="ALL">All Categories</option>
                 {["India GK", "Cricket", "Bollywood", "Geography", "History", "Guess City", "Flag"].map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
-              </select>
+              </GlassSelect>
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -515,11 +516,11 @@ export function GameVerseArcade() {
           <CardHeader>
             <CardTitle className="flex items-center justify-between text-lg">
               <span className="inline-flex items-center gap-2"><Calculator className="h-5 w-5 text-primary" /> Maths Speed Challenge</span>
-              <select aria-label="Difficulty" value={mathDiff} onChange={(e) => { const d = e.target.value as "easy" | "medium" | "hard"; setMathDiff(d); nextMathQuestion(d); }} className="h-9 rounded-md border bg-background px-3 text-xs">
+              <GlassSelect aria-label="Difficulty" value={mathDiff} onChange={(e) => { const d = e.target.value as "easy" | "medium" | "hard"; setMathDiff(d); nextMathQuestion(d); }} className="h-9 px-3 text-xs">
                 <option value="easy">Easy</option>
                 <option value="medium">Medium</option>
                 <option value="hard">Hard</option>
-              </select>
+              </GlassSelect>
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 max-w-sm">

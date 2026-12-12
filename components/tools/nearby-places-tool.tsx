@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import * as React from "react";
 import { Loader2 } from "lucide-react";
 import type { PlaceCategory } from "@/lib/tools/places";
@@ -131,9 +132,9 @@ export function NearbyPlacesTool({
             </div>
             <div className="space-y-1">
               <Label htmlFor="nearby-radius">Radius</Label>
-              <select
+              <GlassSelect
                 id="nearby-radius"
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                className="h-10 w-full px-3 text-sm"
                 value={radius}
                 onChange={(e) => setRadius(e.target.value)}
               >
@@ -142,7 +143,7 @@ export function NearbyPlacesTool({
                 <option value="5000">5 km</option>
                 <option value="10000">10 km</option>
                 <option value="20000">20 km</option>
-              </select>
+              </GlassSelect>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">

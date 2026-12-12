@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,9 +25,9 @@ export function CharacterCounter() {
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block space-y-2 text-sm font-medium">
           <span>Content type</span>
-          <select aria-label="Content type" value={mode} onChange={(event) => setMode(event.target.value as keyof typeof modes)} className="h-10 w-full rounded-md border bg-background px-3">
+          <GlassSelect aria-label="Content type" value={mode} onChange={(event) => setMode(event.target.value as keyof typeof modes)} className="h-10 w-full px-3">
             {Object.entries(modes).map(([key, title]) => <option key={key} value={key}>{title}</option>)}
-          </select>
+          </GlassSelect>
         </label>
         {mode !== "youtube" && (
           <label className="block space-y-2 text-sm font-medium">

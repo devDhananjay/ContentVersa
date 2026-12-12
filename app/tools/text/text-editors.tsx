@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useRef, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -9,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { compareLines, MAX_COMPARE_LENGTH, MAX_TEXT_LENGTH, plainTextToHtml, transformations, transformText, type TextTransformation } from "@/lib/tools/text-processing";
 import { TextResult } from "./text-result";
 
-const selectClass = "h-10 w-full rounded-md border border-input bg-background px-3 text-sm";
+const selectClass = "h-10 w-full px-3 text-sm";
 
 export function TextCleanup() {
   const [text, setText] = useState("");
@@ -34,9 +35,9 @@ export function TextCleanup() {
       </label>
       <label className="block max-w-sm space-y-2 text-sm font-medium">
         <span>Operation</span>
-        <select aria-label="Operation" className={selectClass} value={operation} onChange={(event) => setOperation(event.target.value as TextTransformation)}>
+        <GlassSelect aria-label="Operation" className={selectClass} value={operation} onChange={(event) => setOperation(event.target.value as TextTransformation)}>
           {Object.entries(transformations).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-        </select>
+        </GlassSelect>
       </label>
       {operation === "replace" && (
         <div className="grid gap-3 sm:grid-cols-2">
@@ -114,10 +115,10 @@ export function HtmlConverter() {
     }}>
       <label className="block max-w-sm space-y-2 text-sm font-medium">
         <span>Input format</span>
-        <select aria-label="Input format" className={selectClass} value={markdown ? "markdown" : "text"} onChange={(event) => setMarkdown(event.target.value === "markdown")}>
+        <GlassSelect aria-label="Input format" className={selectClass} value={markdown ? "markdown" : "text"} onChange={(event) => setMarkdown(event.target.value === "markdown")}>
           <option value="text">Plain text</option>
           <option value="markdown">Markdown</option>
-        </select>
+        </GlassSelect>
       </label>
       <label className="block space-y-2 text-sm font-medium">
         <span>Input text</span>

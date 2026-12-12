@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -12,8 +13,7 @@ import {
   Flame,
   GraduationCap,
   Keyboard,
-  RefreshCw,
-} from "lucide-react";
+  RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -294,12 +294,12 @@ export function ExamVerseWorkbench() {
                 <label className="text-xs font-medium space-y-1"><span>Marks per Correct Answer</span><Input type="number" min="0.5" step="0.5" value={posMark} onChange={(e) => setPosMark(Number(e.target.value) || 1)} /></label>
                 <label className="text-xs font-medium space-y-1">
                   <span>Negative Marking Rule</span>
-                  <select value={negRatio} onChange={(e) => setNegRatio(Number(e.target.value))} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
+                  <GlassSelect value={negRatio} onChange={(e) => setNegRatio(Number(e.target.value))} className="h-10 w-full px-3 text-sm">
                     <option value={0}>No Negative Marking (0)</option>
                     <option value={0.25}>1/4th (−25% of question mark)</option>
                     <option value={0.3333}>1/3rd (UPSC / RRB style)</option>
                     <option value={0.5}>1/2 (50% penalty)</option>
-                  </select>
+                  </GlassSelect>
                 </label>
                 <label className="text-xs font-medium space-y-1"><span>Total Applicants (for Rank Est.)</span><Input type="number" min="100" step="1000" value={totalCandidates} onChange={(e) => setTotalCandidates(Number(e.target.value) || 1000)} /></label>
               </div>
@@ -487,17 +487,17 @@ export function ExamVerseWorkbench() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <select
+              <GlassSelect
                 aria-label="Filter by subject"
                 value={subjectFilter}
                 onChange={(e) => setSubjectFilter(e.target.value)}
-                className="h-9 rounded-md border bg-background px-3 text-xs"
+                className="h-9 px-3 text-xs"
               >
                 <option value="ALL">All Subjects ({EXAM_QUESTION_BANK.length})</option>
                 {["Polity", "History", "Geography", "Economy", "Quantitative", "Reasoning", "Science", "Computer"].map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
-              </select>
+              </GlassSelect>
               <div className="flex gap-1.5">
                 <Button type="button" size="sm" variant={quizView === "all" ? "default" : "outline"} onClick={() => setQuizView("all")}>All</Button>
                 <Button type="button" size="sm" variant={quizView === "bookmarked" ? "default" : "outline"} onClick={() => setQuizView("bookmarked")}>Bookmarked</Button>
@@ -667,17 +667,17 @@ export function ExamVerseWorkbench() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <select
+              <GlassSelect
                 aria-label="Filter scholarship category"
                 value={scholCat}
                 onChange={(e) => setScholCat(e.target.value)}
-                className="h-9 rounded-md border bg-background px-3 text-xs"
+                className="h-9 px-3 text-xs"
               >
                 <option value="ALL">All Categories</option>
                 {["School", "Undergraduate", "STEM / Girls", "SC/ST/OBC/Minority"].map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
-              </select>
+              </GlassSelect>
               <div className="space-y-2.5">
                 {SCHOLARSHIP_DIRECTORY.filter((s) => scholCat === "ALL" || s.category === scholCat).map((s) => (
                   <div key={s.id} className="rounded-lg border p-3 space-y-1 text-xs">

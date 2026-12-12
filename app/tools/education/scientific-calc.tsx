@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -122,11 +123,11 @@ export function ScientificUnitCalc() {
         <CardContent className="space-y-3 p-4 sm:p-6">
           <h2 className="font-semibold">Quick Student Unit Converter</h2>
           <div className="grid gap-3 sm:grid-cols-2">
-            <select value={unitKind} onChange={(e) => setUnitKind(e.target.value as typeof unitKind)} className="h-10 rounded-md border bg-background px-3 text-sm">
+            <GlassSelect value={unitKind} onChange={(e) => setUnitKind(e.target.value as typeof unitKind)} className="h-10 px-3 text-sm">
               <option value="length">Length (cm / m / km / inch / ft)</option>
               <option value="mass">Mass (g / kg / lb / oz)</option>
               <option value="temp">Temperature (°C / °F / K)</option>
-            </select>
+            </GlassSelect>
             <Input type="number" value={val} onChange={(e) => setVal(Number(e.target.value))} />
           </div>
           <div className="grid gap-2 text-sm sm:grid-cols-2">

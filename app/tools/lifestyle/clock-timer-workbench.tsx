@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useRef, useState } from "react";
 import { BellRing } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -202,12 +203,12 @@ export function ClockTimerWorkbench() {
             <h2 className="font-semibold">Time Zone Converter</h2>
             <div className="grid gap-2 sm:grid-cols-3">
               <Input type="time" value={sampleTime} onChange={(e) => setSampleTime(e.target.value)} />
-              <select value={convertFrom} onChange={(e) => setConvertFrom(e.target.value)} className="h-10 rounded-md border bg-background px-2 text-xs">
+              <GlassSelect value={convertFrom} onChange={(e) => setConvertFrom(e.target.value)} className="h-10 px-2 text-xs">
                 {ZONES.map((z) => <option key={z.tz} value={z.tz}>{z.label}</option>)}
-              </select>
-              <select value={convertTo} onChange={(e) => setConvertTo(e.target.value)} className="h-10 rounded-md border bg-background px-2 text-xs">
+              </GlassSelect>
+              <GlassSelect value={convertTo} onChange={(e) => setConvertTo(e.target.value)} className="h-10 px-2 text-xs">
                 {ZONES.map((z) => <option key={z.tz} value={z.tz}>{z.label}</option>)}
-              </select>
+              </GlassSelect>
             </div>
             <p className="text-sm">Converted time: <strong className="text-primary">{convertHourPreview()}</strong></p>
           </CardContent>

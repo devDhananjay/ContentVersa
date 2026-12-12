@@ -239,7 +239,7 @@ export const BlockEditor = React.forwardRef<
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 4 }}
-                  className="absolute left-0 top-full z-30 mt-2 w-72 rounded-2xl border bg-popover p-1 shadow-2xl"
+                  className="glass-menu absolute left-0 top-full z-30 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl p-1.5"
                 >
                   <p className="px-2 py-2 text-xs text-muted-foreground">
                     Insert block
@@ -254,10 +254,10 @@ export const BlockEditor = React.forwardRef<
                         key={c.type}
                         type="button"
                         onClick={() => applyCommand(block, c.type)}
-                        className="w-full flex items-start gap-3 p-2 rounded-md hover:bg-accent/10 text-left"
+                        className="glass-menu-row flex w-full items-start gap-3 rounded-xl p-2 text-left"
                       >
-                        <div className="h-8 w-8 rounded-md bg-muted flex items-center justify-center shrink-0">
-                          <c.icon className="h-4 w-4" />
+                        <div className="glass-option-icon size-8">
+                          <c.icon aria-hidden="true" className="h-4 w-4" />
                         </div>
                         <div>
                           <p className="text-sm font-medium">{c.label}</p>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowDown, Search } from "lucide-react";
 import { ToolsHubGrid, ToolsHubIntro } from "@/components/tools/tools-hub-grid";
 import { HubAdSense } from "@/components/ads/hub-adsense";
 import { BandAd } from "@/components/ads/band-ad";
@@ -71,10 +72,18 @@ export default async function ToolsHubPage() {
   ];
 
   return (
-    <div className="container space-y-10 py-8 md:py-10">
+    <div className="container space-y-6 py-5 sm:space-y-10 sm:py-8 md:py-10">
       <HubJsonLd blocks={blocks} />
       <PageBack href="/" label={t(dict, "common.home")} />
       <ToolsHubIntro />
+      <a
+        href="#tool-directory"
+        className="flex min-h-11 items-center gap-2 rounded-xl border border-primary/20 bg-primary/[0.07] px-3 text-sm font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:hidden"
+      >
+        <Search aria-hidden="true" className="size-4" />
+        {t(dict, "hubs.findTool")}
+        <ArrowDown aria-hidden="true" className="ml-auto size-4" />
+      </a>
       <HubEditorialIntro title={t(dict, "hubs.toolsEditorialTitle")}>
         <p>{t(dict, "hubs.toolsEditorialBody")}</p>
         <p>

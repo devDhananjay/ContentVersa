@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -55,10 +56,10 @@ export function LabelCardMaker() {
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="space-y-1 text-sm font-medium">
             <span>Template</span>
-            <select value={mode} onChange={(e) => setMode(e.target.value as "card" | "tag")} className="h-10 w-full rounded-md border bg-background px-3">
+            <GlassSelect value={mode} onChange={(e) => setMode(e.target.value as "card" | "tag")} className="h-10 w-full px-3">
               <option value="card">Business Card (3.5 × 2 in ratio)</option>
               <option value="tag">Product Label / Price Tag</option>
-            </select>
+            </GlassSelect>
           </label>
           <label className="space-y-1 text-sm font-medium">
             <span>Primary Title / Brand</span>

@@ -1,17 +1,15 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   CalendarPlus,
   CheckCircle2,
-  ChevronDown,
-  ClipboardCheck,
   Clock,
   ExternalLink,
   FileCheck2,
-  ShieldAlert,
-} from "lucide-react";
+  ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useLocale } from "@/components/i18n/use-dictionary";
@@ -165,20 +163,18 @@ export function ExamPreparation({ presets }: { presets: Array<ExamPreset & { id:
             <label className="block max-w-lg space-y-1.5 text-xs font-medium text-muted-foreground">
               <span>{isHi ? "या सूची से परीक्षा चुनें" : "Or select from dropdown"}</span>
               <div className="relative">
-                <ClipboardCheck className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" aria-hidden="true" />
-                <select
+                <GlassSelect
                   aria-label="Exam cycle preset"
                   value={preset?.id ?? ""}
                   onChange={(event) => setSelected(event.target.value)}
-                  className="h-10 w-full appearance-none rounded-md border border-input bg-background pl-9 pr-8 text-sm text-foreground"
+                  className="h-10 w-full text-sm text-foreground"
                 >
                   {presets.map(({ id, exam, cycle }) => (
                     <option key={id} value={id}>
                       {exam} · {cycle}
                     </option>
                   ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                </GlassSelect>
               </div>
             </label>
           </div>

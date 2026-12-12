@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -48,14 +49,14 @@ export function EditorialClient({
             <Input name="title" placeholder="Article / Guide Title" required />
             <Input name="topicCluster" placeholder="Topic Cluster (e.g. docverse-exam, bizverse-gst)" required />
             <Input name="targetKeyword" placeholder="Primary Target Keyword" required />
-            <select name="searchIntent" defaultValue="informational" className="h-10 rounded-md border bg-background px-3 text-sm">
+            <GlassSelect name="searchIntent" defaultValue="informational" className="h-10 px-3 text-sm">
               <option value="informational">Informational intent</option>
               <option value="transactional">Transactional / Tool intent</option>
               <option value="navigational">Navigational intent</option>
-            </select>
-            <select name="stage" defaultValue="Draft" className="h-10 rounded-md border bg-background px-3 text-sm">
+            </GlassSelect>
+            <GlassSelect name="stage" defaultValue="Draft" className="h-10 px-3 text-sm">
               {EDITORIAL_STAGES.map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
+            </GlassSelect>
             <Input name="assignedAuthor" placeholder="Author / Reviewer Name" required />
             <Input name="targetDate" type="date" defaultValue={new Date().toISOString().slice(0, 10)} required />
             <Input name="notes" placeholder="Editorial / source notes (optional)" />
@@ -75,10 +76,10 @@ export function EditorialClient({
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-4">
           <CardTitle>Content calendar &amp; workflow ({filtered.length})</CardTitle>
-          <select value={stageFilter} onChange={(e) => setStageFilter(e.target.value)} className="h-9 rounded-md border bg-background px-3 text-xs">
+          <GlassSelect value={stageFilter} onChange={(e) => setStageFilter(e.target.value)} className="h-9 px-3 text-xs">
             <option value="ALL">All stages</option>
             {EDITORIAL_STAGES.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
+          </GlassSelect>
         </CardHeader>
         <CardContent>
           {filtered.length === 0 ? (
@@ -150,10 +151,10 @@ export function EditorialClient({
           >
             <Input name="source" placeholder="/old-path" required />
             <Input name="destination" placeholder="/new-canonical-path" required />
-            <select name="code" defaultValue="301" className="h-10 rounded-md border bg-background px-2 text-sm">
+            <GlassSelect name="code" defaultValue="301" className="h-10 px-2 text-sm">
               <option value="301">301</option>
               <option value="302">302</option>
-            </select>
+            </GlassSelect>
             <label className="flex items-center gap-1.5 text-xs">
               <input type="checkbox" name="active" defaultChecked /> Active
             </label>

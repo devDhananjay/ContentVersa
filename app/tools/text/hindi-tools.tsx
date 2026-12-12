@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeftRight, Check, Copy, Download, Mic, MicOff, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -265,11 +266,11 @@ export function LetterApplicationMakerTool() {
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-xs font-medium space-y-1">
           <span>Application Template</span>
-          <select value={template} onChange={(e) => setTemplate(e.target.value as typeof template)} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
+          <GlassSelect value={template} onChange={(e) => setTemplate(e.target.value as typeof template)} className="h-10 w-full px-3 text-sm">
             <option value="leave-en">Leave Application (English)</option>
             <option value="hindi-leave">अवकाश आवेदन पत्र (Hindi)</option>
             <option value="formal-bank">Formal Office / Bank Letter</option>
-          </select>
+          </GlassSelect>
         </label>
         <label className="text-xs font-medium space-y-1">
           <span>Recipient (To)</span>

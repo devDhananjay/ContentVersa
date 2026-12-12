@@ -3,8 +3,8 @@
 import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Languages } from "lucide-react";
+import { useDictionary } from "@/components/i18n/use-dictionary";
 import {
-  readSiteLocale,
   writeSiteLocale,
   SITE_LOCALE_EVENT,
   type SiteLocale,
@@ -28,6 +28,7 @@ export function NavLocaleToggle({
 }) {
   const pathname = usePathname() || "/";
   const router = useRouter();
+  const { t } = useDictionary();
   const pathLocale = localeFromPathname(pathname);
   const [locale, setLocale] = React.useState<SiteLocale>(pathLocale);
   const [ready, setReady] = React.useState(false);
@@ -63,7 +64,7 @@ export function NavLocaleToggle({
         className
       )}
       role="group"
-      aria-label="Language"
+      aria-label={t("nav.language")}
       data-ready={ready ? "1" : "0"}
     >
       <Languages
@@ -88,6 +89,7 @@ export function NavLocaleToggle({
                 ? "text-white/70 hover:text-white"
                 : "text-muted-foreground hover:text-foreground"
           )}
+          aria-label={code === "hi" ? "HI — हिंदी" : "EN — English"}
           aria-pressed={locale === code}
         >
           {code}

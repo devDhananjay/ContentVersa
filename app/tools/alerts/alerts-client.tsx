@@ -1,7 +1,8 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useState, type FormEvent } from "react";
-import { Bell, BellRing, ChevronDown, Clock, Loader2, Mail, Tag } from "lucide-react";
+import { BellRing, Loader2, Mail, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -74,24 +75,20 @@ export function AlertsClient({ unsubscribeToken }: { unsubscribeToken?: string }
             <label className="space-y-1 text-sm font-medium">
               <span>Alert Category</span>
               <div className="relative">
-                <Bell className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                <select value={topic} onChange={(e) => setTopic(e.target.value as typeof topic)} className="h-10 w-full appearance-none rounded-md border bg-background pl-9 pr-8 text-sm">
+                <GlassSelect value={topic} onChange={(e) => setTopic(e.target.value as typeof topic)} className="h-10 w-full text-sm">
                   <option value="job_alerts">Government &amp; Private Job Alerts</option>
                   <option value="exam_alerts">Examination &amp; Application Deadline Reminders</option>
                   <option value="gold_price_alerts">Gold &amp; Silver Rate Digest</option>
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                </GlassSelect>
               </div>
             </label>
             <label className="space-y-1 text-sm font-medium">
               <span>Frequency</span>
               <div className="relative">
-                <Clock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                <select value={frequency} onChange={(e) => setFrequency(e.target.value as typeof frequency)} className="h-10 w-full appearance-none rounded-md border bg-background pl-9 pr-8 text-sm">
+                <GlassSelect value={frequency} onChange={(e) => setFrequency(e.target.value as typeof frequency)} className="h-10 w-full text-sm">
                   <option value="weekly">Weekly digest</option>
                   <option value="daily">Daily summary</option>
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                </GlassSelect>
               </div>
             </label>
             <label className="space-y-1 text-sm font-medium">

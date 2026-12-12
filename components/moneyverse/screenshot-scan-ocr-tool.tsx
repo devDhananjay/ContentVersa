@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import * as React from "react";
 import Link from "next/link";
 import { IndianRupee, Loader2 } from "lucide-react";
@@ -120,11 +121,11 @@ export function ScreenshotScanOcrTool() {
           </div>
           <div>
             <Label htmlFor="ocr-cat">Category</Label>
-            <select
+            <GlassSelect
               id="ocr-cat"
               value={category}
               onChange={(e) => setCategory(e.target.value as MoneyExpenseCategory)}
-              className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+              className="mt-1 h-10 w-full px-3 text-sm"
               disabled={saving}
             >
               {EXPENSE_CATEGORIES.map((c) => (
@@ -132,15 +133,15 @@ export function ScreenshotScanOcrTool() {
                   {c.emoji} {c.label}
                 </option>
               ))}
-            </select>
+            </GlassSelect>
           </div>
           <div>
             <Label htmlFor="ocr-method">Payment</Label>
-            <select
+            <GlassSelect
               id="ocr-method"
               value={method}
               onChange={(e) => setMethod(e.target.value as MoneyPaymentMethod)}
-              className="mt-1 flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+              className="mt-1 h-10 w-full px-3 text-sm"
               disabled={saving}
             >
               {PAYMENT_METHODS.map((m) => (
@@ -148,7 +149,7 @@ export function ScreenshotScanOcrTool() {
                   {m.label}
                 </option>
               ))}
-            </select>
+            </GlassSelect>
           </div>
           <div>
             <Label htmlFor="ocr-note">Merchant / note</Label>

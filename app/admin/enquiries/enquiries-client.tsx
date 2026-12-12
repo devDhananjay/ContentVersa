@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -50,13 +51,13 @@ export function EnquiriesClient({
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-4">
           <CardTitle>Business &amp; School ERP Enquiries ({filtered.length})</CardTitle>
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-9 rounded-md border bg-background px-3 text-xs">
+          <GlassSelect value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-9 px-3 text-xs">
             <option value="all">All statuses</option>
             <option value="new">New</option>
             <option value="reviewed">Reviewed</option>
             <option value="contacted">Contacted</option>
             <option value="closed">Closed</option>
-          </select>
+          </GlassSelect>
         </CardHeader>
         <CardContent className="space-y-4">
           {filtered.length === 0 ? (
@@ -84,12 +85,12 @@ export function EnquiriesClient({
                       {item.contactName} · {item.email} {item.studentCount ? `· ${item.studentCount}` : ""} · Submitted {item.createdAt.slice(0, 10)}
                     </p>
                   </div>
-                  <select name="status" defaultValue={item.status} className="h-9 rounded-md border bg-background px-2 text-xs">
+                  <GlassSelect name="status" defaultValue={item.status} className="h-9 px-2 text-xs">
                     <option value="new">New</option>
                     <option value="reviewed">Reviewed</option>
                     <option value="contacted">Contacted</option>
                     <option value="closed">Closed</option>
-                  </select>
+                  </GlassSelect>
                 </div>
                 <Input name="followUpNotes" defaultValue={item.followUpNotes} placeholder="Internal follow-up notes" />
                 <div className="space-y-2 border-t pt-2">
@@ -124,16 +125,16 @@ export function EnquiriesClient({
               });
             }}
           >
-            <select
+            <GlassSelect
               name="topic"
               value={digestTopic}
               onChange={(e) => setDigestTopic(e.target.value)}
-              className="h-10 rounded-md border bg-background px-3 text-sm"
+              className="h-10 px-3 text-sm"
             >
               <option value="job_alerts">Job Alerts ({activeSubs.filter((s) => s.topic === "job_alerts").length} active)</option>
               <option value="exam_alerts">Exam Alerts ({activeSubs.filter((s) => s.topic === "exam_alerts").length} active)</option>
               <option value="gold_price_alerts">Gold Alerts ({activeSubs.filter((s) => s.topic === "gold_price_alerts").length} active)</option>
-            </select>
+            </GlassSelect>
             <Input name="testEmail" type="email" placeholder="Optional staging test email (sends only here)" />
             <Input
               name="subject"

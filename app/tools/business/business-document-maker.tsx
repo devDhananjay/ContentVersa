@@ -1,7 +1,8 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useState } from "react";
-import { Building2, ChevronDown, FileText, Globe, Hash, User } from "lucide-react";
+import { Building2, Hash, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -226,11 +227,9 @@ export function BusinessDocumentMaker() {
           <label className="space-y-1.5 text-sm font-medium">
             <span>Document type</span>
             <div className="relative">
-              <FileText className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-              <select aria-label="Document type" value={docType} onChange={(e) => setDocType(e.target.value)} className="h-10 w-full appearance-none rounded-md border bg-background pl-9 pr-8 text-sm">
+              <GlassSelect aria-label="Document type" value={docType} onChange={(e) => setDocType(e.target.value)} className="h-10 w-full text-sm">
                 {DOC_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              </GlassSelect>
             </div>
           </label>
           <label className="space-y-1.5 text-sm font-medium">
@@ -287,12 +286,10 @@ export function BusinessDocumentMaker() {
               <label className="space-y-1 text-xs">
                 <span>GST Supply Type</span>
                 <div className="relative">
-                  <Globe className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                  <select value={supplyMode} onChange={(e) => setSupplyMode(e.target.value as "intra" | "inter")} className="h-10 w-full appearance-none rounded-md border bg-background pl-8 pr-7 text-xs">
+                  <GlassSelect value={supplyMode} onChange={(e) => setSupplyMode(e.target.value as "intra" | "inter")} className="h-10 w-full pr-7 text-xs">
                     <option value="intra">Intra-State (CGST + SGST)</option>
                     <option value="inter">Inter-State (IGST)</option>
-                  </select>
-                  <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                  </GlassSelect>
                 </div>
               </label>
             </div>

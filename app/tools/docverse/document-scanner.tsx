@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -103,11 +104,11 @@ export function DocumentScanner() {
         <form onSubmit={buildPdf} className="space-y-4">
           <label className="block max-w-xs space-y-1.5 text-sm font-medium">
             <span>Document tone</span>
-            <select aria-label="Document tone" value={filter} onChange={(e) => setFilter(e.target.value as ScanFilter)} className="h-10 w-full rounded-md border bg-background px-3">
+            <GlassSelect aria-label="Document tone" value={filter} onChange={(e) => setFilter(e.target.value as ScanFilter)} className="h-10 w-full px-3">
               <option value="enhanced">Enhanced document contrast</option>
               <option value="bw">Black &amp; white crisp scan</option>
               <option value="original">Original photo color</option>
-            </select>
+            </GlassSelect>
           </label>
           <Button type="submit" disabled={!files.length || busy}>{busy ? "Creating PDF..." : "Create scanned PDF"}</Button>
         </form>

@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import {
+  Bell,
   LayoutDashboard,
   LogIn,
   Settings,
@@ -23,6 +23,7 @@ import {
 import { useSession } from "@/components/auth/use-session";
 import { useSignOut } from "@/components/auth/sign-out-button";
 import { cn, getInitials } from "@/lib/utils";
+import { LocaleLink } from "@/components/i18n/locale-link";
 import { useDictionary } from "@/components/i18n/use-dictionary";
 
 export function UserNav({ immersive = false }: { immersive?: boolean }) {
@@ -33,7 +34,7 @@ export function UserNav({ immersive = false }: { immersive?: boolean }) {
   if (loading) {
     return (
       <div
-        className="h-9 w-9 shrink-0 rounded-full bg-muted/50 animate-pulse"
+        className="size-11 shrink-0 animate-pulse rounded-full bg-muted/50 xl:size-9"
         aria-hidden
       />
     );
@@ -41,16 +42,17 @@ export function UserNav({ immersive = false }: { immersive?: boolean }) {
 
   if (!user) {
     return (
-      <Link href="/auth/sign-in">
-        <Button
-          variant="outline"
-          size="sm"
-          className="h-9 gap-1.5 rounded-full px-3"
-        >
-          <LogIn className="h-4 w-4" />
-          <span className="hidden sm:inline">{t("auth.signIn")}</span>
-        </Button>
-      </Link>
+      <Button
+        asChild
+        variant="outline"
+        size="sm"
+        className="size-11 shrink-0 rounded-full p-0 xl:h-9 xl:w-auto xl:px-3"
+      >
+        <LocaleLink href="/auth/sign-in" aria-label={t("auth.signIn")}>
+          <LogIn aria-hidden="true" className="size-4" />
+          <span className="hidden xl:inline">{t("auth.signIn")}</span>
+        </LocaleLink>
+      </Button>
     );
   }
 
@@ -66,7 +68,7 @@ export function UserNav({ immersive = false }: { immersive?: boolean }) {
           variant="outline"
           size="icon"
           className={cn(
-            "relative h-9 w-9 shrink-0 rounded-full border-border/70 p-0 shadow-sm",
+            "relative size-11 shrink-0 rounded-full border-border/70 p-0 shadow-sm xl:size-9",
             immersive && "border-white/30 bg-white/10 hover:bg-white/15"
           )}
           aria-label={`${displayName} menu`}
@@ -81,7 +83,7 @@ export function UserNav({ immersive = false }: { immersive?: boolean }) {
           </Avatar>
           <span
             className={cn(
-              "absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full border border-background shadow-sm",
+              "absolute bottom-0 right-0 flex size-4 items-center justify-center rounded-full border border-background shadow-sm",
               immersive
                 ? "bg-white text-black"
                 : "bg-foreground text-background"
@@ -92,7 +94,7 @@ export function UserNav({ immersive = false }: { immersive?: boolean }) {
           </span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56" sideOffset={8}>
+      <DropdownMenuContent align="end" className="w-56 max-w-[calc(100vw-1rem)]" sideOffset={8} collisionPadding={8}>
         <DropdownMenuLabel className="font-normal">
           <p className="text-sm font-medium truncate">{displayName}</p>
           {displayUsername ? (
@@ -104,27 +106,33 @@ export function UserNav({ immersive = false }: { immersive?: boolean }) {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href="/dashboard" className="cursor-pointer">
-            <LayoutDashboard className="h-4 w-4 mr-2" />
-            Dashboard
-          </Link>
+          <LocaleLink href="/dashboard" className="cursor-pointer">
+            <LayoutDashboard aria-hidden="true" className="mr-2 size-4" />
+            {t("nav.dashboard")}
+          </LocaleLink>
         </DropdownMenuItem>
         {isAdmin && (
           <DropdownMenuItem asChild>
-            <Link
+            <LocaleLink
               href="/admin"
               className="cursor-pointer text-orange-600 dark:text-orange-400"
             >
-              <Shield className="h-4 w-4 mr-2" />
-              Admin View
-            </Link>
+              <Shield aria-hidden="true" className="mr-2 size-4" />
+              {t("auth.adminView")}
+            </LocaleLink>
           </DropdownMenuItem>
         )}
         <DropdownMenuItem asChild>
-          <Link href="/dashboard/settings" className="cursor-pointer">
-            <Settings className="h-4 w-4 mr-2" />
-            Settings
-          </Link>
+          <LocaleLink href="/dashboard/notifications" className="cursor-pointer">
+            <Bell aria-hidden="true" className="mr-2 size-4" />
+            {t("dashboard.notifications")}
+          </LocaleLink>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <LocaleLink href="/dashboard/settings" className="cursor-pointer">
+            <Settings aria-hidden="true" className="mr-2 size-4" />
+            {t("auth.settings")}
+          </LocaleLink>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
@@ -135,61 +143,10 @@ export function UserNav({ immersive = false }: { immersive?: boolean }) {
             signOut();
           }}
         >
-          <LogOut className="h-4 w-4 mr-2" />
-          Log out
+          <LogOut aria-hidden="true" className="mr-2 size-4" />
+          {t("auth.signOut")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-  );
-}
-
-export function MobileUserNav() {
-  const { t } = useDictionary();
-  const { user, loading } = useSession();
-  const { signOut, loading: signingOut } = useSignOut();
-
-  if (loading) {
-    return (
-      <div className="flex-1 h-10 rounded-lg bg-muted/50 animate-pulse" aria-hidden />
-    );
-  }
-
-  if (!user) {
-    return (
-      <Link href="/auth/sign-in" className="flex-1">
-        <Button variant="outline" className="w-full gap-2">
-          <LogIn className="h-4 w-4" />
-          {t("auth.signIn")}
-        </Button>
-      </Link>
-    );
-  }
-
-  return (
-    <div className="flex flex-col gap-2 flex-1">
-      <Link href="/dashboard">
-        <Button variant="outline" className="w-full gap-2">
-          <LayoutDashboard className="h-4 w-4" />
-          Dashboard
-        </Button>
-      </Link>
-      {isAdminRole(user.role) && (
-        <Link href="/admin">
-          <Button variant="gradient" className="w-full gap-2">
-            <Shield className="h-4 w-4" />
-            Admin View
-          </Button>
-        </Link>
-      )}
-      <Button
-        variant="outline"
-        className="w-full gap-2 text-destructive hover:text-destructive"
-        disabled={signingOut}
-        onClick={() => signOut()}
-      >
-        <LogOut className="h-4 w-4" />
-        Log out
-      </Button>
-    </div>
   );
 }

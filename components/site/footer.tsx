@@ -3,8 +3,13 @@ import type { ElementType } from "react";
 import { Logo } from "./logo";
 import { FooterVisitorCount } from "./footer-visitor-count";
 import { getSiteLogoUrl } from "@/lib/branding/site-logo";
-import { Building2, Compass, Github, Twitter, Instagram, Youtube, PenTool, ShieldCheck, Wrench } from "lucide-react";
+import {
+  ArrowUpRight, BadgeCheck, Building2, Calculator, CloudSun, Compass, FileText, Github,
+  Instagram, Landmark, Mail, Megaphone, PenTool, ShieldCheck, Twitter, Wrench, Youtube,
+  type LucideIcon,
+} from "lucide-react";
 import { SITE } from "@/lib/seo";
+import { NAV_DROPDOWNS, NAV_TOP_LINKS } from "@/lib/site/nav-config";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { TelegramIcon } from "@/components/icons/telegram-icon";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
@@ -31,13 +36,34 @@ const TOOLS = [
   { key: "footer.huidVerify", href: "/huid-verification" },
 ] as const;
 
+const navIcons = new Map(
+  [...NAV_TOP_LINKS, ...NAV_DROPDOWNS.flatMap((group) => group.items)]
+    .map((link) => [link.href, link.icon])
+);
+
+const footerIcons: Record<string, LucideIcon> = {
+  "/tools": Wrench,
+  "/tools/salary-tax-calculator": Calculator,
+  "/tools/merge-pdf": FileText,
+  "/tools/weather": CloudSun,
+  "/tools/ifsc-finder": Landmark,
+  "/huid-verification": BadgeCheck,
+  "/dashboard/create": PenTool,
+  "/advertise": Megaphone,
+  "/contact": Mail,
+};
+
 function FooterLink({ href, label }: { href: string; label: string }) {
+  const path = stripLocalePrefix(href);
+  const Icon = footerIcons[path] ?? navIcons.get(path) ?? ArrowUpRight;
+
   return (
     <Link
       href={href}
-      prefetch={stripLocalePrefix(href).startsWith("/dashboard") ? false : undefined}
-      className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+      prefetch={path.startsWith("/dashboard") ? false : undefined}
+      className="inline-flex items-start gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
     >
+      <Icon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-primary/80" />
       {label}
     </Link>
   );
@@ -126,10 +152,10 @@ export async function Footer() {
   }));
 
   return (
-    <footer className="relative mt-24 border-t border-border bg-card/60">
+    <footer className="relative mt-14 sm:mt-24 border-t border-border bg-card/60 bg-gradient-to-br from-primary/[0.045] to-transparent">
       <div className="absolute inset-x-0 top-0 mx-auto h-px max-w-7xl -translate-y-1/2 bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
 
-      <div className="container py-12 md:py-14">
+      <div className="container py-8 sm:py-12 md:py-14">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,2fr)] lg:gap-14">
           <div>
             <Logo src={logoSrc} size="lg" />
@@ -174,7 +200,7 @@ export async function Footer() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-4 sm:gap-x-8">
             <FooterNavColumn title={t(dict, "footer.explore")} links={explore} icon={Compass} />
             <FooterNavColumn title={t(dict, "footer.tools")} links={tools} icon={Wrench} />
             <FooterNavColumn title={t(dict, "footer.creators")} links={creators} icon={PenTool} />

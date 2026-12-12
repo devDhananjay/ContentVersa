@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -131,17 +132,17 @@ export function DesignCssWorkbench() {
         <CardContent className="space-y-4 p-4 sm:p-6">
           <h2 className="font-semibold">CSS Flexbox &amp; Grid Playground</h2>
           <div className="grid gap-3 sm:grid-cols-3">
-            <select value={layoutMode} onChange={(e) => setLayoutMode(e.target.value as "flex" | "grid")} className="h-10 rounded-md border bg-background px-3 text-sm">
+            <GlassSelect value={layoutMode} onChange={(e) => setLayoutMode(e.target.value as "flex" | "grid")} className="h-10 px-3 text-sm">
               <option value="flex">Flexbox</option>
               <option value="grid">CSS Grid</option>
-            </select>
+            </GlassSelect>
             {layoutMode === "flex" ? (
-              <select value={justify} onChange={(e) => setJustify(e.target.value)} className="h-10 rounded-md border bg-background px-3 text-sm">
+              <GlassSelect value={justify} onChange={(e) => setJustify(e.target.value)} className="h-10 px-3 text-sm">
                 <option value="flex-start">justify: flex-start</option>
                 <option value="center">justify: center</option>
                 <option value="space-between">justify: space-between</option>
                 <option value="space-evenly">justify: space-evenly</option>
-              </select>
+              </GlassSelect>
             ) : (
               <label className="space-y-1 text-xs"><span>Columns ({gridCols})</span><Input type="range" min="1" max="6" value={gridCols} onChange={(e) => setGridCols(Number(e.target.value))} /></label>
             )}

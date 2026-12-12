@@ -1,7 +1,8 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useState } from "react";
-import { ArrowRight, Bookmark, ChevronDown, Clock, Search, SlidersHorizontal, TrendingUp, Wrench } from "lucide-react";
+import { ArrowRight, Bookmark, Clock, LayoutGrid, Search, SlidersHorizontal, TrendingUp, Wrench } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -70,7 +71,7 @@ function DirectoryShortlist({
           const PillIcon = v.icon;
           return (
             <li key={tool.path}>
-              <LocaleLink href={tool.path} className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm hover:border-primary hover:text-primary">
+              <LocaleLink href={tool.path} className="inline-flex items-center gap-2 rounded-full border bg-card/80 px-3 py-1.5 text-sm shadow-[var(--v2-shadow-sm)] transition-colors hover:border-primary/45 hover:text-primary">
                 <PillIcon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 <span>{tool.title}</span>
               </LocaleLink>
@@ -119,25 +120,25 @@ export function ToolsHubGrid({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
+    <div id="tool-directory" tabIndex={-1} className="scroll-mt-[calc(var(--site-header-offset)+0.75rem)] space-y-5 sm:space-y-6">
+      <div className="tools-filter-surface grid gap-4 rounded-2xl border p-4 sm:grid-cols-[2fr_1fr] sm:p-5">
         <label className="block space-y-2 text-sm font-medium">
-          <span>Search tools</span>
+          <span className="flex items-center gap-2"><Search aria-hidden="true" className="size-4 text-primary" />Search tools</span>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <Input className="pl-9" value={query} maxLength={100} placeholder="For example, PDF or word counter" onChange={(event) => setQuery(event.target.value)} />
+            <Input className="h-11 bg-card/80" value={query} maxLength={100} placeholder="For example, PDF or word counter" onChange={(event) => setQuery(event.target.value)} />
           </div>
         </label>
         <label className="block space-y-2 text-sm font-medium">
-          <span>Tool category</span>
-          <div className="relative">
-            <SlidersHorizontal className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <select aria-label="Tool category" value={category} className="h-10 w-full appearance-none rounded-md border bg-background pl-9 pr-8 text-sm" onChange={(event) => setCategory(event.target.value as DirectoryCategory | "all")}>
-              <option value="all">All categories</option>
-              {DIRECTORY_CATEGORIES.map((item) => <option key={item} value={item}>{item}</option>)}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-          </div>
+          <span className="flex items-center gap-2"><SlidersHorizontal aria-hidden="true" className="size-4 text-primary" />Tool category</span>
+          <GlassSelect
+            value={category}
+            className="h-11 w-full"
+            getOptionIcon={(value) => value === "all" ? LayoutGrid : CATEGORY_VISUALS[value]?.icon}
+            onChange={(event) => setCategory(event.target.value as DirectoryCategory | "all")}
+          >
+            <option value="all">All categories</option>
+            {DIRECTORY_CATEGORIES.map((item) => <option key={item} value={item}>{item}</option>)}
+          </GlassSelect>
         </label>
       </div>
       {!terms.length && category === "all" && (
@@ -147,22 +148,22 @@ export function ToolsHubGrid({
           <DirectoryShortlist kind="popular" title="Popular in the last 30 days among signed-in visitors" paths={popularPaths.filter((p) => !disabledSet.has(p))} />
         </div>
       )}
-      <p role="status" className="text-sm text-muted-foreground">{visible.length} {visible.length === 1 ? "tool" : "tools"}</p>
+      <p role="status" className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><LayoutGrid aria-hidden="true" className="size-4 text-primary" />{visible.length} {visible.length === 1 ? "tool" : "tools"}</p>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {visible.map((tool) => {
           const favorited = favorites.includes(tool.path);
           const visual = CATEGORY_VISUALS[tool.category] ?? resolveHubVisual(tool.path);
           const Icon = visual.icon;
           return (
-            <Card key={tool.path} className="group relative flex h-full min-w-0 flex-col justify-between overflow-hidden transition-colors hover:border-primary/40 hover:bg-muted/30">
-              <Button type="button" variant="ghost" size="icon" className="absolute right-3 top-3 z-10"
+            <Card key={tool.path} className="group relative flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-3xl shadow-[var(--v2-shadow-md)] transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-[var(--v2-shadow-lg)]">
+              <Button type="button" variant="ghost" size="icon" className="absolute right-2 top-2 z-10 size-11 sm:right-3 sm:top-3 sm:size-8 rounded-full text-muted-foreground aria-pressed:bg-primary/10"
                 aria-label={`Favorite ${tool.title}`} aria-pressed={favorited} onClick={() => toggleFavorite(tool.path)}>
                 <Bookmark aria-hidden="true" className={favorited ? "size-4 fill-current text-primary" : "size-4"} />
               </Button>
               <LocaleLink href={tool.path} className="flex h-full min-w-0 flex-col justify-between rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                <CardHeader className="space-y-2 pr-12">
+                <CardHeader className="space-y-3 pr-14 sm:pr-12">
                   <div className="flex items-center gap-3">
-                    <span aria-hidden className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${visual.boxClass}`}>
+                    <span aria-hidden className={`inline-flex size-11 shrink-0 items-center justify-center rounded-2xl border border-current/10 bg-primary/[0.045] ${visual.boxClass}`}>
                       {tool.legacySlug ? <ToolHubCardIcon slug={tool.legacySlug} /> : <Icon className="size-4" />}
                     </span>
                     <CardTitle className="min-w-0 flex-1 break-words text-base leading-snug group-hover:text-primary sm:text-lg">{tool.title}</CardTitle>
@@ -170,7 +171,7 @@ export function ToolsHubGrid({
                   <CardDescription className="line-clamp-3 break-words text-sm">{tool.description}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/[0.07] px-3 py-1.5 text-sm font-medium text-primary transition-colors group-hover:bg-primary/[0.12]">
                     {t("common.openTool")}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                   </span>

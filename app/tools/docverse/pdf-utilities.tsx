@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useState } from "react";
 import { Download, FileCheck2, FileDiff, FileText, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -109,10 +110,10 @@ export function TextToPdfTool() {
           </label>
           <label className="text-xs font-medium space-y-1">
             <span>Page Size</span>
-            <select value={pageSize} onChange={(e) => setPageSize(e.target.value as "a4" | "letter")} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
+            <GlassSelect value={pageSize} onChange={(e) => setPageSize(e.target.value as "a4" | "letter")} className="h-10 w-full px-3 text-sm">
               <option value="a4">A4 (210 × 297 mm)</option>
               <option value="letter">US Letter</option>
-            </select>
+            </GlassSelect>
           </label>
           <label className="text-xs font-medium space-y-1">
             <span>Font Size (pt)</span>
@@ -241,12 +242,12 @@ export function PdfMetadataPageSizeTool() {
               </label>
               <label className="text-xs font-medium space-y-1">
                 <span>Convert Page Size</span>
-                <select value={targetSize} onChange={(e) => setTargetSize(e.target.value as typeof targetSize)} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
+                <GlassSelect value={targetSize} onChange={(e) => setTargetSize(e.target.value as typeof targetSize)} className="h-10 w-full px-3 text-sm">
                   <option value="keep">Keep Original Page Dimensions</option>
                   <option value="a4">Standard A4 (210 × 297 mm)</option>
                   <option value="letter">US Letter (8.5 × 11 in)</option>
                   <option value="legal">Legal (8.5 × 14 in)</option>
-                </select>
+                </GlassSelect>
               </label>
             </div>
             <label className="flex items-center gap-2 text-xs">

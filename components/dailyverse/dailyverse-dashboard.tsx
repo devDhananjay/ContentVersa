@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -20,8 +21,7 @@ import {
   Share2,
   Sun,
   Trophy,
-  Wind,
-} from "lucide-react";
+  Wind } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -173,7 +173,7 @@ export function DailyVerseDashboard({ dailyQuizzes }: { dailyQuizzes: DailyQuiz[
         <CardContent className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5 sm:p-5">
           <label className="text-xs font-medium space-y-1">
             <span>State (India)</span>
-            <select
+            <GlassSelect
               aria-label="Select Indian State"
               value={stateFilter}
               onChange={(e) => {
@@ -182,29 +182,29 @@ export function DailyVerseDashboard({ dailyQuizzes }: { dailyQuizzes: DailyQuiz[
                 const first = st === "ALL" ? DAILY_CITIES[0] : DAILY_CITIES.find((c) => c.state === st);
                 if (first) setCityId(first.id);
               }}
-              className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+              className="h-10 w-full px-3 text-sm"
             >
               <option value="ALL">All States</option>
               {statesList.map((st) => (
                 <option key={st} value={st}>{st}</option>
               ))}
-            </select>
+            </GlassSelect>
           </label>
 
           <label className="text-xs font-medium space-y-1">
             <span>City</span>
-            <select
+            <GlassSelect
               aria-label="Select Indian City"
               value={cityId}
               onChange={(e) => setCityId(e.target.value)}
-              className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+              className="h-10 w-full px-3 text-sm"
             >
               {visibleCities.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name} ({c.nameHi})
                 </option>
               ))}
-            </select>
+            </GlassSelect>
           </label>
 
           <div className="text-xs font-medium space-y-1">

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Loader2, Search, X } from "lucide-react";
+import { FileText, Loader2, Search, X } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -97,7 +97,7 @@ export function RelatedBlogPicker({ value, initialBlog, onChange, className }: P
             className="pl-9"
           />
           {open && query.trim().length >= 2 ? (
-            <div className="absolute z-20 mt-1 w-full rounded-xl border bg-popover shadow-lg max-h-48 overflow-y-auto">
+            <div className="glass-menu absolute z-20 mt-1 max-h-48 w-full overflow-y-auto rounded-2xl p-1.5">
               {loading ? (
                 <div className="flex justify-center py-4">
                   <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
@@ -109,10 +109,11 @@ export function RelatedBlogPicker({ value, initialBlog, onChange, className }: P
                   <button
                     key={b.id}
                     type="button"
-                    className="w-full text-left px-3 py-2 text-sm hover:bg-muted/60 truncate"
+                    className="glass-menu-row flex w-full items-center gap-2 rounded-xl px-2 py-2 text-left text-sm"
                     onClick={() => pick(b)}
                   >
-                    {b.title}
+                    <span aria-hidden="true" className="glass-option-icon"><FileText /></span>
+                    <span className="truncate">{b.title}</span>
                   </button>
                 ))
               )}

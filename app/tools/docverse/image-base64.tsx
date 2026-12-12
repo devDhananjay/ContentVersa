@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -91,13 +92,13 @@ export function ImageBase64() {
           <fieldset className="space-y-4" disabled={busy}>
             <label className="block max-w-sm space-y-2 text-sm font-medium">
               <span>Conversion</span>
-              <select aria-label="Conversion" value={decode ? "decode" : "encode"} className="h-10 w-full rounded-md border bg-background px-3" onChange={(event) => {
+              <GlassSelect aria-label="Conversion" value={decode ? "decode" : "encode"} className="h-10 w-full px-3" onChange={(event) => {
                 setDecode(event.target.value === "decode");
                 clearResult();
               }}>
                 <option value="encode">Image to Base64</option>
                 <option value="decode">Base64 to image</option>
-              </select>
+              </GlassSelect>
             </label>
             {decode ? (
               <label className="block space-y-2 text-sm font-medium">

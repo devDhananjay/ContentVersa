@@ -10,16 +10,19 @@ import { shouldSkipImageOptimization } from "@/lib/upload";
 function LogoText({
   className,
   immersive,
+  compact,
 }: {
   className: string;
   immersive?: boolean;
+  compact?: boolean;
 }) {
   return (
     <span
       className={cn(
         "font-display font-extrabold tracking-tight whitespace-nowrap leading-none inline-flex items-baseline gap-1",
         immersive ? "text-white" : undefined,
-        className
+        className,
+        compact && "block min-w-0 truncate text-base max-[359px]:text-[0.9375rem] min-[420px]:text-lg xl:inline-flex xl:overflow-visible"
       )}
     >
       <span>
@@ -58,10 +61,12 @@ export function Logo({
   className,
   size = "md",
   immersive = false,
+  compact = false,
 }: {
   src?: string;
   className?: string;
   size?: "sm" | "md" | "lg";
+  compact?: boolean;
   immersive?: boolean;
 }) {
   const [src, setSrc] = React.useState(initialSrc);
@@ -82,7 +87,7 @@ export function Logo({
       href="/"
       aria-label="ContentVerse India — Read. Create. Grow."
       title="ContentVerse India — Read. Create. Grow."
-      className={cn("group inline-flex items-center gap-2 shrink-0 min-w-0", className)}
+      className={cn("group inline-flex min-w-0 shrink-0 items-center gap-2", compact && "max-[359px]:gap-1.5", className)}
     >
       <Image
         src={src}
@@ -96,7 +101,7 @@ export function Logo({
           if (src !== DEFAULT_LOGO_ICON) setSrc(DEFAULT_LOGO_ICON);
         }}
       />
-      <LogoText className={s.text} immersive={immersive} />
+      <LogoText className={s.text} immersive={immersive} compact={compact} />
     </Link>
   );
 }

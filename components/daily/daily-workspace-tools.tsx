@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -13,8 +14,7 @@ import {
   Plus,
   Search,
   Trash2,
-  Upload,
-} from "lucide-react";
+  Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -611,17 +611,17 @@ export function DailyPlannerTodoTool() {
                   placeholder="Add task, grocery item, goal or birthday…"
                   required
                 />
-                <select
+                <GlassSelect
                   value={newCategory}
                   onChange={(e) => setNewCategory(e.target.value as TaskItem["category"])}
-                  className="h-10 rounded-md border bg-background px-2.5 text-sm"
+                  className="h-10 px-2.5 text-sm"
                   aria-label="Category"
                 >
                   <option value="task">Daily Task</option>
                   <option value="grocery">Grocery / Shop</option>
                   <option value="goal">Personal Goal</option>
                   <option value="birthday">Birthday / Event</option>
-                </select>
+                </GlassSelect>
                 <Input type="date" value={newDue} onChange={(e) => setNewDue(e.target.value)} aria-label="Due date" />
                 <Button type="submit" className="gap-1"><Plus className="h-4 w-4" /> Add</Button>
               </form>

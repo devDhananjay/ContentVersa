@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import * as React from "react";
 import {
   TAX_FY_LABEL,
@@ -95,16 +96,16 @@ export function SalaryTaxCalculatorTool() {
           </div>
           <div className="space-y-1">
             <Label htmlFor="age">Age category</Label>
-            <select
+            <GlassSelect
               id="age"
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+              className="h-10 w-full px-3 text-sm"
               value={age}
               onChange={(e) => setAge(e.target.value as TaxpayerAge)}
             >
               <option value="below60">Below 60</option>
               <option value="senior">Senior (60–79) — old regime</option>
               <option value="superSenior">Super senior (80+) — old regime</option>
-            </select>
+            </GlassSelect>
           </div>
         </CardContent>
       </Card>

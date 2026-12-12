@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,7 +22,7 @@ type Result = {
   status?: string;
   outsideLimits: boolean;
 };
-const selectClass = "h-10 w-full rounded-md border border-input bg-background px-3 text-sm";
+const selectClass = "h-10 w-full px-3 text-sm";
 const presets = [10, 20, 30, 50, 100, 200, 500];
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -330,12 +331,12 @@ export function ImageTool({
                 <Field label={isHi ? "ऊंचाई (Height)" : "Height"}><Input type="number" min={unit === "px" ? 1 : 0.01} step={unit === "px" ? 1 : 0.01} value={height} readOnly={Boolean(examSpec)} required onChange={(e) => setHeight(e.target.value)} /></Field>
                 {!signature && !examSpec && (
                   <Field label={isHi ? "इकाई (Unit)" : "Dimensions unit"}>
-                    <select aria-label="Dimensions unit" className={selectClass} value={unit} onChange={(e) => setUnit(e.target.value)}>
+                    <GlassSelect aria-label="Dimensions unit" className={selectClass} value={unit} onChange={(e) => setUnit(e.target.value)}>
                       {resize && <option value="px">Pixels (px)</option>}
                       <option value="cm">Centimetres (cm)</option>
                       <option value="mm">Millimetres (mm)</option>
                       <option value="in">Inches (in)</option>
-                    </select>
+                    </GlassSelect>
                   </Field>
                 )}
                 {unit !== "px" && <Field label="DPI for conversion"><Input type="number" min="36" max="1200" value={dpi} required onChange={(e) => setDpi(e.target.value)} /></Field>}
@@ -343,11 +344,11 @@ export function ImageTool({
             ) : <p className="text-sm text-muted-foreground">{isHi ? "यह प्रीसेट इमेज का अनुपात बनाए रखता है और फ़ाइल साइज सीमा पूरी करने के लिए आवश्यकतानुसार डाइमेंशन कम करता है।" : "This preset keeps the image proportions and reduces dimensions if needed to meet the file-size limit."}</p>}
             {resize && fixedDimensions && (
               <Field label={isHi ? "इमेज फ़िट करने का तरीका" : "How to fit the image"}>
-                <select aria-label="How to fit the image" className={selectClass} value={fit} onChange={(e) => setFit(e.target.value as Fit)}>
+                <GlassSelect aria-label="How to fit the image" className={selectClass} value={fit} onChange={(e) => setFit(e.target.value as Fit)}>
                   <option value="contain">{isHi ? "पैडिंग के साथ फ़िट करें (Contain)" : "Fit with padding"}</option>
                   <option value="cover">{isHi ? "फ़्रेम भरने के लिए क्रॉप करें (Cover)" : "Crop to fill"}</option>
                   <option value="stretch">{isHi ? "साइज के अनुसार स्ट्रेच करें (Stretch)" : "Stretch to size"}</option>
-                </select>
+                </GlassSelect>
               </Field>
             )}
             {passport && (
@@ -359,10 +360,10 @@ export function ImageTool({
                   <Field label="Date on photo (optional)"><Input type="date" value={passportDate} onChange={(e) => setPassportDate(e.target.value)} /></Field>
                 </div>
                 <Field label="Fill behind a transparent portrait">
-                  <select aria-label="Fill behind a transparent portrait" className={selectClass} value={passportBackground} onChange={(e) => setPassportBackground(e.target.value)}>
+                  <GlassSelect aria-label="Fill behind a transparent portrait" className={selectClass} value={passportBackground} onChange={(e) => setPassportBackground(e.target.value)}>
                     <option value="#ffffff">White</option>
                     <option value="#9ac4ec">Light blue</option>
-                  </select>
+                  </GlassSelect>
                 </Field>
                 <p className="text-xs text-muted-foreground">Add a name or date only if the application requires it. The fill color shows through transparent areas.</p>
               </div>
@@ -376,9 +377,9 @@ export function ImageTool({
             <div className="grid gap-3 sm:grid-cols-2">
               {!passport && (
                 <Field label={isHi ? "आउटपुट फ़ॉर्मेट" : "Output format"}>
-                  <select aria-label="Output format" className={selectClass} value={mime} disabled={Boolean(examSpec)} onChange={(e) => setMime(e.target.value as ImageMime)}>
+                  <GlassSelect aria-label="Output format" className={selectClass} value={mime} disabled={Boolean(examSpec)} onChange={(e) => setMime(e.target.value as ImageMime)}>
                     {Object.entries(IMAGE_TYPES).map(([type, label]) => <option key={type} value={type}>{label}</option>)}
-                  </select>
+                  </GlassSelect>
                 </Field>
               )}
               {mime !== "image/png" && (
@@ -430,10 +431,10 @@ export function ImageTool({
               <div className="space-y-3 rounded-lg border p-3">
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field label="Printable sheet size">
-                    <select aria-label="Printable sheet size" className={selectClass} value={sheetPaper} onChange={(e) => setSheetPaper(e.target.value as "a4" | "4x6")}>
+                    <GlassSelect aria-label="Printable sheet size" className={selectClass} value={sheetPaper} onChange={(e) => setSheetPaper(e.target.value as "a4" | "4x6")}>
                       <option value="a4">A4 Sheet (210 × 297 mm)</option>
                       <option value="4x6">4 × 6 inch Photo Paper (101.6 × 152.4 mm)</option>
-                    </select>
+                    </GlassSelect>
                   </Field>
                   <Field label="Copies on sheet (max)">
                     <Input type="number" min="1" max="100" value={sheetCopies} onChange={(e) => setSheetCopies(e.target.value)} />

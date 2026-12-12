@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useCallback, useState } from "react";
 import Cropper, { type Area } from "react-easy-crop";
 import "react-easy-crop/react-easy-crop.css";
@@ -115,9 +116,9 @@ export function ImageCropper() {
             <div className="grid gap-3 sm:grid-cols-3">
               <label className="space-y-1.5 text-sm font-medium">
                 <span>Aspect ratio</span>
-                <select aria-label="Aspect ratio" value={aspect} onChange={(e) => setAspect(Number(e.target.value))} className="h-10 w-full rounded-md border bg-background px-3">
+                <GlassSelect aria-label="Aspect ratio" value={aspect} onChange={(e) => setAspect(Number(e.target.value))} className="h-10 w-full px-3">
                   {ASPECTS.map((a) => <option key={a.label} value={a.value}>{a.label}</option>)}
-                </select>
+                </GlassSelect>
               </label>
               <label className="space-y-1.5 text-sm font-medium">
                 <span>Zoom ({zoom.toFixed(1)}×)</span>
@@ -125,9 +126,9 @@ export function ImageCropper() {
               </label>
               <label className="space-y-1.5 text-sm font-medium">
                 <span>Output format</span>
-                <select aria-label="Output format" value={format} onChange={(e) => setFormat(e.target.value as ImageMime)} className="h-10 w-full rounded-md border bg-background px-3">
+                <GlassSelect aria-label="Output format" value={format} onChange={(e) => setFormat(e.target.value as ImageMime)} className="h-10 w-full px-3">
                   {Object.entries(IMAGE_TYPES).map(([mime, label]) => <option key={mime} value={mime}>{label}</option>)}
-                </select>
+                </GlassSelect>
               </label>
             </div>
             <Button type="button" onClick={applyCrop} disabled={busy || !croppedArea}>

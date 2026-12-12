@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -48,11 +49,11 @@ export function SchoolErpEnquiry() {
             <Input required placeholder="School / Institution Name" value={institution} onChange={(e) => setInstitution(e.target.value)} />
             <Input required placeholder="Administrator Name & Role" value={contactName} onChange={(e) => setContactName(e.target.value)} />
             <Input required type="email" placeholder="Official Work Email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <select value={studentCount} onChange={(e) => setStudentCount(e.target.value)} className="h-10 rounded-md border bg-background px-3 text-sm">
+            <GlassSelect value={studentCount} onChange={(e) => setStudentCount(e.target.value)} className="h-10 px-3 text-sm">
               <option value="Under 250">Under 250 students</option>
               <option value="250-1000">250–1,000 students</option>
               <option value="1000+">1,000+ students</option>
-            </select>
+            </GlassSelect>
           </div>
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
             <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} />

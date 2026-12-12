@@ -27,7 +27,7 @@ export function PageBack({
     <LocaleLink
       href={href}
       className={cn(
-        "group inline-flex items-center gap-2 text-sm font-medium transition-colors",
+        "group inline-flex min-h-11 items-center gap-2 text-sm font-medium transition-colors sm:min-h-0",
         onDark
           ? "text-white/80 hover:text-white"
           : "text-muted-foreground hover:text-foreground",

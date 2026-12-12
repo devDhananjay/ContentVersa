@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,11 +35,11 @@ function ImageFields({ category, spec }: { category: "photo" | "signature"; spec
         </Field>
       </div>
       <Field label={`${title} file type`}>
-        <select name={`${category}-format`} aria-label={`${title} file type`} defaultValue={spec?.format ?? "image/jpeg"} className="h-10 w-full rounded-md border bg-background px-3">
+        <GlassSelect name={`${category}-format`} aria-label={`${title} file type`} defaultValue={spec?.format ?? "image/jpeg"} className="h-10 w-full px-3">
           <option value="image/jpeg">JPEG</option>
           <option value="image/png">PNG</option>
           <option value="image/webp">WebP</option>
-        </select>
+        </GlassSelect>
       </Field>
       <Field label={`${title} instructions (optional)`}>
         <Textarea name={`${category}-instructions`} rows={2} maxLength={500} defaultValue={spec?.instructions} />

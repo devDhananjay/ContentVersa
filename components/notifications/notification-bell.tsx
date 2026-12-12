@@ -1,13 +1,16 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
+import { LocaleLink } from "@/components/i18n/locale-link";
+import { useDictionary } from "@/components/i18n/use-dictionary";
+import { cn } from "@/lib/utils";
 import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useSession } from "@/components/auth/use-session";
 
-export function NotificationBell() {
+export function NotificationBell({ className }: { className?: string }) {
+  const { t } = useDictionary();
   const { user } = useSession();
   const [unread, setUnread] = React.useState(0);
 
@@ -41,20 +44,20 @@ export function NotificationBell() {
     <Button
       variant="ghost"
       size="icon"
-      className="relative h-9 w-9 shrink-0 rounded-full"
+      className={cn("relative size-9 shrink-0 rounded-full", className)}
       asChild
     >
-      <Link href="/dashboard/notifications" aria-label="Notifications">
-        <Bell className="h-4 w-4" />
+      <LocaleLink href="/dashboard/notifications" aria-label={t("dashboard.notifications")}>
+        <Bell aria-hidden="true" className="size-[1.125rem]" />
         {unread > 0 && (
           <Badge
             variant="pink"
-            className="pointer-events-none absolute -right-0.5 -top-0.5 h-4 min-w-4 rounded-full px-1 py-0 text-[10px]"
+            className="pointer-events-none absolute right-0 top-0 h-4 min-w-4 rounded-full px-1 py-0 text-[10px]"
           >
             {unread > 9 ? "9+" : unread}
           </Badge>
         )}
-      </Link>
+      </LocaleLink>
     </Button>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Compass } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,7 +34,7 @@ export function NavDropdown({
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn(
-          "inline-flex h-9 items-center gap-1 rounded-full px-2 xl:px-3 py-2 text-xs xl:text-sm font-medium outline-none transition-colors",
+          "inline-flex h-9 items-center gap-1 rounded-full px-2.5 py-2 2xl:px-3 text-xs xl:text-sm font-medium outline-none transition-colors",
           "focus-visible:ring-2 focus-visible:ring-neon-purple/40",
           immersive
             ? active
@@ -47,14 +47,14 @@ export function NavDropdown({
       >
         <Icon className="h-3.5 w-3.5 opacity-80" />
         {groupLabel}
-        <ChevronDown className="h-3.5 w-3.5 opacity-60" />
+        <ChevronDown className="glass-select-chevron h-3.5 w-3.5" />
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="start"
-        className="w-64 rounded-2xl border-border/60 bg-popover/95 p-2 backdrop-blur-xl shadow-2xl"
+        className="w-64 max-w-[calc(100vw-16px)] p-2"
       >
         {group.items.map((item) => {
-          const ItemIcon = item.icon;
+          const ItemIcon = item.icon ?? Compass;
           const itemActive = isNavActive(pathname, item.href);
           const keys = NAV_ITEM_I18N[item.href];
           const label = keys ? t(keys.label, item.label) : item.label;
@@ -66,6 +66,7 @@ export function NavDropdown({
             <DropdownMenuItem key={item.href} asChild className="p-0 focus:bg-transparent">
               <LocaleLink
                 href={item.href}
+                aria-current={itemActive ? "page" : undefined}
                 className={cn(
                   "flex w-full items-start gap-3 rounded-xl px-3 py-2.5 transition-colors",
                   itemActive
@@ -73,19 +74,17 @@ export function NavDropdown({
                     : "hover:bg-muted/60"
                 )}
               >
-                {ItemIcon ? (
-                  <span
-                    className={cn(
-                      "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors",
-                      itemActive
-                        ? "bg-neon-purple/20 text-neon-purple"
-                        : "bg-primary/10 text-primary"
-                    )}
-                    aria-hidden="true"
-                  >
-                    <ItemIcon className="h-4 w-4" />
-                  </span>
-                ) : null}
+                <span
+                  className={cn(
+                    "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors",
+                    itemActive
+                      ? "bg-neon-purple/20 text-neon-purple"
+                      : "bg-primary/10 text-primary"
+                  )}
+                  aria-hidden="true"
+                >
+                  <ItemIcon className="h-4 w-4" />
+                </span>
                 <span>
                   <span className="block text-sm font-semibold">{label}</span>
                   {description ? (

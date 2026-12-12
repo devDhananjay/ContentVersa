@@ -11,6 +11,7 @@ import {
   Scale,
   Search,
 } from "lucide-react";
+import { GlassSuggestions } from "@/components/ui/glass-suggestions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -211,20 +212,15 @@ export function GoldPriceHub({ initial }: { initial: GoldPriceSnapshot }) {
           </div>
         ) : null}
 
-        <div className="relative mt-4">
-          <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={cityQuery}
-            onChange={(e) => setCityQuery(e.target.value)}
+        <div className="mt-4">
+          <GlassSuggestions
+            label={t("hubs.goldCitySearch")}
             placeholder={t("hubs.goldCitySearch")}
-            className="h-11 pl-9"
-            list="gold-cities-list"
+            value={cityQuery}
+            onChange={setCityQuery}
+            suggestions={data.rates.map((row) => row.city)}
+            icon={MapPin}
           />
-          <datalist id="gold-cities-list">
-            {data.rates.map((r) => (
-              <option key={r.city} value={r.city} />
-            ))}
-          </datalist>
         </div>
 
         {cityQuery && filtered.length === 0 ? (

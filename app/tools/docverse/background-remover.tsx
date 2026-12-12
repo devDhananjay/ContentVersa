@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -77,12 +78,12 @@ export function BackgroundRemover() {
             </label>
             <label className="space-y-1.5 text-sm font-medium">
               <span>Replacement background</span>
-              <select aria-label="Replacement background" value={replacementMode} onChange={(e) => setReplacementMode(e.target.value as typeof replacementMode)} className="h-10 w-full rounded-md border bg-background px-3">
+              <GlassSelect aria-label="Replacement background" value={replacementMode} onChange={(e) => setReplacementMode(e.target.value as typeof replacementMode)} className="h-10 w-full px-3">
                 <option value="transparent">Transparent (PNG)</option>
                 <option value="white">White (#FFFFFF JPG)</option>
                 <option value="blue">Light blue (JPG)</option>
                 <option value="custom">Custom color (JPG)</option>
-              </select>
+              </GlassSelect>
             </label>
           </div>
           {replacementMode === "custom" && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassSelect } from "@/components/ui/glass-select";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -91,12 +92,12 @@ export function ImageCollage() {
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="space-y-1.5 text-sm font-medium">
               <span>Layout</span>
-              <select aria-label="Layout" value={layout} onChange={(e) => setLayout(e.target.value as Layout)} className="h-10 w-full rounded-md border bg-background px-3">
+              <GlassSelect aria-label="Layout" value={layout} onChange={(e) => setLayout(e.target.value as Layout)} className="h-10 w-full px-3">
                 <option value="grid-2">2-column grid</option>
                 <option value="grid-3">3-column grid</option>
                 <option value="horizontal">Horizontal strip</option>
                 <option value="vertical">Vertical strip</option>
-              </select>
+              </GlassSelect>
             </label>
             <label className="space-y-1.5 text-sm font-medium">
               <span>Spacing ({gap} px)</span>
