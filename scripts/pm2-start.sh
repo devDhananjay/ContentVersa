@@ -23,4 +23,7 @@ fi
 # Cap V8 heap on 1GB EC2 — unbounded growth was OOM-killing the site.
 export NODE_OPTIONS="${NODE_OPTIONS:-} --max-old-space-size=384"
 
+# Keep a Node crash from writing a large core file on the shared EC2 volume.
+ulimit -c 0
+
 exec node server.js

@@ -6,13 +6,13 @@
     "/api/cron/sports-sync": {
       "maxDuration": 300
     },
+    "/api/auth/firebase": {},
     "/api/cron/toi-news": {
       "maxDuration": 300
     },
-    "/api/auth/firebase": {},
     "/api/moneyverse/bank-statement/quota": {},
-    "/api/reels/upload": {},
     "/api/moneyverse/bank-statement/analyze": {},
+    "/api/reels/upload": {},
     "/api/upload": {},
     "/uploads/[filename]": {}
   }

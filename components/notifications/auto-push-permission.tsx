@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useSession } from "@/components/auth/use-session";
-import { registerFirebasePushToken } from "@/lib/firebase-messaging";
 
 const PROMPT_KEY = "cv_notif_prompted";
 
@@ -17,27 +16,24 @@ export function AutoPushPermission() {
     if (loading || !user) return;
     if (typeof window === "undefined" || !("Notification" in window)) return;
 
+    let cancelled = false;
     const run = async () => {
       const permission = Notification.permission;
 
-      if (permission === "granted") {
-        await registerFirebasePushToken({ askPermission: false });
-        return;
-      }
+      if (permission === "denied") return;
+      if (permission === "default" && sessionStorage.getItem(PROMPT_KEY) === "1") return;
 
-      if (permission === "denied") {
-        return;
-      }
-
-      // default — native prompt once per tab session when site opens
-      if (sessionStorage.getItem(PROMPT_KEY) === "1") return;
-      sessionStorage.setItem(PROMPT_KEY, "1");
-
-      await registerFirebasePushToken({ askPermission: true });
+      const { registerFirebasePushToken } = await import("@/lib/firebase-messaging");
+      if (cancelled) return;
+      if (permission === "default") sessionStorage.setItem(PROMPT_KEY, "1");
+      await registerFirebasePushToken({ askPermission: permission === "default" });
     };
 
     const t = window.setTimeout(run, 800);
-    return () => window.clearTimeout(t);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(t);
+    };
   }, [user, loading]);
 
   return null;

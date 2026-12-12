@@ -5,6 +5,8 @@ import { nextContentRedirects } from "./lib/seo/content-redirects";
 const nextConfig: NextConfig = {
   distDir: process.env.NODE_ENV === "development" ? ".next-dev" : ".next",
   output: "standalone",
+  // The production host shares 1 GB of RAM with the database and other apps.
+  cacheMaxMemorySize: 12 * 1024 * 1024,
   reactStrictMode: true,
   // Put canonicals, hreflang and robots directives in Googlebot's initial HTML head.
   htmlLimitedBots: new RegExp(`${HTML_LIMITED_BOT_UA_RE.source}|Googlebot`, "i"),

@@ -466,17 +466,10 @@ const NEWS_DESK_MONTH_HOURS = 24 * 30;
 export async function getNewsTrendingKeywords(topN = 5): Promise<string[]> {
   const cached = unstable_cache(
     async () => {
-      const items = await fetchLiveNewsUncached(600, {
-        briefLimit: 600,
-        sinceHours: NEWS_DESK_MONTH_HOURS,
-        maxRss: 24,
-      });
-      return extractTrendingKeywords(
-        items.filter((i) => i.hasBriefing).map((i) => i.title),
-        topN
-      );
+      const briefings = await loadToiBriefings(600, { sinceHours: NEWS_DESK_MONTH_HOURS });
+      return extractTrendingKeywords(briefings.map((item) => item.title), topN);
     },
-    [`news-trending-keywords-v1-${topN}`],
+    [`news-trending-keywords-v2-${topN}`],
     { revalidate: 300, tags: ["live-news"] }
   );
   try {

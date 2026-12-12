@@ -7,8 +7,7 @@ import { StickyRailAd } from "@/components/ads/sticky-rail-ad";
 import { SiteVoiceSearch } from "@/components/search/site-voice-search";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { useDictionary } from "@/components/i18n/use-dictionary";
-import type { CategoryWithCount } from "@/lib/data/home-data";
-import { categoryPageHref } from "@/lib/data/categories";
+import { categoryPageHref, type CategoryDef } from "@/lib/data/categories";
 import { isHomeHeroVideoEnabled } from "@/lib/site/home-hero-video";
 import { cn } from "@/lib/utils";
 
@@ -145,18 +144,55 @@ function HeroBodyLinks({ cinematic }: { cinematic: boolean }) {
   );
 }
 
-interface Props {
-  categories: CategoryWithCount[];
-  /** News-desk keywords + a few Google Trends — shown under the search box */
-  trendingKeywords?: HeroTrendKeyword[];
+export function HeroTrendingLinks({ keywords }: { keywords: HeroTrendKeyword[] }) {
+  const { t } = useDictionary();
+  const cinematic = isHomeHeroVideoEnabled();
+  const trendChips = keywords.slice(0, 7);
+  if (!trendChips.length) return null;
+
+  return (
+    <div
+      className="flex w-full max-w-xl flex-wrap items-center justify-center gap-2"
+      aria-label={t("home.trendSearchesTitle", "Trending searches")}
+    >
+      <span
+        className={cn(
+          "inline-flex h-7 shrink-0 items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground",
+          cinematic && "dark:text-white/55"
+        )}
+      >
+        <TrendingUp className="h-3.5 w-3.5 text-red-500" aria-hidden />
+        {t("home.trendSearchesTitleLead", "Trending")}
+      </span>
+      {trendChips.map((kw) => (
+        <LocaleLink
+          key={kw.href}
+          href={kw.href}
+          className={cn(
+            "inline-flex h-7 max-w-[11rem] items-center gap-1 truncate rounded-full border border-border/70 bg-card px-2.5 text-[11px] font-medium text-foreground shadow-sm backdrop-blur-sm transition-colors",
+            "hover:border-red-500/35 hover:bg-muted/60",
+            cinematic &&
+              "dark:border-white/15 dark:bg-white/10 dark:text-white/85 dark:hover:border-red-400/40 dark:hover:bg-white/15"
+          )}
+          title={kw.traffic ? `${kw.title} (~${kw.traffic})` : kw.title}
+        >
+          <TrendingUp className="h-3 w-3 shrink-0 text-red-500" aria-hidden />
+          <span className="truncate">{kw.title}</span>
+        </LocaleLink>
+      ))}
+    </div>
+  );
 }
 
-export function Hero({ categories, trendingKeywords = [] }: Props) {
+interface Props {
+  categories: Pick<CategoryDef, "slug" | "name">[];
+  trendingContent?: React.ReactNode;
+}
+
+export function Hero({ categories, trendingContent }: Props) {
   const { t } = useDictionary();
   const cinematic = isHomeHeroVideoEnabled();
   const topics = categories.slice(0, 7);
-  /** Compact first viewport — news keywords first, then a couple of Google Trends */
-  const trendChips = trendingKeywords.slice(0, 7);
   const rotatingWords = [
     t("home.rotateRead"),
     t("home.rotateCreate"),
@@ -330,38 +366,7 @@ export function Hero({ categories, trendingKeywords = [] }: Props) {
               />
             </div>
 
-            {trendChips.length > 0 ? (
-              <div
-                className="flex w-full max-w-xl flex-wrap items-center justify-center gap-2"
-                aria-label={t("home.trendSearchesTitle", "Trending searches")}
-              >
-                <span
-                  className={cn(
-                    "inline-flex h-7 shrink-0 items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground",
-                    cinematic && "dark:text-white/55"
-                  )}
-                >
-                  <TrendingUp className="h-3.5 w-3.5 text-red-500" aria-hidden />
-                  {t("home.trendSearchesTitleLead", "Trending")}
-                </span>
-                {trendChips.map((kw) => (
-                  <LocaleLink
-                    key={kw.href}
-                    href={kw.href}
-                    className={cn(
-                      "inline-flex h-7 max-w-[11rem] items-center gap-1 truncate rounded-full border border-border/70 bg-card px-2.5 text-[11px] font-medium text-foreground shadow-sm backdrop-blur-sm transition-colors",
-                      "hover:border-red-500/35 hover:bg-muted/60",
-                      cinematic &&
-                        "dark:border-white/15 dark:bg-white/10 dark:text-white/85 dark:hover:border-red-400/40 dark:hover:bg-white/15"
-                    )}
-                    title={kw.traffic ? `${kw.title} (~${kw.traffic})` : kw.title}
-                  >
-                    <TrendingUp className="h-3 w-3 shrink-0 text-red-500" aria-hidden />
-                    <span className="truncate">{kw.title}</span>
-                  </LocaleLink>
-                ))}
-              </div>
-            ) : null}
+            {trendingContent}
 
             <div className="flex items-center justify-center gap-2.5">
               <div className="transition-transform hover:-translate-y-0.5 active:scale-[0.98]">

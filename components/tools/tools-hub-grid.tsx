@@ -14,6 +14,8 @@ import { CATEGORY_VISUALS, resolveHubVisual } from "@/lib/tools/verse-icons";
 import { ToolHubCardIcon } from "./tool-hub-card-icon";
 import { FAVORITE_TOOLS, RECENT_TOOLS, readToolPaths, saveToolPaths } from "./tool-directory-storage";
 
+const RESULT_BATCH_SIZE = 24;
+
 const HINDI_USECASE_ALIASES: Record<string, string> = {
   "/tools/docverse/compress-image": "photo chota karna kam size compress photo",
   "/tools/docverse/compress-image-20kb": "photo 20 kb chota karna ssc upsc",
@@ -95,6 +97,7 @@ export function ToolsHubGrid({
   const [category, setCategory] = useState<DirectoryCategory | "all">("all");
   const [favorites, setFavorites] = useState<string[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
+  const [resultLimit, setResultLimit] = useState(RESULT_BATCH_SIZE);
   const disabledSet = new Set(disabledPaths);
   const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const visible = alphabetical.filter((tool) => (
@@ -125,7 +128,10 @@ export function ToolsHubGrid({
         <label className="block space-y-2 text-sm font-medium">
           <span className="flex items-center gap-2"><Search aria-hidden="true" className="size-4 text-primary" />Search tools</span>
           <div className="relative">
-            <Input className="h-11 bg-card/80" value={query} maxLength={100} placeholder="For example, PDF or word counter" onChange={(event) => setQuery(event.target.value)} />
+            <Input className="h-11 bg-card/80" value={query} maxLength={100} placeholder="For example, PDF or word counter" onChange={(event) => {
+              setQuery(event.target.value);
+              setResultLimit(RESULT_BATCH_SIZE);
+            }} />
           </div>
         </label>
         <label className="block space-y-2 text-sm font-medium">
@@ -134,7 +140,10 @@ export function ToolsHubGrid({
             value={category}
             className="h-11 w-full"
             getOptionIcon={(value) => value === "all" ? LayoutGrid : CATEGORY_VISUALS[value]?.icon}
-            onChange={(event) => setCategory(event.target.value as DirectoryCategory | "all")}
+            onChange={(event) => {
+              setCategory(event.target.value as DirectoryCategory | "all");
+              setResultLimit(RESULT_BATCH_SIZE);
+            }}
           >
             <option value="all">All categories</option>
             {DIRECTORY_CATEGORIES.map((item) => <option key={item} value={item}>{item}</option>)}
@@ -150,7 +159,7 @@ export function ToolsHubGrid({
       )}
       <p role="status" className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><LayoutGrid aria-hidden="true" className="size-4 text-primary" />{visible.length} {visible.length === 1 ? "tool" : "tools"}</p>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {visible.map((tool) => {
+        {visible.slice(0, resultLimit).map((tool) => {
           const favorited = favorites.includes(tool.path);
           const visual = CATEGORY_VISUALS[tool.category] ?? resolveHubVisual(tool.path);
           const Icon = visual.icon;
@@ -181,6 +190,21 @@ export function ToolsHubGrid({
           );
         })}
       </div>
+      {resultLimit < visible.length && (
+        <div className="flex justify-center">
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            onClick={() => setResultLimit((limit) => limit + RESULT_BATCH_SIZE)}
+          >
+            {t("hubs.loadMoreTools")}
+            <span className="text-muted-foreground">
+              {t("hubs.shownTools").replace("{shown}", String(resultLimit)).replace("{total}", String(visible.length))}
+            </span>
+          </Button>
+        </div>
+      )}
       {!visible.length && <p className="text-sm text-muted-foreground">Try another search or category.</p>}
     </div>
   );

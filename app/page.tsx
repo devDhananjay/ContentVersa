@@ -1,3 +1,4 @@
+import { Suspense, type ReactNode } from "react";
 import type { Metadata } from "next";
 import {
   BookOpen,
@@ -7,7 +8,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { HomeHeroShell } from "@/components/home/home-hero-shell";
-import { Hero } from "@/components/home/hero";
+import { Hero, HeroTrendingLinks, type HeroTrendKeyword } from "@/components/home/hero";
 import { UtilityToolsShowcase } from "@/components/home/utility-tools-showcase";
 import { HomeStickySidebar } from "@/components/home/home-sticky-sidebar";
 import { HomeModuleSpotlight } from "@/components/home/home-module-spotlight";
@@ -28,7 +29,10 @@ import { ReelsStripSection } from "@/components/reels/reels-strip-section";
 import { LiveNewsSection } from "@/components/home/live-news-section";
 import { LiveNewsReturnScroll } from "@/components/home/live-news-return-scroll";
 import { TrendingSearchesSection } from "@/components/home/trending-searches-section";
-import { getHomePageData } from "@/lib/data/home-data";
+import { getHomeArticles } from "@/lib/data/home-data";
+import { getFeaturedCreatorsHybrid } from "@/lib/data/blog-db";
+import { CATEGORIES } from "@/lib/data/categories";
+import { cache } from "@/lib/redis";
 import {
   getLiveNewsForHome,
   getNewsTrendingKeywords,
@@ -80,65 +84,23 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function HomePage() {
-  const locale = await getRequestLocale();
-  const dict = getDictionary(locale);
+async function HomeSection<T>({
+  data,
+  children,
+}: {
+  data: Promise<T>;
+  children: (value: T) => ReactNode;
+}) {
+  return children(await data);
+}
 
-  const homeSidebarSections = [
-    { id: "home-top", label: t(dict, "home.sidebarHome") },
-    { id: "everyday-tools", label: locale === "hi" ? "टूल्स" : "Tools" },
-    { id: "home-reels", label: t(dict, "home.sidebarReels") },
-    { id: "home-live-news", label: t(dict, "home.sidebarLiveNews") },
-    { id: "home-guides", label: t(dict, "home.sidebarGuides") },
-    { id: "about-contentverse-heading", label: t(dict, "home.sidebarAbout") },
-    { id: "continue-reading", label: t(dict, "home.sidebarContinue") },
-    { id: "home-articles", label: t(dict, "home.sidebarArticles") },
-    { id: "editor-picks", label: t(dict, "home.sidebarPicks") },
-    { id: "home-jobs", label: t(dict, "home.sidebarJobs") },
-    { id: "home-sports", label: t(dict, "home.sidebarSports") },
-    { id: "home-trending-searches", label: t(dict, "home.sidebarTrending") },
-    { id: "home-finance", label: t(dict, "home.sidebarFinance") },
-    { id: "home-money", label: t(dict, "home.sidebarMoney") },
-    { id: "home-gold", label: t(dict, "home.sidebarGold") },
-    { id: "home-tools", label: t(dict, "home.sidebarTools") },
-    { id: "home-cine", label: t(dict, "home.sidebarCine") },
-    { id: "explore-modules", label: t(dict, "home.sidebarMore") },
-    { id: "featured-creators", label: t(dict, "home.sidebarCreators") },
-    { id: "stay-engaged", label: t(dict, "home.sidebarEngage") },
-    { id: "newsletter", label: t(dict, "home.sidebarNewsletter") },
-  ];
-
-  const [
-    data,
-    sportsTeaser,
-    financeTicker,
-    modulePreviews,
-    jobs,
-    results,
-    gold,
-    liveNews,
-    trendingSearches,
-    newsTrendingKeywords,
-  ] = await Promise.all([
-      getHomePageData(),
-      getSportsTeaserData(),
-      getFinanceTickerDataCached().catch(() => null),
-      getHomeModulePreviews(),
-      getGovtJobsCached("jobs").catch(() => null),
-      getGovtJobsCached("results").catch(() => null),
-      getGoldPriceSnapshot().catch(() => null),
-      getLiveNewsForHome(8).catch(() => []),
-      fetchIndiaTrends().catch(() => []),
-      getNewsTrendingKeywords(5).catch(() => []),
-    ]);
-
+function renderHeroTrending([newsTrendingKeywords, trendingSearches]: [
+  string[],
+  Awaited<ReturnType<typeof fetchIndiaTrends>>,
+]) {
   /** Hero chips: news-desk keywords first (more relevant), then a few Google Trends. */
   const heroTrendSeen = new Set<string>();
-  const heroTrendingKeywords: {
-    title: string;
-    href: string;
-    traffic?: string;
-  }[] = [];
+  const heroTrendingKeywords: HeroTrendKeyword[] = [];
   for (const kw of newsTrendingKeywords) {
     const key = kw.toLowerCase();
     if (heroTrendSeen.has(key)) continue;
@@ -167,94 +129,50 @@ export default async function HomePage() {
       traffic: trend.traffic || undefined,
     });
   }
+  return <HeroTrendingLinks keywords={heroTrendingKeywords} />;
+}
 
-  const jobCards: JobsResultCard[] = [];
-  for (const job of jobs?.listings?.slice(0, 3) ?? []) {
-    jobCards.push({
-      title: job.title,
-      href: job.link || "/jobs",
-      meta: job.last_date ? `Last date · ${job.last_date}` : t(dict, "home.jobsMetaLatest"),
-      kind: "job",
-      kicker: t(dict, "home.jobsHubSarkari"),
-    });
-  }
-  for (const row of results?.listings?.slice(0, 2) ?? []) {
-    jobCards.push({
-      title: row.title,
-      href: row.link || "/results",
-      meta: row.last_date ? `Updated · ${row.last_date}` : "Official result",
-      kind: "result",
-      kicker: "Results",
-    });
-  }
-  const hubCards: JobsResultCard[] = [
-    {
-      title: "Browse all Sarkari job notifications",
-      href: "/jobs",
-      meta: "Central & state openings",
-      kind: "hub",
-      kicker: "Jobs hub",
-    },
-    {
-      title: "Exam results & scorecards",
-      href: "/results",
-      meta: "Official portals only",
-      kind: "result",
-      kicker: "Results hub",
-    },
-    {
-      title: "Admit cards & hall tickets",
-      href: "/jobs?category=admit-cards",
-      meta: "Download before the exam",
-      kind: "admit",
-      kicker: "Admit cards",
-    },
-    {
-      title: "How to read a Sarkari notification",
-      href: "/guides/jobs",
-      meta: "Eligibility, fees, last date",
-      kind: "guide",
-      kicker: "Jobs guide",
-    },
+export default async function HomePage() {
+  const locale = await getRequestLocale();
+  const dict = getDictionary(locale);
+
+  const homeSidebarSections = [
+    { id: "home-top", label: t(dict, "home.sidebarHome") },
+    { id: "everyday-tools", label: locale === "hi" ? "टूल्स" : "Tools" },
+    { id: "home-reels", label: t(dict, "home.sidebarReels") },
+    { id: "home-live-news", label: t(dict, "home.sidebarLiveNews") },
+    { id: "home-guides", label: t(dict, "home.sidebarGuides") },
+    { id: "about-contentverse-heading", label: t(dict, "home.sidebarAbout") },
+    { id: "continue-reading", label: t(dict, "home.sidebarContinue") },
+    { id: "home-articles", label: t(dict, "home.sidebarArticles") },
+    { id: "editor-picks", label: t(dict, "home.sidebarPicks") },
+    { id: "home-jobs", label: t(dict, "home.sidebarJobs") },
+    { id: "home-sports", label: t(dict, "home.sidebarSports") },
+    { id: "home-trending-searches", label: t(dict, "home.sidebarTrending") },
+    { id: "home-finance", label: t(dict, "home.sidebarFinance") },
+    { id: "home-money", label: t(dict, "home.sidebarMoney") },
+    { id: "home-gold", label: t(dict, "home.sidebarGold") },
+    { id: "home-tools", label: t(dict, "home.sidebarTools") },
+    { id: "home-cine", label: t(dict, "home.sidebarCine") },
+    { id: "explore-modules", label: t(dict, "home.sidebarMore") },
+    { id: "featured-creators", label: t(dict, "home.sidebarCreators") },
+    { id: "stay-engaged", label: t(dict, "home.sidebarEngage") },
+    { id: "newsletter", label: t(dict, "home.sidebarNewsletter") },
   ];
-  // Prefer live listings; always keep hub cards so the grid never looks empty.
-  const jobsResultCards = [...jobCards, ...hubCards].slice(0, 6);
 
-  const goldCity =
-    gold?.rates?.find((row) => /delhi/i.test(row.city)) || gold?.rates?.[0];
-  const goldItems = goldCity
-    ? [
-        {
-          title: `${goldCity.city} 22K`,
-          href: "/goldverse",
-          meta: `₹${goldCity.gold22k.toLocaleString("en-IN")} / 10g`,
-        },
-        {
-          title: `${goldCity.city} 24K`,
-          href: "/goldverse",
-          meta: `₹${goldCity.gold24k.toLocaleString("en-IN")} / 10g`,
-        },
-        {
-          title: "HUID buying guide",
-          href: "/guides/money/huid-hallmark-gold-buying-india",
-          meta: "Hallmark checklist",
-        },
-        {
-          title: "City rates",
-          href: "/goldverse",
-          meta: "Live prices",
-        },
-      ]
-    : [
-        { title: "Live gold rates", href: "/goldverse", meta: "City-wise 22K / 24K" },
-        {
-          title: "HUID buying guide",
-          href: "/guides/money/huid-hallmark-gold-buying-india",
-          meta: "Hallmark checklist",
-        },
-        { title: "Gold loan vs personal", href: "/guides/money/gold-loan-vs-personal-loan-india", meta: "When each fits" },
-        { title: "Money guides", href: "/guides/money", meta: "SIP, tax, EMI" },
-      ];
+  const articles = getHomeArticles().catch(() => ({ trending: [], editorPicks: [] }));
+  const creators = cache.wrap("home:featured-creators", 60, () => getFeaturedCreatorsHybrid(12)).catch(() => []);
+  const sports = getSportsTeaserData().catch(() => null);
+  const finance = getFinanceTickerDataCached().catch(() => null);
+  const modulePreviews = getHomeModulePreviews();
+  const jobFeeds = Promise.all([
+    getGovtJobsCached("jobs").catch(() => null),
+    getGovtJobsCached("results").catch(() => null),
+  ]);
+  const goldRates = getGoldPriceSnapshot().catch(() => null);
+  const liveNews = getLiveNewsForHome(8).catch(() => []);
+  const trends = fetchIndiaTrends().catch(() => []);
+  const keywords = getNewsTrendingKeywords(5).catch(() => []);
 
   const toolItems = getHomeFeaturedTools(4).map((tool) => ({
     title: tool.shortTitle,
@@ -272,8 +190,12 @@ export default async function HomePage() {
       <div id="home-top" className="scroll-mt-0">
         <HomeHeroShell>
           <Hero
-            categories={data.categories}
-            trendingKeywords={heroTrendingKeywords}
+            categories={CATEGORIES.slice(0, 7).map(({ slug, name }) => ({ slug, name }))}
+            trendingContent={
+              <Suspense fallback={null}>
+                <HomeSection data={Promise.all([keywords, trends])}>{renderHeroTrending}</HomeSection>
+              </Suspense>
+            }
           />
         </HomeHeroShell>
       </div>
@@ -286,7 +208,9 @@ export default async function HomePage() {
         </div>
 
         <LiveNewsReturnScroll />
-        <LiveNewsSection items={liveNews} />
+        <Suspense fallback={null}>
+          <HomeSection data={liveNews}>{(items) => <LiveNewsSection items={items} />}</HomeSection>
+        </Suspense>
 
         <Reveal>
           <HomeModuleSpotlight
@@ -319,37 +243,99 @@ export default async function HomePage() {
 
         <ContinueReadingStrip />
 
-        <div id="home-articles" className="scroll-mt-24">
-          <TrendingSection blogs={data.trending} />
-        </div>
-
-        <Reveal>
-          <EditorPick
-            blogs={
-              data.editorPicks.length > 0
-                ? data.editorPicks.slice(0, 3)
-                : data.featured.length > 0
-                  ? data.featured.slice(0, 3)
-                  : data.latest.slice(0, 3)
-            }
-          />
-        </Reveal>
+        <Suspense fallback={null}>
+          <HomeSection data={articles}>
+            {({ trending, editorPicks }) => (
+              <>
+                <div id="home-articles" className="scroll-mt-24">
+                  <TrendingSection blogs={trending} />
+                </div>
+                <Reveal><EditorPick blogs={editorPicks} /></Reveal>
+              </>
+            )}
+          </HomeSection>
+        </Suspense>
 
         <BandAd slotKey="hub" />
 
         <HubAdSense />
 
-        <Reveal>
-          <JobsResultsSection cards={jobsResultCards} />
-        </Reveal>
+        <Suspense fallback={null}>
+          <HomeSection data={jobFeeds}>
+            {([jobs, results]) => {
+              const jobCards: JobsResultCard[] = [];
+              for (const job of jobs?.listings?.slice(0, 3) ?? []) {
+                jobCards.push({
+                  title: job.title,
+                  href: job.link || "/jobs",
+                  meta: job.last_date ? `Last date · ${job.last_date}` : t(dict, "home.jobsMetaLatest"),
+                  kind: "job",
+                  kicker: t(dict, "home.jobsHubSarkari"),
+                });
+              }
+              for (const row of results?.listings?.slice(0, 2) ?? []) {
+                jobCards.push({
+                  title: row.title,
+                  href: row.link || "/results",
+                  meta: row.last_date ? `Updated · ${row.last_date}` : "Official result",
+                  kind: "result",
+                  kicker: "Results",
+                });
+              }
+              const hubCards: JobsResultCard[] = [
+                {
+                  title: "Browse all Sarkari job notifications",
+                  href: "/jobs",
+                  meta: "Central & state openings",
+                  kind: "hub",
+                  kicker: "Jobs hub",
+                },
+                {
+                  title: "Exam results & scorecards",
+                  href: "/results",
+                  meta: "Official portals only",
+                  kind: "result",
+                  kicker: "Results hub",
+                },
+                {
+                  title: "Admit cards & hall tickets",
+                  href: "/jobs?category=admit-cards",
+                  meta: "Download before the exam",
+                  kind: "admit",
+                  kicker: "Admit cards",
+                },
+                {
+                  title: "How to read a Sarkari notification",
+                  href: "/guides/jobs",
+                  meta: "Eligibility, fees, last date",
+                  kind: "guide",
+                  kicker: "Jobs guide",
+                },
+              ];
+              // Prefer live listings; always keep hub cards so the grid never looks empty.
+              const jobsResultCards = [...jobCards, ...hubCards].slice(0, 6);
+              return <Reveal><JobsResultsSection cards={jobsResultCards} /></Reveal>;
+            }}
+          </HomeSection>
+        </Suspense>
 
-        <SportsTeaser data={sportsTeaser} />
+        <Suspense fallback={null}>
+          <HomeSection data={sports}>
+            {(data) => data ? <SportsTeaser data={data} /> : null}
+          </HomeSection>
+        </Suspense>
 
-        <TrendingSearchesSection items={trendingSearches} />
+        <Suspense fallback={null}>
+          <HomeSection data={trends}>
+            {(items) => <TrendingSearchesSection items={items} />}
+          </HomeSection>
+        </Suspense>
 
         <BandAd slotKey="horizontal" />
 
-        <FinanceTeaser data={financeTicker} />
+        <Suspense fallback={null}>
+          <HomeSection data={finance}>{(data) => <FinanceTeaser data={data} />}</HomeSection>
+        </Suspense>
 
         <Reveal>
           <HomeModuleSpotlight
@@ -391,25 +377,68 @@ export default async function HomePage() {
           />
         </Reveal>
 
-        <Reveal>
-          <HomeModuleSpotlight
-            id="home-gold"
-            tint
-            eyebrow={t(dict, "home.spotlightGoldEyebrow")}
-            title={
-              <>
-                {t(dict, "home.spotlightGoldTitleBefore")}{" "}
-                <span className="text-gradient">{t(dict, "home.spotlightGoldTitleAccent")}</span>
-              </>
-            }
-            description={t(dict, "home.spotlightGoldDesc")}
-            href="/goldverse"
-            cta={t(dict, "home.spotlightGoldCta")}
-            icon={Gem}
-            accentClassName="text-amber-300"
-            items={goldItems}
-          />
-        </Reveal>
+        <Suspense fallback={null}>
+          <HomeSection data={goldRates}>
+            {(gold) => {
+              const goldCity =
+                gold?.rates?.find((row) => /delhi/i.test(row.city)) || gold?.rates?.[0];
+              const goldItems = goldCity
+                ? [
+                    {
+                      title: `${goldCity.city} 22K`,
+                      href: "/goldverse",
+                      meta: `₹${goldCity.gold22k.toLocaleString("en-IN")} / 10g`,
+                    },
+                    {
+                      title: `${goldCity.city} 24K`,
+                      href: "/goldverse",
+                      meta: `₹${goldCity.gold24k.toLocaleString("en-IN")} / 10g`,
+                    },
+                    {
+                      title: "HUID buying guide",
+                      href: "/guides/money/huid-hallmark-gold-buying-india",
+                      meta: "Hallmark checklist",
+                    },
+                    {
+                      title: "City rates",
+                      href: "/goldverse",
+                      meta: "Live prices",
+                    },
+                  ]
+                : [
+                    { title: "Live gold rates", href: "/goldverse", meta: "City-wise 22K / 24K" },
+                    {
+                      title: "HUID buying guide",
+                      href: "/guides/money/huid-hallmark-gold-buying-india",
+                      meta: "Hallmark checklist",
+                    },
+                    { title: "Gold loan vs personal", href: "/guides/money/gold-loan-vs-personal-loan-india", meta: "When each fits" },
+                    { title: "Money guides", href: "/guides/money", meta: "SIP, tax, EMI" },
+                  ];
+              return (
+                <Reveal>
+                  <HomeModuleSpotlight
+                    id="home-gold"
+                    tint
+                    eyebrow={t(dict, "home.spotlightGoldEyebrow")}
+                    title={
+                      <>
+                        {t(dict, "home.spotlightGoldTitleBefore")}{" "}
+                        <span className="text-gradient">{t(dict, "home.spotlightGoldTitleAccent")}</span>
+                      </>
+                    }
+                    description={t(dict, "home.spotlightGoldDesc")}
+                    href="/goldverse"
+                    cta={t(dict, "home.spotlightGoldCta")}
+                    icon={Gem}
+                    accentClassName="text-amber-300"
+                    items={goldItems}
+                  />
+                </Reveal>
+              );
+            }}
+          </HomeSection>
+        </Suspense>
 
         <Reveal>
           <HomeModuleSpotlight
@@ -471,11 +500,15 @@ export default async function HomePage() {
           />
         </Reveal>
 
-        <PlatformModulesStrip previews={modulePreviews} />
+        <Suspense fallback={null}>
+          <HomeSection data={modulePreviews}>{(previews) => <PlatformModulesStrip previews={previews} />}</HomeSection>
+        </Suspense>
 
-        <Reveal>
-          <FeaturedCreators creators={data.creators} />
-        </Reveal>
+        <Suspense fallback={null}>
+          <HomeSection data={creators}>
+            {(items) => <Reveal><FeaturedCreators creators={items} /></Reveal>}
+          </HomeSection>
+        </Suspense>
 
         <StayEngagedStrip />
 

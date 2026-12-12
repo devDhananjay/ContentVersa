@@ -17,23 +17,35 @@ const DEMO_MODE =
 
 type DynamicRedirect = { source: string; destination: string; code: number };
 let redirectCache: { at: number; rules: DynamicRedirect[] } | null = null;
+let redirectRefresh: Promise<DynamicRedirect[]> | null = null;
+let redirectRetryAfter = 0;
 
 async function getDynamicRedirects(port: string): Promise<DynamicRedirect[]> {
   const now = Date.now();
   if (redirectCache && now - redirectCache.at < 10_000) return redirectCache.rules;
-  try {
-    const res = await fetch(`http://127.0.0.1:${port}/api/seo/redirects-map`, {
-      headers: { "x-cv-redirect-fetch": "1" },
-      signal: AbortSignal.timeout(400),
-    });
-    if (!res.ok) return redirectCache?.rules ?? [];
-    const data = (await res.json()) as { rules?: DynamicRedirect[] };
-    const rules = Array.isArray(data.rules) ? data.rules : [];
-    redirectCache = { at: now, rules };
-    return rules;
-  } catch {
-    return redirectCache?.rules ?? [];
-  }
+  if (now < redirectRetryAfter) return redirectCache?.rules ?? [];
+
+  redirectRefresh ??= (async () => {
+    try {
+      const res = await fetch(`http://127.0.0.1:${port}/api/seo/redirects-map`, {
+        headers: { "x-cv-redirect-fetch": "1" },
+        signal: AbortSignal.timeout(400),
+      });
+      if (!res.ok) throw new Error("Redirect refresh failed");
+      const data = (await res.json()) as { rules?: DynamicRedirect[] };
+      const rules = Array.isArray(data.rules) ? data.rules : [];
+      redirectCache = { at: Date.now(), rules };
+      return rules;
+    } catch {
+      redirectRetryAfter = Date.now() + 2_000;
+      return redirectCache?.rules ?? [];
+    } finally {
+      redirectRefresh = null;
+    }
+  })();
+
+  // Once loaded, a refresh should not delay regular page requests.
+  return redirectCache?.rules ?? redirectRefresh;
 }
 
 function redirectBase(req: NextRequest): URL {

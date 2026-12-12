@@ -16,15 +16,18 @@ export function MarketStripLive({
   const lastKeyRef = React.useRef(initialData.updatedAt);
 
   React.useEffect(() => {
-    const ac = new AbortController();
+    let activeRequest: AbortController | null = null;
 
     async function tick() {
-      if (document.visibilityState !== "visible") return;
+      if (document.visibilityState !== "visible" || activeRequest) return;
+      if (Date.now() - Date.parse(lastKeyRef.current) < FINANCE_TICKER_POLL_MS) return;
 
+      const request = new AbortController();
+      activeRequest = request;
+      const timeout = window.setTimeout(() => request.abort(), 8_000);
       try {
         const res = await fetch("/api/finance/ticker", {
-          signal: ac.signal,
-          cache: "no-store",
+          signal: request.signal,
         });
         if (!res.ok) return;
         const next = (await res.json()) as FinanceTickerData;
@@ -34,6 +37,9 @@ export function MarketStripLive({
         }
       } catch {
         // ignore transient errors
+      } finally {
+        window.clearTimeout(timeout);
+        activeRequest = null;
       }
     }
 
@@ -44,7 +50,7 @@ export function MarketStripLive({
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => {
-      ac.abort();
+      activeRequest?.abort();
       clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };

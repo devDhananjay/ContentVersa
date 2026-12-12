@@ -14,7 +14,7 @@
     "distDir": ".next",
     "cleanDistDir": true,
     "assetPrefix": "",
-    "cacheMaxMemorySize": 52428800,
+    "cacheMaxMemorySize": 12582912,
     "configOrigin": "next.config.ts",
     "useFileSystemPublicRoutes": true,
     "generateEtags": true,

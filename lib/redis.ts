@@ -11,19 +11,28 @@ interface CacheDriver {
   del(key: string): Promise<void>;
 }
 
+const MAX_MEMORY_CACHE_ENTRIES = 128;
+
 class MemoryDriver implements CacheDriver {
   private store = new Map<string, { v: unknown; exp: number | null }>();
 
   async get<T>(key: string): Promise<T | null> {
     const item = this.store.get(key);
     if (!item) return null;
-    if (item.exp && item.exp < Date.now()) {
+    if (item.exp !== null && item.exp <= Date.now()) {
       this.store.delete(key);
       return null;
     }
+    this.store.delete(key);
+    this.store.set(key, item);
     return item.v as T;
   }
   async set(key: string, value: CacheValue, ttlSeconds?: number) {
+    this.store.delete(key);
+    if (this.store.size >= MAX_MEMORY_CACHE_ENTRIES) {
+      const oldest = this.store.keys().next().value;
+      if (oldest !== undefined) this.store.delete(oldest);
+    }
     this.store.set(key, {
       v: value,
       exp: ttlSeconds ? Date.now() + ttlSeconds * 1000 : null,
