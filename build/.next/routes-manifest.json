@@ -330,7 +330,7 @@
         },
         {
           "key": "Strict-Transport-Security",
-          "value": "max-age=31536000; includeSubDomains"
+          "value": "max-age=31536000; includeSubDomains; preload"
         },
         {
           "key": "Permissions-Policy",
@@ -339,6 +339,14 @@
         {
           "key": "X-Permitted-Cross-Domain-Policies",
           "value": "none"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin-allow-popups"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://pagead2.googlesyndication.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://partner.googleadservices.com https://ep2.adtrafficquality.google; connect-src 'self' https: wss:; frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://ep2.adtrafficquality.google; worker-src 'self' blob:; media-src 'self' blob: https:; manifest-src 'self'"
         }
       ],
       "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
@@ -1176,6 +1184,12 @@
       "namedRegex": "^/auth/sign\\-up(?:/)?$"
     },
     {
+      "page": "/bhashaverse",
+      "regex": "^/bhashaverse(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/bhashaverse(?:/)?$"
+    },
+    {
       "page": "/blogs",
       "regex": "^/blogs(?:/)?$",
       "routeKeys": {},
@@ -1186,6 +1200,12 @@
       "regex": "^/bookmarks(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/bookmarks(?:/)?$"
+    },
+    {
+      "page": "/businessverse",
+      "regex": "^/businessverse(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/businessverse(?:/)?$"
     },
     {
       "page": "/careers",
@@ -1222,6 +1242,18 @@
       "regex": "^/creator\\-program(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/creator\\-program(?:/)?$"
+    },
+    {
+      "page": "/cyberverse",
+      "regex": "^/cyberverse(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/cyberverse(?:/)?$"
+    },
+    {
+      "page": "/dailyverse",
+      "regex": "^/dailyverse(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dailyverse(?:/)?$"
     },
     {
       "page": "/dashboard",
@@ -1290,10 +1322,22 @@
       "namedRegex": "^/dashboard/settings(?:/)?$"
     },
     {
+      "page": "/documentverse",
+      "regex": "^/documentverse(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/documentverse(?:/)?$"
+    },
+    {
       "page": "/editorial-standards",
       "regex": "^/editorial\\-standards(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/editorial\\-standards(?:/)?$"
+    },
+    {
+      "page": "/examverse",
+      "regex": "^/examverse(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/examverse(?:/)?$"
     },
     {
       "page": "/favicon.ico",
@@ -1312,6 +1356,12 @@
       "regex": "^/firebase\\-messaging\\-sw\\.js(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/firebase\\-messaging\\-sw\\.js(?:/)?$"
+    },
+    {
+      "page": "/gameverse",
+      "regex": "^/gameverse(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/gameverse(?:/)?$"
     },
     {
       "page": "/goldverse",
@@ -1476,6 +1526,12 @@
       "namedRegex": "^/robots\\.txt(?:/)?$"
     },
     {
+      "page": "/salaryverse",
+      "regex": "^/salaryverse(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/salaryverse(?:/)?$"
+    },
+    {
       "page": "/search",
       "regex": "^/search(?:/)?$",
       "routeKeys": {},
@@ -1626,10 +1682,22 @@
       "namedRegex": "^/tools\\-sitemap\\.xml(?:/)?$"
     },
     {
+      "page": "/travelverse",
+      "regex": "^/travelverse(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/travelverse(?:/)?$"
+    },
+    {
       "page": "/trending",
       "regex": "^/trending(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/trending(?:/)?$"
+    },
+    {
+      "page": "/yojanaverse",
+      "regex": "^/yojanaverse(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/yojanaverse(?:/)?$"
     }
   ],
   "dataRoutes": [],

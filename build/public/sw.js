@@ -14,6 +14,15 @@ const NEVER_CACHE_PREFIXES = [
 ];
 
 const OFFLINE_SAFE_TOOL_PREFIXES = [
+  "/documentverse",
+  "/bhashaverse",
+  "/examverse",
+  "/salaryverse",
+  "/businessverse",
+  "/gameverse",
+  "/yojanaverse",
+  "/travelverse",
+  "/cyberverse",
   "/tools/lifestyle",
   "/tools/developer",
   "/tools/text",
@@ -22,6 +31,8 @@ const OFFLINE_SAFE_TOOL_PREFIXES = [
   "/tools/media",
   "/tools/business",
   "/tools/education",
+  "/tools/finance",
+  "/tools/india",
 ];
 
 function shouldNeverCache(pathname) {
