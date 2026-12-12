@@ -10,6 +10,7 @@ import {
 import { HomeHeroShell } from "@/components/home/home-hero-shell";
 import { Hero, HeroTrendingLinks, type HeroTrendKeyword } from "@/components/home/hero";
 import { UtilityToolsShowcase } from "@/components/home/utility-tools-showcase";
+import { VidyoraPartnerRotatorSection } from "@/components/partners/vidyora-partner-ad";
 import { HomeStickySidebar } from "@/components/home/home-sticky-sidebar";
 import { HomeModuleSpotlight } from "@/components/home/home-module-spotlight";
 import { PlatformModulesStrip } from "@/components/home/platform-modules-strip";
@@ -201,6 +202,7 @@ export default async function HomePage() {
       </div>
 
       <div className="xl:[&_.container]:pl-16 2xl:[&_.container]:pl-20">
+        <VidyoraPartnerRotatorSection slotId="home-everyday-tools-above" />
         <UtilityToolsShowcase />
 
         <div id="home-reels" className="scroll-mt-[calc(var(--site-header-offset)+1rem)]">
