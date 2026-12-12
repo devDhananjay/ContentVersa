@@ -22,6 +22,7 @@ export async function savePreset(form: FormData): Promise<PresetFormState> {
   const readImage = (category: string) => ({
     width: form.get(`${category}-width`) || undefined,
     height: form.get(`${category}-height`) || undefined,
+    dpi: form.get(`${category}-dpi`) || undefined,
     minKb: form.get(`${category}-min`) || undefined,
     maxKb: form.get(`${category}-max`),
     format: form.get(`${category}-format`),
@@ -34,6 +35,7 @@ export async function savePreset(form: FormData): Promise<PresetFormState> {
     deadlineLabelHi: String(form.get("desk-deadlineLabelHi") || "").trim() || undefined,
     applyUrl: String(form.get("desk-applyUrl") || "").trim() || undefined,
     eligibilitySummaryEn: String(form.get("desk-eligibilitySummaryEn") || "").trim() || undefined,
+    livePhotoRequired: form.get("desk-livePhotoRequired") === "on" ? true : undefined,
   };
   const hasDesk = Object.values(deskEntries).some(Boolean);
 

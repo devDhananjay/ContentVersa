@@ -46,7 +46,7 @@ function hiUnder100(n: number): string {
   const t = Math.floor(n / 10), u = n % 10;
   return u === 0 ? HI_TENS[t] : `${HI_TENS[t]} ${HI_ONES[u]}`;
 }
-function numberToHindiWords(val: number): string {
+export function numberToHindiWords(val: number): string {
   const n = Math.floor(Math.abs(val));
   if (n === 0) return HI_ONES[0];
   if (n > 999_99_99_999) return "999 करोड़ की सीमा से अधिक";
@@ -264,6 +264,79 @@ export const indiaCalcTools: CalcToolDef[] = [
           { label: "Total Trip Cost", value: formatInr(total), highlight: true },
           { label: "Cost per Traveller", value: formatInr(perPerson), highlight: true },
           { label: "Fuel Needed / Cost per km", value: `${litres.toFixed(1)} L · ${formatInr(total / Math.max(1, dist), 2)}/km` },
+        ],
+      };
+    },
+  },
+  {
+    slug: "construction-material-estimator",
+    hub: "india",
+    title: "House Construction Material & Cost Estimator (India)",
+    description: "Estimate cement bags, bricks, river sand, steel TMT bars and approximate house construction cost in India from built-up sq ft.",
+    keywords: ["construction cost estimator india", "cement brick calculator", "house building material calculator"],
+    lastUpdated: UPDATED,
+    disclaimer: "Thumb-rule engineering quantities only. Consult a qualified civil/structural engineer for exact BOQ and soil-specific design.",
+    fields: [
+      { id: "areaSqFt", label: "Built-Up Area (sq ft)", type: "number", defaultValue: 1000, min: 100, step: 50 },
+      { id: "rateSqFt", label: "Construction Rate (₹ / sq ft)", type: "number", defaultValue: 1850, min: 500, step: 50 },
+    ],
+    compute(v) {
+      const area = num(v.areaSqFt, 1000);
+      const rate = num(v.rateSqFt, 1850);
+      const totalCost = area * rate;
+      const cementBags = Math.round(area * 0.4); // ~0.4 bags/sq ft
+      const steelKg = Math.round(area * 4); // ~4 kg/sq ft
+      const bricks = Math.round(area * 8); // ~8 bricks/sq ft
+      const sandCft = Math.round(area * 1.8); // ~1.8 cft/sq ft
+      return {
+        metrics: [
+          { label: "Estimated Construction Budget", value: formatInr(totalCost), highlight: true },
+          { label: "Cement Bags (50 kg)", value: `${cementBags.toLocaleString("en-IN")} bags` },
+          { label: "Steel TMT Bars", value: `${steelKg.toLocaleString("en-IN")} kg (${(steelKg / 1000).toFixed(2)} tonnes)` },
+        ],
+        breakdown: [
+          { label: "Bricks (Standard Red/Fly-Ash)", value: `~${bricks.toLocaleString("en-IN")} pcs` },
+          { label: "Sand (M-Sand / River Sand)", value: `~${sandCft.toLocaleString("en-IN")} cu. ft` },
+          { label: "Aggregate (Gitti)", value: `~${Math.round(area * 1.35).toLocaleString("en-IN")} cu. ft` },
+        ],
+      };
+    },
+  },
+  {
+    slug: "water-tank-capacity",
+    hub: "india",
+    title: "Water Tank Capacity & Supply Days Calculator",
+    description: "Calculate water storage capacity in Litres and Gallons for cylindrical or rectangular overhead/sump tanks.",
+    keywords: ["water tank capacity calculator", "litres in tank", "overhead tank calculator"],
+    lastUpdated: UPDATED,
+    fields: [
+      {
+        id: "shape",
+        label: "Tank Shape",
+        type: "select",
+        defaultValue: "rect",
+        options: [
+          { label: "Rectangular / Cuboid Tank", value: "rect" },
+          { label: "Cylindrical Tank", value: "cyl" },
+        ],
+      },
+      { id: "lenOrDia", label: "Length (or Diameter for Cylinder) in Feet", type: "number", defaultValue: 6, min: 0.5, step: 0.5 },
+      { id: "widthFt", label: "Width in Feet (ignored for Cylinder)", type: "number", defaultValue: 4, min: 0.5, step: 0.5 },
+      { id: "heightFt", label: "Water Depth / Height in Feet", type: "number", defaultValue: 4, min: 0.5, step: 0.5 },
+      { id: "people", label: "Household Members (at 135 L/day)", type: "number", defaultValue: 4, min: 1, step: 1 },
+    ],
+    compute(v) {
+      const l = num(v.lenOrDia, 6);
+      const w = num(v.widthFt, 4);
+      const h = num(v.heightFt, 4);
+      const volCuFt = String(v.shape) === "cyl" ? Math.PI * Math.pow(l / 2, 2) * h : l * w * h;
+      const litres = volCuFt * 28.3168;
+      const days = litres / (Math.max(1, num(v.people, 4)) * 135);
+      return {
+        metrics: [
+          { label: "Tank Capacity (Litres)", value: `${Math.round(litres).toLocaleString("en-IN")} L`, highlight: true },
+          { label: "US Gallons", value: `${Math.round(litres * 0.264172).toLocaleString("en-IN")} gal` },
+          { label: "Estimated Supply Duration", value: `${days.toFixed(1)} days` },
         ],
       };
     },

@@ -89,6 +89,23 @@ export default async function SportsHubPage() {
 
       <CricketAlertSubscribe />
 
+      <div className="container">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-muted/20 p-4 text-sm">
+          <div>
+            <p className="font-semibold">Cricket Tools &amp; Daily Quiz</p>
+            <p className="text-xs text-muted-foreground">Calculate tournament Net Run Rate (NRR) or test your cricket knowledge.</p>
+          </div>
+          <div className="flex flex-wrap gap-2 text-xs font-semibold">
+            <Link href="/tools/lifestyle/cricket-nrr-calculator" className="rounded-lg border bg-background px-3 py-1.5 text-primary hover:border-primary">
+              Net Run Rate (NRR) Calculator →
+            </Link>
+            <Link href="/gameverse" className="rounded-lg border bg-background px-3 py-1.5 text-primary hover:border-primary">
+              Cricket &amp; India Quiz →
+            </Link>
+          </div>
+        </div>
+      </div>
+
       <section>
         <SportsSectionHeader
           eyebrow={t(dict, "hubs.sportsMatches")}

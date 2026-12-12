@@ -3,16 +3,32 @@ import { buildMetadata } from "@/lib/seo";
 import { DOCVERSE_PATH, docverseTools, existingPdfTools } from "@/lib/tools/docverse";
 
 export const metadata = buildMetadata({
-  title: "PDF Tools | Merge, Split, Compress, Organize, Sign & Extract",
-  description: "Free browser-based PDF tools: organize pages, watermark, number, sign, scan to PDF, extract text, merge, split and compress.",
+  title: "PDF Tools India | Rotate, Extract, Watermark, Compress, Merge",
+  description:
+    "Free browser PDF tools: rotate, remove or extract pages, add page numbers and watermarks, scan to PDF, text to PDF, merge, split and compress — processed locally on your device.",
   path: "/tools/pdf",
-  keywords: ["PDF tools", "organize PDF", "scan to PDF", "extract PDF text", "merge PDF", "compress PDF"],
+  keywords: [
+    "PDF tools",
+    "rotate PDF",
+    "extract PDF pages",
+    "PDF watermark",
+    "page numbers PDF",
+    "पीडीएफ साइज कम करना",
+    "merge PDF",
+    "compress PDF",
+  ],
 });
 
 export default function PdfToolsHubPage() {
   const docPdfSlugs = [
     "organize-pdf",
+    "rotate-pdf",
+    "remove-pdf-pages",
+    "extract-pdf-pages",
     "edit-pdf",
+    "pdf-page-numbers",
+    "pdf-watermark",
+    "pdf-preview",
     "scan-to-pdf",
     "pdf-text-extract",
     "text-to-pdf",

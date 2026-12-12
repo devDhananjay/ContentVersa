@@ -3,17 +3,33 @@ import { buildMetadata } from "@/lib/seo";
 import { DOCVERSE_PATH, docverseTools } from "@/lib/tools/docverse";
 
 export const metadata = buildMetadata({
-  title: "Image Tools | Compress, Resize, Crop, Passport Photo & Background Remover",
-  description: "Free browser-based image utilities: compress to KB, resize in px/cm/in, crop, remove background, make collages, passport photos and exam signatures.",
+  title: "Image Tools India | Photo 20KB, Passport, Stamp Size, Aadhaar Mask",
+  description:
+    "Free browser image tools for India: compress photo to 10/20/50/100 KB for SSC UPSC bank forms, passport & stamp-size photos, signature cleaner, Aadhaar masking, HEIC to JPG and bulk resize — files stay on your device.",
   path: "/tools/image",
-  keywords: ["image tools", "compress image to 20kb", "passport photo maker", "resize signature", "crop image"],
+  keywords: [
+    "compress image to 20kb",
+    "फोटो 20 केबी",
+    "passport photo maker",
+    "stamp size photo",
+    "aadhaar masking",
+    "resize signature",
+    "heic to jpg",
+  ],
 });
 
 export default function ImageToolsHubPage() {
   const imageSlugs = [
     "compress-image",
+    "compress-image-10kb",
     "compress-image-20kb",
+    "compress-image-30kb",
     "compress-image-50kb",
+    "compress-image-100kb",
+    "compress-image-200kb",
+    "compress-image-500kb",
+    "heic-to-jpg",
+    "bulk-image-resizer",
     "resize-image",
     "crop-image",
     "edit-image",
@@ -22,8 +38,13 @@ export default function ImageToolsHubPage() {
     "image-collage",
     "image-base64",
     "passport-photo",
+    "stamp-size-photo",
     "resize-signature",
+    "signature-cropper",
+    "signature-background-cleaner",
     "photo-signature-merge",
+    "id-card-print-layout",
+    "aadhaar-masking",
     "exam-documents",
     "handwritten-declaration-resizer",
     "thumb-impression-resizer",

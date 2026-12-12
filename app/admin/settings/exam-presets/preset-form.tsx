@@ -29,6 +29,9 @@ function ImageFields({ category, spec }: { category: "photo" | "signature"; spec
         <Field label={`${title} maximum (KB)`}>
           <Input name={`${category}-max`} type="number" min="0.1" max="12288" step="0.1" defaultValue={spec?.maxKb} required />
         </Field>
+        <Field label={`${title} DPI (optional)`}>
+          <Input name={`${category}-dpi`} type="number" min="72" max="1200" defaultValue={spec?.dpi} placeholder="e.g. 300" />
+        </Field>
       </div>
       <Field label={`${title} file type`}>
         <select name={`${category}-format`} aria-label={`${title} file type`} defaultValue={spec?.format ?? "image/jpeg"} className="h-10 w-full rounded-md border bg-background px-3">
@@ -84,6 +87,10 @@ export function PresetForm({ today, preset }: { today: string; preset?: SavedExa
             <Field label="Deadline label HI (optional)"><Input name="desk-deadlineLabelHi" maxLength={120} defaultValue={preset?.desk?.deadlineLabelHi} /></Field>
             <Field label="Official apply portal URL (optional)"><Input name="desk-applyUrl" type="url" maxLength={1500} defaultValue={preset?.desk?.applyUrl} placeholder="https://upsconline.nic.in/" /></Field>
             <Field label="Eligibility summary EN (optional)"><Input name="desk-eligibilitySummaryEn" maxLength={500} defaultValue={preset?.desk?.eligibilitySummaryEn} /></Field>
+            <label className="flex items-center gap-2 text-sm sm:col-span-2">
+              <input name="desk-livePhotoRequired" type="checkbox" defaultChecked={preset?.desk?.livePhotoRequired} className="size-4 accent-primary" />
+              Portal requires live webcam / mobile QR photo capture
+            </label>
           </div>
         </details>
         <div className="grid gap-4 lg:grid-cols-2">

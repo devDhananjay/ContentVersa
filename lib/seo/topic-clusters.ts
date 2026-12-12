@@ -443,6 +443,84 @@ export const TOPIC_CLUSTERS: TopicCluster[] = [
       { href: "/guides/ai-tools/how-to-create-utm-tracking-link-ga4", label: "GA4 UTM guide" },
     ],
   },
+  {
+    id: "documentverse",
+    title: "DocumentVerse photo and PDF sizes",
+    description:
+      "Compress exam and passport photos to a KB cap, crop a signature, and mask Aadhaar in the browser. Limits still come from the current notice.",
+    pillarHref: "/documentverse",
+    pillarLabel: "DocumentVerse hub",
+    toolSlugs: [
+      "compress-image",
+      "compress-image-20kb",
+      "compress-image-50kb",
+      "passport-photo",
+      "aadhaar-masking",
+    ],
+    links: [
+      { href: "/documentverse", label: "DocumentVerse hub" },
+      { href: "/tools/docverse/compress-image-20kb", label: "Compress photo to 20 KB" },
+      { href: "/tools/docverse/compress-image-50kb", label: "Compress photo to 50 KB" },
+      { href: "/tools/docverse/passport-photo", label: "Passport size photo" },
+      { href: "/tools/docverse/aadhaar-masking", label: "Aadhaar masking" },
+      { href: "/tools/docverse/exam-documents", label: "Exam photo and signature desk" },
+      { href: "/examverse", label: "ExamVerse" },
+    ],
+  },
+  {
+    id: "salaryverse",
+    title: "SalaryVerse CTC and in-hand",
+    description:
+      "Estimate CTC to in-hand, compare old and new tax regimes, and open HRA, gratuity, and hike calculators. Figures are planning estimates.",
+    pillarHref: "/salaryverse",
+    pillarLabel: "SalaryVerse hub",
+    toolSlugs: ["ctc-salary-breakup", "hra-exemption", "gratuity", "salary-hike"],
+    links: [
+      { href: "/salaryverse", label: "SalaryVerse hub" },
+      { href: "/tools/finance/ctc-salary-breakup", label: "CTC to in-hand breakup" },
+      { href: "/tools/salary-tax-calculator", label: "Old vs new regime tax" },
+      { href: "/tools/take-home-calculator", label: "Take-home from basic and HRA" },
+      { href: "/tools/finance/hra-exemption", label: "HRA exemption" },
+      { href: "/tools/finance/gratuity", label: "Gratuity calculator" },
+      { href: "/tools/finance/salary-hike", label: "Salary hike calculator" },
+    ],
+  },
+  {
+    id: "examverse",
+    title: "ExamVerse scores, age, and typing",
+    description:
+      "Check age against a notice, estimate a score with negative marks, and practise typing. Photo files are prepared in DocumentVerse.",
+    pillarHref: "/examverse",
+    pillarLabel: "ExamVerse hub",
+    toolSlugs: ["exam-age-eligibility", "typing-speed-test", "cgpa-percentage"],
+    links: [
+      { href: "/examverse", label: "ExamVerse hub" },
+      { href: "/jobs/tools/exam-age-eligibility", label: "Exam age eligibility" },
+      { href: "/jobs/tools/typing-speed-test", label: "Typing speed test" },
+      { href: "/tools/docverse/exam-documents", label: "Exam photo and signature" },
+      { href: "/tools/docverse/compress-image-20kb", label: "Compress photo to 20 KB" },
+      { href: "/tools/education/cgpa-percentage", label: "CGPA to percentage" },
+      { href: "/documentverse", label: "DocumentVerse" },
+    ],
+  },
+  {
+    id: "bhashaverse",
+    title: "BhashaVerse Hindi typing and letters",
+    description:
+      "Type Hindi, convert Kruti Dev to Unicode, dictate with the mic, and draft a leave or आवेदन letter on your device.",
+    pillarHref: "/bhashaverse",
+    pillarLabel: "BhashaVerse hub",
+    toolSlugs: ["kruti-dev-unicode", "letter-application-maker", "hindi-voice-typing"],
+    links: [
+      { href: "/bhashaverse", label: "BhashaVerse hub" },
+      { href: "/tools/text/kruti-dev-unicode", label: "Kruti Dev to Unicode" },
+      { href: "/tools/text/letter-application-maker", label: "Leave and आवेदन letter" },
+      { href: "/tools/text/hindi-voice-typing", label: "Hindi voice typing" },
+      { href: "/tools/english-hindi-translator", label: "English to Hindi translator" },
+      { href: "/jobs/tools/typing-speed-test", label: "Typing speed test" },
+      { href: "/examverse", label: "ExamVerse" },
+    ],
+  },
 ];
 
 export function getTopicCluster(id: string): TopicCluster | undefined {

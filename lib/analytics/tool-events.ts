@@ -1,4 +1,20 @@
 export type ToolAnalyticsEvent =
+  | "module_view"
+  | "tool_view"
+  | "tool_start"
+  | "tool_success"
+  | "tool_error"
+  | "tool_download"
+  | "tool_copy_result"
+  | "tool_share"
+  | "related_tool_click"
+  | "favorite_tool_added"
+  | "daily_quiz_started"
+  | "daily_quiz_completed"
+  | "typing_test_completed"
+  | "game_completed"
+  | "pwa_install"
+  | "search_result_clicked"
   | "tool_opened"
   | "tool_started"
   | "tool_completed"
@@ -20,6 +36,22 @@ export type ToolAnalyticsEvent =
   | "user_returned";
 
 const SERVER_AGGREGATED_EVENTS = new Set<ToolAnalyticsEvent>([
+  "module_view",
+  "tool_view",
+  "tool_start",
+  "tool_success",
+  "tool_error",
+  "tool_download",
+  "tool_copy_result",
+  "tool_share",
+  "related_tool_click",
+  "favorite_tool_added",
+  "daily_quiz_started",
+  "daily_quiz_completed",
+  "typing_test_completed",
+  "game_completed",
+  "pwa_install",
+  "search_result_clicked",
   "tool_opened",
   "tool_completed",
   "tool_failed",

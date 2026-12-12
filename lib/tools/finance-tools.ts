@@ -37,9 +37,40 @@ export const financeTools: CalcToolDef[] = [
   {
     slug: "ctc-salary-breakup",
     hub: "finance",
-    title: "CTC & Salary Breakup Calculator",
+    title: "CTC to In-Hand Salary Calculator India",
     description: "Break annual CTC into Basic, HRA, Special Allowance, Employer PF, Gratuity, Professional Tax and estimated monthly take-home.",
-    keywords: ["CTC calculator", "salary breakup", "in hand salary", "basic HRA PF"],
+    keywords: [
+      "CTC calculator",
+      "salary breakup",
+      "in hand salary",
+      "basic HRA PF",
+      "salary kitni milegi",
+      "सैलरी कितनी मिलेगी",
+      "in hand salary calculator",
+      "CTC breakup",
+    ],
+    faqs: [
+      {
+        q: "How is in-hand salary different from CTC?",
+        a: "CTC includes employer costs such as employer PF and gratuity. Monthly take-home is what remains after employee PF, professional tax, and the income-tax TDS you enter. This page estimates that split; it does not file your return.",
+      },
+      {
+        q: "सैलरी कितनी मिलेगी अगर CTC पता हो?",
+        a: "सालाना CTC, बेसिक प्रतिशत, HRA, PF और अनुमानित मासिक TDS भरें। नतीजा अनुमानित इन-हैंड है। नया या पुराना टैक्स रेजिम TDS बदल देता है, इसलिए टैक्स की रकम अपने स्लैब से मिलाकर डालें।",
+      },
+      {
+        q: "Does this calculator choose the new or old tax regime?",
+        a: "No. Enter the monthly TDS you expect under the regime you will use. The new and old regimes change taxable income and slabs, so the same CTC can produce a different take-home. Confirm the active financial-year rules before you rely on the figure.",
+      },
+      {
+        q: "How does EPF affect take-home pay?",
+        a: "Employee PF (often 12% of basic, subject to wage rules) is deducted from your pay. Employer PF is part of CTC but is not paid to you in-hand. Gratuity, when included, is also an employer cost. Professional tax and TDS reduce take-home further.",
+      },
+      {
+        q: "Where can I see regime charts, Professional Tax, FnF and two offers?",
+        a: "This page estimates one CTC breakup. For old versus new regime charts, state Professional Tax, Full and Final settlement, and side-by-side job offers, use the SalaryVerse hub at /salaryverse. Confirm the labelled financial year on incometax.gov.in before you rely on a figure.",
+      },
+    ],
     ymylKind: "finance",
     lastUpdated: UPDATED,
     disclaimer: FINANCE_DISCLAIMER,

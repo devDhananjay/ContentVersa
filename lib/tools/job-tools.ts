@@ -15,7 +15,33 @@ export const jobCalcTools: CalcToolDef[] = [
     hub: "education",
     title: "Government Exam Age & Relaxation Eligibility Calculator",
     description: "Check exact age on an official cut-off date and evaluate category-wise upper age relaxation for recruitment notices.",
-    keywords: ["age eligibility calculator", "govt exam age relaxation", "cut off date age"],
+    keywords: [
+      "age eligibility calculator",
+      "govt exam age relaxation",
+      "cut off date age",
+      "SSC age limit",
+      "उम्र कैलकुलेटर",
+      "आयु सीमा",
+      "OBC age relaxation",
+    ],
+    faqs: [
+      {
+        q: "How is age counted for a government exam?",
+        a: "Age is the completed years, months, and days from your date of birth to the notification cut-off date. A birthday after the cut-off does not count. Use the cut-off printed in that advertisement, not today's date.",
+      },
+      {
+        q: "SSC या UPSC में आयु सीमा कैसे जांचें?",
+        a: "जन्म तिथि और नोटिस की कट-ऑफ डेट डालें। OBC, SC/ST या PwBD की छूट हर भर्ती में अलग हो सकती है। यहाँ दिए सामान्य वर्ष केवल शुरुआती जाँच हैं — आधिकारिक नोटिस अंतिम है।",
+      },
+      {
+        q: "Is OBC relaxation always 3 years and SC/ST 5 years?",
+        a: "Those are typical central-recruitment figures, not a rule for every SSC, UPSC, Railway, or State PSC post. Some notices add extra years for specific services or give no relaxation. Read the age clause in your PDF.",
+      },
+      {
+        q: "Does a matching age mean I am eligible?",
+        a: "No. Education, nationality, attempts, and experience are separate. This calculator only compares age on the cut-off with the limits you enter.",
+      },
+    ],
     ymylKind: "schemes",
     lastUpdated: UPDATED,
     disclaimer: "Verify the exact cut-off date and category relaxation rules in your specific SSC, UPSC, Railway or State PSC notification.",
@@ -107,7 +133,33 @@ export const jobInteractiveTools: JobInteractiveTool[] = [
     kind: "typing-test",
     title: "Typing Speed & Accuracy Test (WPM Practice)",
     description: "Measure live net words-per-minute (WPM), keystrokes and accuracy for SSC, court and clerical typing skill tests.",
-    keywords: ["typing speed test WPM", "SSC typing test practice", "CPCT typing"],
+    keywords: [
+      "typing speed test WPM",
+      "SSC typing test practice",
+      "CPCT typing",
+      "टाइपिंग टेस्ट",
+      "टाइपिंग स्पीड",
+      "Hindi typing test",
+      "SSC skill test typing",
+    ],
+    faqs: [
+      {
+        q: "How is typing speed (WPM) calculated?",
+        a: "Net WPM is based on correct words typed in the elapsed time, after mistakes. A common word length is 5 characters. This practice test shows live speed and accuracy on your device; it is not the SSC exam software.",
+      },
+      {
+        q: "SSC टाइपिंग टेस्ट की स्पीड कितनी होनी चाहिए?",
+        a: "डेस्टिनेशन और भाषा के हिसाब से शब्द प्रति मिनट और त्रुटि सीमा नोटिस में दी जाती है। यहाँ अभ्यास करें और अपनी नेट स्पीड देखें। असली स्किल टेस्ट का पासवर्ड, फॉन्ट और पास मार्क्स आधिकारिक निर्देश से मिलाएं।",
+      },
+      {
+        q: "Does accuracy matter as much as speed?",
+        a: "Yes. Extra speed with many errors lowers net WPM. SSC, court, and CPCT-style tests usually cap mistakes. Slow down until accuracy stays high, then build speed.",
+      },
+      {
+        q: "Can I practice Hindi and English typing here?",
+        a: "Use the passage shown on the page and type in the script it asks for. The test runs locally in the browser and does not submit a score to a recruitment board.",
+      },
+    ],
     lastUpdated: UPDATED,
   },
   {

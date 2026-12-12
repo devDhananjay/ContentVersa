@@ -11,7 +11,7 @@ function escapeXml(value: string) {
 export async function GET() {
   const all = await buildSitemapEntries();
   const toolEntries = all.filter(({ url }) =>
-    /^\/(?:tools|hi\/tools|jobs\/tools|goldverse\/calculators)(?:\/|$)/.test(new URL(url).pathname)
+    /^\/(?:tools|hi\/tools|jobs\/tools|goldverse\/calculators|(?:hi\/)?(?:documentverse|dailyverse|examverse|bhashaverse|salaryverse|businessverse|gameverse|yojanaverse|travelverse|cyberverse))(?:\/|$)/.test(new URL(url).pathname)
   );
   const body = toolEntries
     .map((entry) => {

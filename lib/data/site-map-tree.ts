@@ -141,6 +141,56 @@ export const SITE_MAP_MODULES: SiteMapModule[] = [
               { label: "SIP & card reminders", detail: "Never miss a due date" },
             ],
           },
+          {
+            label: "DocumentVerse",
+            href: "/documentverse",
+            detail: "Image KB, passport, Aadhaar, exam docs & PDFs",
+          },
+          {
+            label: "DailyVerse",
+            href: "/dailyverse",
+            detail: "Aaj ka Panchang, holidays, rates & daily GK",
+          },
+          {
+            label: "ExamVerse",
+            href: "/examverse",
+            detail: "Exam calculators, typing practice & mock tests",
+          },
+          {
+            label: "BhashaVerse",
+            href: "/bhashaverse",
+            detail: "Hindi transliteration, keyboard, Kruti Dev & letters",
+          },
+          {
+            label: "SalaryVerse",
+            href: "/salaryverse",
+            detail: "CTC to in-hand, Old/New tax & job offer compare",
+          },
+          {
+            label: "BusinessVerse",
+            href: "/businessverse",
+            detail: "GST invoices, Digital Dukaan, Khata & UPI QR",
+          },
+          {
+            label: "GameVerse",
+            href: "/gameverse",
+            detail: "Daily quizzes, Sudoku, 2048 & word puzzles",
+          },
+          {
+            label: "YojanaVerse",
+            href: "/yojanaverse",
+            detail: "Government scheme finder & checklists",
+          },
+          {
+            label: "TravelVerse",
+            href: "/travelverse",
+            detail: "Road trip fuel/EV, railway codes & metro fares",
+          },
+          {
+            label: "CyberVerse",
+            href: "/cyberverse",
+            detail: "Password, scam URL/SMS & privacy toolkit",
+          },
         ],
       },
     ],

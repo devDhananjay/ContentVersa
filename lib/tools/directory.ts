@@ -49,7 +49,7 @@ export const directoryTools: DirectoryTool[] = [
     title: tool.title,
     description: tool.description,
     category: slug === "word-counter" ? "Writing"
-      : ["compress-image", "compress-image-20kb", "compress-image-50kb", "resize-image", "edit-image", "crop-image", "remove-background", "redact-image", "image-collage", "image-base64", "passport-photo", "resize-signature", "photo-signature-merge", "jpg-to-png", "png-to-jpg", "jpg-to-webp", "webp-to-jpg", "svg-to-png", "image-exif-metadata", "image-color-palette", "pixelate-image", "grayscale-dpi-aspect", "handwritten-declaration-resizer", "thumb-impression-resizer"].includes(slug) ? "Images" : "Documents",
+      : ["compress-image", "compress-image-10kb", "compress-image-20kb", "compress-image-30kb", "compress-image-50kb", "compress-image-100kb", "compress-image-200kb", "compress-image-500kb", "resize-image", "bulk-image-resizer", "edit-image", "crop-image", "remove-background", "redact-image", "aadhaar-masking", "image-collage", "image-base64", "passport-photo", "stamp-size-photo", "resize-signature", "signature-cropper", "signature-background-cleaner", "photo-signature-merge", "id-card-print-layout", "jpg-to-png", "png-to-jpg", "jpg-to-webp", "webp-to-jpg", "svg-to-png", "heic-to-jpg", "image-exif-metadata", "image-color-palette", "pixelate-image", "grayscale-dpi-aspect", "handwritten-declaration-resizer", "thumb-impression-resizer"].includes(slug) ? "Images" : "Documents",
     terms: slug.replaceAll("-", " "),
   })),
   ...Object.entries(textverseTools).map(([slug, tool]): DirectoryTool => ({

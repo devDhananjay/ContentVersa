@@ -49,21 +49,21 @@ export const textverseTools = {
     description: "Convert Kruti Dev 010 text to Unicode (Mangal) Hindi and back locally in your browser for govt typing & office documents.",
     guide: "Paste Kruti Dev or Unicode Hindi text, select the direction and copy the converted output immediately.",
     example: "Useful when opening legacy Kruti Dev documents on modern Unicode systems.",
-    keywords: "kruti dev to unicode unicode to kruti dev mangal hindi font converter",
+    keywords: "kruti dev to unicode unicode to kruti dev mangal hindi font converter कृति देव यूनिकोड कृति देव से यूनिकोड मंगल फॉन्ट कन्वर्टर हिंदी कन्वर्टर",
   },
   "hindi-voice-typing": {
     title: "Hindi & English Voice Typing + Text to Speech",
     description: "Dictate Hindi or English text using your microphone and listen to pasted text via browser Text-to-Speech.",
     guide: "Click Start Voice Typing only when ready to grant microphone access. Supported best in Chrome and Edge.",
     example: "Dictate Hindi notes hands-free and copy into your document.",
-    keywords: "hindi voice typing english speech to text hindi text to speech",
+    keywords: "hindi voice typing english speech to text hindi text to speech हिंदी वॉइस टाइपिंग बोलना लिखना हिंदी स्पीच टू टेक्स्ट",
   },
   "letter-application-maker": {
     title: "Leave Application, Formal Letter & Hindi Application Maker",
     description: "Generate ready-to-use English leave applications, bank/office formal letters and Hindi आवेदन पत्र templates.",
     guide: "Choose a template, enter recipient, dates and reason, then copy or download as .TXT.",
     example: "Create a clean two-day leave application in English or Hindi in seconds.",
-    keywords: "leave application generator hindi letter generator formal letter application writing",
+    keywords: "leave application generator hindi letter generator formal letter application writing आवेदन पत्र छुट्टी का पत्र हिन्दी आवेदन औपचारिक पत्र",
   },
 } as const;
 

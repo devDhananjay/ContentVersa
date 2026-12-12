@@ -30,6 +30,7 @@ export interface ToolCatalogEntry {
   shortName: string;
   description: string;
   keywords: string[];
+  hindiAliases?: string[];
   processing: ToolProcessingMode;
   offlineCapable: boolean;
   authRequired: boolean;
@@ -132,6 +133,166 @@ function inferProcessing(path: string): ToolProcessingMode {
 
 const STANDALONE_HUB_TOOLS: ToolCatalogEntry[] = [
   {
+    id: "hub-documentverse",
+    slug: "documentverse",
+    path: "/documentverse",
+    verse: "imageverse",
+    category: "Documents",
+    name: "DocumentVerse — Image, Passport, Aadhaar, Exam & PDF Studio",
+    shortName: "DocumentVerse",
+    description: "Compress images to 10/20/50/100 KB, make passport/stamp photos, mask Aadhaar, prepare govt exam photos, and edit PDFs.",
+    keywords: ["documentverse", "photo chota karna", "photo 20 kb", "sarkari form photo", "pdf size kam karna"],
+    hindiAliases: ["फोटो छोटा करना", "फोटो 20 केबी", "सरकारी फॉर्म फोटो", "पीडीएफ साइज कम करना"],
+    processing: "client",
+    offlineCapable: true,
+    authRequired: false,
+    status: "active",
+  },
+  {
+    id: "hub-dailyverse",
+    slug: "dailyverse",
+    path: "/dailyverse",
+    verse: "dailyverse",
+    category: "Daily",
+    name: "DailyVerse — Aaj ka Panchang, Tithi, Rahu Kaal, Holidays & Rates",
+    shortName: "DailyVerse",
+    description: "Today's Panchang, Tithi, Nakshatra, Rahu Kaal, Namaz timings, Bank/Market holidays, Gold/Fuel rates, Weather & Daily GK Quiz.",
+    keywords: ["dailyverse", "aaj ki tithi", "aaj ka panchang", "rahu kaal", "bank holiday today"],
+    hindiAliases: ["आज की तिथि", "आज का पंचांग", "राहु काल", "बैंक छुट्टी"],
+    processing: "client",
+    offlineCapable: true,
+    authRequired: false,
+    status: "active",
+  },
+  {
+    id: "hub-examverse",
+    slug: "examverse",
+    path: "/examverse",
+    verse: "studyverse",
+    category: "Education",
+    name: "ExamVerse — Exam Calculators, Hindi/English Typing & Mock Tests",
+    shortName: "ExamVerse",
+    description: "Negative marking score calculator, SGPA/CGPA, exam age eligibility, Hindi & English typing test, mock tests & scholarships.",
+    keywords: ["examverse", "hindi typing test", "exam age calculator", "mock test"],
+    hindiAliases: ["परीक्षा तैयारी", "हिंदी टाइपिंग टेस्ट", "सरकारी परीक्षा उम्र"],
+    processing: "client",
+    offlineCapable: true,
+    authRequired: false,
+    status: "active",
+  },
+  {
+    id: "hub-bhashaverse",
+    slug: "bhashaverse",
+    path: "/bhashaverse",
+    verse: "textverse",
+    category: "Writing",
+    name: "BhashaVerse — English to Hindi Typing, Virtual Keyboard & Letters",
+    shortName: "BhashaVerse",
+    description: "English to Hindi transliteration, virtual Devanagari keyboard, voice typing, Kruti Dev converter, cheque words & Hindi letters.",
+    keywords: ["bhashaverse", "hindi mein typing", "english to hindi typing", "kruti dev to unicode"],
+    hindiAliases: ["हिंदी में टाइपिंग", "कृति देव से यूनिकोड", "आवेदन पत्र"],
+    processing: "client",
+    offlineCapable: true,
+    authRequired: false,
+    status: "active",
+  },
+  {
+    id: "hub-salaryverse",
+    slug: "salaryverse",
+    path: "/salaryverse",
+    verse: "moneyverse",
+    category: "Finance",
+    name: "SalaryVerse — CTC to In-Hand, Old vs New Tax & Offer Comparison",
+    shortName: "SalaryVerse",
+    description: "CTC to in-hand salary, FY-versioned income tax regime comparator, EPF, gratuity, FnF settlement, salary slip & job offer charts.",
+    keywords: ["salaryverse", "salary kitni milegi", "ctc to in hand", "income tax calculator"],
+    hindiAliases: ["सैलरी कितनी मिलेगी", "इनकम टैक्स कैलकुलेटर"],
+    processing: "client",
+    offlineCapable: true,
+    authRequired: false,
+    status: "active",
+  },
+  {
+    id: "hub-businessverse",
+    slug: "businessverse",
+    path: "/businessverse",
+    verse: "businessverse",
+    category: "Business",
+    name: "BusinessVerse — GST Invoice, Digital Dukaan, Khata & UPI QR",
+    shortName: "BusinessVerse",
+    description: "GST billing, Digital Dukaan sales & expenses, Udhaar Khata, cash denomination counter, shop poster & amount UPI QR.",
+    keywords: ["businessverse", "gst bill banana", "udhaar khata", "upi qr code"],
+    hindiAliases: ["जीएसटी बिल बनाना", "उधार खाता", "दुकान हिसाब"],
+    processing: "client",
+    offlineCapable: true,
+    authRequired: false,
+    status: "active",
+  },
+  {
+    id: "hub-gameverse",
+    slug: "gameverse",
+    path: "/gameverse",
+    verse: "dailyverse",
+    category: "Daily",
+    name: "GameVerse — Daily India Quiz, Word Puzzles, Sudoku & 2048",
+    shortName: "GameVerse",
+    description: "Free daily India GK/Cricket/Bollywood quizzes, English & Hindi word puzzles, Sudoku, 2048, Maths challenge & Memory match.",
+    keywords: ["gameverse", "daily india quiz", "sudoku", "hindi word puzzle"],
+    hindiAliases: ["हिंदी शब्द पहेली", "दैनिक क्विज़"],
+    processing: "client",
+    offlineCapable: true,
+    authRequired: false,
+    status: "active",
+  },
+  {
+    id: "hub-yojanaverse",
+    slug: "yojanaverse",
+    path: "/yojanaverse",
+    verse: "travelverse",
+    category: "India",
+    name: "YojanaVerse — Indian Government Scheme Finder & Eligibility",
+    shortName: "YojanaVerse",
+    description: "Verified Central & State govt schemes for farmers, women, students, senior citizens, housing, healthcare & MSMEs.",
+    keywords: ["yojanaverse", "sarkari yojana", "government scheme finder"],
+    hindiAliases: ["सरकारी योजना", "किसान योजना", "छात्रवृत्ति"],
+    processing: "client",
+    offlineCapable: true,
+    authRequired: false,
+    status: "active",
+  },
+  {
+    id: "hub-travelverse",
+    slug: "travelverse",
+    path: "/travelverse",
+    verse: "travelverse",
+    category: "Travel & maps",
+    name: "TravelVerse — Road Trip Fuel/EV, Railway Codes, Metro & RTO",
+    shortName: "TravelVerse",
+    description: "Road trip fuel/EV cost & split, station codes, coach layouts, metro fare estimator, vehicle running cost & official rail/challan links.",
+    keywords: ["travelverse", "railway station code", "metro fare", "road trip fuel cost"],
+    hindiAliases: ["रेलवे स्टेशन कोड", "मेट्रो किराया", "यात्रा खर्च"],
+    processing: "client",
+    offlineCapable: true,
+    authRequired: false,
+    status: "active",
+  },
+  {
+    id: "hub-cyberverse",
+    slug: "cyberverse",
+    path: "/cyberverse",
+    verse: "developerverse",
+    category: "Developer",
+    name: "CyberVerse — Password Strength, Scam URL/SMS & Privacy Tools",
+    shortName: "CyberVerse",
+    description: "Local-only password checker, suspicious URL/SMS/fake job analyzer, QR preview, email header parser & 1930 cybercrime guide.",
+    keywords: ["cyberverse", "password checker", "scam sms check", "phishing url check"],
+    hindiAliases: ["साइबर सुरक्षा", "स्कैम जांच", "पासवर्ड जांच"],
+    processing: "client",
+    offlineCapable: true,
+    authRequired: false,
+    status: "active",
+  },
+  {
     id: "hub-ai",
     slug: "ai-assistant",
     path: "/ai",
@@ -193,6 +354,32 @@ const STANDALONE_HUB_TOOLS: ToolCatalogEntry[] = [
   },
 ];
 
+/** Hindi search aliases for high-intent child tools already listed in the directory. */
+const CHILD_TOOL_ALIASES: Record<string, string[]> = {
+  "/tools/docverse/compress-image-10kb": ["फोटो 10 केबी", "सिग्नेचर 10 केबी"],
+  "/tools/docverse/compress-image-20kb": ["फोटो 20 केबी", "फोटो छोटा करना", "SSC फोटो साइज"],
+  "/tools/docverse/compress-image-30kb": ["फोटो 30 केबी"],
+  "/tools/docverse/compress-image-50kb": ["फोटो 50 केबी", "फोटो छोटा करना"],
+  "/tools/docverse/compress-image-100kb": ["फोटो 100 केबी"],
+  "/tools/docverse/compress-image-200kb": ["फोटो 200 केबी", "UPSC फोटो"],
+  "/tools/docverse/compress-image-500kb": ["फोटो 500 केबी"],
+  "/tools/docverse/passport-photo": ["पासपोर्ट फोटो", "पासपोर्ट साइज फोटो"],
+  "/tools/docverse/stamp-size-photo": ["स्टाम्प साइज फोटो", "स्टांप साइज फोटो", "स्टैम्प साइज फोटो", "stamp size photo"],
+  "/tools/docverse/organize-pdf": ["PDF पेज क्रम", "PDF व्यवस्थित करें", "organize pdf"],
+  "/tools/docverse/aadhaar-masking": ["आधार मास्क", "आधार कार्ड मास्क"],
+  "/tools/docverse/resize-signature": ["सिग्नेचर साइज", "हस्ताक्षर छोटा करना"],
+  "/tools/docverse/exam-documents": ["परीक्षा फोटो", "UPSC फोटो सिग्नेचर", "SSC फोटो"],
+  "/tools/docverse/heic-to-jpg": ["HEIC to JPG", "आईफोन फोटो JPG"],
+  "/tools/finance/ctc-salary-breakup": ["सैलरी कितनी मिलेगी", "इन हैंड सैलरी", "CTC breakup"],
+  "/tools/salary-tax-calculator": ["इनकम टैक्स कैलकुलेटर", "सैलरी टैक्स"],
+  "/tools/business/invoice-generator": ["जीएसटी बिल", "GST invoice", "बिल बनाना"],
+  "/tools/gst-calculator": ["GST कैलकुलेटर", "जीएसटी कैलकुलेटर", "GST जोड़ना"],
+  "/jobs/tools/typing-speed-test": ["टाइपिंग टेस्ट", "टाइपिंग स्पीड", "हिंदी टाइपिंग टेस्ट"],
+  "/jobs/tools/exam-age-eligibility": ["परीक्षा उम्र", "सरकारी नौकरी उम्र"],
+  "/tools/text/kruti-dev-unicode": ["कृति देव यूनिकोड", "कृति देव से यूनिकोड"],
+  "/tools/text/letter-application-maker": ["आवेदन पत्र", "छुट्टी का आवेदन"],
+};
+
 export function getUnifiedToolCatalog(): ToolCatalogEntry[] {
   const fromDirectory: ToolCatalogEntry[] = directoryTools.map((tool) => {
     const slug = tool.path.split("/").filter(Boolean).pop() ?? tool.path;
@@ -216,7 +403,11 @@ export function getUnifiedToolCatalog(): ToolCatalogEntry[] {
 
   const seen = new Set(fromDirectory.map((t) => t.path));
   const extras = STANDALONE_HUB_TOOLS.filter((t) => !seen.has(t.path));
-  return [...fromDirectory, ...extras];
+  return [...fromDirectory, ...extras].map((entry) => {
+    const aliases = CHILD_TOOL_ALIASES[entry.path];
+    if (!aliases?.length) return entry;
+    return { ...entry, hindiAliases: [...(entry.hindiAliases ?? []), ...aliases] };
+  });
 }
 
 export function searchToolCatalog(query: string, limit = 12): ToolCatalogEntry[] {
@@ -227,7 +418,8 @@ export function searchToolCatalog(query: string, limit = 12): ToolCatalogEntry[]
   return all
     .map((entry) => {
       const nameL = entry.name.toLowerCase();
-      const hay = `${nameL} ${entry.description.toLowerCase()} ${entry.keywords.join(" ").toLowerCase()} ${entry.verse}`;
+      const aliases = (entry.hindiAliases ?? []).join(" ").toLowerCase();
+      const hay = `${nameL} ${entry.description.toLowerCase()} ${entry.keywords.join(" ").toLowerCase()} ${aliases} ${entry.verse}`;
       if (!terms.every((t) => hay.includes(t))) return null;
       let score = 1;
       for (const t of terms) {
@@ -243,14 +435,20 @@ export function searchToolCatalog(query: string, limit = 12): ToolCatalogEntry[]
 }
 
 export const POPULAR_TOOL_PATHS = [
+  "/documentverse",
+  "/salaryverse",
+  "/examverse",
+  "/bhashaverse",
   "/tools/docverse/exam-documents",
-  "/tools/docverse/compress-image",
+  "/tools/docverse/compress-image-20kb",
   "/tools/docverse/passport-photo",
-  "/goldverse/calculators/jewellery-price-bill",
-  "/tools/business/marketplace-seller-payout",
+  "/tools/docverse/aadhaar-masking",
+  "/tools/finance/ctc-salary-breakup",
   "/tools/business/invoice-generator",
-  "/tools/merge-pdf",
   "/tools/salary-tax-calculator",
   "/tools/emi-calculator",
+  "/jobs/tools/typing-speed-test",
+  "/tools/merge-pdf",
+  "/goldverse/calculators/jewellery-price-bill",
   "/tools/developer/json-tools",
 ] as const;

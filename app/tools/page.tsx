@@ -121,6 +121,16 @@ export default async function ToolsHubPage() {
         </div>
         <nav aria-label="Tool module hubs" className="flex flex-wrap gap-2">
           {[
+            ["DocumentVerse", "/documentverse", "docverse"],
+            ["DailyVerse", "/dailyverse", "india"],
+            ["ExamVerse", "/examverse", "education"],
+            ["BhashaVerse", "/bhashaverse", "text"],
+            ["SalaryVerse", "/salaryverse", "finance"],
+            ["BusinessVerse", "/businessverse", "business"],
+            ["GameVerse", "/gameverse", "lifestyle"],
+            ["YojanaVerse", "/yojanaverse", "india"],
+            ["TravelVerse", "/travelverse", "india"],
+            ["CyberVerse", "/cyberverse", "developer"],
             ["DocVerse", DOCVERSE_PATH, "docverse"],
             ["PDF Tools", "/tools/pdf", "docverse"],
             ["Image Tools", "/tools/image", "docverse"],

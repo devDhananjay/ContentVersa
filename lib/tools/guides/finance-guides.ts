@@ -593,6 +593,14 @@ export const FINANCE_GUIDES: Partial<Record<string, ToolGuide>> = {
     ],
     relatedLinks: [
       {
+        href: "/salaryverse",
+        label: "SalaryVerse — full CTC, FnF & offer studio",
+      },
+      {
+        href: "/tools/finance/ctc-salary-breakup",
+        label: "CTC to in-hand salary breakup",
+      },
+      {
         href: "/guides/money/itr-filing-checklist-salaried-india",
         label: "ITR filing checklist",
       },
@@ -604,6 +612,10 @@ export const FINANCE_GUIDES: Partial<Record<string, ToolGuide>> = {
       { href: "/tools", label: "All India Tools" },
     ],
     faqs: [
+      {
+        q: "Where can I model full CTC, regime charts, Professional Tax, FnF and job offers?",
+        a: "Use SalaryVerse (/salaryverse) for CTC breakup, old vs new regime charts, state Professional Tax, Full & Final settlement, and side-by-side offer comparison. This page stays focused on the income-tax estimate.",
+      },
       {
         q: "Which regime is the default for FY 2026–27?",
         a: "The new tax regime is the default. You can opt for the old regime if you prefer, and salaried taxpayers can switch every year while filing or by informing their employer.",
@@ -933,6 +945,14 @@ export const FINANCE_GUIDES: Partial<Record<string, ToolGuide>> = {
     ],
     relatedLinks: [
       {
+        href: "/salaryverse",
+        label: "SalaryVerse — full CTC, FnF & offer studio",
+      },
+      {
+        href: "/tools/finance/ctc-salary-breakup",
+        label: "CTC to in-hand salary breakup",
+      },
+      {
         href: "/guides/jobs/ssc-salary-slip-how-to-read-india",
         label: "How to read an SSC salary slip",
       },
@@ -944,6 +964,10 @@ export const FINANCE_GUIDES: Partial<Record<string, ToolGuide>> = {
       { href: "/tools", label: "All India Tools" },
     ],
     faqs: [
+      {
+        q: "Where should I compare CTC breakup, tax regimes, PT, FnF and offers?",
+        a: "Use SalaryVerse for CTC breakup, old vs new regime charts, Professional Tax, FnF, and offer comparison. This take-home tool is best for slip-style basic, DA, and HRA lines.",
+      },
       {
         q: "Does this use the Pay Matrix automatically?",
         a: "No. Enter the basic from your offer or slip. Levels and cells change with Pay Commission orders.",

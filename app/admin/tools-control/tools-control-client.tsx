@@ -17,6 +17,8 @@ const HUBS = [
   { id: "seo", label: "SEO Tools (/tools/seo)" },
   { id: "india", label: "IndiaVerse (/tools/india)" },
   { id: "lifestyle", label: "Lifestyle Utilities (/tools/lifestyle)" },
+  { id: "social", label: "SocialVerse (/tools/social)" },
+  { id: "media", label: "MediaVerse (/tools/media)" },
 ];
 
 export function ToolsControlClient({

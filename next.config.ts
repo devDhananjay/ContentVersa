@@ -107,6 +107,27 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
+    // AdSense + GA4/gtag + Firebase messaging + Cloudinary/S3 assets need these origins.
+    // 'unsafe-inline' kept for Next.js inline scripts/styles and AdSense bootstraps;
+    // tighten further only after nonce-based CSP migration.
+    const contentSecurityPolicy = [
+      "default-src 'self'",
+      "base-uri 'self'",
+      "object-src 'none'",
+      "frame-ancestors 'none'",
+      "form-action 'self'",
+      "upgrade-insecure-requests",
+      "img-src 'self' data: blob: https:",
+      "font-src 'self' data: https://fonts.gstatic.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://pagead2.googlesyndication.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://partner.googleadservices.com https://ep2.adtrafficquality.google",
+      "connect-src 'self' https: wss:",
+      "frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://ep2.adtrafficquality.google",
+      "worker-src 'self' blob:",
+      "media-src 'self' blob: https:",
+      "manifest-src 'self'",
+    ].join("; ");
+
     return [
       {
         source: "/ads.txt",
@@ -130,9 +151,11 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains; preload" },
           { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=(self)" },
           { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+          { key: "Content-Security-Policy", value: contentSecurityPolicy },
         ],
       },
     ];

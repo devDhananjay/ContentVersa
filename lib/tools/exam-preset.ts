@@ -16,6 +16,7 @@ const fileSize = z.coerce.number().finite().min(0.1).max(12288);
 export const examImageSpecSchema = z.object({
   width: dimension.optional(),
   height: dimension.optional(),
+  dpi: z.coerce.number().int().min(72).max(1200).optional(),
   minKb: fileSize.optional(),
   maxKb: fileSize,
   format: z.enum(["image/jpeg", "image/png", "image/webp"]),
@@ -51,6 +52,7 @@ export const examDeskMetaSchema = z.object({
   eligibilitySummaryHi: z.string().trim().max(500).optional(),
   checklistEn: z.array(z.string().trim().max(240)).max(12).optional(),
   checklistHi: z.array(z.string().trim().max(240)).max(12).optional(),
+  livePhotoRequired: z.boolean().optional(),
   livePhotoNoteEn: z.string().trim().max(300).optional(),
   livePhotoNoteHi: z.string().trim().max(300).optional(),
 });

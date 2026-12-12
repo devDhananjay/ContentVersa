@@ -13,8 +13,35 @@ import { CATEGORY_VISUALS, resolveHubVisual } from "@/lib/tools/verse-icons";
 import { ToolHubCardIcon } from "./tool-hub-card-icon";
 import { FAVORITE_TOOLS, RECENT_TOOLS, readToolPaths, saveToolPaths } from "./tool-directory-storage";
 
-const alphabetical = [...directoryTools].sort((a, b) => a.title.localeCompare(b.title, "en"));
-const byPath = new Map(directoryTools.map((tool) => [tool.path, tool]));
+const HINDI_USECASE_ALIASES: Record<string, string> = {
+  "/tools/docverse/compress-image": "photo chota karna kam size compress photo",
+  "/tools/docverse/compress-image-20kb": "photo 20 kb chota karna ssc upsc",
+  "/tools/docverse/compress-image-50kb": "photo 50 kb",
+  "/tools/docverse/exam-documents": "sarkari form photo signature",
+  "/tools/docverse/aadhaar-masking": "aadhaar mask hide digits",
+  "/tools/compress-pdf": "pdf size kam karna compress pdf",
+  "/tools/finance/ctc-salary-breakup": "salary kitni milegi in hand ctc",
+  "/tools/business/invoice-generator": "gst bill banana invoice",
+  "/tools/text/kruti-dev-unicode": "hindi mein typing kruti dev mangal",
+  "/tools/docverse/passport-photo": "passport size photo banana",
+};
+
+const STANDALONE_HUB_CARDS: typeof directoryTools = [
+  { path: "/documentverse", title: "DocumentVerse Studio", description: "Image compression (10–500 KB), passport/stamp photos, Aadhaar masking, exam docs & PDF tools.", category: "Documents" as const, terms: "documentverse photo chota karna photo 20 kb sarkari form photo pdf size kam karna aadhaar mask" },
+  { path: "/dailyverse", title: "DailyVerse India Dashboard", description: "Aaj ka Panchang, Tithi, Rahu Kaal, Hindu/Vrat/Bank holidays, Namaz timings, Rates, Weather & GK.", category: "Daily" as const, terms: "dailyverse aaj ki tithi aaj ka panchang rahu kaal bank holiday today suvichar" },
+  { path: "/examverse", title: "ExamVerse Prep & Typing", description: "Negative marking score, SGPA, Hindi/English typing practice, mock tests, countdown & scholarships.", category: "Education" as const, terms: "examverse hindi typing test negative marking rank estimator mock test" },
+  { path: "/bhashaverse", title: "BhashaVerse Hindi Studio", description: "English to Hindi transliteration, virtual keyboard, voice typing, Kruti Dev, cheque words & letters.", category: "Writing" as const, terms: "bhashaverse hindi mein typing english to hindi kruti dev application letter" },
+  { path: "/salaryverse", title: "SalaryVerse Tax & CTC", description: "CTC to in-hand salary, FY25-26/26-27 Old vs New tax comparator, FnF, salary slip & job offer charts.", category: "Finance" as const, terms: "salaryverse salary kitni milegi ctc in hand income tax job offer comparison" },
+  { path: "/businessverse", title: "BusinessVerse & Digital Dukaan", description: "GST invoices, Digital Dukaan sales/expenses/P&L, Udhaar Khata, cash counter, poster & UPI QR.", category: "Business" as const, terms: "businessverse gst bill banana udhaar khata digital dukaan cash counter" },
+  { path: "/gameverse", title: "GameVerse Daily Arcade", description: "India GK/Cricket/Bollywood quizzes, English & Hindi word puzzles, Sudoku, 2048, Maths & Memory.", category: "Daily" as const, terms: "gameverse daily india quiz hindi word puzzle sudoku 2048 cricket quiz" },
+  { path: "/yojanaverse", title: "YojanaVerse Schemes Finder", description: "Verified Central govt schemes finder, preliminary eligibility check, document checklists & portals.", category: "India" as const, terms: "yojanaverse sarkari yojana government scheme pm kisan awas ayushman" },
+  { path: "/travelverse", title: "TravelVerse India", description: "Road trip fuel/EV/toll cost & split, railway station codes, coach layouts, metro fare & RTO links.", category: "Travel & maps" as const, terms: "travelverse road trip fuel cost railway station code metro fare rto challan" },
+  { path: "/cyberverse", title: "CyberVerse Safety Tools", description: "Local password checker, suspicious URL/SMS/fake job analyzer, QR preview, email header & 1930 guide.", category: "Developer" as const, terms: "cyberverse password strength scam sms phishing url check upi format 1930" },
+];
+
+const allDirectoryItems = [...STANDALONE_HUB_CARDS, ...directoryTools];
+const alphabetical = [...allDirectoryItems].sort((a, b) => a.title.localeCompare(b.title, "en"));
+const byPath = new Map(allDirectoryItems.map((tool) => [tool.path, tool]));
 
 function DirectoryShortlist({
   title,
@@ -72,7 +99,7 @@ export function ToolsHubGrid({
   const visible = alphabetical.filter((tool) => (
     !disabledSet.has(tool.path)
     && (category === "all" || tool.category === category)
-    && terms.every((term) => `${tool.title} ${tool.description} ${tool.terms}`.toLocaleLowerCase().includes(term))
+    && terms.every((term) => `${tool.title} ${tool.description} ${tool.terms} ${HINDI_USECASE_ALIASES[tool.path] ?? ""}`.toLocaleLowerCase().includes(term))
   ));
 
   useEffect(() => {

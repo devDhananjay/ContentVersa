@@ -96,6 +96,8 @@ export function ImageTool({
   presetTargetKb,
   presetMime,
   allowExtendedInput = false,
+  bulkResize = false,
+  stampPreset = false,
   onCompleted,
 }: {
   mode: Mode;
@@ -104,6 +106,8 @@ export function ImageTool({
   presetTargetKb?: number;
   presetMime?: ImageMime;
   allowExtendedInput?: boolean;
+  bulkResize?: boolean;
+  stampPreset?: boolean;
   onCompleted?: () => void;
 }) {
   const locale = useLocale();
@@ -113,6 +117,7 @@ export function ImageTool({
   const passport = mode === "passport-photo";
   const signature = mode === "resize-signature";
   const resize = mode === "resize-image";
+  const allowMultiple = compress || bulkResize;
   const fixedDimensions = !examSpec || examSpec.width != null;
   const allowDownscale = compress || !fixedDimensions;
   const defaultName = examSpec ? (signature ? "signature" : "photo") : "";
@@ -125,8 +130,12 @@ export function ImageTool({
     examSpec ? String(examSpec.maxKb) : presetTargetKb ? String(presetTargetKb) : compress ? "100" : "",
   );
   const [minimum, setMinimum] = useState(examSpec?.minKb != null ? String(examSpec.minKb) : "");
-  const [width, setWidth] = useState(examSpec?.width != null ? String(examSpec.width) : passport ? "3.5" : signature ? "300" : "800");
-  const [height, setHeight] = useState(examSpec?.height != null ? String(examSpec.height) : passport ? "4.5" : signature ? "100" : "600");
+  const [width, setWidth] = useState(
+    examSpec?.width != null ? String(examSpec.width) : stampPreset ? "2.0" : passport ? "3.5" : signature ? "300" : "800",
+  );
+  const [height, setHeight] = useState(
+    examSpec?.height != null ? String(examSpec.height) : stampPreset ? "2.5" : passport ? "4.5" : signature ? "100" : "600",
+  );
   const [unit, setUnit] = useState(passport ? "cm" : "px");
   const [dpi, setDpi] = useState("300");
   const [fit, setFit] = useState<Fit>(examSpec && resize ? "cover" : "contain");
@@ -163,11 +172,11 @@ export function ImageTool({
   function selectFiles(chosen: File[]) {
     clearResults();
     if (!chosen.length) return;
-    if (chosen.length > (compress ? 10 : 1)) {
+    if (chosen.length > (allowMultiple ? 15 : 1)) {
       setFiles([]);
       setErrors([
-        compress
-          ? isHi ? "एक बार में अधिकतम 10 इमेज चुनें।" : "Choose up to 10 images at a time."
+        allowMultiple
+          ? isHi ? "एक बार में अधिकतम 15 इमेज चुनें।" : "Choose up to 15 images at a time."
           : isHi ? "कृपया एक इमेज चुनें।" : "Choose one image.",
       ]);
       return;
@@ -183,7 +192,7 @@ export function ImageTool({
     clearResults();
     const maxBytes = target ? Math.floor(Number(target) * 1024) : undefined;
     const minBytes = minimum ? Math.ceil(Number(minimum) * 1024) : 0;
-    const scale = unit === "px" ? 1 : Number(dpi) / (unit === "cm" ? 2.54 : 1);
+    const scale = unit === "px" ? 1 : Number(dpi) / (unit === "cm" ? 2.54 : unit === "mm" ? 25.4 : 1);
     const dimensions = { width: Math.round(Number(width) * scale), height: Math.round(Number(height) * scale) };
     const completed: Result[] = [];
     const failures: string[] = [];
@@ -220,9 +229,9 @@ export function ImageTool({
               blob = await embedImageDpi(blob, Number(dpi));
             }
             const status = maxBytes != null && blob.size > maxBytes
-              ? (isHi ? "आउटपुट अधिकतम KB सीमा से अधिक है।" : "Output exceeds the maximum size.")
+              ? (isHi ? "न्यूनतम संभव आकार तैयार — अधिकतम KB सीमा से थोड़ा अधिक है।" : "Closest achievable size exported — exceeds the maximum KB target.")
               : blob.size < minBytes
-                ? (isHi ? "आउटपुट न्यूनतम KB सीमा से कम है।" : "Output falls below the minimum size.")
+                ? (isHi ? "न्यूनतम KB सीमा से कम है।" : "Closest achievable size exported — falls below the minimum KB target.")
                 : maxBytes != null || minBytes
                   ? (isHi ? "आउटपुट निर्धारित साइज सीमा के भीतर है।" : "Output meets the specified size limits.")
                   : undefined;
@@ -252,6 +261,8 @@ export function ImageTool({
           format: mime.split("/")[1],
         });
         onCompleted?.();
+      } else if (failures.length > 0) {
+        trackToolEvent("tool_failed", { tool_slug: toolSlug, module_hub: "docverse" });
       }
     } catch (error) {
       failures.push(error instanceof Error ? error.message : (isHi ? "चुनी गई फ़ाइलें प्रोसेस नहीं हो सकीं।" : "Could not process the selected files."));
@@ -263,7 +274,7 @@ export function ImageTool({
 
   async function generateSheet() {
     if (!passport || busy || !results[0]) return;
-    const millimetresPerUnit = unit === "cm" ? 10 : 25.4;
+    const millimetresPerUnit = unit === "cm" ? 10 : unit === "mm" ? 1 : 25.4;
     setProgress(`Creating ${sheetPaper.toUpperCase()} sheet`);
     setErrors([]);
     try {
@@ -293,7 +304,7 @@ export function ImageTool({
               ? "JPG, PNG या WebP चुनें। अधिकतम 12 MB और 16 मेगापिक्सल प्रति इमेज।"
               : "JPG, PNG or WebP. Up to 12 MB and 16 megapixels per image."
           }
-          multiple={compress}
+          multiple={allowMultiple}
           disabled={busy}
           onFiles={selectFiles}
         />
@@ -320,9 +331,10 @@ export function ImageTool({
                 {!signature && !examSpec && (
                   <Field label={isHi ? "इकाई (Unit)" : "Dimensions unit"}>
                     <select aria-label="Dimensions unit" className={selectClass} value={unit} onChange={(e) => setUnit(e.target.value)}>
-                      {resize && <option value="px">Pixels</option>}
-                      <option value="cm">Centimetres</option>
-                      <option value="in">Inches</option>
+                      {resize && <option value="px">Pixels (px)</option>}
+                      <option value="cm">Centimetres (cm)</option>
+                      <option value="mm">Millimetres (mm)</option>
+                      <option value="in">Inches (in)</option>
                     </select>
                   </Field>
                 )}

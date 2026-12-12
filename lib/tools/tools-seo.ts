@@ -239,21 +239,40 @@ export function toolBreadcrumbJsonLd(tool: ToolDef) {
 }
 
 export function toolsHubJsonLd() {
+  const priorityHubs: Array<{ name: string; url: string }> = [
+    { name: "DocumentVerse — Photo & PDF Tools", url: `${SITE.url}/documentverse` },
+    { name: "ExamVerse — Typing & Mock Tests", url: `${SITE.url}/examverse` },
+    { name: "SalaryVerse — CTC & Tax", url: `${SITE.url}/salaryverse` },
+    { name: "BhashaVerse — Hindi Typing", url: `${SITE.url}/bhashaverse` },
+    { name: "BusinessVerse — GST & Khata", url: `${SITE.url}/businessverse` },
+    { name: "YojanaVerse — Govt Schemes", url: `${SITE.url}/yojanaverse` },
+    { name: "DailyVerse — Panchang & Holidays", url: `${SITE.url}/dailyverse` },
+    { name: "Compress Photo to 20 KB", url: `${SITE.url}/tools/docverse/compress-image-20kb` },
+    { name: "CTC to In-Hand Salary", url: `${SITE.url}/tools/finance/ctc-salary-breakup` },
+    { name: "Exam Documents Desk", url: `${SITE.url}/tools/docverse/exam-documents` },
+  ];
+  const registryItems = TOOL_REGISTRY.map((tool) => ({
+    name: tool.shortTitle,
+    url: toolPageUrl(tool.slug),
+  }));
+  const seen = new Set(priorityHubs.map((h) => h.url));
+  const merged = [...priorityHubs, ...registryItems.filter((t) => !seen.has(t.url))].slice(0, 48);
+
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: "Free India Utility Tools",
     description:
-      "IFSC, pincode, weather, currency, QR/barcode, PDF merge/split/compress, FSSAI format, holidays, nearby places, RTO, fuel, EMI, SIP, and more.",
+      "Compress photo to 20KB, passport photo, Hindi typing, CTC salary, GST invoice, IFSC, pincode, EMI, SIP, PDF tools and more free India utilities.",
     url: toolsHubUrl(),
     isPartOf: { "@type": "WebSite", name: SITE.name, url: SITE.url },
     mainEntity: {
       "@type": "ItemList",
-      itemListElement: TOOL_REGISTRY.map((tool, i) => ({
+      itemListElement: merged.map((tool, i) => ({
         "@type": "ListItem",
         position: i + 1,
-        name: tool.shortTitle,
-        url: toolPageUrl(tool.slug),
+        name: tool.name,
+        url: tool.url,
       })),
     },
   };

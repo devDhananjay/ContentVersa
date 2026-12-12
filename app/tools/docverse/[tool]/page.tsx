@@ -9,6 +9,9 @@ import { withLocalePrefix } from "@/lib/i18n/config";
 import { buildMetadata, SITE, utilityToolJsonLd } from "@/lib/seo";
 import { isToolActive } from "@/lib/tools/feature-flags";
 import { DOCVERSE_PATH, docverseTools, examDocumentSources, isDocverseTool } from "@/lib/tools/docverse";
+import { DOCVERSE_SEO } from "@/lib/tools/docverse-seo";
+import { DOCVERSE_DEPTH } from "@/lib/tools/docverse-depth";
+import { ToolSeoContent } from "@/components/seo/tool-seo-content";
 import { TEXTVERSE_PATH } from "@/lib/tools/textverse";
 import { listActiveExamPresets } from "@/lib/tools/exam-preset-store";
 import { BackgroundRemover } from "../background-remover";
@@ -26,10 +29,20 @@ import { PdfStamper } from "../pdf-stamper";
 import { PdfOrganizer } from "../pdf-organizer";
 import { PdfTextExtractor } from "../pdf-text-extractor";
 import { PdfMetadataPageSizeTool, PdfFormFillerTool, ComparePdfsTool, DocumentValidatorTool, TextToPdfTool } from "../pdf-utilities";
+import {
+  AadhaarMaskingHelper,
+  IdCardPrintLayout,
+  PdfPreviewInspector,
+  SignatureBackgroundCleaner,
+} from "../docverse-phase1-tools";
 import { WordCounter } from "../word-counter";
 import { ToolFeedback } from "@/components/tools/tool-feedback";
 
 type Props = { params: Promise<{ tool: string }> };
+
+const EXAM_HI_TITLE = "परीक्षा फोटो, सिग्नेचर व दस्तावेज़ तैयारी — UPSC, SSC, IBPS";
+const EXAM_HI_DESCRIPTION =
+  "आधिकारिक परीक्षा नोटिस के अनुसार फोटो, हस्ताक्षर, पात्रता आयु, दस्तावेज़ चेकलिस्ट और आवेदन रिमाइंडर तैयार करें — UPSC, CDS, NDA, SSC और बैंक परीक्षाएँ।";
 
 export const dynamic = "force-dynamic";
 export const dynamicParams = false;
@@ -38,25 +51,48 @@ export function generateStaticParams() {
   return Object.keys(docverseTools).map((tool) => ({ tool }));
 }
 
+function docverseMetaCopy(tool: string, isHi: boolean) {
+  const base = docverseTools[tool as keyof typeof docverseTools];
+  const seo = DOCVERSE_SEO[tool];
+  if (!seo) return { title: base.title, description: base.description, seo };
+  const title =
+    tool === "exam-documents" && isHi
+      ? EXAM_HI_TITLE
+      : isHi && seo.titleHi
+        ? seo.titleHi
+        : (seo.titleEnBoost ?? base.title);
+  const description =
+    tool === "exam-documents" && isHi
+      ? EXAM_HI_DESCRIPTION
+      : isHi && seo.descriptionHi
+        ? seo.descriptionHi
+        : (seo.descriptionEnBoost ?? base.description);
+  return { title, description, seo };
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { tool } = await params;
   if (!isDocverseTool(tool)) notFound();
-  const { title, description } = docverseTools[tool];
-  if (tool === "exam-documents") {
+  const seo = DOCVERSE_SEO[tool];
+  if (seo) {
     const locale = await getRequestLocale();
-    const isHi = locale === "hi";
+    const { title, description } = docverseMetaCopy(tool, locale === "hi");
     const enPath = `${DOCVERSE_PATH}/${tool}`;
     return buildMetadata({
-      title: isHi ? "परीक्षा फोटो, सिग्नेचर व दस्तावेज़ तैयारी — UPSC, SSC, IBPS" : title,
-      description: isHi
-        ? "आधिकारिक परीक्षा नोटिस के अनुसार फोटो, हस्ताक्षर, पात्रता आयु, दस्तावेज़ चेकलिस्ट और आवेदन रिमाइंडर तैयार करें — UPSC, CDS, NDA, SSC और बैंक परीक्षाएँ।"
-        : description,
+      title,
+      description,
       path: withLocalePrefix(enPath, locale),
       locale,
       alternates: buildHreflangAlternates(enPath),
-      keywords: [title, "DocVerse", "exam photo resizer", "CDS NDA photo signature size", "UPSC SSC photo resizer"],
+      keywords: [
+        ...seo.keywords,
+        docverseTools[tool].title,
+        "DocVerse",
+        ...(tool === "exam-documents" ? ["exam photo resizer", "CDS NDA photo signature size", "UPSC SSC photo resizer"] : []),
+      ],
     });
   }
+  const { title, description } = docverseTools[tool];
   return buildMetadata({ title, description, path: `${DOCVERSE_PATH}/${tool}`, keywords: [title, "DocVerse"] });
 }
 
@@ -67,20 +103,36 @@ export default async function DocverseToolPage({ params }: Props) {
   const locale = await getRequestLocale();
   const isHi = locale === "hi";
   const { title, description, guide } = docverseTools[tool];
+  const seo = DOCVERSE_SEO[tool];
+  const depth = DOCVERSE_DEPTH[tool];
+  const depthGuide = depth
+    ? seo?.faqs?.length
+      ? { ...depth, faqs: undefined }
+      : depth
+    : undefined;
   const isExam = tool === "exam-documents";
   const presets = isExam ? await connection().then(listActiveExamPresets) : [];
+  const meta = docverseMetaCopy(tool, isHi);
 
-  const heading = isExam && isHi ? "परीक्षा आवेदन डेस्क — फोटो, हस्ताक्षर व चेकलिस्ट" : title;
+  const heading = isExam && isHi
+    ? "परीक्षा आवेदन डेस्क — फोटो, हस्ताक्षर व चेकलिस्ट"
+    : isHi && seo?.titleHi
+      ? seo.titleHi
+      : title;
   const subhead = isExam && isHi
     ? "आधिकारिक नोटिस के अनुसार सही साइज की फोटो, हस्ताक्षर, पात्रता जांच, दस्तावेज़ चेकलिस्ट और कैलेंडर रिमाइंडर एक जगह तैयार करें।"
-    : description;
+    : isHi && seo?.descriptionHi
+      ? seo.descriptionHi
+      : description;
+  const boosted = Boolean(seo);
   const toolJsonLd = utilityToolJsonLd({
-    name: heading,
-    description: subhead,
-    url: `${SITE.url}${isExam ? withLocalePrefix(`${DOCVERSE_PATH}/${tool}`, locale) : `${DOCVERSE_PATH}/${tool}`}`,
+    name: meta.title,
+    description: meta.description,
+    url: `${SITE.url}${boosted ? withLocalePrefix(`${DOCVERSE_PATH}/${tool}`, locale) : `${DOCVERSE_PATH}/${tool}`}`,
     hubTitle: "DocVerse",
     hubUrl: `${SITE.url}${DOCVERSE_PATH}`,
-    inLanguage: isExam && isHi ? "hi-IN" : "en-IN",
+    inLanguage: isHi && (seo?.titleHi || isExam) ? "hi-IN" : "en-IN",
+    faqs: seo?.faqs,
   });
 
   return (
@@ -112,37 +164,52 @@ export default async function DocverseToolPage({ params }: Props) {
                 : guide}
             </p>
             <ul className="grid gap-3 sm:grid-cols-2">
-              {examDocumentSources.map(([label, url]) => (
-                <li key={url}><a className="text-primary hover:underline" target="_blank" rel="noopener noreferrer" href={url}>{label}</a></li>
+              {examDocumentSources.map(([label, url, note]) => (
+                <li key={url} className="rounded-lg border p-3 text-sm">
+                  <a className="font-medium text-primary hover:underline" target="_blank" rel="noopener noreferrer" href={url}>{label}</a>
+                  {note && <p className="mt-0.5 text-xs text-muted-foreground">{note}</p>}
+                </li>
               ))}
             </ul>
           </section>
         </>
       ) : (
         <>
-          {tool === "organize-pdf" ? <PdfOrganizer />
-            : tool === "edit-pdf" ? <PdfStamper />
+          {tool === "organize-pdf" || tool === "rotate-pdf" || tool === "remove-pdf-pages" || tool === "extract-pdf-pages" ? <PdfOrganizer />
+            : tool === "edit-pdf" || tool === "pdf-page-numbers" || tool === "pdf-watermark" ? <PdfStamper />
+            : tool === "pdf-preview" ? <PdfPreviewInspector />
             : tool === "scan-to-pdf" ? <DocumentScanner />
             : tool === "pdf-text-extract" ? <PdfTextExtractor />
             : tool === "photo-signature-merge" ? <PhotoSignature />
             : tool === "word-counter" ? <WordCounter />
             : tool === "edit-image" ? <ImageEditor />
-            : tool === "crop-image" ? <ImageCropper />
+            : tool === "crop-image" || tool === "signature-cropper" ? <ImageCropper />
             : tool === "remove-background" ? <BackgroundRemover />
             : tool === "redact-image" ? <ImageRedactor />
+            : tool === "aadhaar-masking" ? <AadhaarMaskingHelper />
+            : tool === "signature-background-cleaner" ? <SignatureBackgroundCleaner />
+            : tool === "id-card-print-layout" ? <IdCardPrintLayout />
             : tool === "image-collage" ? <ImageCollage />
             : tool === "image-base64" ? <ImageBase64 />
             : tool === "image-exif-metadata" ? <ImageExifTool />
             : tool === "image-color-palette" ? <ImageColorPaletteTool />
             : tool === "pixelate-image" ? <ImageFilterDpiTool defaultMode="pixelate" />
             : tool === "grayscale-dpi-aspect" ? <ImageFilterDpiTool defaultMode="grayscale" />
+            : tool === "compress-image-10kb" ? <ImageTool mode="compress-image" presetTargetKb={10} analyticsSlug={tool} />
             : tool === "compress-image-20kb" ? <ImageTool mode="compress-image" presetTargetKb={20} analyticsSlug={tool} />
+            : tool === "compress-image-30kb" ? <ImageTool mode="compress-image" presetTargetKb={30} analyticsSlug={tool} />
             : tool === "compress-image-50kb" ? <ImageTool mode="compress-image" presetTargetKb={50} analyticsSlug={tool} />
+            : tool === "compress-image-100kb" ? <ImageTool mode="compress-image" presetTargetKb={100} analyticsSlug={tool} />
+            : tool === "compress-image-200kb" ? <ImageTool mode="compress-image" presetTargetKb={200} analyticsSlug={tool} />
+            : tool === "compress-image-500kb" ? <ImageTool mode="compress-image" presetTargetKb={500} analyticsSlug={tool} />
             : tool === "jpg-to-png" ? <ImageTool mode="compress-image" presetTargetKb={12288} presetMime="image/png" analyticsSlug={tool} />
             : tool === "png-to-jpg" ? <ImageTool mode="compress-image" presetTargetKb={12288} presetMime="image/jpeg" analyticsSlug={tool} />
             : tool === "jpg-to-webp" ? <ImageTool mode="compress-image" presetTargetKb={12288} presetMime="image/webp" analyticsSlug={tool} />
             : tool === "webp-to-jpg" ? <ImageTool mode="compress-image" presetTargetKb={12288} presetMime="image/jpeg" analyticsSlug={tool} />
             : tool === "svg-to-png" ? <ImageTool mode="compress-image" presetTargetKb={12288} presetMime="image/png" allowExtendedInput analyticsSlug={tool} />
+            : tool === "heic-to-jpg" ? <ImageTool mode="compress-image" presetTargetKb={12288} presetMime="image/jpeg" allowExtendedInput analyticsSlug={tool} />
+            : tool === "bulk-image-resizer" ? <ImageTool mode="resize-image" bulkResize analyticsSlug={tool} />
+            : tool === "stamp-size-photo" ? <ImageTool mode="passport-photo" stampPreset analyticsSlug={tool} />
             : tool === "text-to-pdf" ? <TextToPdfTool />
             : tool === "pdf-metadata-size" ? <PdfMetadataPageSizeTool />
             : tool === "pdf-form-filler" ? <PdfFormFillerTool />
@@ -157,6 +224,27 @@ export default async function DocverseToolPage({ params }: Props) {
           </section>
         </>
       )}
+      {depthGuide ? (
+        <ToolSeoContent
+          guide={depthGuide}
+          hrefFor={(p) => withLocalePrefix(p, locale)}
+        />
+      ) : null}
+      {seo?.faqs?.length ? (
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold">{isHi ? "अक्सर पूछे जाने वाले प्रश्न" : "Frequently asked questions"}</h2>
+          <dl className="space-y-3">
+            {seo.faqs.map((faq) => (
+              <details key={faq.q} className="rounded-lg border p-4">
+                <summary className="cursor-pointer font-medium">
+                  <dt className="inline">{faq.q}</dt>
+                </summary>
+                <dd className="mt-2 text-sm text-muted-foreground">{faq.a}</dd>
+              </details>
+            ))}
+          </dl>
+        </section>
+      ) : null}
       <ToolFeedback toolSlug={tool} moduleHub="docverse" />
       <nav className="flex flex-wrap gap-x-5 gap-y-2 border-t pt-4" aria-label="Related DocVerse tools">
         {Object.entries(docverseTools).filter(([slug]) => slug !== tool).map(([slug, related]) => (

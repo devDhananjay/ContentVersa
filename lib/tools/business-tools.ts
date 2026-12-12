@@ -430,7 +430,25 @@ export const businessInteractiveTools: BusinessInteractiveTool[] = [
     kind: "digital-khata",
     title: "Digital Khata & Customer Credit Ledger",
     description: "Record customer credit given and payments received locally in your browser with automatic net balances and CSV export.",
-    keywords: ["digital khata", "customer ledger", "udhar khata online"],
+    keywords: ["digital khata", "customer ledger", "udhar khata online", "उधार खाता", "डिजिटल खाता", "बही खाता"],
+    faqs: [
+      {
+        q: "What is a digital khata?",
+        a: "It is a browser ledger for udhaar you gave a customer and the payments they returned. The running balance is calculated on this device. It is not a bank account or a GST return.",
+      },
+      {
+        q: "क्या उधार खाता फोन पर सेव होता है?",
+        a: "एंट्री इसी ब्राउज़र में रहती है। सर्वर पर ग्राहक का हिसाब नहीं जाता। डेटा खोने से बचने के लिए CSV एक्सपोर्ट कर लें, क्योंकि ब्राउज़र डेटा साफ करने पर खाता मिट सकता है।",
+      },
+      {
+        q: "Can I download the khata?",
+        a: "Yes. Export a CSV and open it in Excel or Google Sheets. The export is a copy for your records, not a certified account statement.",
+      },
+      {
+        q: "Does this replace a paper bahi?",
+        a: "You can use it as a day-to-day credit note. For income tax or a dispute, keep bills and your own backup. ContentVerse does not recover a ledger deleted from the browser.",
+      },
+    ],
     lastUpdated: UPDATED,
   },
   {
@@ -471,7 +489,35 @@ export const businessInteractiveTools: BusinessInteractiveTool[] = [
     kind: "invoice",
     title: "Business Document & GST Invoice Generator",
     description: "Create GST/Non-GST Invoices, Proforma, Quotations, Purchase Orders, Delivery Challans, Receipts, Credit/Debit Notes, Vouchers, Letterheads & Packing Slips with PDF export.",
-    keywords: ["GST invoice generator", "proforma invoice", "quotation maker", "purchase order", "delivery challan", "credit note"],
+    keywords: [
+      "GST invoice generator",
+      "proforma invoice",
+      "quotation maker",
+      "purchase order",
+      "delivery challan",
+      "credit note",
+      "जीएसटी बिल बनाना",
+      "gst bill banana",
+      "GST invoice Hindi",
+    ],
+    faqs: [
+      {
+        q: "How do I make a GST invoice?",
+        a: "Enter your business name, GSTIN, buyer details, HSN or SAC, and the tax rate, then export a PDF. This builds a document you can print. It does not upload the invoice to the GST portal or create an IRN.",
+      },
+      {
+        q: "जीएसटी बिल कैसे बनाएं?",
+        a: "बिल का प्रकार चुनें, अपनी GSTIN, पार्टी का नाम, HSN/SAC और रेट भरें, फिर PDF डाउनलोड करें। ई-इनवॉइस और रिटर्न अपने CA या GST पोर्टल पर अलग से करें।",
+      },
+      {
+        q: "Is this a valid e-invoice?",
+        a: "No. The PDF is a layout for GST or non-GST bills, quotations, and challans. E-invoicing, e-way bills, and GSTR filing stay on the government systems. Verify the rate before you issue the bill.",
+      },
+      {
+        q: "Does the invoice stay on my device?",
+        a: "The form is filled in your browser and the PDF downloads locally. Keep a copy for your records. The tool does not replace your books of account.",
+      },
+    ],
     lastUpdated: UPDATED,
     sources: [{ label: "CBIC GST Portal", href: "https://www.gst.gov.in/" }],
     disclaimer: "Generated invoices and business vouchers do not guarantee statutory e-invoicing or GST legal compliance; verify HSN/SAC rates and GSTIN rules with your CA or GST portal.",
@@ -482,7 +528,25 @@ export const businessInteractiveTools: BusinessInteractiveTool[] = [
     kind: "upi-qr",
     title: "UPI Payment QR Code Generator",
     description: "Generate a standard UPI payment QR code with your UPI ID (VPA), payee name, optional fixed amount and payment note.",
-    keywords: ["UPI QR generator", "UPI payment QR", "BHIM QR"],
+    keywords: ["UPI QR generator", "UPI payment QR", "BHIM QR", "यूपीआई क्यूआर कोड", "UPI QR कोड बनाएं", "payment QR Hindi"],
+    faqs: [
+      {
+        q: "How do I create a UPI QR code?",
+        a: "Enter the UPI ID (VPA) and payee name. Add an amount and a note only if you want a fixed-amount code. The QR uses the standard UPI link so scanner apps can open a payment.",
+      },
+      {
+        q: "UPI QR कोड कैसे बनाएं?",
+        a: "अपना UPI ID और नाम लिखें। राशि खाली छोड़ें तो ग्राहक खुद रकम भरेगा। कोड बनाने से बैंक अकाउंट वेरिफाई नहीं होता — ID सही टाइप करें।",
+      },
+      {
+        q: "Will GPay, PhonePe, or BHIM read this QR?",
+        a: "Apps that support UPI payment links can read it. The tool does not check that the VPA exists or that the name matches the bank account.",
+      },
+      {
+        q: "Is my UPI ID uploaded?",
+        a: "The QR is encoded in your browser from what you type. ContentVerse does not receive the payment. Money moves only when a customer pays in their UPI app.",
+      },
+    ],
     lastUpdated: UPDATED,
     disclaimer: "This tool encodes the UPI ID and payee name exactly as entered and does not verify bank ownership or recipient identity.",
   },

@@ -7,6 +7,7 @@ export const metadata = buildMetadata({
   description: "Opt in with explicit consent to receive ContentVerse India job notifications, exam deadline reminders and gold rate digests.",
   path: "/tools/alerts",
   keywords: ["job alerts India", "exam deadline reminders", "gold price alerts"],
+  noIndex: true,
 });
 
 export default async function ToolAlertsPage({

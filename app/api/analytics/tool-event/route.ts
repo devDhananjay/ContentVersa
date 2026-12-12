@@ -6,6 +6,22 @@ import { checkRateLimitAsync } from "@/lib/tools/rate-limit";
 
 const analyticsEventSchema = z.object({
   event: z.enum([
+    "module_view",
+    "tool_view",
+    "tool_start",
+    "tool_success",
+    "tool_error",
+    "tool_download",
+    "tool_copy_result",
+    "tool_share",
+    "related_tool_click",
+    "favorite_tool_added",
+    "daily_quiz_started",
+    "daily_quiz_completed",
+    "typing_test_completed",
+    "game_completed",
+    "pwa_install",
+    "search_result_clicked",
     "tool_opened",
     "tool_started",
     "tool_completed",
@@ -121,10 +137,10 @@ export async function POST(req: NextRequest) {
         totalDurationMs: 0,
         durationSamples: 0,
       };
-      if (event === "tool_opened") current.opens += 1;
-      if (event === "tool_completed") current.completions += 1;
-      if (event === "tool_failed") current.failures += 1;
-      if (event === "file_downloaded") current.downloads += 1;
+      if (event === "tool_opened" || event === "tool_view" || event === "module_view") current.opens += 1;
+      if (event === "tool_completed" || event === "tool_success") current.completions += 1;
+      if (event === "tool_failed" || event === "tool_error") current.failures += 1;
+      if (event === "file_downloaded" || event === "tool_download") current.downloads += 1;
       if (typeof duration_ms === "number" && duration_ms >= 0) {
         current.totalDurationMs += duration_ms;
         current.durationSamples += 1;

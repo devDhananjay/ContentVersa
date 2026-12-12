@@ -63,6 +63,16 @@ const requiredFiles = [
   "app/admin/monetization/page.tsx",
   "app/admin/profitability/page.tsx",
   "app/admin/tools-control/page.tsx",
+  "app/documentverse/page.tsx",
+  "app/dailyverse/page.tsx",
+  "app/examverse/page.tsx",
+  "app/bhashaverse/page.tsx",
+  "app/salaryverse/page.tsx",
+  "app/businessverse/page.tsx",
+  "app/gameverse/page.tsx",
+  "app/yojanaverse/page.tsx",
+  "app/travelverse/page.tsx",
+  "app/cyberverse/page.tsx",
 ];
 
 for (const rel of requiredFiles) {

@@ -103,7 +103,10 @@ export function UniversalToolSearch({
                 <li key={item.id}>
                   <LocaleLink
                     href={item.path}
-                    onClick={() => setOpen(false)}
+                    onClick={() => {
+                      trackToolEvent("search_result_clicked", { tool_slug: item.slug, module_hub: item.verse });
+                      setOpen(false);
+                    }}
                     className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition hover:bg-muted"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">

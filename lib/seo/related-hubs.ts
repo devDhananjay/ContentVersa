@@ -14,11 +14,17 @@ export type RelatedHubId =
   | "guides"
   | "blogs";
 
+/** Verse paths linked from a hub without becoming catalog ids. */
+export type RelatedHubExtraId = "documentverse";
+
 export type RelatedHubLink = {
-  id: RelatedHubId;
+  id: RelatedHubId | RelatedHubExtraId;
   href: string;
   label: string;
 };
+
+/** Catalog id, or a one-off link kept out of RelatedHubId. */
+export type RelatedHubGraphNode = RelatedHubId | RelatedHubLink;
 
 export const RELATED_HUB_CATALOG: Record<RelatedHubId, RelatedHubLink> = {
   ai: { id: "ai", href: "/ai", label: "ContentVerse India AI" },
@@ -36,12 +42,20 @@ export const RELATED_HUB_CATALOG: Record<RelatedHubId, RelatedHubLink> = {
 };
 
 /** Current hub → related hubs (order = priority). Current is always excluded at render. */
-export const RELATED_HUB_GRAPH: Record<RelatedHubId, RelatedHubId[]> = {
+export const RELATED_HUB_GRAPH: Record<RelatedHubId, RelatedHubGraphNode[]> = {
   finance: ["moneyverse", "goldverse", "tools", "ai", "guides", "blogs"],
   moneyverse: ["finance", "tools", "ai", "goldverse", "guides"],
   goldverse: ["finance", "moneyverse", "tools", "guides"],
   ai: ["moneyverse", "tools", "finance", "jobs", "guides"],
-  tools: ["moneyverse", "finance", "ai", "jobs", "guides", "results"],
+  tools: [
+    "guides",
+    "jobs",
+    { id: "documentverse", href: "/documentverse", label: "DocumentVerse" },
+    "moneyverse",
+    "finance",
+    "ai",
+    "results",
+  ],
   jobs: ["results", "guides", "tools", "ai", "blogs"],
   results: ["jobs", "guides", "tools", "ai"],
   sports: ["guides", "trending", "blogs", "ai"],
@@ -55,10 +69,10 @@ export function getRelatedHubLinks(
   current: RelatedHubId,
   limit = 6
 ): RelatedHubLink[] {
-  const ids = RELATED_HUB_GRAPH[current] ?? [];
-  return ids
-    .filter((id) => id !== current)
+  const nodes = RELATED_HUB_GRAPH[current] ?? [];
+  return nodes
+    .filter((node) => (typeof node === "string" ? node !== current : node.id !== current))
     .slice(0, limit)
-    .map((id) => RELATED_HUB_CATALOG[id])
+    .map((node) => (typeof node === "string" ? RELATED_HUB_CATALOG[node] : node))
     .filter(Boolean);
 }

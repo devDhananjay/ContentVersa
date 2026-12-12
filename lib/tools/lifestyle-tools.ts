@@ -224,6 +224,96 @@ export const lifestyleCalcTools: CalcToolDef[] = [
       };
     },
   },
+  {
+    slug: "rent-split-calculator",
+    hub: "lifestyle",
+    title: "Flatmate Rent, Utilities & Deposit Split Calculator",
+    description: "Split monthly flat rent, electricity, Wi-Fi, maid charges and security deposit fairly among flatmates.",
+    keywords: ["rent split calculator", "roommate expense split", "flatmate rent calculator"],
+    lastUpdated: UPDATED,
+    fields: [
+      { id: "rent", label: "Monthly Flat Rent (₹)", type: "number", defaultValue: 28000, min: 0, step: 500 },
+      { id: "utilities", label: "Electricity + Wi-Fi + Maintenance (₹)", type: "number", defaultValue: 4500, min: 0, step: 250 },
+      { id: "maid", label: "Cook / Maid / Groceries Shared (₹)", type: "number", defaultValue: 3500, min: 0, step: 250 },
+      { id: "flatmates", label: "Number of Flatmates", type: "number", defaultValue: 3, min: 1, max: 20, step: 1 },
+    ],
+    compute(v) {
+      const total = num(v.rent) + num(v.utilities) + num(v.maid);
+      const count = Math.max(1, num(v.flatmates, 1));
+      const each = total / count;
+      return {
+        metrics: [
+          { label: "Monthly Share per Person", value: `₹${Math.round(each).toLocaleString("en-IN")}`, highlight: true },
+          { label: "Total Monthly Flat Cost", value: `₹${Math.round(total).toLocaleString("en-IN")}` },
+          { label: "Base Rent Only per Person", value: `₹${Math.round(num(v.rent) / count).toLocaleString("en-IN")}` },
+        ],
+      };
+    },
+  },
+  {
+    slug: "random-picker-generator",
+    hub: "lifestyle",
+    title: "Random Number Generator & Name Picker",
+    description: "Pick unbiased random integers within any range or draw a random winner from a list of names.",
+    keywords: ["random number generator", "random name picker", "lucky draw picker"],
+    lastUpdated: UPDATED,
+    fields: [
+      { id: "minVal", label: "Minimum Number", type: "number", defaultValue: 1, step: 1 },
+      { id: "maxVal", label: "Maximum Number", type: "number", defaultValue: 100, step: 1 },
+      { id: "names", label: "Optional Names (comma-separated)", type: "text", defaultValue: "Aarav, Diya, Kabir, Meera, Rohan" },
+    ],
+    compute(v) {
+      const minV = Math.ceil(num(v.minVal, 1));
+      const maxV = Math.floor(num(v.maxVal, 100));
+      if (maxV < minV) return { metrics: [], error: "Maximum must be greater than or equal to minimum." };
+      const randNum = Math.floor(Math.random() * (maxV - minV + 1)) + minV;
+      const list = String(v.names ?? "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const pickedName = list.length ? list[Math.floor(Math.random() * list.length)] : "—";
+      return {
+        metrics: [
+          { label: "Random Number", value: String(randNum), highlight: true },
+          { label: "Picked Name (from list)", value: pickedName, highlight: true },
+        ],
+      };
+    },
+  },
+  {
+    slug: "cricket-nrr-calculator",
+    hub: "lifestyle",
+    title: "Cricket Net Run Rate (NRR) Calculator",
+    description: "Calculate tournament Net Run Rate from total runs scored, overs faced, runs conceded and overs bowled (all-out rules included).",
+    keywords: ["net run rate calculator", "cricket NRR calculator", "IPL NRR"],
+    lastUpdated: UPDATED,
+    formula: "NRR = (Total Runs Scored ÷ Overs Faced) − (Total Runs Conceded ÷ Overs Bowled)",
+    fields: [
+      { id: "runsFor", label: "Total Runs Scored", type: "number", defaultValue: 540, min: 0, step: 1 },
+      { id: "oversFor", label: "Overs Faced (e.g. 58.3 = 58 overs 3 balls)", type: "number", defaultValue: 60, min: 0.1, step: 0.1 },
+      { id: "runsAgainst", label: "Total Runs Conceded", type: "number", defaultValue: 495, min: 0, step: 1 },
+      { id: "oversAgainst", label: "Overs Bowled (use full quota if opponent all-out)", type: "number", defaultValue: 60, min: 0.1, step: 0.1 },
+    ],
+    compute(v) {
+      const toDecimalOvers = (val: number) => {
+        const whole = Math.floor(val);
+        const balls = Math.round((val - whole) * 10);
+        return whole + Math.min(5, Math.max(0, balls)) / 6;
+      };
+      const of = Math.max(0.1667, toDecimalOvers(num(v.oversFor, 20)));
+      const oa = Math.max(0.1667, toDecimalOvers(num(v.oversAgainst, 20)));
+      const rrFor = num(v.runsFor) / of;
+      const rrAgainst = num(v.runsAgainst) / oa;
+      const nrr = rrFor - rrAgainst;
+      return {
+        metrics: [
+          { label: "Net Run Rate (NRR)", value: `${nrr >= 0 ? "+" : ""}${nrr.toFixed(3)}`, highlight: true },
+          { label: "Run Rate For", value: rrFor.toFixed(3) },
+          { label: "Run Rate Against", value: rrAgainst.toFixed(3) },
+        ],
+      };
+    },
+  },
 ];
 
 export interface LifestyleInteractiveTool extends VerseToolMeta {

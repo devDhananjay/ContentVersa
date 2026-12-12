@@ -24,20 +24,32 @@ export const SITE_NAV_HUBS = [
   { name: "India Guides", path: "/guides", description: "Original explainers — schemes, money, jobs, cricket, AI tools, OTT" },
   { name: "Live News", path: "/news", description: "India desk news briefings updated through the day" },
   { name: "Blogs", path: "/blogs", description: "Long-form articles and stories from Indian writers" },
+  { name: "India Tools", path: "/tools", description: "Free calculators and utility tools India" },
   {
-    name: "Govt Schemes Guides",
-    path: "/guides/schemes",
-    description: "Government scheme eligibility and how to apply India",
+    name: "DocumentVerse",
+    path: "/documentverse",
+    description: "Compress photo to 20KB, passport photo, Aadhaar mask, PDF tools India",
   },
-  { name: "SIP India", path: "/guides/money/sip-calculator-india-beginners-guide", description: "SIP mutual fund investing explained with free calculator" },
-  { name: "Cricket Guides", path: "/guides/cricket", description: "IPL, World Cup and cricket explainers for India fans" },
-  { name: "Finance", path: "/finance", description: "Nifty, Sensex, and links to money guides" },
+  {
+    name: "ExamVerse",
+    path: "/examverse",
+    description: "Negative marking, Hindi typing test, mock quizzes for SSC UPSC banking",
+  },
+  {
+    name: "SalaryVerse",
+    path: "/salaryverse",
+    description: "CTC to in-hand salary, income tax new vs old regime India",
+  },
+  {
+    name: "BhashaVerse",
+    path: "/bhashaverse",
+    description: "Hindi typing, Kruti Dev to Unicode, application letter maker",
+  },
   { name: "Jobs", path: "/jobs", description: "Sarkari naukri, government jobs and private careers India" },
-  { name: "CineVerse", path: "/cineverse", description: "Movies — OTT release, cast, where to watch & watchlist India" },
+  { name: "YojanaVerse", path: "/yojanaverse", description: "Central government schemes eligibility finder India" },
   { name: "GoldVerse", path: "/goldverse", description: "Gold & silver rates and BIS hallmark tips" },
   { name: "MoneyVerse", path: "/moneyverse", description: "Expense tracker and budget planner India" },
-  { name: "India Tools", path: "/tools", description: "Free calculators and utility tools India" },
-  { name: "PNR Status", path: "/tools/pnr-status", description: "Indian Railways PNR status check" },
+  { name: "CineVerse", path: "/cineverse", description: "Movies — OTT release, cast, where to watch & watchlist India" },
   {
     name: "Salary Tax Calculator",
     path: "/tools/salary-tax-calculator",
@@ -380,8 +392,9 @@ export function utilityToolJsonLd(args: {
   hubTitle: string;
   hubUrl: string;
   inLanguage?: string;
+  faqs?: Array<{ q: string; a: string }>;
 }) {
-  return [
+  const graph: Record<string, unknown>[] = [
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -406,6 +419,18 @@ export function utilityToolJsonLd(args: {
       ],
     },
   ];
+  if (args.faqs?.length) {
+    graph.push({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: args.faqs.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    });
+  }
+  return graph;
 }
 
 /** CollectionPage + BreadcrumbList JSON-LD for Verse tool directory hubs. */
@@ -413,6 +438,7 @@ export function toolHubCollectionJsonLd(args: {
   name: string;
   description: string;
   url: string;
+  inLanguage?: string;
   items: Array<{ name: string; url: string }>;
 }) {
   return [
@@ -422,7 +448,7 @@ export function toolHubCollectionJsonLd(args: {
       name: args.name,
       description: args.description,
       url: args.url,
-      inLanguage: "en-IN",
+      inLanguage: args.inLanguage ?? "en-IN",
       isPartOf: { "@id": `${SITE.url}/#website` },
       mainEntity: {
         "@type": "ItemList",

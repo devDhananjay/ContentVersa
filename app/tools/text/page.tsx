@@ -9,10 +9,23 @@ import { getToolFlags, isToolActiveInFlags } from "@/lib/tools/feature-flags";
 import { TEXTVERSE_PATH, textverseTools } from "@/lib/tools/textverse";
 import { resolveHubVisual } from "@/lib/tools/verse-icons";
 
-const description = "Count, clean, compare and convert text. Generate placeholder text and random passwords on your device.";
+const description =
+  "Free Hindi & English text tools: Kruti Dev to Unicode, Hindi voice typing, application letter maker, word counter, case converter and password generator — all in your browser.";
 
 export const dynamic = "force-dynamic";
-export const metadata = buildMetadata({ title: "TextVerse | Free Text Tools", description, path: TEXTVERSE_PATH });
+export const metadata = buildMetadata({
+  title: "TextVerse | Kruti Dev Unicode, Hindi Typing & Letter Maker",
+  description,
+  path: TEXTVERSE_PATH,
+  keywords: [
+    "Kruti Dev to Unicode",
+    "कृति देव यूनिकोड",
+    "Hindi typing",
+    "आवेदन पत्र",
+    "word counter",
+    "Hindi voice typing",
+  ],
+});
 
 export default async function TextVerseDirectory() {
   const flags = await getToolFlags();

@@ -23,6 +23,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: tool.description,
     path: `${EDUCATION_TOOLS_PATH}/${tool.slug}`,
     keywords: tool.keywords,
+    // Lead-form / demo enquiry — keep crawlable via hub links but out of the index.
+    noIndex: tool.slug === "school-erp-enquiry",
   });
 }
 
