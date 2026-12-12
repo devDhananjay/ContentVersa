@@ -79,8 +79,8 @@
   "components/site/floating-action-dock.tsx -> @/components/help/help-chat-widget": {
     "id": 11961,
     "files": [
-      "static/chunks/5304-9d05da8b570f9c23.js",
-      "static/chunks/4740-0a3955129a338023.js",
+      "static/chunks/5304-75c17efc5a538721.js",
+      "static/chunks/4740-4f588aec937a07ed.js",
       "static/chunks/1961-7cf39aa4f2a9e919.js"
     ]
   },

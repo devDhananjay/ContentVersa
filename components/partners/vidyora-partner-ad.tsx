@@ -202,7 +202,7 @@ export function VidyoraPartnerRotator({
             aria-label={`${creative.alt} — open vidyora.co.in`}
             className="group relative block overflow-hidden rounded-xl border border-border/60 bg-muted/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
-            <div className="relative aspect-[4/5] w-full sm:aspect-[3/4] md:aspect-[4/5]">
+            <div className="relative aspect-[4/3] w-full">
               <Image
                 src={creative.src}
                 alt={creative.alt}
