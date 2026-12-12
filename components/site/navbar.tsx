@@ -88,7 +88,7 @@ export function Navbar({
               ? t(NAV_TOP_I18N[link.href], link.label)
               : link.label;
             return (
-              <LocaleLink key={link.href} href={link.href} className={linkClass(active)}>
+              <LocaleLink key={link.href} href={link.href} prefetch className={linkClass(active)}>
                 <span className="inline-flex items-center gap-1.5 leading-none">
                   {link.live ? (
                     <span

@@ -212,6 +212,7 @@ export async function getDashboardData(session: SessionUser): Promise<DashboardD
           category: true,
         },
         orderBy: { views: "desc" },
+        take: 80,
       }),
       prisma.notification.findMany({
         where: { userId },
@@ -229,24 +230,29 @@ export async function getDashboardData(session: SessionUser): Promise<DashboardD
           },
         },
         orderBy: { createdAt: "desc" },
+        take: 40,
       }),
       prisma.userAchievement.findMany({
         where: { userId },
         include: { achievement: true },
         orderBy: { earnedAt: "desc" },
+        take: 40,
       }),
       prisma.wallet.findUnique({ where: { userId } }),
       prisma.revenue.findMany({
         where: { userId },
         orderBy: { createdAt: "desc" },
+        take: 100,
       }),
       prisma.tip.findMany({
         where: { toUserId: userId },
         orderBy: { createdAt: "desc" },
+        take: 100,
       }),
       prisma.payoutRequest.findMany({
         where: { userId },
         orderBy: { createdAt: "desc" },
+        take: 40,
       }),
       prisma.follower.count({ where: { followingId: userId } }),
     ]);
@@ -304,10 +310,14 @@ export async function getDashboardData(session: SessionUser): Promise<DashboardD
           prisma.readingHistory.findMany({
             where: { blogId: { in: blogIds } },
             select: { progress: true, secondsRead: true },
+            take: 2000,
+            orderBy: { readAt: "desc" },
           }),
           prisma.readingHistory.findMany({
             where: { blogId: { in: blogIds }, readAt: { gte: thirtyDaysAgo } },
             select: { readAt: true },
+            take: 2000,
+            orderBy: { readAt: "desc" },
           }),
         ])
       : [0, 0, 0, 0, 0, 0, [], [] as { readAt: Date }[]];
@@ -464,4 +474,34 @@ export async function getDashboardData(session: SessionUser): Promise<DashboardD
 /** Per-request cache so layout + pages share one DB round-trip. */
 export const getDashboardDataCached = cache(
   async (session: SessionUser) => getDashboardData(session)
+);
+
+/**
+ * Lightweight badges for the dashboard chrome only.
+ * Full getDashboardData is heavy (blogs, bookmarks, revenues, reading history…)
+ * and must NOT run on every /dashboard/* navigation — that OOMs the 1GB EC2 and
+ * surfaces as nginx 502s on mobile profile/settings clicks.
+ */
+export async function getDashboardNavBadges(
+  session: SessionUser
+): Promise<{ unreadNotifications: number }> {
+  const userId = await resolveUserId(session);
+  if (!userId || !isDatabaseConfigured()) {
+    return { unreadNotifications: 0 };
+  }
+
+  return safeDbQuery(
+    { unreadNotifications: 0 },
+    async () => {
+      const unreadNotifications = await prisma.notification.count({
+        where: { userId, read: false },
+      });
+      return { unreadNotifications };
+    },
+    "dashboard-nav-badges"
+  );
+}
+
+export const getDashboardNavBadgesCached = cache(
+  async (session: SessionUser) => getDashboardNavBadges(session)
 );

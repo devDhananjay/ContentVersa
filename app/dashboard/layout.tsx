@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { DashboardSidebar } from "@/components/dashboard/sidebar";
 import { getCurrentUser } from "@/lib/auth";
 import { isAdminRole } from "@/lib/auth/roles";
-import { getDashboardDataCached } from "@/lib/data/dashboard-data";
+import { getDashboardNavBadgesCached } from "@/lib/data/dashboard-data";
 import { getAdminPendingCount } from "@/lib/data/admin-data";
 import type { Metadata } from "next";
 
@@ -15,21 +15,22 @@ export default async function DashboardLayout({
 }) {
   const session = await getCurrentUser();
   if (!session) {
-    redirect("/auth/sign-in?next=/dashboard");
+    redirect("/auth/sign-in?next=/dashboard/settings");
   }
 
-  const data = await getDashboardDataCached(session);
-  const adminPendingCount = isAdminRole(session.role)
-    ? await getAdminPendingCount()
-    : 0;
+  // Keep layout cheap: full dashboard stats load only on pages that need them.
+  const [badges, adminPendingCount] = await Promise.all([
+    getDashboardNavBadgesCached(session),
+    isAdminRole(session.role) ? getAdminPendingCount() : Promise.resolve(0),
+  ]);
 
   return (
-    <div className="flex">
+    <div className="flex min-w-0 flex-col lg:flex-row">
       <DashboardSidebar
-        unreadNotifications={data?.stats.unreadNotifications ?? 0}
+        unreadNotifications={badges.unreadNotifications}
         adminPendingCount={adminPendingCount}
       />
-      <div className="flex-1 min-w-0">{children}</div>
+      <div className="min-w-0 flex-1 pb-20 lg:pb-0">{children}</div>
     </div>
   );
 }

@@ -39,14 +39,19 @@ export default async function DashboardOverview() {
   const session = await getCurrentUser();
   if (!session) redirect("/auth/sign-in?next=/dashboard");
 
-  const [data, authorId] = await Promise.all([
+  const authorId = await requireUserId(session).catch(() => null);
+  const emptyReelStats = {
+    totalViews: 0,
+    totalReels: 0,
+    publishedReels: 0,
+    views30d: 0,
+  };
+  const [data, streakState, reels, reelStats] = await Promise.all([
     getDashboardDataCached(session),
-    requireUserId(session).catch(() => null),
+    authorId ? getUserStreakState(authorId) : Promise.resolve(null),
+    authorId ? getUserReels(authorId) : Promise.resolve([]),
+    authorId ? getUserReelStats(authorId) : Promise.resolve(emptyReelStats),
   ]);
-  const streakState = authorId ? await getUserStreakState(authorId) : null;
-  const [reels, reelStats] = authorId
-    ? await Promise.all([getUserReels(authorId), getUserReelStats(authorId)])
-    : [[], { totalViews: 0, totalReels: 0, publishedReels: 0, views30d: 0 }];
   const firstName = (session.name || session.username || "there").split(" ")[0];
   const stats = data?.stats;
   const topBlogs = data?.topBlogs ?? [];

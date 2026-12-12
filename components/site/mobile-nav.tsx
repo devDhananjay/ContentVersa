@@ -12,7 +12,8 @@ const MOBILE_TABS = [
   { href: "/tools", labelKey: "mobile.tools", icon: Wrench },
   { href: "/ai", labelKey: "mobile.ai", icon: Sparkles },
   { href: "/moneyverse", labelKey: "mobile.money", icon: Wallet },
-  { href: "/dashboard", labelKey: "mobile.profile", icon: UserRound },
+  // Settings is client-light; /dashboard overview still loads heavy stats.
+  { href: "/dashboard/settings", labelKey: "mobile.profile", icon: UserRound },
 ] as const;
 
 export function MobileNav() {
@@ -23,7 +24,10 @@ export function MobileNav() {
     <div id="site-mobile-nav" className="site-mobile-dock fixed inset-x-0 bottom-0 z-40 md:hidden">
       <nav aria-label={t("nav.mobileNavigation")} className="glass-menu mx-auto grid max-w-md grid-cols-5 gap-0.5 rounded-[1.4rem] px-1.5 py-1 shadow-[var(--v2-shadow-lg)]">
         {MOBILE_TABS.map((tab) => {
-          const active = isNavActive(pathname, tab.href);
+          const active =
+            tab.href === "/dashboard/settings"
+              ? Boolean(pathname?.startsWith("/dashboard"))
+              : isNavActive(pathname, tab.href);
           const primary = tab.href === "/ai";
           return (
             <LocaleLink
