@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MoneyVerseHub } from "@/components/moneyverse/moneyverse-hub";
 import { MoneyTopicsGrid } from "@/components/finance/money-topics-grid";
 import { HubAdSense } from "@/components/ads/hub-adsense";
+import { VidyoraPartnerAd } from "@/components/partners/vidyora-partner-ad";
 import { HubEditorialIntro } from "@/components/seo/hub-editorial-intro";
 import { HubJsonLd } from "@/components/seo/hub-json-ld";
 import { RelatedHubs } from "@/components/seo/related-hubs";
@@ -84,6 +85,9 @@ export default async function MoneyVersePage() {
       </HubEditorialIntro>
       <MoneyVerseHub />
       <MoneyTopicsGrid title={t(dict, "hubs.moneyStrengthenTitle")} />
+      <div className="flex justify-center py-4">
+        <VidyoraPartnerAd slotId="moneyverse-after-guides" variant="card" />
+      </div>
       {/* After money guides grid — not inside expense/OCR tool UI */}
       <HubAdSense />
       <RelatedHubs current="moneyverse" contained />

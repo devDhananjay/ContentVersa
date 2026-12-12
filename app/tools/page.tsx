@@ -6,6 +6,7 @@ import { HubAdSense } from "@/components/ads/hub-adsense";
 import { BandAd } from "@/components/ads/band-ad";
 import { MrecAd } from "@/components/ads/mrec-ad";
 import { StickyRailAd } from "@/components/ads/sticky-rail-ad";
+import { VidyoraPartnerAd } from "@/components/partners/vidyora-partner-ad";
 import { HubEditorialIntro } from "@/components/seo/hub-editorial-intro";
 import { HubJsonLd } from "@/components/seo/hub-json-ld";
 import { RelatedHubs } from "@/components/seo/related-hubs";
@@ -192,6 +193,10 @@ export default async function ToolsHubPage() {
             title={t(dict, "hubs.topicClusters")}
             subtitle={t(dict, "hubs.toolsTopicClustersSub")}
           />
+
+          <div className="flex justify-center py-2">
+            <VidyoraPartnerAd slotId="tools-mid" variant="card" />
+          </div>
 
           <HubAdSense className="px-0" />
 

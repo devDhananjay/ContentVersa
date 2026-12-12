@@ -11,6 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useSession } from "@/components/auth/use-session";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { ReferralCard } from "@/components/engagement/referral-card";
+import { VidyoraPartnerAd } from "@/components/partners/vidyora-partner-ad";
 import { useDictionary } from "@/components/i18n/use-dictionary";
 
 type MeUser = {
@@ -351,6 +352,10 @@ export default function SettingsPage() {
         </section>
 
         <ReferralCard />
+
+        <div className="flex justify-center">
+          <VidyoraPartnerAd slotId="dashboard-settings" variant="card" />
+        </div>
 
         <section className="rounded-2xl border bg-card p-6">
           <h2 className="font-display text-xl font-bold mb-5">Payouts</h2>

@@ -7,6 +7,7 @@ import { GoldVerseToolsStrip } from "@/components/goldverse/goldverse-tools-stri
 import { withLocalePrefix } from "@/lib/i18n/config";
 import { BandAd } from "@/components/ads/band-ad";
 import { HubAdSense } from "@/components/ads/hub-adsense";
+import { VidyoraPartnerSection } from "@/components/partners/vidyora-partner-ad";
 import { HubEditorialIntro } from "@/components/seo/hub-editorial-intro";
 import { HubJsonLd } from "@/components/seo/hub-json-ld";
 import { RelatedHubs } from "@/components/seo/related-hubs";
@@ -118,6 +119,9 @@ export default async function GoldVersePage() {
       <FakeGoldChecklist />
 
       <GoldVerseToolsStrip />
+
+      {/* Direct partner creative — separate from Google AdSense slots below */}
+      <VidyoraPartnerSection slotId="goldverse-mid" title="Vidyora jewellery partner" />
 
       <HallmarkGuide />
       {/* After educational hallmark guide — never beside HUID verify form */}

@@ -6,6 +6,7 @@ import { HubEditorialIntro } from "@/components/seo/hub-editorial-intro";
 import { HubJsonLd } from "@/components/seo/hub-json-ld";
 import { RelatedHubs } from "@/components/seo/related-hubs";
 import { HubAdSense } from "@/components/ads/hub-adsense";
+import { VidyoraPartnerAd } from "@/components/partners/vidyora-partner-ad";
 import { HubPushCta } from "@/components/engagement/hub-push-cta";
 import { getBlogsByCategoryHybrid } from "@/lib/data/blog-db";
 import { FINANCE_HUB_SEO, hubSeoJsonLdBlocks } from "@/lib/seo/hub-seo";
@@ -86,6 +87,9 @@ export default async function FinanceHubPage() {
       </HubEditorialIntro>
       <HubAdSense />
       <MoneyTopicsGrid />
+      <div className="container flex justify-center py-6">
+        <VidyoraPartnerAd slotId="finance-after-money-guides" variant="card" />
+      </div>
       <HubPushCta
         title={t(dict, "hubs.financePushTitle")}
         description={t(dict, "hubs.financePushDesc")}

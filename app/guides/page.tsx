@@ -11,6 +11,7 @@ import { RelatedHubs } from "@/components/seo/related-hubs";
 import { TopicClustersHubStrip } from "@/components/seo/topic-cluster-links";
 import { YmylDisclaimer } from "@/components/seo/ymyl-disclaimer";
 import { HubAdSense } from "@/components/ads/hub-adsense";
+import { VidyoraPartnerSection } from "@/components/partners/vidyora-partner-ad";
 import { PageBack } from "@/components/site/page-back";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -105,6 +106,8 @@ export default async function GuidesHubPage() {
       <HubEditorialIntro title={t(dict, "hubs.guidesEditorialTitle")}>
         <p>{t(dict, "hubs.guidesEditorialBody")}</p>
       </HubEditorialIntro>
+
+      <VidyoraPartnerSection slotId="guides-mid" />
 
       <HubAdSense />
 
