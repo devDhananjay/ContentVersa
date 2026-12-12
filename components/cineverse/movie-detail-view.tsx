@@ -141,7 +141,7 @@ export function MovieDetailView({
                 </span>
               ) : null}
               {ott ? (
-                <span className="inline-flex items-center gap-1 text-violet-300">
+                <span className="inline-flex items-center gap-1 text-violet-700 dark:text-violet-300">
                   <Tv className="h-4 w-4" />
                   OTT {ott}
                 </span>
@@ -353,7 +353,7 @@ export function MovieDetailView({
                             href={r.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="mt-2 inline-flex text-xs text-violet-300 hover:underline"
+                            className="mt-2 inline-flex text-xs font-medium text-violet-700 hover:underline dark:text-violet-300"
                           >
                             Read full review
                           </a>

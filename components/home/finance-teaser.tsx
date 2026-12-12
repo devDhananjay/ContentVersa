@@ -123,7 +123,7 @@ export async function FinanceTeaser({ data }: FinanceTeaserProps) {
               href="/moneyverse"
               className="flex items-start gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4 transition hover:bg-emerald-500/15"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
                 <Wallet className="h-5 w-5" />
               </span>
               <span>
@@ -139,7 +139,7 @@ export async function FinanceTeaser({ data }: FinanceTeaserProps) {
               href="/tools"
               className="flex items-start gap-3 rounded-2xl border border-teal-500/25 bg-teal-500/10 p-4 transition hover:bg-teal-500/15"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/20 text-teal-300">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/20 text-teal-700 dark:text-teal-300">
                 <Wrench className="h-5 w-5" />
               </span>
               <span>

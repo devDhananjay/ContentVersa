@@ -168,7 +168,7 @@ export function ContentVerseAiHub() {
                   : "border-border/50 bg-muted/10 hover:border-violet-500/30 hover:bg-violet-500/5"
               )}
             >
-              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-violet-300">
+              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-violet-700 dark:text-violet-300">
                 <Icon className="h-3.5 w-3.5" />
                 {m.shortTitle}
               </span>
@@ -186,7 +186,7 @@ export function ContentVerseAiHub() {
       <section className="overflow-hidden rounded-3xl border border-violet-500/25 bg-gradient-to-br from-violet-950/40 via-background to-background">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/40 px-5 py-4">
           <div>
-            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-violet-300">
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-violet-700 dark:text-violet-300">
               <Sparkles className="h-3.5 w-3.5" />
               ContentVerse India AI · {modeUi.title}
             </p>
@@ -237,7 +237,7 @@ export function ContentVerseAiHub() {
                         key={ex}
                         type="button"
                         onClick={() => send(ex)}
-                        className="rounded-full border border-violet-500/25 bg-violet-500/10 px-3 py-1.5 text-left text-xs text-violet-100 hover:bg-violet-500/20"
+                        className="rounded-full border border-violet-600/30 bg-violet-600/10 px-3 py-1.5 text-left text-xs font-medium text-violet-900 hover:bg-violet-600/15 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-100 dark:hover:bg-violet-500/25"
                       >
                         {ex}
                       </button>
@@ -262,7 +262,7 @@ export function ContentVerseAiHub() {
                         <Link
                           key={l.href}
                           href={l.href}
-                          className="inline-flex items-center gap-1 rounded-full border border-violet-500/30 px-2 py-0.5 text-[11px] text-violet-200 hover:bg-violet-500/15"
+                          className="inline-flex items-center gap-1 rounded-full border border-violet-600/30 px-2 py-0.5 text-[11px] font-medium text-violet-800 hover:bg-violet-600/10 dark:border-violet-500/30 dark:text-violet-200 dark:hover:bg-violet-500/15"
                         >
                           {l.label}
                           <ExternalLink className="h-3 w-3" />

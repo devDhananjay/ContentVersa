@@ -50,7 +50,7 @@ export function ExpenseScreenshotScan({ disabled, onScan }: Props) {
 
   return (
     <section className="rounded-2xl border border-violet-500/25 bg-gradient-to-br from-violet-500/10 via-card to-card p-5 md:p-6">
-      <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-violet-300">
+      <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-violet-700 dark:text-violet-300">
         <ScanLine className="h-3.5 w-3.5" />
         Screenshot Scan (OCR)
       </p>

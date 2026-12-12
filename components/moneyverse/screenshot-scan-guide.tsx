@@ -16,7 +16,7 @@ export function ScreenshotScanGuide() {
           <ol className="mt-4 space-y-4">
             {SCREENSHOT_SCAN_OCR_STEPS.map((item) => (
               <li key={item.step} className="flex gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-500/20 text-xs font-bold text-violet-300">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-600/15 text-xs font-bold text-violet-800 dark:bg-violet-500/20 dark:text-violet-300">
                   {item.step}
                 </span>
                 <div>
@@ -71,7 +71,7 @@ export function ScreenshotScanGuide() {
         <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
           {related.map((item) => (
             <li key={item.href}>
-              <Link href={item.href} className="text-violet-300 hover:underline">
+              <Link href={item.href} className="font-medium text-violet-700 hover:underline dark:text-violet-300">
                 {item.label}
               </Link>
             </li>

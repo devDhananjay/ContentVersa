@@ -52,7 +52,7 @@ export function MoneyVerseBrowseShell({ children }: { children: React.ReactNode 
           <PageBack href="/" label={t("common.home")} tone="onDark" className="mb-3" />
           <Badge
             variant="outline"
-            className="mb-2 h-5 w-fit gap-1 border-emerald-500/40 text-[10px] text-emerald-200"
+            className="mb-2 h-5 w-fit gap-1 border-emerald-400/50 bg-black/25 text-[10px] text-emerald-50"
           >
             <Wallet className="h-2.5 w-2.5" /> {t("hubs.moneyBadgeShort")}
           </Badge>

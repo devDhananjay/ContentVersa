@@ -1086,6 +1086,15 @@ html.sr-read-aloud-focus :focus-visible {
       max(0.75rem, env(safe-area-inset-left, 0px));
   }
 
+  /* Bottom dock labels must stay readable on glass (never inherit washed pastel). */
+  .site-mobile-dock a {
+    color: hsl(var(--foreground) / 0.78);
+  }
+
+  .site-mobile-dock a[aria-current="page"] {
+    color: hsl(var(--foreground));
+  }
+
   @media (min-width: 640px) {
     .site-card-header {
       padding: 1.5rem;

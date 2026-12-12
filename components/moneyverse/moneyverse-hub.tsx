@@ -304,7 +304,7 @@ export function MoneyVerseHub() {
             }}
           />
           <p className="text-center text-[11px] text-muted-foreground">
-            <Link href="/moneyverse/screenshot-scan" className="text-violet-300 hover:underline">
+            <Link href="/moneyverse/screenshot-scan" className="font-medium text-violet-700 hover:underline dark:text-violet-300">
               Screenshot Scan (OCR)
             </Link>{" "}
             — dedicated page with guide & FAQ

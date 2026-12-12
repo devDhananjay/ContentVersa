@@ -134,7 +134,7 @@ function NewsCard({ item }: { item: HubNewsItem }) {
       href={item.href}
       className="group flex h-full gap-3 rounded-2xl border border-border/50 bg-card/70 p-3.5 transition hover:border-sky-400/40 sm:p-4"
     >
-      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-500/15 text-sky-300">
+      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300">
         <Newspaper className="h-3.5 w-3.5" />
       </span>
       <div className="min-w-0 flex-1 space-y-1.5">
