@@ -131,9 +131,10 @@ export function VidyoraPartnerSection({
 }
 
 const ROTATE_MS = 4500;
+const VISIBLE_BOXES = 3;
 
 /**
- * Auto-rotating partner carousel — cycles all Vidyora creatives.
+ * Full-width 3-box partner strip — cycles creatives across the row.
  * Use above homepage utility showcase; never replaces AdSense.
  */
 export function VidyoraPartnerRotator({
@@ -145,6 +146,7 @@ export function VidyoraPartnerRotator({
   className?: string;
   intervalMs?: number;
 }) {
+  const total = VIDYORA_CREATIVES.length;
   const start = pickVidyoraCreative(slotId);
   const startIndex = Math.max(
     0,
@@ -153,14 +155,17 @@ export function VidyoraPartnerRotator({
   const [index, setIndex] = useState(startIndex);
 
   useEffect(() => {
-    if (VIDYORA_CREATIVES.length < 2) return;
+    if (total < 2) return;
     const id = window.setInterval(() => {
-      setIndex((i) => (i + 1) % VIDYORA_CREATIVES.length);
+      setIndex((i) => (i + 1) % total);
     }, intervalMs);
     return () => window.clearInterval(id);
-  }, [intervalMs]);
+  }, [intervalMs, total]);
 
-  const creative = VIDYORA_CREATIVES[index] ?? start;
+  const visible = Array.from({ length: VISIBLE_BOXES }, (_, offset) => {
+    const creative = VIDYORA_CREATIVES[(index + offset) % total]!;
+    return { creative, offset };
+  });
 
   return (
     <aside
@@ -168,49 +173,51 @@ export function VidyoraPartnerRotator({
       data-cv-partner-slot={slotId}
       data-cv-partner-rotate="true"
       className={cn(
-        "mx-auto w-full max-w-sm overflow-hidden rounded-2xl border border-amber-600/25 bg-card shadow-sm",
+        "w-full overflow-hidden rounded-2xl border border-amber-600/25 bg-card shadow-sm",
         className,
       )}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-border/50 px-3 py-1.5">
-        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-amber-700 dark:text-amber-400">
+      <div className="flex items-center justify-between gap-2 border-b border-border/50 px-3 py-2 md:px-4">
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-amber-700 dark:text-amber-400 md:text-[11px]">
           Partner · Vidyora
         </p>
         <a
           href={VIDYORA_HREF}
           target="_blank"
           rel="noopener noreferrer sponsored"
-          className="inline-flex items-center gap-1 text-[10px] font-semibold text-foreground/70 hover:text-foreground"
+          className="inline-flex items-center gap-1 text-[10px] font-semibold text-foreground/70 hover:text-foreground md:text-xs"
         >
           vidyora.co.in
           <ExternalLink className="h-3 w-3" aria-hidden />
         </a>
       </div>
-      <a
-        href={VIDYORA_HREF}
-        target="_blank"
-        rel="noopener noreferrer sponsored"
-        aria-label={`${creative.alt} — open vidyora.co.in`}
-        className="relative block aspect-[3/4] max-h-[min(52vh,420px)] overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-      >
-        {VIDYORA_CREATIVES.map((item, i) => (
-          <Image
-            key={item.id}
-            src={item.src}
-            alt={item.alt}
-            width={640}
-            height={900}
-            sizes="(max-width: 768px) 100vw, 384px"
-            className={cn(
-              "absolute inset-0 h-full w-full object-cover transition-opacity duration-700",
-              i === index ? "opacity-100" : "opacity-0",
-            )}
-            loading={i === startIndex ? "eager" : "lazy"}
-            priority={i === startIndex}
-          />
+
+      <div className="grid grid-cols-1 gap-2 p-2 sm:grid-cols-3 sm:gap-3 sm:p-3">
+        {visible.map(({ creative, offset }) => (
+          <a
+            key={`${creative.id}-${offset}`}
+            href={VIDYORA_HREF}
+            target="_blank"
+            rel="noopener noreferrer sponsored"
+            aria-label={`${creative.alt} — open vidyora.co.in`}
+            className="group relative block overflow-hidden rounded-xl border border-border/60 bg-muted/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            <div className="relative aspect-[4/5] w-full sm:aspect-[3/4] md:aspect-[4/5]">
+              <Image
+                src={creative.src}
+                alt={creative.alt}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 360px"
+                className="object-cover transition duration-500 group-hover:scale-[1.02]"
+                loading={offset === 0 ? "eager" : "lazy"}
+                priority={offset === 0}
+              />
+            </div>
+          </a>
         ))}
-      </a>
-      <div className="flex items-center justify-center gap-1.5 px-3 py-2" aria-hidden>
+      </div>
+
+      <div className="flex items-center justify-center gap-1.5 px-3 pb-2.5 pt-0.5" aria-hidden>
         {VIDYORA_CREATIVES.map((item, i) => (
           <span
             key={item.id}
@@ -234,10 +241,7 @@ export function VidyoraPartnerRotatorSection({
 }) {
   return (
     <section
-      className={cn(
-        "container flex flex-col items-center gap-2 py-4 md:py-6",
-        className,
-      )}
+      className={cn("container py-4 md:py-6", className)}
       aria-label="Vidyora jewellery partner"
     >
       <VidyoraPartnerRotator slotId={slotId} />
