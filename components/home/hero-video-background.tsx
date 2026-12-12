@@ -10,11 +10,20 @@ type ConnectionLike = {
   effectiveType?: string;
 };
 
+function isSafariBrowser(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent;
+  // Safari (including iOS) paints hardware <video> above sibling overlays — skip cinematic bg there.
+  return /safari/i.test(ua) && !/chrome|crios|fxios|edg|android/i.test(ua);
+}
+
 function shouldLoadHeroVideo(): boolean {
   if (typeof window === "undefined") return false;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   // Background autoplay video wrecks mobile LCP / data — keep gradient on phones
   if (window.matchMedia("(max-width: 767px)").matches) return false;
+  // Safari compositing buries hero UI + festive overlays under the video layer
+  if (isSafariBrowser()) return false;
   const conn = (navigator as Navigator & { connection?: ConnectionLike }).connection;
   if (conn?.saveData) return false;
   if (conn?.effectiveType === "slow-2g" || conn?.effectiveType === "2g") return false;
@@ -138,7 +147,8 @@ export function HeroVideoBackground({ className }: { className?: string }) {
           preload="none"
           disablePictureInPicture
           controls={false}
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          // Keep video in its own low stacking layer so Safari overlays (festive) stay visible
+          className="absolute inset-0 z-0 h-full w-full object-cover object-center [transform:translateZ(0)]"
           onError={() => setFailed(true)}
         >
           <source src={src} type="video/mp4" />
