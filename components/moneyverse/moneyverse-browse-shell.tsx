@@ -73,7 +73,8 @@ export function MoneyVerseBrowseShell({ children }: { children: React.ReactNode 
               <LocaleLink
                 key={tab.href}
                 href={tab.href}
-                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/5 px-3 py-1.5 text-xs font-medium text-emerald-200 transition-colors hover:border-emerald-500/50 hover:bg-emerald-500/10"
+                prefetch
+                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/25 bg-emerald-600/5 px-3 py-1.5 text-xs font-medium text-emerald-800 transition-colors hover:border-emerald-600/50 hover:bg-emerald-600/10 dark:border-emerald-500/25 dark:bg-emerald-500/5 dark:text-emerald-200 dark:hover:border-emerald-500/50 dark:hover:bg-emerald-500/10"
               >
                 <Icon className="h-3.5 w-3.5" />
                 {t(tab.labelKey, tab.fallback)}

@@ -29,6 +29,7 @@ export function MobileNav() {
             <LocaleLink
               key={tab.href}
               href={tab.href}
+              prefetch
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex min-h-[3.125rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-center text-[11px] font-semibold leading-tight text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",

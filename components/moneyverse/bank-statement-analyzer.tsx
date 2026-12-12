@@ -150,7 +150,7 @@ export function BankStatementAnalyzer() {
               <FileSearch className="h-5 w-5 text-emerald-400" />
               Upload bank statement
             </CardTitle>
-            <span className="rounded-full border border-emerald-500/30 px-3 py-1 text-xs text-emerald-300">
+            <span className="rounded-full border border-emerald-600/30 px-3 py-1 text-xs text-emerald-800 dark:border-emerald-500/30 dark:text-emerald-300">
               {effectiveQuota.unlimited
                 ? "Admin · Unlimited analyses"
                 : `${Math.max(0, effectiveQuota.remaining ?? 0)} of ${effectiveQuota.limit ?? 5} analyses left`}
@@ -210,7 +210,7 @@ export function BankStatementAnalyzer() {
             </div>
           </div>
           {effectiveQuota.unlimited ? (
-            <p className="text-sm text-emerald-300">
+            <p className="text-sm text-emerald-700 dark:text-emerald-300">
               Admin account — unlimited bank statement analyses.
             </p>
           ) : !effectiveQuota.canAnalyze ? (

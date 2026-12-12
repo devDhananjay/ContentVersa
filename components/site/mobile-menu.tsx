@@ -31,6 +31,7 @@ function MobileMenuLink({ link }: { link: NavLinkItem }) {
     <DialogClose asChild>
       <LocaleLink
         href={link.href}
+        prefetch
         aria-current={active ? "page" : undefined}
         className={cn(
           "flex min-h-11 items-center gap-3 rounded-xl px-2.5 py-1.5 text-sm font-medium transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",

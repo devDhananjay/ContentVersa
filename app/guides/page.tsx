@@ -57,21 +57,21 @@ export default async function GuidesHubPage() {
   ];
 
   return (
-    <div className="container space-y-10 py-8 md:py-10">
+    <div className="container space-y-8 py-6 sm:space-y-10 sm:py-8 md:py-10">
       <HubJsonLd blocks={blocks} />
 
       <PageBack href="/" label={t(dict, "common.home")} />
 
       <header className="max-w-3xl space-y-3">
-        <Badge variant="neon" className="gap-1">
-          <BookOpen className="h-3 w-3" />
+        <Badge variant="neon" className="gap-1.5">
+          <BookOpen className="h-3.5 w-3.5" />
           {t(dict, "hubs.guidesBadge")}
         </Badge>
-        <h1 className="font-display text-3xl font-extrabold tracking-tight md:text-4xl">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl md:text-4xl">
           {t(dict, "hubs.guidesTitle")}{" "}
           <span className="text-gradient">{t(dict, "hubs.guidesTitleAccent")}</span>
         </h1>
-        <p className="text-muted-foreground leading-relaxed">
+        <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
           {t(dict, "hubs.guidesSub")}
         </p>
         <p className="text-sm text-muted-foreground">

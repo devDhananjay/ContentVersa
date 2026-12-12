@@ -20,8 +20,14 @@ if [[ -z "${DATABASE_URL:-}" ]]; then
   echo "WARNING: DATABASE_URL not set — blogs will not load from Postgres." >&2
 fi
 
-# Cap V8 heap on 1GB EC2 — unbounded growth was OOM-killing the site.
-export NODE_OPTIONS="${NODE_OPTIONS:-} --max-old-space-size=384"
+# Cap V8 heap on 1GB EC2 — unbounded growth was OOM-killing the site (502s).
+# Always pin the flag even if .env sets an empty NODE_OPTIONS=.
+_node_opts="${NODE_OPTIONS:-}"
+case " ${_node_opts} " in
+  *" --max-old-space-size="*) ;;
+  *) _node_opts="${_node_opts} --max-old-space-size=384" ;;
+esac
+export NODE_OPTIONS="$(echo "${_node_opts}" | xargs)"
 
 # Keep a Node crash from writing a large core file on the shared EC2 volume.
 ulimit -c 0

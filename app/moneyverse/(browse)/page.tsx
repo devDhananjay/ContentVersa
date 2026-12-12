@@ -52,22 +52,31 @@ export default async function MoneyVersePage() {
         <p>{t(dict, "hubs.moneyEditorialBody")}</p>
         <p>
           Use{" "}
-          <Link href="/moneyverse/screenshot-scan" className="text-emerald-300 hover:underline">
+          <Link
+            href="/moneyverse/screenshot-scan"
+            className="font-medium text-emerald-700 underline-offset-2 hover:underline dark:text-emerald-300"
+          >
             Screenshot Scan (OCR)
           </Link>{" "}
           and{" "}
           <Link
             href="/moneyverse/bank-statement-analyzer"
-            className="text-emerald-300 hover:underline"
+            className="font-medium text-emerald-700 underline-offset-2 hover:underline dark:text-emerald-300"
           >
             Bank Statement Analyzer
           </Link>
           , or explore{" "}
-          <Link href="/finance#money-guides" className="text-emerald-300 hover:underline">
+          <Link
+            href="/finance#money-guides"
+            className="font-medium text-emerald-700 underline-offset-2 hover:underline dark:text-emerald-300"
+          >
             MoneyVerse guides
           </Link>{" "}
           and{" "}
-          <Link href="/ai" className="text-emerald-300 hover:underline">
+          <Link
+            href="/ai"
+            className="font-medium text-emerald-700 underline-offset-2 hover:underline dark:text-emerald-300"
+          >
             ContentVerse India AI
           </Link>
           .

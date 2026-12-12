@@ -18,7 +18,7 @@ export function BankStatementGuide() {
           <ol className="mt-4 space-y-4">
             {BANK_STATEMENT_STEPS.map((item) => (
               <li key={item.step} className="flex gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-xs font-bold text-emerald-300">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-600/15 text-xs font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
                   {item.step}
                 </span>
                 <div>

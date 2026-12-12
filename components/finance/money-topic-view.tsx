@@ -42,7 +42,7 @@ export function MoneyTopicView({ topic }: { topic: MoneyTopic }) {
       <MoneyTopicJsonLd topic={topic} />
 
       <header className="space-y-3">
-        <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-300">
+        <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
           <Wallet className="h-3.5 w-3.5" />
           MoneyVerse · {topic.eyebrow}
         </p>
@@ -81,7 +81,7 @@ export function MoneyTopicView({ topic }: { topic: MoneyTopic }) {
             <Link
               key={link.href}
               href={link.href}
-              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-medium text-emerald-100 transition-colors hover:border-emerald-400/50 hover:bg-emerald-500/20"
+              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-600/10 px-3.5 py-2 text-xs font-medium text-emerald-800 transition-colors hover:border-emerald-600/50 hover:bg-emerald-600/15 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200 dark:hover:border-emerald-400/50 dark:hover:bg-emerald-500/20"
             >
               {link.label}
               <ArrowRight className="h-3.5 w-3.5" />

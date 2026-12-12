@@ -249,7 +249,7 @@ export function MoneyVerseHub() {
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4">
           <p className="text-[10px] font-bold uppercase text-muted-foreground">Spent</p>
-          <p className="font-display text-2xl font-bold text-emerald-300">
+          <p className="font-display text-2xl font-bold text-emerald-700 dark:text-emerald-300">
             ₹{formatInr(summary?.totalSpent ?? 0)}
           </p>
           <p className="text-[11px] text-muted-foreground">
@@ -278,7 +278,7 @@ export function MoneyVerseHub() {
         href="/moneyverse/bank-statement-analyzer"
         className="block rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/15 via-card to-card p-5 transition-colors hover:border-emerald-500/50"
       >
-        <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-300">
+        <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
           <FileSearch className="h-3.5 w-3.5" />
           Bank Statement Analyzer
         </p>
@@ -286,7 +286,7 @@ export function MoneyVerseHub() {
           Upload a bank statement PDF or image — AI extracts credits, debits, categories,
           recurring payments and cash-flow. Download CSV. 5 free analyses per user.
         </p>
-        <span className="mt-3 inline-flex text-sm font-medium text-emerald-300">
+        <span className="mt-3 inline-flex text-sm font-medium text-emerald-700 dark:text-emerald-300">
           Open analyzer →
         </span>
       </Link>
