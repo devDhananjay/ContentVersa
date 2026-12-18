@@ -2,6 +2,7 @@
 
 import {
   ArrowRight,
+  ArrowUpRight,
   BookOpen,
   BriefcaseBusiness,
   Calculator,
@@ -185,8 +186,9 @@ export function AudienceEntryPoints({
             )}>
               <span aria-hidden="true" className={cn(
                 "grid shrink-0 place-items-center rounded-xl",
-                featured ? "size-8" : "size-9 sm:size-10",
-                accent,
+                featured
+                  ? "size-8 bg-foreground/[0.06] text-foreground"
+                  : cn("size-9 sm:size-10", accent),
               )}>
                 <Icon className={featured ? "size-4" : "size-[1.125rem]"} />
               </span>
@@ -205,12 +207,20 @@ export function AudienceEntryPoints({
                     })}
                     className="group flex min-h-11 items-center gap-1.5 rounded-lg px-1 py-1.5 text-[0.8125rem] font-medium leading-snug text-foreground/75 transition-colors hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:gap-2 sm:px-2 sm:text-sm"
                   >
-                    {featured && <LinkIcon aria-hidden="true" className="size-3.5 shrink-0 text-primary/80" />}
+                    {featured && (
+                      <LinkIcon
+                        aria-hidden="true"
+                        className="size-3.5 shrink-0 text-foreground"
+                      />
+                    )}
                     <span className="min-w-0 break-words">{label[locale]}</span>
-                    <ArrowRight aria-hidden="true" className={cn(
-                      "ml-auto size-3.5 shrink-0 text-primary motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5",
-                      featured && "hidden sm:block",
-                    )} />
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      className={cn(
+                        "ml-auto size-3.5 shrink-0 text-foreground transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5",
+                        featured && "hidden sm:block",
+                      )}
+                    />
                   </LocaleLink>
                 </li>
               ))}

@@ -63,7 +63,7 @@ function FooterLink({ href, label }: { href: string; label: string }) {
       prefetch={path.startsWith("/dashboard") ? false : undefined}
       className="inline-flex items-start gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
     >
-      <Icon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-primary/80" />
+      <Icon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-foreground" />
       {label}
     </Link>
   );
@@ -83,7 +83,7 @@ function FooterNavColumn({
   return (
     <nav aria-label={title} className={className}>
       <h4 className="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-foreground/80">
-        {Icon ? <Icon className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> : null}
+        {Icon ? <Icon className="h-3.5 w-3.5 text-foreground" aria-hidden="true" /> : null}
         <span>{title}</span>
       </h4>
       <ul className="space-y-2.5">
@@ -218,7 +218,7 @@ export async function Footer() {
             aria-label={t(dict, "footer.legal")}
             className="flex flex-wrap items-center gap-x-4 gap-y-2"
           >
-            <ShieldCheck className="h-3.5 w-3.5 text-primary/80" aria-hidden="true" />
+            <ShieldCheck className="h-3.5 w-3.5 text-foreground" aria-hidden="true" />
             {legal.map((l) => (
               <Link
                 key={l.href}

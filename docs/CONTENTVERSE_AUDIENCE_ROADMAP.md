@@ -6,6 +6,22 @@ The English and Hindi homepages and Tools directories give each audience a direc
 
 The homepage and Tools directory also link to the full catalog at `/tools/all` and `/hi/tools/all`. The index renders the available catalog by category as direct links, includes separate links to the tool hubs and appears in the tools sitemap. Continue to send campaigns to task-specific pages and use the full catalog as the browse destination.
 
+## Catalog upgrades
+
+The live catalog lists 227 destinations across 11 categories. Catalog-wide search is the first local upgrade. It uses the existing English, Hindi and Hinglish matching rules, shows every matching active tool, and tracks searches, empty results and result clicks. The analytics payload uses outcomes and counts, with no search text.
+
+| Window | Categories and initial audience | Upgrade to deliver | Acquisition and success test |
+| --- | --- | --- | --- |
+| Weeks 1–2 | Documents, Images and Education for applicants, students and office workers | Check Android upload and download with sample files. Show limits and output status. Add localized instructions and one relevant next action on the highest-traffic pages. | Distribute task demos via search and coaching partners. Measure usable outputs, calculator completions and official apply clicks separately. |
+| Weeks 2–4 | Business and Finance for sellers, accountants and working professionals | Validate seller CSV formats. Make sample audits and invoices easy to try. Review calculator inputs, assumptions and dated methodology. | Run five guided seller audits and use tagged accountant or seller referrals. Measure valid exports, repeat audits, paid commitments and cost per paying seller. |
+| Weeks 3–6 | Writing, Developer and SEO for Hindi writers, creators and developers | Add representative examples, useful input validation and visible copy or export feedback. Check localized names and aliases against common tasks. | Demo a Hindi text conversion, a developer workflow and a campaign URL. Measure copied results, exports and repeat use. |
+| Weeks 4–8 | India, Travel & maps and Daily for households and everyday users | Check external-data freshness, handle outages and surface official destinations where relevant. Verify city, language and country-specific inputs. | Link source-backed guides to matching tools. Measure completed lookups, useful calculations and official link clicks. |
+| Weeks 7–12 | Portable document, image, text and media tools for international audiences | Test mobile and low-bandwidth flows. Localize units, inputs and examples where feedback shows a mismatch. | Compare India, UAE and Philippines activations by tool and source. Expand where a workflow shows repeatable demand. |
+
+For each tool, record the URL, supported languages, sample input, expected output, completion event and a relevant follow-up. Verify mobile workbench visibility, clear inputs and errors, valid output, and consistent search metadata for indexable pages. Apply this baseline to every catalog entry. Prioritize deeper upgrades using observed failures, search exits and demand.
+
+Use completed tasks by acquisition channel as the first decision metric. Add return rate for repeat workflows. Track document ad revenue and seller pilot revenue separately against acquisition and support costs. Place revenue prompts after the workbench. First operating targets are 100 unique successful document users and five guided seller audits. Campaign performance and revenue require first-party data.
+
 ## Audience tracks
 
 | Audience | First offer | First acquisition test | Outcome to measure | Start window |
@@ -52,9 +68,10 @@ Replace partner and creative codes with a different non-personal value for each 
 
 - **Discovery** uses GSC non-brand clicks and GA4 landing sessions by source, country and page language.
 - **Homepage and Tools-directory routing** uses the GA4 event `audience_entry_clicked`. The event helper sends `module_hub` as the audience card ID and `tool_slug` as the destination path without the leading slash or locale prefix. Use the event's page context to identify the originating page and locale. Leave internal navigation untagged.
+- **Catalog search** uses `search_performed`, `search_no_results` and `search_result_clicked` with `module_hub=all-tools`. Use GA4 sessions to measure the share of search sessions with a result click, then check completed tasks for the linked tools.
 - **Activation** uses the actual success event for each workflow. Confirm successful, in-range output on file tools. Count key conversion events only after verifying payloads, and deduplicate per user within each measurement window.
 - **Return** uses a second useful task during the following 7 or 30 days, or the next seller settlement where applicable. Record costs, guided audit time and actual paid commitments separately.
 - **Baseline** uses the last 90 days of existing GSC and GA4 data once access is available. Compare the latest 28 days with the preceding 28 and annotate exam dates and campaign launches.
 - **Seller activation** uses the `marketplace-seller-payout` tool events. For starts, outcomes and downloads, GA4 `format=csv` indicates a seller-provided upload. Values `meesho` and `amazon` indicate the respective built-in demo. Count the upload cohort towards seller activation, and track demos as a separate step. Daily server aggregates combine those events.
 
-Tools-directory entry points, exam document handoffs and seller demo attribution are implemented in the repository. Local HTTP checks passed for both homepages, both Tools directories, the Hindi exam desk, and the selected seller routes. Both built-in seller samples produced audit exports in a local test. Production release, analytics property validation and campaign distribution follow the local implementation.
+The Tools-directory entry points, exam document handoffs, seller demo attribution and full catalog are live. The catalog search and its telemetry are verified locally in English and Hindi. Live analytics property validation and campaign distribution remain rollout milestones.

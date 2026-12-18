@@ -366,6 +366,10 @@ const CHILD_TOOL_ALIASES: Record<string, string[]> = {
   "/tools/docverse/passport-photo": ["पासपोर्ट फोटो", "पासपोर्ट साइज फोटो"],
   "/tools/docverse/stamp-size-photo": ["स्टाम्प साइज फोटो", "स्टांप साइज फोटो", "स्टैम्प साइज फोटो", "stamp size photo"],
   "/tools/docverse/organize-pdf": ["PDF पेज क्रम", "PDF व्यवस्थित करें", "organize pdf"],
+  "/tools/merge-pdf": ["पीडीएफ जोड़ना", "पीडीएफ मर्ज", "pdf jodna", "pdf kaise jode"],
+  "/tools/compress-pdf": ["पीडीएफ छोटा करना", "पीडीएफ साइज कम करना", "pdf size kam karna"],
+  "/tools/split-pdf": ["पीडीएफ पेज अलग करना", "पीडीएफ बाँटना", "pdf pages alag karna"],
+  "/tools/images-to-pdf": ["फोटो से पीडीएफ", "पीडीएफ बनाना", "photo se pdf banana"],
   "/tools/docverse/aadhaar-masking": ["आधार मास्क", "आधार कार्ड मास्क"],
   "/tools/docverse/resize-signature": ["सिग्नेचर साइज", "हस्ताक्षर छोटा करना"],
   "/tools/docverse/exam-documents": ["परीक्षा फोटो", "UPSC फोटो सिग्नेचर", "SSC फोटो"],
@@ -373,6 +377,10 @@ const CHILD_TOOL_ALIASES: Record<string, string[]> = {
   "/tools/finance/ctc-salary-breakup": ["सैलरी कितनी मिलेगी", "इन हैंड सैलरी", "CTC breakup"],
   "/tools/salary-tax-calculator": ["इनकम टैक्स कैलकुलेटर", "सैलरी टैक्स"],
   "/tools/business/invoice-generator": ["जीएसटी बिल", "GST invoice", "बिल बनाना"],
+  "/tools/business/marketplace-seller-payout": ["सेलर पेआउट", "सेटलमेंट चेक", "seller payment check"],
+  "/tools/education/attendance-calculator": ["हाजिरी कैलकुलेटर", "अटेंडेंस कैलकुलेटर", "attendance kitni hai"],
+  "/tools/education/cgpa-percentage": ["सीजीपीए प्रतिशत", "सीजीपीए से प्रतिशत"],
+  "/tools/seo/utm-builder": ["कैंपेन लिंक", "यूटीएम लिंक"],
   "/tools/gst-calculator": ["GST कैलकुलेटर", "जीएसटी कैलकुलेटर", "GST जोड़ना"],
   "/jobs/tools/typing-speed-test": ["टाइपिंग टेस्ट", "टाइपिंग स्पीड", "हिंदी टाइपिंग टेस्ट"],
   "/jobs/tools/exam-age-eligibility": ["परीक्षा उम्र", "सरकारी नौकरी उम्र"],
@@ -410,17 +418,28 @@ export function getUnifiedToolCatalog(): ToolCatalogEntry[] {
   });
 }
 
-export function searchToolCatalog(query: string, limit = 12): ToolCatalogEntry[] {
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const all = getUnifiedToolCatalog();
+function normalizeSearchText(text: string): string {
+  return text.normalize("NFC").toLowerCase()
+    .replace(/\u093c/g, "")
+    .replace(/[०-९]/g, (digit) => String(digit.charCodeAt(0) - 0x0966))
+    .replace(/(\d)(kb|mb|केबी|एमबी)/g, "$1 $2");
+}
+
+export function searchToolCatalog(query: string, limit = 12, all = getUnifiedToolCatalog()): ToolCatalogEntry[] {
+  const terms = normalizeSearchText(query).trim().split(/\s+/).filter(Boolean);
   if (!terms.length) return all.slice(0, limit);
+  const matches = terms.map((term) => {
+    if (!/^\d+$/.test(term)) return (text: string) => text.includes(term);
+    const number = new RegExp(`(?:^|\\D)${term}(?:\\D|$)`);
+    return (text: string) => number.test(text);
+  });
 
   return all
     .map((entry) => {
-      const nameL = entry.name.toLowerCase();
-      const aliases = (entry.hindiAliases ?? []).join(" ").toLowerCase();
-      const hay = `${nameL} ${entry.description.toLowerCase()} ${entry.keywords.join(" ").toLowerCase()} ${aliases} ${entry.verse}`;
-      if (!terms.every((t) => hay.includes(t))) return null;
+      const nameL = normalizeSearchText(entry.name);
+      const aliases = (entry.hindiAliases ?? []).join(" ");
+      const hay = normalizeSearchText(`${entry.name} ${entry.description} ${entry.keywords.join(" ")} ${aliases} ${entry.verse}`);
+      if (!matches.every((match) => match(hay))) return null;
       let score = 1;
       for (const t of terms) {
         if (nameL.startsWith(t)) score += 5;

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageBack } from "@/components/site/page-back";
+import { AllToolsSearch } from "@/components/tools/all-tools-search";
 import { withLocalePrefix } from "@/lib/i18n/config";
 import { buildLocaleHubMetadata } from "@/lib/i18n/locale-metadata";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
@@ -56,6 +57,7 @@ export default async function AllToolsPage() {
             {isHi ? "किसी श्रेणी पर जाएँ और अपनी ज़रूरत का टूल खोलें।" : "Jump to a category and open the tool you need."}
           </p>
         </header>
+        <AllToolsSearch locale={locale} disabledPaths={[...disabled]} />
         <nav aria-label={isHi ? "टूल की श्रेणियाँ" : "Tool categories"} className="flex flex-wrap gap-2">
           {groups.map(({ id, label, items }) => (
             <a key={id} href={`#${id}`} className="inline-flex min-h-9 items-center gap-2 rounded-full border border-border/70 bg-background/80 px-3 text-sm font-medium hover:border-primary/40 hover:text-primary">

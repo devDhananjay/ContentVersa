@@ -63,11 +63,11 @@ export function SiteMobileMenu() {
       >
         <div className="flex shrink-0 items-center justify-between gap-3 border-b px-4 py-2.5">
           <DialogTitle className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
-            <Compass aria-hidden="true" className="size-5 text-primary" />
+            <Compass aria-hidden="true" className="size-5 text-foreground" />
             {t("nav.menu")}
           </DialogTitle>
           <DialogClose asChild>
-            <Button variant="ghost" size="icon" className="size-11 shrink-0 rounded-full bg-primary/[0.06]" aria-label={t("nav.closeMenu")}>
+            <Button variant="ghost" size="icon" className="size-11 shrink-0 rounded-full bg-foreground/[0.06]" aria-label={t("nav.closeMenu")}>
               <X aria-hidden="true" className="size-5" />
             </Button>
           </DialogClose>
@@ -86,7 +86,7 @@ export function SiteMobileMenu() {
             <DialogClose asChild>
               <Button asChild variant="outline" className="h-auto min-h-11 min-w-0 whitespace-normal px-2 text-center">
                 <LocaleLink href={user || loading ? "/dashboard" : "/auth/sign-in"}>
-                  {user || loading ? <LayoutDashboard aria-hidden="true" className="size-4 shrink-0 text-primary" /> : <LogIn aria-hidden="true" className="size-4 shrink-0 text-primary" />}
+                  {user || loading ? <LayoutDashboard aria-hidden="true" className="size-4 shrink-0 text-foreground" /> : <LogIn aria-hidden="true" className="size-4 shrink-0 text-foreground" />}
                   {user || loading ? t("nav.dashboard") : t("auth.signIn")}
                 </LocaleLink>
               </Button>
