@@ -37,6 +37,8 @@ import {
 } from "../docverse-phase1-tools";
 import { WordCounter } from "../word-counter";
 import { ToolFeedback } from "@/components/tools/tool-feedback";
+import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
+import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 
 type Props = { params: Promise<{ tool: string }> };
 
@@ -150,7 +152,9 @@ export default async function DocverseToolPage({ params }: Props) {
             {isHi ? "आपकी फ़ाइलें और टेक्स्ट केवल इसी डिवाइस पर प्रोसेस होते हैं।" : "Your files and text are processed on this device."}
           </p>
         )}
+        <ToolVisitorCount name={heading} path={`${DOCVERSE_PATH}/${tool}`} />
       </header>
+      <ToolSearchPerformance path={boosted ? withLocalePrefix(`${DOCVERSE_PATH}/${tool}`, locale) : `${DOCVERSE_PATH}/${tool}`} />
       {isExam ? (
         <>
           <ExamPreparation presets={presets} />

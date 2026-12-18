@@ -2,12 +2,7 @@
 
 import * as React from "react";
 import { ExternalLink, TrainFront } from "lucide-react";
-import {
-  buildTrainStatusResult,
-  isValidTrainNumber,
-  trainStatusLinks,
-} from "@/lib/tools/railway";
-import { SHOW_THIRD_PARTY_CREDITS } from "@/lib/site/third-party-credits";
+import { isValidTrainNumber, trainStatusLinks } from "@/lib/tools/railway";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -16,8 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 export function TrainRunningStatusTool() {
   const [train, setTrain] = React.useState("");
   const valid = isValidTrainNumber(train);
-  const links = valid ? trainStatusLinks(train) : [];
-  const result = valid ? buildTrainStatusResult(train) : null;
+  const [live, alternate, official] = trainStatusLinks(train);
 
   return (
     <div className="max-w-2xl space-y-6">
@@ -33,6 +27,7 @@ export function TrainRunningStatusTool() {
             <Label htmlFor="train">Train number</Label>
             <Input
               id="train"
+              aria-describedby="train-status-help"
               inputMode="numeric"
               maxLength={5}
               value={train}
@@ -43,62 +38,29 @@ export function TrainRunningStatusTool() {
               className="font-mono text-lg tracking-widest"
             />
           </div>
-          {valid ? (
-            <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="cta" asChild>
-                <a
-                  href={links[0]?.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Open live status
+          <p id="train-status-help" className="text-sm text-muted-foreground">
+            {valid
+              ? "Choose a provider for this train. In NTES, select Spot Your Train and enter your train number and the date it left its first station."
+              : "Enter a 4–5 digit train number, or open NTES to search for your train."}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {valid && [live, alternate].map((provider, index) => (
+              <Button key={provider.href} variant={index === 0 ? "cta" : "outline"} asChild>
+                <a href={provider.href} target="_blank" rel="noopener noreferrer">
+                  {provider.label}
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               </Button>
-              <Button type="button" variant="outline" asChild>
-                <a
-                  href={links[2]?.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {SHOW_THIRD_PARTY_CREDITS ? "NTES official" : "Official enquiry"}
-                </a>
-              </Button>
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Enter a 4–5 digit train number (e.g. 12951 for Mumbai Rajdhani).
-            </p>
-          )}
+            ))}
+            <Button variant={valid ? "outline" : "cta"} asChild>
+              <a href={official.href} target="_blank" rel="noopener noreferrer">
+                Open official NTES
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </Button>
+          </div>
         </CardContent>
       </Card>
-
-      {result?.ok ? (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">
-              Train {result.trainNumber} — status providers
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm">
-            <p className="text-muted-foreground">
-              Live delay/map data comes from railway enquiry partners. Pick one:
-            </p>
-            {result.links.map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 rounded-lg border border-border/50 bg-card px-3 py-2 font-medium text-primary hover:border-primary/40"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-                {l.label}
-              </a>
-            ))}
-          </CardContent>
-        </Card>
-      ) : null}
     </div>
   );
 }

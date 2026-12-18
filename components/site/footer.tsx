@@ -61,7 +61,7 @@ function FooterLink({ href, label }: { href: string; label: string }) {
     <Link
       href={href}
       prefetch={path.startsWith("/dashboard") ? false : undefined}
-      className="inline-flex items-start gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+      className="inline-flex items-start gap-2 text-sm font-normal text-muted-foreground transition-[color,font-weight] hover:font-medium hover:text-foreground"
     >
       <Icon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-foreground" />
       {label}
@@ -223,7 +223,7 @@ export async function Footer() {
               <Link
                 key={l.href}
                 href={l.href}
-                className="text-xs text-muted-foreground transition-colors hover:text-foreground"
+                className="text-xs font-normal text-muted-foreground transition-[color,font-weight] hover:font-medium hover:text-foreground"
               >
                 {l.label}
               </Link>

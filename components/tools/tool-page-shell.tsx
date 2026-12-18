@@ -18,6 +18,7 @@ import { useDictionary } from "@/components/i18n/use-dictionary";
 import { tf } from "@/lib/i18n/get-dictionary";
 import { ToolFeedback } from "./tool-feedback";
 import { ToolIcon } from "./tool-icon";
+import { ToolVisitorCount } from "./tool-visitor-count";
 
 /**
  * Shared shell for all /tools/[slug] pages (37 tools).
@@ -25,9 +26,11 @@ import { ToolIcon } from "./tool-icon";
  */
 export function ToolPageShell({
   slug,
+  performance,
   children,
 }: {
   slug: ToolSlug;
+  performance: React.ReactNode;
   children: React.ReactNode;
 }) {
   const { dict, t } = useDictionary();
@@ -64,8 +67,10 @@ export function ToolPageShell({
           </Link>{" "}
           {t("tools.partOfSuffix")}
         </p>
+        <ToolVisitorCount name={tool.shortTitle} path={currentHref} />
       </header>
 
+      {performance}
       {/* Calculators/forms only — no AdSense beside interactive inputs. */}
       {children}
 

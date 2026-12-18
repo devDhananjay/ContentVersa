@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
+import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import Link from "next/link";
 import { ArrowRight, Store } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -86,6 +88,8 @@ export default async function BusinessVersePage() {
             : "Manage daily shop sales, Udhaar Khata, cash denomination totals, price lists, UPI QR codes with amount, and launch full GST/Proforma/Quotation/PO/Challan documents."}
         </p>
       </header>
+      <ToolVisitorCount name="BusinessVerse" path="/businessverse" />
+      <ToolSearchPerformance path={withLocalePrefix("/businessverse", locale)} />
 
       <BusinessVerseDukaan />
 

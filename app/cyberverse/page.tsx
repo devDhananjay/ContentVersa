@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
+import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import { ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { PageBack } from "@/components/site/page-back";
@@ -84,6 +86,8 @@ export default async function CyberVersePage() {
             : "Test password strength locally without sending passwords to any server, inspect suspicious URLs, SMS/job scam patterns, QR destinations, and email headers, and access verified Indian cybercrime resources."}
         </p>
       </header>
+      <ToolVisitorCount name="CyberVerse" path="/cyberverse" />
+      <ToolSearchPerformance path={withLocalePrefix("/cyberverse", locale)} />
 
       <CyberVerseWorkbench />
 

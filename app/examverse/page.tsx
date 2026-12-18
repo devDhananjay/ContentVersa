@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
+import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import Link from "next/link";
 import { ArrowRight, GraduationCap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -87,6 +89,8 @@ export default async function ExamVersePage() {
             : "Calculate scores with negative marking, compute SGPA/CGPA, practice English & Hindi typing (Unicode/InScript/Remington), revise bookmarked & incorrect MCQs, and connect directly with Sarkari job notifications and DocumentVerse."}
         </p>
       </header>
+      <ToolVisitorCount name="ExamVerse" path="/examverse" />
+      <ToolSearchPerformance path={withLocalePrefix("/examverse", locale)} />
 
       <ExamVerseWorkbench />
 

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
+import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import Link from "next/link";
 import { ArrowRight, Compass } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -86,6 +88,8 @@ export default async function TravelVersePage() {
             : "Plan road trips, compare petrol vs diesel vs EV running costs, search Indian railway station codes and coach layouts, estimate metro fares, and access official RTO/Challan/IRCTC portals."}
         </p>
       </header>
+      <ToolVisitorCount name="TravelVerse" path="/travelverse" />
+      <ToolSearchPerformance path={withLocalePrefix("/travelverse", locale)} />
 
       <TravelVerseWorkbench />
 

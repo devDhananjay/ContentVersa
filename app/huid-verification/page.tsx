@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
+import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
+import { withLocalePrefix } from "@/lib/i18n/config";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { HuidVerificationGuide } from "@/components/goldverse/huid-verification-guide";
@@ -13,7 +16,7 @@ import { buildLocaleHubMetadata } from "@/lib/i18n/locale-metadata";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { getDictionary, t } from "@/lib/i18n/get-dictionary";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildLocaleHubMetadata({
@@ -65,6 +68,8 @@ export default async function HuidVerificationPage() {
           .
         </p>
       </header>
+      <ToolVisitorCount name="HUID Verification" path="/huid-verification" />
+      <ToolSearchPerformance path={withLocalePrefix(HUID_VERIFICATION_PATH, locale)} />
 
       <HuidVerifyPanel signInNext={`${HUID_VERIFICATION_PATH}#huid-verify`} />
 

@@ -406,11 +406,10 @@ export const TOOL_REGISTRY: ToolDef[] = [
   },
   {
     slug: "train-running-status",
-    title: "Train Running Status — Live Indian Railways",
-    shortTitle: "Train Status",
-    description: SHOW_THIRD_PARTY_CREDITS
-      ? "Get live train running status by train number. Links to RailYatri, ConfirmTkt and official NTES enquiry."
-      : "Get live train running status by train number. Links to official railway enquiry sites.",
+    title: "Train Running Status by Train Number | Indian Railways",
+    shortTitle: "Train Running Status",
+    description:
+      "Enter your Indian Railways train number to open live status and official NTES enquiry. Check the last reported station, delay and expected arrival.",
     keywords: [
       "train running status",
       "live train status",
@@ -421,10 +420,10 @@ export const TOOL_REGISTRY: ToolDef[] = [
   },
   {
     slug: "english-hindi-translator",
-    title: "English to Hindi Translator — Free Online",
-    shortTitle: "EN ↔ HI Translator",
+    title: "English to Hindi Translator | Hindi to English",
+    shortTitle: "English to Hindi Translator",
     description:
-      "Translate English to Hindi and Hindi to English free online. Fast machine translation for everyday use in India.",
+      "Translate English to Hindi or Hindi to English online for free. Paste a sentence or message, switch languages and copy the translation.",
     keywords: [
       "english to hindi",
       "hindi to english",

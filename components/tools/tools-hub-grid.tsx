@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { useDictionary } from "@/components/i18n/use-dictionary";
 import { trackToolEvent } from "@/lib/analytics/tool-events";
+import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import { DIRECTORY_CATEGORIES, directoryTools, type DirectoryCategory } from "@/lib/tools/directory";
 import { CATEGORY_VISUALS, resolveHubVisual } from "@/lib/tools/verse-icons";
 import { ToolHubCardIcon } from "./tool-hub-card-icon";
@@ -224,6 +225,7 @@ export function ToolsHubIntro() {
       <p className="text-sm text-muted-foreground md:text-base leading-relaxed">
         {t("hubs.toolsSub")}
       </p>
+      <ToolVisitorCount name={t("hubs.toolsTitle")} path="/tools" />
     </header>
   );
 }

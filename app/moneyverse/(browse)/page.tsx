@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
+import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
+import { withLocalePrefix } from "@/lib/i18n/config";
 import Link from "next/link";
 import { MoneyVerseHub } from "@/components/moneyverse/moneyverse-hub";
 import { MoneyTopicsGrid } from "@/components/finance/money-topics-grid";
@@ -83,6 +86,8 @@ export default async function MoneyVersePage() {
           .
         </p>
       </HubEditorialIntro>
+      <ToolVisitorCount name="MoneyVerse" path="/moneyverse" />
+      <ToolSearchPerformance path={withLocalePrefix("/moneyverse", locale)} />
       <MoneyVerseHub />
       <MoneyTopicsGrid title={t(dict, "hubs.moneyStrengthenTitle")} />
       <div className="flex justify-center py-4">

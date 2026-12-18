@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
+import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
+import { withLocalePrefix } from "@/lib/i18n/config";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Sparkles } from "lucide-react";
@@ -69,6 +72,8 @@ export default async function ContentVerseAiPage() {
           {t(dict, "hubs.aiBody")}
         </p>
       </header>
+      <ToolVisitorCount name="ContentVerse India AI" path="/ai" />
+      <ToolSearchPerformance path={withLocalePrefix(CV_AI_PATH, locale)} />
 
       <HubEditorialIntro title="AI modes wired into MoneyVerse & Tools">
         <p>

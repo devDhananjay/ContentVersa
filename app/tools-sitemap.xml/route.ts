@@ -1,4 +1,4 @@
-import { buildSitemapEntries } from "@/lib/data/sitemap-urls";
+import { buildToolsSitemapEntries } from "@/lib/data/sitemap-urls";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 300;
@@ -9,10 +9,7 @@ function escapeXml(value: string) {
 
 /** GET /tools-sitemap.xml — Module-specific XML sitemap for ContentVerse Tools & Verse hubs */
 export async function GET() {
-  const all = await buildSitemapEntries();
-  const toolEntries = all.filter(({ url }) =>
-    /^\/(?:tools|hi\/tools|jobs\/tools|goldverse\/calculators|(?:hi\/)?(?:documentverse|dailyverse|examverse|bhashaverse|salaryverse|businessverse|gameverse|yojanaverse|travelverse|cyberverse))(?:\/|$)/.test(new URL(url).pathname)
-  );
+  const toolEntries = await buildToolsSitemapEntries();
   const body = toolEntries
     .map((entry) => {
       const lastmod = entry.lastModified instanceof Date

@@ -563,12 +563,12 @@ export const LOOKUP_GUIDES: Partial<Record<string, ToolGuide>> = {
       {
         heading: "How to check live train status",
         paragraphs: [
-          "Enter the 5-digit train number. The tool validates the number and links to enquiry services that show the last crossed station, the expected arrival at upcoming stations and the delay in minutes.",
+          "Enter the train number printed on your ticket, including any leading zero. Open official NTES enquiry or a live-status provider. In NTES, choose Spot Your Train, enter the train number, and select the date it left its originating station.",
           "Train positions update as the train crosses stations or as the location is reported, so there may be a lag of a few minutes. For critical connections, check again as you get close to the station.",
         ],
         bullets: [
-          "Train numbers have 5 digits, for example 12951",
-          "If a train runs through the night, pick the right journey day on the enquiry site",
+          "Use the train number, for example 12951, to look up where the train is running",
+          "For overnight trains, the date of departure from the originating station can be earlier than your boarding date",
           "Refresh the status close to your boarding time",
         ],
       },
@@ -582,7 +582,7 @@ export const LOOKUP_GUIDES: Partial<Record<string, ToolGuide>> = {
       {
         heading: "Planning around delays",
         paragraphs: [
-          "If your train is running more than an hour late, plan where to wait. Many stations have retiring rooms and waiting halls. For a connection, keep a buffer of at least two hours between the arrival of the first train and the departure of the second, and book both tickets on the same PNR where possible so that you are protected in a missed connection.",
+          "Check the expected arrival at your own boarding station and refresh it before leaving. If you have a connection, check the departure of the second train too and allow time to change platforms or stations.",
           "In winter, fog causes extended delays and cancellations on northern routes. Check the railway’s announcements for the day, and consider alternative dates when travelling during peak fog months.",
         ],
         bullets: [
@@ -601,7 +601,7 @@ export const LOOKUP_GUIDES: Partial<Record<string, ToolGuide>> = {
     examples: [
       {
         title: "Example 1 — checking before leaving home",
-        body: "Your train leaves at 18:30. At 16:00 the status shows a 90-minute delay at the previous station. You can reach the station about an hour later and avoid waiting on the platform.",
+        body: "Your scheduled departure is 18:30 and the last station reports a 90-minute delay. Check the estimate for your boarding station before changing your plans, then refresh it closer to departure.",
       },
       {
         title: "Example 2 — protecting a connection",

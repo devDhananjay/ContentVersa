@@ -40,11 +40,18 @@ export function numberToIndianWords(val: number): string {
 }
 
 const HI_ONES = ["शून्य", "एक", "दो", "तीन", "चार", "पाँच", "छह", "सात", "आठ", "नौ", "दस", "ग्यारह", "बारह", "तेरह", "चौदह", "पंद्रह", "सोलह", "सत्रह", "अठारह", "उन्नीस"];
-const HI_TENS = ["", "", "बीस", "तीस", "चालीस", "पचास", "साठ", "सत्तर", "अस्सी", "नब्बे"];
+const HI_TWENTY_TO_NINETY_NINE = [
+  "बीस", "इक्कीस", "बाईस", "तेईस", "चौबीस", "पच्चीस", "छब्बीस", "सत्ताईस", "अट्ठाईस", "उनतीस",
+  "तीस", "इकतीस", "बत्तीस", "तैंतीस", "चौंतीस", "पैंतीस", "छत्तीस", "सैंतीस", "अड़तीस", "उनतालीस",
+  "चालीस", "इकतालीस", "बयालीस", "तैंतालीस", "चवालीस", "पैंतालीस", "छियालीस", "सैंतालीस", "अड़तालीस", "उनचास",
+  "पचास", "इक्यावन", "बावन", "तिरपन", "चौवन", "पचपन", "छप्पन", "सत्तावन", "अट्ठावन", "उनसठ",
+  "साठ", "इकसठ", "बासठ", "तिरसठ", "चौंसठ", "पैंसठ", "छियासठ", "सड़सठ", "अड़सठ", "उनहत्तर",
+  "सत्तर", "इकहत्तर", "बहत्तर", "तिहत्तर", "चौहत्तर", "पचहत्तर", "छिहत्तर", "सतहत्तर", "अठहत्तर", "उन्नासी",
+  "अस्सी", "इक्यासी", "बयासी", "तिरासी", "चौरासी", "पचासी", "छियासी", "सत्तासी", "अट्ठासी", "नवासी",
+  "नब्बे", "इक्यानवे", "बानवे", "तिरानवे", "चौरानवे", "पचानवे", "छियानवे", "सत्तानवे", "अट्ठानवे", "निन्यानवे",
+];
 function hiUnder100(n: number): string {
-  if (n < 20) return HI_ONES[n];
-  const t = Math.floor(n / 10), u = n % 10;
-  return u === 0 ? HI_TENS[t] : `${HI_TENS[t]} ${HI_ONES[u]}`;
+  return n < 20 ? HI_ONES[n] : HI_TWENTY_TO_NINETY_NINE[n - 20];
 }
 export function numberToHindiWords(val: number): string {
   const n = Math.floor(Math.abs(val));
@@ -79,23 +86,50 @@ export const indiaCalcTools: CalcToolDef[] = [
   {
     slug: "indian-number-words",
     hub: "india",
-    title: "Indian Number & Rupee Amount to Words Converter",
-    description: "Convert numbers and ₹ currency amounts into Indian Lakhs & Crores words (for cheques, invoices and agreements).",
+    title: "Indian Number to Words Converter | Rupees in Words",
+    description: "Convert numbers to lakh and crore words. Get rupees and paise in English for cheques and invoices, plus whole-rupee words in Hindi.",
     keywords: ["number to words Indian", "rupees in words", "lakh crore converter"],
     lastUpdated: UPDATED,
+    examples: [
+      {
+        title: "₹25 and ₹50 in words",
+        body: "₹25 is Twenty Five Rupees Only (पच्चीस रुपये). ₹50 is Fifty Rupees Only (पचास रुपये).",
+      },
+      {
+        title: "₹1,25,450.50 in words",
+        body: "One Lakh Twenty Five Thousand Four Hundred Fifty Rupees and Fifty Paise Only.",
+      },
+      {
+        title: "₹1,00,00,000 in words",
+        body: "One Crore Rupees Only. The Hindi result is एक करोड़ रुपये.",
+      },
+    ],
+    faqs: [
+      {
+        q: "How do I write a rupee amount in words for a cheque?",
+        a: "Enter the amount and use the English currency result. The converter writes the whole rupees first, then any paise, and ends with Only.",
+      },
+      {
+        q: "Does the converter use lakh and crore or million and billion?",
+        a: "It uses Indian units. One lakh is 1,00,000 and one crore is 1,00,00,000.",
+      },
+    ],
     fields: [
       { id: "amount", label: "Number / Amount (₹)", type: "number", defaultValue: 125450.5, min: 0, max: 9999999999, step: 0.01 },
     ],
     compute(v) {
       const val = num(v.amount);
-      const rupees = Math.floor(val);
-      const paise = Math.round((val - rupees) * 100);
-      const rupeeWords = `${numberToIndianWords(rupees)} Rupees${paise ? ` and ${numberToIndianWords(paise)} Paise` : ""} Only`;
+      const totalPaise = Math.round((val + Number.EPSILON) * 100);
+      const rupees = Math.floor(totalPaise / 100);
+      const paise = totalPaise % 100;
+      const rupeeUnit = rupees === 1 ? "Rupee" : "Rupees";
+      const paiseWords = paise ? ` and ${numberToIndianWords(paise)} ${paise === 1 ? "Paisa" : "Paise"}` : "";
+      const rupeeWords = `${numberToIndianWords(rupees)} ${rupeeUnit}${paiseWords} Only`;
       return {
         metrics: [
           { label: "Indian Currency Words (EN)", value: rupeeWords, highlight: true },
           { label: "Hindi Number Words (HI)", value: `${numberToHindiWords(rupees)} रुपये` },
-          { label: "Indian Comma Format", value: new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(val) },
+          { label: "Indian Comma Format", value: new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(totalPaise / 100) },
         ],
       };
     },

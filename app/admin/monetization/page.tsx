@@ -5,6 +5,7 @@ import { ArrowLeft, Megaphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DEFAULT_ADSENSE_CONFIG, readSettingJson } from "@/lib/admin/expansion-store";
+import { isSearchConsoleConfigured } from "@/lib/analytics/search-console";
 import { MonetizationClient } from "./monetization-client";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ export default async function AdminMonetizationPage() {
   const integrations = [
     { name: "Google Analytics 4 (NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID)", configured: Boolean(process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID?.trim()) },
     { name: "AdSense Publisher Client (NEXT_PUBLIC_ADSENSE_CLIENT)", configured: Boolean(process.env.NEXT_PUBLIC_ADSENSE_CLIENT || config.publisherId) },
-    { name: "Google Search Console API", configured: Boolean(process.env.GSC_SERVICE_ACCOUNT_JSON || process.env.GSC_CLIENT_EMAIL) },
+    { name: "Google Search Console API", configured: isSearchConsoleConfigured() },
     { name: "AdSense Management Reporting API", configured: Boolean(process.env.ADSENSE_API_KEY || process.env.GOOGLE_ADSENSE_REFRESH_TOKEN) },
   ];
 

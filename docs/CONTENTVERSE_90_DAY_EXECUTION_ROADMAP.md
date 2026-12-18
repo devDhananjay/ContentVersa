@@ -9,10 +9,10 @@ This roadmap covers the 227 destinations across 11 categories in the current cat
 | Status | What is covered |
 | --- | --- |
 | Live, last verified | Hindi and English homepage shortcuts, a full categorized catalog, live catalog search, sitemap entries, and seller demo events distinct from uploaded CSVs. |
-| Same-day release scope | Direction-aware search and 33 query checks, compact photo presets, safer PDF downloads, valid calculator completion, deferred PDF library loading, serialized event writes, admin tool event counts, and field Web Vitals collection. |
-| Catalog coverage verified | The baseline check requested all 227 catalog destinations in English and Hindi. All 454 returned HTTP 200 with a heading and canonical, and none redirected. This is route coverage. Deeper checks exercise a tool's actual output with a fixture. |
+| Same-day production release | Revision `9969418ed` deployed on 18 December 2026. It includes direction-aware search, compact photo presets, safer PDF downloads, valid calculator completion, deferred PDF library loading, serialized event writes, admin tool event counts and Web Vitals instrumentation. |
+| Catalog coverage verified | Production checks before and after release covered all 227 catalog destinations in English and Hindi. All 454 returned HTTP 200 with a heading and canonical on each run. Mobile-size Chromium and WebKit exercised representative search, photo, PDF, attendance, seller sample and exam journeys. Broader per-tool fixture checks remain open. |
 | Campaign preparation | Nine tagged destinations checked and first campaign copy ready in the audience roadmap. |
-| Pending evidence and deeper rollout | Production analytics property reporting, partner distribution and real audience results, deeper tool-by-tool output tests, broader Hindi localization and field performance baselines. |
+| Pending evidence and deeper rollout | GA4 configuration is present in production HTML. Property reporting, partner distribution, audience and revenue outcomes, deeper tool-by-tool output tests, broader Hindi localization and field performance baselines remain open. |
 
 ## Delivery plan
 
@@ -84,4 +84,4 @@ Start with the last 90 days of first-party data when available, and compare the 
 
 Engineering owns release and tool fixes. QA owns fixtures and mobile coverage. Growth owns tagged partner and search experiments. Analytics owns the event map and dashboard. In a small team, one person can cover several roles. Record who owns the next action in each QA row.
 
-**Immediate milestone: ship and verify the local pilot release, then establish the live funnel before scaling campaign traffic.** Use the first week of comparable results to reprioritize the next tools within the planned category windows.
+**Immediate milestone after the verified pilot release: establish the live funnel and launch the prepared campaigns.** Use the first week of comparable results to reprioritize the next tools within the planned category windows. The pre-launch server baseline covered four recorded day buckets in the previous 14 days. It showed one recorded completion and two searches with results. These event counts are too small for a conversion baseline.

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
+import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import Link from "next/link";
 import { ArrowRight, FileCheck2, FileText, Image as ImageIcon, ShieldCheck, Sparkles } from "lucide-react";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -208,6 +210,8 @@ export default async function DocumentVerseHubPage() {
           </a>
         </div>
       </header>
+      <ToolVisitorCount name="DocumentVerse" path="/documentverse" />
+      <ToolSearchPerformance path={withLocalePrefix("/documentverse", locale)} />
 
       {TOOL_GROUPS.map((group) => {
         const activeSlugs = group.slugs.filter(

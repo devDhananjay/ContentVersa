@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
+import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import Link from "next/link";
 import { FakeGoldChecklist } from "@/components/goldverse/fake-gold-checklist";
 import { HallmarkGuide } from "@/components/goldverse/hallmark-guide";
@@ -79,6 +81,8 @@ export default async function GoldVersePage() {
           . Sign in for <strong>3 free BIS HUID checks</strong> per account.
         </p>
       </HubEditorialIntro>
+      <ToolVisitorCount name="GoldVerse" path="/goldverse" />
+      <ToolSearchPerformance path={withLocalePrefix("/goldverse", locale)} />
 
       <HuidVerifyPanel />
 

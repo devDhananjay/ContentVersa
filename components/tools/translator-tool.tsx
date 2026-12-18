@@ -69,6 +69,8 @@ export function TranslatorTool() {
   const toLabel = direction === "en|hi" ? "Hindi" : "English";
 
   const runTranslate = React.useCallback(async (value: string, pair: Direction) => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    abortRef.current?.abort();
     const q = value.trim();
     if (!q) {
       setOut("");
@@ -77,7 +79,6 @@ export function TranslatorTool() {
       return;
     }
 
-    abortRef.current?.abort();
     const ac = new AbortController();
     abortRef.current = ac;
     const timer = setTimeout(() => ac.abort(), 12000);
@@ -88,7 +89,8 @@ export function TranslatorTool() {
       const translated = await translateClientSide(q.slice(0, 1500), pair, ac.signal);
       if (!ac.signal.aborted) setOut(translated);
     } catch (e) {
-      if (e instanceof DOMException && e.name === "AbortError") {
+      if (abortRef.current !== ac) return;
+      if (ac.signal.aborted) {
         setError("Translation timed out. Try a shorter sentence.");
       } else {
         setError(e instanceof Error ? e.message : "Translation failed");
@@ -102,6 +104,13 @@ export function TranslatorTool() {
   function onTextChange(next: string) {
     setText(next);
     if (debounceRef.current) clearTimeout(debounceRef.current);
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setLoading(false);
+    setOut("");
+    setError(null);
+    setCopied(false);
+    if (!next.trim()) return;
     debounceRef.current = setTimeout(() => {
       void runTranslate(next, direction);
     }, 550);
@@ -110,16 +119,17 @@ export function TranslatorTool() {
   function swap() {
     const nextDir: Direction = direction === "en|hi" ? "hi|en" : "en|hi";
     setDirection(nextDir);
-    setText(out);
-    setOut(text);
-    if (out.trim()) {
-      void runTranslate(out, nextDir);
-    }
+    const nextText = (out || text).slice(0, 1500);
+    setText(nextText);
+    setOut(out ? text : "");
+    setCopied(false);
+    void runTranslate(nextText, nextDir);
   }
 
   React.useEffect(() => {
     return () => {
       abortRef.current?.abort();
+      abortRef.current = null;
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
   }, []);
@@ -160,6 +170,7 @@ export function TranslatorTool() {
             <Label htmlFor="src">{fromLabel}</Label>
             <Textarea
               id="src"
+              lang={direction === "en|hi" ? "en" : "hi"}
               rows={5}
               value={text}
               onChange={(e) => onTextChange(e.target.value)}
@@ -213,6 +224,7 @@ export function TranslatorTool() {
             </div>
             <div
               id="dst"
+              lang={direction === "en|hi" ? "hi" : "en"}
               className="min-h-[120px] w-full rounded-xl border border-input bg-muted/30 px-4 py-3 text-sm whitespace-pre-wrap break-words"
               aria-live="polite"
             >

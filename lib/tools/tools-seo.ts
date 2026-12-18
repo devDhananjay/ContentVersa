@@ -14,7 +14,7 @@ export function toolPageUrl(slug: string) {
 }
 
 export function toolFaq(tool: ToolDef) {
-  /** Tool-specific guide FAQs first (better for rich results than generic copy). */
+  // Prefer FAQs that answer questions about this tool.
   const guideFaqs = getToolGuide(tool.slug)?.faqs ?? [];
   const specific: { q: string; a: string }[] = [];
 
@@ -166,7 +166,7 @@ export function toolWebAppJsonLd(tool: ToolDef) {
     alternateName: tool.title,
     description: tool.description,
     url: toolPageUrl(tool.slug),
-    applicationCategory: "UtilitiesApplication",
+    applicationCategory: "UtilityApplication",
     operatingSystem: "Any",
     browserRequirements: "Requires JavaScript",
     offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
@@ -180,31 +180,6 @@ export function toolWebAppJsonLd(tool: ToolDef) {
             .join(", "),
         }
       : {}),
-  };
-}
-
-/** HowTo JSON-LD from the first guide sections — improves how-to rich results. */
-export function toolHowToJsonLd(tool: ToolDef) {
-  const guide = getToolGuide(tool.slug);
-  if (!guide?.sections?.length) return null;
-  const steps = guide.sections.slice(0, 6).map((section, i) => ({
-    "@type": "HowToStep",
-    position: i + 1,
-    name: section.heading,
-    text: section.paragraphs[0] || section.heading,
-  }));
-  return {
-    "@context": "https://schema.org",
-    "@type": "HowTo",
-    name: `How to use ${tool.shortTitle}`,
-    description: guide.intro.slice(0, 300),
-    url: toolPageUrl(tool.slug),
-    totalTime: "PT5M",
-    tool: {
-      "@type": "HowToTool",
-      name: tool.shortTitle,
-    },
-    step: steps,
   };
 }
 

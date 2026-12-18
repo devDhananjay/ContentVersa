@@ -1031,11 +1031,32 @@ export const financeTools: CalcToolDef[] = [
     slug: "loan-prepayment",
     hub: "finance",
     title: "Loan Prepayment & Foreclosure Calculator",
-    description: "See how much interest and tenure you save by adding extra monthly payments or a one-time prepayment.",
+    description: "Estimate interest and tenure savings on a home or personal loan. Compare part payment, extra monthly EMI and full prepayment using your outstanding balance.",
     keywords: ["loan prepayment calculator", "home loan foreclosure", "save loan interest"],
     ymylKind: "finance",
     lastUpdated: UPDATED,
     disclaimer: FINANCE_DISCLAIMER,
+    assumptions: [
+      "The interest rate stays fixed. Interest is calculated monthly on the remaining balance.",
+      "A lump-sum prepayment reduces the principal before the next monthly payment. The regular EMI stays the same and extra monthly payments shorten the tenure.",
+      "Results exclude lender fees, taxes and daily interest adjustments.",
+    ],
+    examples: [
+      {
+        title: "Compare a ₹1 lakh prepayment with extra monthly payments",
+        body: "Enter your current balance, annual rate and remaining term. Try ₹1,00,000 as a one-time payment with ₹0 extra monthly, then try ₹5,000 extra monthly with ₹0 upfront. Compare the interest saved and months cut.",
+      },
+    ],
+    faqs: [
+      {
+        q: "Should I enter my original loan amount or the outstanding balance?",
+        a: "Use the current outstanding principal and the remaining term from your latest loan statement.",
+      },
+      {
+        q: "Does this estimate the lender’s foreclosure amount?",
+        a: "To model full prepayment, enter your outstanding principal as the one-time payment. The tool estimates savings. Ask your lender for a payoff statement that includes interest accrued to the payment date and any fees.",
+      },
+    ],
     fields: [
       { id: "principal", label: "Outstanding Loan Principal (₹)", type: "number", defaultValue: 3500000, min: 10000, step: 50000 },
       { id: "rate", label: "Interest Rate (% p.a.)", type: "number", defaultValue: 8.75, min: 1, max: 30, step: 0.25 },

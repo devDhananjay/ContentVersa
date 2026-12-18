@@ -4,7 +4,6 @@ import { ToolPageView } from "@/components/tools/tool-page-view";
 import { isToolActive } from "@/lib/tools/feature-flags";
 import { TOOL_REGISTRY, getToolBySlug, type ToolSlug } from "@/lib/tools/registry";
 import { buildLocaleHubMetadata } from "@/lib/i18n/locale-metadata";
-import { buildMetadata } from "@/lib/seo";
 import { getToolMetadata } from "@/lib/tools/tools-seo";
 
 type Props = { params: Promise<{ slug: string }> };

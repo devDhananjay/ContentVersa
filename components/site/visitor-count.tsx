@@ -41,25 +41,25 @@ export function VisitorCountBadge({
 }) {
   const count = useVisitorCount();
   const display = count === null ? "…" : formatNumber(count);
-  const noun = count === 1 ? "reader" : "readers";
+  const noun = count === 1 ? "visitor" : "visitors";
 
   return (
     <p
       className={cn(
-        "inline-flex items-center rounded-full border border-neon-cyan/30 bg-neon-cyan/5 text-muted-foreground",
+        "inline-flex items-center rounded-full border border-border/70 bg-foreground/[0.04] text-muted-foreground",
         size === "sm" ? "gap-1.5 px-3 py-1.5 text-xs" : "gap-2 px-4 py-2 text-sm",
         className
       )}
     >
       <Users
         className={cn(
-          "shrink-0 text-neon-cyan",
+          "shrink-0 text-foreground",
           size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4"
         )}
       />
       <span>
         <span className="font-semibold tabular-nums text-foreground">{display}</span>{" "}
-        {noun} so far
+        unique {noun}
       </span>
     </p>
   );

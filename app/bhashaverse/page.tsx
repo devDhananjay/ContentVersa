@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
+import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import Link from "next/link";
 import { ArrowRight, Languages } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -90,6 +92,8 @@ export default async function BhashaVersePage() {
             : "Type Hindi phonetically from English, use an on-screen Devanagari keyboard, dictate by voice, convert Kruti Dev ↔ Unicode, count Devanagari graphemes, write cheques in words, and draft Hindi letters."}
         </p>
       </header>
+      <ToolVisitorCount name="BhashaVerse" path="/bhashaverse" />
+      <ToolSearchPerformance path={withLocalePrefix("/bhashaverse", locale)} />
 
       <BhashaVerseWorkbench />
 

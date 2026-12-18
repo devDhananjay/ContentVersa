@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
+import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import { Gamepad2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { PageBack } from "@/components/site/page-back";
@@ -83,6 +85,8 @@ export default async function GameVersePage() {
             : "Lightweight, family-friendly daily games built to run smoothly in your browser with streaks, achievement badges, and WhatsApp scorecards."}
         </p>
       </header>
+      <ToolVisitorCount name="GameVerse" path="/gameverse" />
+      <ToolSearchPerformance path={withLocalePrefix("/gameverse", locale)} />
 
       <GameVerseArcade />
 

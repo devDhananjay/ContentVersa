@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
+import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import Link from "next/link";
 import { ArrowRight, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -88,6 +90,8 @@ export default async function SalaryVersePage() {
             : "Versioned Indian statutory rules for CTC breakup, Old vs New tax regime, state-wise Professional Tax, EPF/EPS, Full & Final settlement, printable salary slips, and visual Job Offer comparisons."}
         </p>
       </header>
+      <ToolVisitorCount name="SalaryVerse" path="/salaryverse" />
+      <ToolSearchPerformance path={withLocalePrefix("/salaryverse", locale)} />
 
       <SalaryVerseWorkbench />
 

@@ -6,6 +6,8 @@ import { buildMetadata, SITE, utilityToolJsonLd } from "@/lib/seo";
 import { DOCVERSE_PATH } from "@/lib/tools/docverse";
 import { getToolFlags, isToolActive, isToolActiveInFlags } from "@/lib/tools/feature-flags";
 import { ToolSeoContent } from "@/components/seo/tool-seo-content";
+import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
+import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import { TEXTVERSE_PATH, isTextverseTool, textverseTools, YOUTUBE_TITLE_SOURCE } from "@/lib/tools/textverse";
 import { TEXTVERSE_DEPTH } from "@/lib/tools/textverse-depth";
 import { TEXTVERSE_SEO } from "@/lib/tools/textverse-seo";
@@ -72,7 +74,9 @@ export default async function TextToolPage({ params }: Props) {
         <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>
         <p className="text-muted-foreground">{description}</p>
         <p className="text-sm text-muted-foreground">Your input and results stay on this device.</p>
+        <ToolVisitorCount name={title} path={`${TEXTVERSE_PATH}/${tool}`} />
       </header>
+      <ToolSearchPerformance path={`${TEXTVERSE_PATH}/${tool}`} />
       <Card><CardContent className="p-4 sm:p-6"><Editor /></CardContent></Card>
       <section className="space-y-2">
         <h2 className="text-xl font-semibold">How to use it</h2>

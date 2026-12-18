@@ -379,7 +379,7 @@ export const UTILITY_GUIDES: Partial<Record<string, ToolGuide>> = {
       {
         heading: "How to use the translator",
         paragraphs: [
-          "Choose the direction, English to Hindi or Hindi to English, type or paste your text in the left box and the translation appears in the right box. You can copy the result or swap the direction to translate a reply. Keep each request to a reasonable length so the result stays accurate.",
+          "Choose English to Hindi or Hindi to English, then type or paste up to 1,500 characters in the source box. The translation appears below. Use Copy to save the translated text or Swap to translate it in the opposite direction.",
           "Hindi text can be typed in Devanagari script. If your keyboard is English only, write the English version and translate it into Hindi instead.",
         ],
         bullets: [
@@ -450,11 +450,11 @@ export const UTILITY_GUIDES: Partial<Record<string, ToolGuide>> = {
     examples: [
       {
         title: "Example 1 — a simple message",
-        body: "“Please send the documents by tomorrow evening” translates to a polite Hindi request you can send on WhatsApp. Read it once to check that the word for “documents” is the one your reader uses.",
+        body: "English: “Please send the documents by tomorrow evening.” Hindi: “कृपया कल शाम तक दस्तावेज़ भेज दें।” Use this phrasing for a polite reminder.",
       },
       {
         title: "Example 2 — reading a notice",
-        body: "Paste a short Hindi notice from your society into the tool, choose Hindi to English and read the summary. For anything involving payments or deadlines, confirm the key facts with the office.",
+        body: "Hindi: “कार्यालय सोमवार को बंद रहेगा।” English: “The office will be closed on Monday.” Select Hindi to English before pasting the notice.",
       },
       {
         title: "Example 3 — adding context to an ambiguous word",

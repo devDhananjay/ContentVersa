@@ -30,6 +30,13 @@ import { toolsHubJsonLd } from "@/lib/tools/tools-seo";
 
 export const dynamic = "force-dynamic";
 
+const toolShortcuts = [
+  { href: "/tools/train-running-status", en: "Train running status", hi: "ट्रेन रनिंग स्टेटस" },
+  { href: "/tools/english-hindi-translator", en: "English to Hindi translator", hi: "अंग्रेज़ी से हिंदी अनुवाद" },
+  { href: "/tools/india/indian-number-words", en: "Rupees in words", hi: "रुपये शब्दों में" },
+  { href: "/tools/finance/loan-prepayment", en: "Loan prepayment calculator", hi: "लोन प्रीपेमेंट कैलकुलेटर" },
+];
+
 export async function generateMetadata(): Promise<Metadata> {
   const { getRequestLocale } = await import("@/lib/i18n/locale-server");
   const { getDictionary, t } = await import("@/lib/i18n/get-dictionary");
@@ -89,6 +96,17 @@ export default async function ToolsHubPage() {
         <ArrowDown aria-hidden="true" className="ml-auto size-4" />
       </a>
       <AudienceEntryPoints locale={locale} disabledPaths={disabledPaths} />
+      <nav aria-label={locale === "hi" ? "ज़रूरी टूल" : "Quick links to tools"} className="flex flex-wrap gap-2">
+        {toolShortcuts.filter(({ href }) => !disabledPaths.includes(href)).map(({ href, en, hi }) => (
+          <Link
+            key={href}
+            href={href}
+            className="inline-flex min-h-11 items-center rounded-full border border-border/70 px-4 text-sm font-medium hover:border-primary/50 hover:text-primary"
+          >
+            {locale === "hi" ? hi : en}
+          </Link>
+        ))}
+      </nav>
       <HubEditorialIntro title={t(dict, "hubs.toolsEditorialTitle")}>
         <p>{t(dict, "hubs.toolsEditorialBody")}</p>
         <p>

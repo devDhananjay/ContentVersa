@@ -1012,6 +1012,20 @@ model SiteVisitor {
   @@index([firstSeen])
 }
 
+// Unique visitors per tool/hub path — same device does not inflate the count.
+model ToolVisitor {
+  id         String   @id @default(cuid())
+  toolPath   String
+  visitorKey String
+  visits     Int      @default(1)
+  firstSeen  DateTime @default(now())
+  lastSeen   DateTime @updatedAt
+
+  @@unique([toolPath, visitorKey])
+  @@index([toolPath])
+  @@index([firstSeen])
+}
+
 model AlertDispatch {
   id        String   @id @default(cuid())
   alertKey  String   @unique

@@ -17,6 +17,7 @@ import {
 } from "@/lib/seo/crawl-policy";
 import { TOOL_REGISTRY, TOOLS_HUB_PATH } from "@/lib/tools/registry";
 import { DOCVERSE_PATH, docverseTools } from "@/lib/tools/docverse";
+import { DOCVERSE_SEO } from "@/lib/tools/docverse-seo";
 import { FINANCE_TOOLS_PATH, financeTools } from "@/lib/tools/finance-tools";
 import { allBusinessToolsMeta, BUSINESS_TOOLS_PATH } from "@/lib/tools/business-tools";
 import { allEducationToolsMeta, EDUCATION_TOOLS_PATH } from "@/lib/tools/education-tools";
@@ -228,12 +229,13 @@ const HI_STATIC_HUBS: Array<{
   { path: "/hi/site-map", changeFrequency: "monthly", priority: 0.4 },
   { path: "/hi/tools", changeFrequency: "daily", priority: 0.88 },
   { path: "/hi/tools/all", changeFrequency: "weekly", priority: 0.8 },
-  { path: "/hi/tools/docverse/exam-documents", changeFrequency: "weekly", priority: 0.82 },
-  { path: "/hi/tools/docverse/compress-image-20kb", changeFrequency: "weekly", priority: 0.84 },
-  { path: "/hi/tools/docverse/compress-image-50kb", changeFrequency: "weekly", priority: 0.82 },
-  { path: "/hi/tools/docverse/passport-photo", changeFrequency: "weekly", priority: 0.82 },
-  { path: "/hi/tools/docverse/stamp-size-photo", changeFrequency: "weekly", priority: 0.8 },
-  { path: "/hi/tools/docverse/aadhaar-masking", changeFrequency: "weekly", priority: 0.8 },
+  ...Object.keys(docverseTools)
+    .filter((slug) => DOCVERSE_SEO[slug]?.titleHi && DOCVERSE_SEO[slug]?.descriptionHi)
+    .map((slug) => ({
+      path: `/hi${DOCVERSE_PATH}/${slug}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
   { path: "/hi/documentverse", changeFrequency: "weekly", priority: 0.86 },
   { path: "/hi/dailyverse", changeFrequency: "daily", priority: 0.84 },
   { path: "/hi/examverse", changeFrequency: "weekly", priority: 0.84 },
@@ -399,21 +401,20 @@ function dedupeSitemap(entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap {
   return [...byUrl.values()];
 }
 
-export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
-  const [flags, categoryBlogs, redirectSources] = await Promise.all([
+const TOOL_SITEMAP_PATH = /^\/(?:tools|jobs\/tools|goldverse\/calculators|documentverse|dailyverse|examverse|bhashaverse|salaryverse|businessverse|gameverse|yojanaverse|travelverse|cyberverse)(?:\/|$)/;
+
+async function buildStaticSitemapEntries(toolsOnly: boolean) {
+  const [flags, redirectSources] = await Promise.all([
     getToolFlags(),
-    getCategoryListingBlogs(),
     getSitemapRedirectSources().catch(() => new Set<string>()),
   ]);
-  const listedCategories = new Set(categoryBlogs.map((blog) => blog.category));
-  const staticPaths = new Set(STATIC_PAGES.map((p) => p.path || "/"));
-
   const staticEntries: MetadataRoute.Sitemap = [...STATIC_PAGES, ...HI_STATIC_HUBS]
     .filter((page) => {
-      const p = page.path || "/";
-      if (isRedirectedPath(p)) return false;
-      const toolPath = stripLocalePrefix(p);
-      if (toolPath.startsWith("/tools/") || toolPath.startsWith("/jobs/tools") || toolPath.startsWith("/goldverse/calculators")) {
+      const toolPath = stripLocalePrefix(page.path || "/");
+      if (toolsOnly && !TOOL_SITEMAP_PATH.test(toolPath)) return false;
+      if (isRedirectedPath(toolPath) || redirectSources.has(toolPath)) return false;
+      if (toolPath.startsWith("/tools/") || toolPath === JOB_TOOLS_PATH || toolPath.startsWith(`${JOB_TOOLS_PATH}/`) ||
+          toolPath === GOLD_TOOLS_PATH || toolPath.startsWith(`${GOLD_TOOLS_PATH}/`)) {
         const info = hubAndSlugFromPath(toolPath);
         return isToolActiveInFlags(flags, info.hub, info.slug);
       }
@@ -425,6 +426,21 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
         priority: page.priority,
       })
     );
+  return { staticEntries, redirectSources };
+}
+
+export async function buildToolsSitemapEntries(): Promise<MetadataRoute.Sitemap> {
+  const { staticEntries } = await buildStaticSitemapEntries(true);
+  return dedupeSitemap(staticEntries);
+}
+
+export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
+  const [{ staticEntries, redirectSources }, categoryBlogs] = await Promise.all([
+    buildStaticSitemapEntries(false),
+    getCategoryListingBlogs(),
+  ]);
+  const listedCategories = new Set(categoryBlogs.map((blog) => blog.category));
+  const staticPaths = new Set(STATIC_PAGES.map((p) => p.path || "/"));
 
   const categoryEntries: MetadataRoute.Sitemap = CATEGORIES.filter(
     (c) => listedCategories.has(c.slug) && !staticPaths.has(categoryPageHref(c.slug))

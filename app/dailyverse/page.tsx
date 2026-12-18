@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
+import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import { CalendarDays } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { PageBack } from "@/components/site/page-back";
@@ -90,6 +92,8 @@ export default async function DailyVersePage() {
             : "Your everyday Indian morning dashboard: calculated Panchang, Tithi, Nakshatra, Rahu Kaal, Sunrise/Sunset, Namaz timings, Bank & NSE/BSE holidays, Weather/AQI, Gold/Fuel rates, and Daily GK Quiz."}
         </p>
       </header>
+      <ToolVisitorCount name="DailyVerse" path="/dailyverse" />
+      <ToolSearchPerformance path={withLocalePrefix("/dailyverse", locale)} />
 
       <DailyVerseDashboard dailyQuizzes={dailyQuizzes} />
 

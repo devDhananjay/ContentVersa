@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
+import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import Link from "next/link";
 import { ArrowRight, Landmark } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -88,6 +90,8 @@ export default async function YojanaVersePage() {
           Read Detailed India Scheme Explainers <ArrowRight className="h-4 w-4" />
         </Link>
       </header>
+      <ToolVisitorCount name="YojanaVerse" path="/yojanaverse" />
+      <ToolSearchPerformance path={withLocalePrefix("/yojanaverse", locale)} />
 
       <YojanaVerseFinder />
 

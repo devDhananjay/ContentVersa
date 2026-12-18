@@ -1,13 +1,17 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { BlogStatus } from "@prisma/client";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 
 const SITE_VISITOR_COOKIE = "cv_site";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+const VISITOR_KEY_RE = /^s_[a-z0-9]{8,64}$/i;
 
 export function newSiteVisitorKey() {
   return `s_${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
+}
+
+export function isValidVisitorKey(value: unknown): value is string {
+  return typeof value === "string" && VISITOR_KEY_RE.test(value);
 }
 
 export async function recordSiteVisit(input: {
@@ -32,6 +36,7 @@ export async function recordSiteVisit(input: {
     return { uniqueVisitors: count, isNew: true };
   }
 
+  // Same device / cookie: bump visit tally only — unique count stays flat.
   await prisma.siteVisitor.update({
     where: { visitorKey: input.visitorKey },
     data: {
@@ -44,23 +49,14 @@ export async function recordSiteVisit(input: {
   return { uniqueVisitors: count, isNew: false };
 }
 
+/** Unique device/browser visitors only — never pageview or blog-view totals. */
 export async function getSiteVisitorCount(): Promise<number> {
   if (!isDatabaseConfigured()) return 0;
 
   try {
-    const unique = await prisma.siteVisitor.count();
-    if (unique > 0) return unique;
+    return await prisma.siteVisitor.count();
   } catch {
     /* SiteVisitor table may not exist yet on older DBs */
-  }
-
-  try {
-    const views = await prisma.blog.aggregate({
-      where: { status: BlogStatus.PUBLISHED },
-      _sum: { views: true },
-    });
-    return views._sum.views ?? 0;
-  } catch {
     return 0;
   }
 }
@@ -70,7 +66,7 @@ export const getSiteVisitorCountCached = cache(getSiteVisitorCount);
 export async function ensureSiteVisitorCookie(): Promise<string> {
   const jar = await cookies();
   const existing = jar.get(SITE_VISITOR_COOKIE)?.value;
-  if (existing) return existing;
+  if (existing && isValidVisitorKey(existing)) return existing;
   return newSiteVisitorKey();
 }
 

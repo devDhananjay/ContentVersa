@@ -6,6 +6,8 @@ import { HubAdSense } from "@/components/ads/hub-adsense";
 import { PageBack } from "@/components/site/page-back";
 import { RelatedToolsNav } from "@/components/tools/related-tools-nav";
 import { ToolFeedback } from "@/components/tools/tool-feedback";
+import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
+import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import { YmylDisclaimer } from "@/components/seo/ymyl-disclaimer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SITE } from "@/lib/seo";
@@ -115,8 +117,10 @@ export async function VerseToolShell({
             {" · "}Last reviewed <time dateTime={tool.lastUpdated}>{tool.lastUpdated}</time>
           </span>
         </p>
+        <ToolVisitorCount name={tool.title} path={`${hubPath}/${tool.slug}`} />
       </header>
 
+      <ToolSearchPerformance path={`${hubPath}/${tool.slug}`} />
       {children}
 
       {tool.adEligible !== false && <BandAd slotKey="horizontal" />}
