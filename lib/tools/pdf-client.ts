@@ -1,5 +1,3 @@
-import { PDFDocument } from "pdf-lib";
-
 export const PDF_MAX_BYTES = 25 * 1024 * 1024; // 25 MB per file
 export const PDF_MAX_FILES = 20;
 
@@ -44,6 +42,7 @@ async function fileToBytes(file: File): Promise<Uint8Array> {
 
 /** Load PDFs including ones with owner/restrictive encryption flags. */
 async function loadPdf(bytes: Uint8Array, label?: string) {
+  const { PDFDocument } = await import("pdf-lib");
   try {
     return await PDFDocument.load(bytes, { ignoreEncryption: true });
   } catch (err) {
@@ -62,6 +61,7 @@ export async function mergePdfs(files: File[]): Promise<Uint8Array> {
   if (files.length > PDF_MAX_FILES) {
     throw new Error(`Max ${PDF_MAX_FILES} files at once.`);
   }
+  const { PDFDocument } = await import("pdf-lib");
   const out = await PDFDocument.create();
   for (const file of files) {
     assertPdfFile(file);
@@ -85,6 +85,7 @@ export async function splitPdf(
   const from = Math.max(1, Math.floor(fromPage));
   const to = Math.min(total, Math.floor(toPage));
   if (from > to) throw new Error("Start page must be ≤ end page.");
+  const { PDFDocument } = await import("pdf-lib");
   const out = await PDFDocument.create();
   const indices = Array.from({ length: to - from + 1 }, (_, i) => from - 1 + i);
   const pages = await out.copyPages(src, indices);
@@ -120,6 +121,7 @@ export async function imagesToPdf(files: File[]): Promise<Uint8Array> {
   if (files.length > PDF_MAX_FILES) {
     throw new Error(`Max ${PDF_MAX_FILES} images at once.`);
   }
+  const { PDFDocument } = await import("pdf-lib");
   const out = await PDFDocument.create();
   for (const file of files) {
     assertImageFile(file);

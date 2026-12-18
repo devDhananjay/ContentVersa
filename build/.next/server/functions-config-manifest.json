@@ -4,15 +4,15 @@
     "/api/auth/google/login": {},
     "/api/auth/google/callback": {},
     "/api/auth/firebase": {},
-    "/api/cron/toi-news": {
-      "maxDuration": 300
-    },
     "/api/cron/sports-sync": {
       "maxDuration": 300
     },
+    "/api/cron/toi-news": {
+      "maxDuration": 300
+    },
     "/api/moneyverse/bank-statement/quota": {},
-    "/api/reels/upload": {},
     "/api/moneyverse/bank-statement/analyze": {},
+    "/api/reels/upload": {},
     "/api/upload": {},
     "/uploads/[filename]": {}
   }

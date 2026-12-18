@@ -2,6 +2,8 @@
 
 Started 18 December 2026. Market evidence and product audit are in [Audience research](CONTENTVERSE_AUDIENCE_RESEARCH.md).
 
+Use the [90-day execution roadmap](CONTENTVERSE_90_DAY_EXECUTION_ROADMAP.md) for current release status, all 11 category workstreams, implementation milestones and QA criteria.
+
 The English and Hindi homepages and Tools directories give each audience a direct route into an existing tool or content hub. The homepage places the shortcuts below the hero. Send acquisition traffic straight to the task it came for. Start every audience track with a small, measurable test, then scale channels according to completed tasks, repeat use and cost.
 
 The homepage and Tools directory also link to the full catalog at `/tools/all` and `/hi/tools/all`. The index renders the available catalog by category as direct links, includes separate links to the tool hubs and appears in the tools sitemap. Continue to send campaigns to task-specific pages and use the full catalog as the browse destination.
@@ -61,6 +63,18 @@ For further geographic expansion, group offers by portability. PDF, image, media
 | Guides reader referral | [Practical guides](https://contentverse.co.in/guides?utm_source=editorial_partner&utm_medium=partner&utm_campaign=in_practical_guides&utm_content=guides01) |
 
 Replace partner and creative codes with a different non-personal value for each placement. Keep the campaign tag stable. The [UTM builder](https://contentverse.co.in/tools/seo/utm-builder) can generate links for subsequent placements.
+
+### First campaign material
+
+| Placement | Opening line and demo | Measure |
+| --- | --- | --- |
+| Hindi exam Short or coaching group | “Form mein 20 KB photo chahiye? Sample photo choose karein, size check karein aur JPEG download karein.” Show the workbench and downloaded byte size. Link the Hindi 20 KB tool. | Valid output and download |
+| College group | “75% attendance ke liye aur kitni classes chahiye? 70 attended out of 100 enter karke dekhein.” Show the result of 20 consecutive classes. Link Attendance. | Valid calculation and repeat use |
+| Seller educator | “See how to check a settlement CSV before sharing it with your accountant.” Use the built-in sample, show the returned deductions and export the audit. Link Seller Payout. | Sample-to-real upload, then second settlement |
+| UAE community | “If an application portal gives you a PDF size cap, check the output size before upload.” Demo a synthetic document and the target status. Link PDF Compress. | In-limit output and download |
+| Creator walkthrough | “Use a different campaign link for each placement so you can see where clicks came from.” Build and copy a sample UTM link. Link UTM Builder. | Campaign link copied |
+
+All nine tagged destinations returned HTTP 200 with their expected paths in the release preparation check. Use synthetic files for demonstrations and the partner-specific tagged link for each placement.
 
 ## Weekly measurement
 

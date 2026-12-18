@@ -19,9 +19,11 @@ export function PdfPrivacyNote() {
 export function FileList({
   files,
   onRemove,
+  disabled,
 }: {
   files: File[];
   onRemove: (index: number) => void;
+  disabled?: boolean;
 }) {
   if (!files.length) return null;
   return (
@@ -37,6 +39,7 @@ export function FileList({
           </span>
           <button
             type="button"
+            disabled={disabled}
             aria-label={`Remove ${f.name}`}
             onClick={() => onRemove(i)}
             className="rounded-md p-1 text-muted-foreground hover:text-destructive"
@@ -55,18 +58,22 @@ export function PdfFilePicker({
   files,
   setFiles,
   label,
+  hint,
+  disabled,
 }: {
   accept: string;
   multiple?: boolean;
   files: File[];
   setFiles: React.Dispatch<React.SetStateAction<File[]>>;
   label: string;
+  hint?: string;
+  disabled?: boolean;
 }) {
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [drag, setDrag] = React.useState(false);
 
   const add = (list: FileList | File[] | null) => {
-    if (!list) return;
+    if (!list || disabled) return;
     const arr = Array.from(list);
     setFiles((prev) => (multiple ? [...prev, ...arr] : arr.slice(0, 1)));
   };
@@ -75,10 +82,11 @@ export function PdfFilePicker({
     <div className="space-y-3">
       <button
         type="button"
+        disabled={disabled}
         onClick={() => inputRef.current?.click()}
         onDragOver={(e) => {
           e.preventDefault();
-          setDrag(true);
+          if (!disabled) setDrag(true);
         }}
         onDragLeave={() => setDrag(false)}
         onDrop={(e) => {
@@ -96,12 +104,13 @@ export function PdfFilePicker({
         <FileUp className="h-8 w-8 text-muted-foreground" />
         <span className="text-sm font-medium">{label}</span>
         <span className="text-xs text-muted-foreground">
-          Click or drag & drop · max {formatBytes(PDF_MAX_BYTES)}
+          {hint ?? `Click or drag & drop · max ${formatBytes(PDF_MAX_BYTES)}`}
         </span>
       </button>
       <input
         ref={inputRef}
         type="file"
+        disabled={disabled}
         accept={accept}
         multiple={multiple}
         className="hidden"
@@ -112,6 +121,7 @@ export function PdfFilePicker({
       />
       <FileList
         files={files}
+        disabled={disabled}
         onRemove={(index) => setFiles((prev) => prev.filter((_, i) => i !== index))}
       />
     </div>
@@ -144,7 +154,7 @@ export function PdfToolCard({
         <CardContent className="space-y-4">
           <PdfPrivacyNote />
           {children}
-          {error ? <p className="text-sm text-destructive">{error}</p> : null}
+          {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
           <Button onClick={onRun} disabled={busy || disabled}>
             {busy ? (
               <>

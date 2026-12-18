@@ -19,7 +19,7 @@ export default async function AdminMonetizationPage() {
   }
 
   const integrations = [
-    { name: "Google Analytics 4 (NEXT_PUBLIC_GA_ID)", configured: Boolean(process.env.NEXT_PUBLIC_GA_ID) },
+    { name: "Google Analytics 4 (NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID)", configured: Boolean(process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID?.trim()) },
     { name: "AdSense Publisher Client (NEXT_PUBLIC_ADSENSE_CLIENT)", configured: Boolean(process.env.NEXT_PUBLIC_ADSENSE_CLIENT || config.publisherId) },
     { name: "Google Search Console API", configured: Boolean(process.env.GSC_SERVICE_ACCOUNT_JSON || process.env.GSC_CLIENT_EMAIL) },
     { name: "AdSense Management Reporting API", configured: Boolean(process.env.ADSENSE_API_KEY || process.env.GOOGLE_ADSENSE_REFRESH_TOKEN) },

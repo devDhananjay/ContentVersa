@@ -1,7 +1,7 @@
 "use client";
 
 import { GlassSelect } from "@/components/ui/glass-select";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BarChart3,
   Calendar,
@@ -37,12 +37,14 @@ function getFieldIcon(field: CalcField) {
 }
 
 export function CalculatorWorkbench({
+  toolSlug,
   title,
   fields,
   compute,
   rules,
   initialOverrides,
 }: {
+  toolSlug: string;
   title: string;
   fields: CalcField[];
   compute: (values: Record<string, string | number | boolean>, rules?: FinanceRuleVersion) => CalcOutput;
@@ -59,28 +61,48 @@ export function CalculatorWorkbench({
   const [copied, setCopied] = useState(false);
   const [history, setHistory] = useState<Array<{ at: string; summary: string }>>([]);
   const completedSent = useRef(false);
+  const started = useRef(false);
+  const edited = useRef(false);
+  const previousError = useRef<string | null>(null);
 
-  const slug = useMemo(() => title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), [title]);
+  const historySlug = useMemo(() => title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), [title]);
   useEffect(() => {
     completedSent.current = false;
-    trackToolEvent("tool_opened", { tool_slug: slug });
+    started.current = false;
+    edited.current = false;
+    previousError.current = null;
+    trackToolEvent("tool_opened", { tool_slug: toolSlug });
     try {
-      const raw = localStorage.getItem(`cv_calc_hist_${slug}`);
+      const raw = localStorage.getItem(`cv_calc_hist_${historySlug}`);
       if (raw) setHistory(JSON.parse(raw));
     } catch {
       // ignore
     }
-  }, [slug]);
+  }, [historySlug, toolSlug]);
 
   const result = useMemo(() => compute(values, rules), [compute, rules, values]);
 
-  function markCompletedIfValid() {
-    if (completedSent.current) return;
-    if (!result.error && result.metrics.length > 0) {
-      completedSent.current = true;
-      trackToolEvent("tool_completed", { tool_slug: slug });
+  const markCompletedIfValid = useCallback(() => {
+    if (completedSent.current || result.error || !result.metrics.length) return;
+    if (!started.current) {
+      started.current = true;
+      trackToolEvent("tool_started", { tool_slug: toolSlug });
     }
-  }
+    completedSent.current = true;
+    trackToolEvent("tool_completed", { tool_slug: toolSlug });
+  }, [result, toolSlug]);
+
+  useEffect(() => {
+    if (!edited.current) return;
+    const timer = window.setTimeout(() => {
+      if (result.error && result.error !== previousError.current) {
+        trackToolEvent("tool_failed", { tool_slug: toolSlug });
+      }
+      previousError.current = result.error ?? null;
+      markCompletedIfValid();
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [markCompletedIfValid, result.error, toolSlug]);
 
   function saveSnapshot() {
     if (result.error || !result.metrics.length) return;
@@ -90,7 +112,7 @@ export function CalculatorWorkbench({
     const next = [entry, ...history].slice(0, 5);
     setHistory(next);
     try {
-      localStorage.setItem(`cv_calc_hist_${slug}`, JSON.stringify(next));
+      localStorage.setItem(`cv_calc_hist_${historySlug}`, JSON.stringify(next));
     } catch {
       // ignore
     }
@@ -98,15 +120,18 @@ export function CalculatorWorkbench({
 
   function update(id: string, val: string | number | boolean) {
     setCopied(false);
-    setValues((prev) => ({ ...prev, [id]: val }));
-    if (!completedSent.current) {
-      completedSent.current = true;
-      trackToolEvent("tool_completed", { tool_slug: slug });
+    edited.current = true;
+    if (!started.current) {
+      started.current = true;
+      trackToolEvent("tool_started", { tool_slug: toolSlug });
     }
+    setValues((prev) => ({ ...prev, [id]: val }));
   }
 
   function reset() {
     setCopied(false);
+    edited.current = false;
+    previousError.current = null;
     setValues(initialValues);
   }
 
@@ -132,7 +157,8 @@ export function CalculatorWorkbench({
     a.download = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-report.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    trackToolEvent("file_downloaded", { tool_slug: slug, format: "csv" });
+    markCompletedIfValid();
+    trackToolEvent("file_downloaded", { tool_slug: toolSlug, format: "csv" });
   }
 
   async function copySummary() {
@@ -143,7 +169,8 @@ export function CalculatorWorkbench({
     ].join("\n");
     await navigator.clipboard.writeText(summary);
     setCopied(true);
-    trackToolEvent("result_copied", { tool_slug: slug });
+    markCompletedIfValid();
+    trackToolEvent("result_copied", { tool_slug: toolSlug });
   }
 
   const maxChart = result.chart?.reduce((acc, c) => Math.max(acc, Math.abs(c.value)), 0) || 1;

@@ -28,5 +28,5 @@ export function BusinessToolClient({ slug }: { slug: string }) {
   if (slug === "product-label-business-card") return <LabelCardMaker />;
   const tool = businessCalcMap.get(slug);
   if (!tool) return null;
-  return <CalculatorWorkbench title={tool.title} fields={tool.fields} compute={tool.compute} />;
+  return <CalculatorWorkbench toolSlug={slug} title={tool.title} fields={tool.fields} compute={tool.compute} />;
 }

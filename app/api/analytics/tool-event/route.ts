@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { checkRateLimitAsync } from "@/lib/tools/rate-limit";
@@ -22,6 +22,7 @@ const analyticsEventSchema = z.object({
     "game_completed",
     "pwa_install",
     "search_result_clicked",
+    "audience_entry_clicked",
     "tool_opened",
     "tool_started",
     "tool_completed",
@@ -62,6 +63,7 @@ interface DailyToolBucket {
     string,
     {
       opens: number;
+      starts?: number;
       completions: number;
       failures: number;
       downloads: number;
@@ -105,57 +107,63 @@ export async function POST(req: NextRequest) {
   const settingKey = `analytics.tools.daily.${dateKey}`;
 
   try {
-    const existing = await prisma.siteSetting.findUnique({ where: { key: settingKey } });
-    let bucket: DailyToolBucket = {
-      events: {},
-      tools: {},
-      searches: 0,
-      zeroResultSearches: 0,
-    };
-
-    if (existing?.valueJson && typeof existing.valueJson === "object" && !Array.isArray(existing.valueJson)) {
-      const loaded = existing.valueJson as Partial<DailyToolBucket>;
-      bucket = {
-        events: loaded.events ?? {},
-        tools: loaded.tools ?? {},
-        searches: typeof loaded.searches === "number" ? loaded.searches : 0,
-        zeroResultSearches:
-          typeof loaded.zeroResultSearches === "number" ? loaded.zeroResultSearches : 0,
+    await prisma.$transaction(async (tx) => {
+      // Serialize the read and write for this UTC bucket, including its first insert.
+      await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${settingKey}, 0))`;
+      const existing = await tx.siteSetting.findUnique({ where: { key: settingKey } });
+      let bucket: DailyToolBucket = {
+        events: {},
+        tools: {},
+        searches: 0,
+        zeroResultSearches: 0,
       };
-    }
 
-    bucket.events[event] = (bucket.events[event] ?? 0) + 1;
-    if (event === "search_performed") bucket.searches += 1;
-    if (event === "search_no_results") bucket.zeroResultSearches += 1;
-
-    const knownTool = Object.hasOwn(bucket.tools, tool_slug);
-    if (tool_slug !== "universal-search" && tool_slug !== "universal-tool-search" &&
-        (knownTool || Object.keys(bucket.tools).length < 400)) {
-      const current = (knownTool ? bucket.tools[tool_slug] : undefined) ?? {
-        opens: 0,
-        completions: 0,
-        failures: 0,
-        downloads: 0,
-        totalDurationMs: 0,
-        durationSamples: 0,
-      };
-      if (event === "tool_opened" || event === "tool_view" || event === "module_view") current.opens += 1;
-      if (event === "tool_completed" || event === "tool_success") current.completions += 1;
-      if (event === "tool_failed" || event === "tool_error") current.failures += 1;
-      if (event === "file_downloaded" || event === "tool_download") current.downloads += 1;
-      if (typeof duration_ms === "number" && duration_ms >= 0) {
-        current.totalDurationMs += duration_ms;
-        current.durationSamples += 1;
+      if (existing?.valueJson && typeof existing.valueJson === "object" && !Array.isArray(existing.valueJson)) {
+        const loaded = existing.valueJson as Partial<DailyToolBucket>;
+        bucket = {
+          events: loaded.events ?? {},
+          tools: loaded.tools ?? {},
+          searches: typeof loaded.searches === "number" ? loaded.searches : 0,
+          zeroResultSearches:
+            typeof loaded.zeroResultSearches === "number" ? loaded.zeroResultSearches : 0,
+        };
       }
-      bucket.tools = { ...bucket.tools, [tool_slug]: current };
-    }
 
-    const jsonPayload = bucket as unknown as Prisma.InputJsonValue;
-    await prisma.siteSetting.upsert({
-      where: { key: settingKey },
-      update: { valueJson: jsonPayload },
-      create: { key: settingKey, valueJson: jsonPayload },
-    });
+      bucket.events[event] = (bucket.events[event] ?? 0) + 1;
+      if (event === "search_performed") bucket.searches += 1;
+      if (event === "search_no_results") bucket.zeroResultSearches += 1;
+
+      const knownTool = Object.hasOwn(bucket.tools, tool_slug);
+      if (event !== "audience_entry_clicked" && event !== "search_result_clicked" &&
+        tool_slug !== "universal-search" && tool_slug !== "universal-tool-search" && tool_slug !== "tools/all" &&
+          (knownTool || Object.keys(bucket.tools).length < 400)) {
+        const current = (knownTool ? bucket.tools[tool_slug] : undefined) ?? {
+          opens: 0,
+          completions: 0,
+          failures: 0,
+          downloads: 0,
+          totalDurationMs: 0,
+          durationSamples: 0,
+        };
+        if (event === "tool_opened" || event === "tool_view" || event === "module_view") current.opens += 1;
+        if (event === "tool_started" || event === "tool_start") current.starts = (current.starts ?? 0) + 1;
+        if (event === "tool_completed" || event === "tool_success") current.completions += 1;
+        if (event === "tool_failed" || event === "tool_error") current.failures += 1;
+        if (event === "file_downloaded" || event === "tool_download") current.downloads += 1;
+        if (typeof duration_ms === "number" && duration_ms >= 0) {
+          current.totalDurationMs += duration_ms;
+          current.durationSamples += 1;
+        }
+        bucket.tools = { ...bucket.tools, [tool_slug]: current };
+      }
+
+      const jsonPayload = bucket as unknown as Prisma.InputJsonValue;
+      await tx.siteSetting.upsert({
+        where: { key: settingKey },
+        update: { valueJson: jsonPayload },
+        create: { key: settingKey, valueJson: jsonPayload },
+      });
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
 
     return NextResponse.json({ ok: true, persisted: true });
   } catch (err) {

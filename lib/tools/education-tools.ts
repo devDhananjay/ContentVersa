@@ -88,7 +88,7 @@ export const educationCalcTools: CalcToolDef[] = [
       { id: "target", label: "Target Attendance (%)", type: "number", defaultValue: 75, min: 50, max: 99, step: 1 },
     ],
     compute(v) {
-      const att = num(v.attended, NaN);
+      const att = v.attended === "" ? NaN : num(v.attended, NaN);
       const tot = num(v.total, NaN);
       const targetPct = num(v.target, NaN);
       if (!Number.isSafeInteger(att) || !Number.isSafeInteger(tot) || att < 0 || tot < 1) {

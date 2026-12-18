@@ -2,49 +2,49 @@
   "app/tools/business/business-document-maker.tsx -> pdf-lib": {
     "id": 63394,
     "files": [
-      "static/chunks/3394-b289a8864be71cb5.js"
+      "static/chunks/3394.b289a8864be71cb5.js"
     ]
   },
   "app/tools/docverse/document-scanner.tsx -> pdf-lib": {
     "id": 63394,
     "files": [
-      "static/chunks/3394-b289a8864be71cb5.js"
+      "static/chunks/3394.b289a8864be71cb5.js"
     ]
   },
   "app/tools/docverse/docverse-phase1-tools.tsx -> pdf-lib": {
     "id": 63394,
     "files": [
-      "static/chunks/3394-b289a8864be71cb5.js"
+      "static/chunks/3394.b289a8864be71cb5.js"
     ]
   },
   "app/tools/docverse/image-processing.ts -> pdf-lib": {
     "id": 63394,
     "files": [
-      "static/chunks/3394-b289a8864be71cb5.js"
+      "static/chunks/3394.b289a8864be71cb5.js"
     ]
   },
   "app/tools/docverse/pdf-organizer.tsx -> pdf-lib": {
     "id": 63394,
     "files": [
-      "static/chunks/3394-b289a8864be71cb5.js"
+      "static/chunks/3394.b289a8864be71cb5.js"
     ]
   },
   "app/tools/docverse/pdf-processing.ts -> pdf-lib": {
     "id": 63394,
     "files": [
-      "static/chunks/3394-b289a8864be71cb5.js"
+      "static/chunks/3394.b289a8864be71cb5.js"
     ]
   },
   "app/tools/docverse/pdf-utilities.tsx -> pdf-lib": {
     "id": 63394,
     "files": [
-      "static/chunks/3394-b289a8864be71cb5.js"
+      "static/chunks/3394.b289a8864be71cb5.js"
     ]
   },
   "app/tools/education/school-doc-maker.tsx -> pdf-lib": {
     "id": 63394,
     "files": [
-      "static/chunks/3394-b289a8864be71cb5.js"
+      "static/chunks/3394.b289a8864be71cb5.js"
     ]
   },
   "components/analytics/firebase-analytics.tsx -> @/lib/firebase": {
@@ -96,6 +96,12 @@
     "files": [
       "static/chunks/4104.fe51630eb4f0e7fb.js",
       "static/chunks/3995.fcf7795424946ef5.js"
+    ]
+  },
+  "lib/tools/pdf-client.ts -> pdf-lib": {
+    "id": 63394,
+    "files": [
+      "static/chunks/3394.b289a8864be71cb5.js"
     ]
   }
 }

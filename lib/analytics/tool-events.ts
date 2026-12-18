@@ -54,6 +54,7 @@ const SERVER_AGGREGATED_EVENTS = new Set<ToolAnalyticsEvent>([
   "game_completed",
   "pwa_install",
   "search_result_clicked",
+  "audience_entry_clicked",
   "tool_opened",
   "tool_completed",
   "tool_failed",

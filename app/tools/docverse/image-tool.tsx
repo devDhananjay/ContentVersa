@@ -24,6 +24,11 @@ type Result = {
 };
 const selectClass = "h-10 w-full px-3 text-sm";
 const presets = [10, 20, 30, 50, 100, 200, 500];
+const imageErrorsHi: Record<string, string> = {
+  "Choose an image up to 12 MB.": "12 MB तक की इमेज चुनें।",
+  "Choose a valid JPG, PNG or WebP image.": "वैध JPG, PNG या WebP इमेज चुनें।",
+  "This image could not be opened.": "इमेज नहीं खुल सकी। दूसरी फ़ाइल चुनें।",
+};
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return <label className="block min-w-0 space-y-1.5 text-sm font-medium"><span>{label}</span>{children}</label>;
@@ -131,6 +136,7 @@ export function ImageTool({
   const isHi = locale === "hi";
   const toolSlug = analyticsSlug ?? mode;
   const compress = mode === "compress-image";
+  const compactPreset = compress && /^compress-image-\d+kb$/.test(toolSlug);
   const passport = mode === "passport-photo";
   const signature = mode === "resize-signature";
   const resize = mode === "resize-image";
@@ -267,7 +273,11 @@ export function ImageTool({
             bitmap.close();
           }
         } catch (error) {
-          failures.push(`${file.name}: ${error instanceof Error ? error.message : (isHi ? "यह फ़ाइल प्रोसेस नहीं हो सकी।" : "Could not process this file.")}`);
+          const message = error instanceof Error ? error.message : "Could not process this file.";
+          const displayMessage = isHi
+            ? imageErrorsHi[message] ?? "फ़ाइल प्रोसेस नहीं हो सकी। फ़ॉर्मेट जाँचें या दूसरी इमेज चुनें।"
+            : message;
+          failures.push(`${file.name}: ${displayMessage}`);
         }
       }
       setResults(completed);
@@ -318,6 +328,49 @@ export function ImageTool({
     }
   }
 
+  const sizeOptions = (
+    <div className="space-y-2">
+      <Field label={isHi ? "अधिकतम आकार (KB)" : "Maximum size per image (KB)"}>
+        <Input type="number" min="1" max="12288" step="0.1" value={target} onChange={(e) => setTarget(e.target.value)} required />
+      </Field>
+      <div className="flex flex-wrap gap-2">
+        {presets.map((preset) => (
+          <Button key={preset} type="button" size="sm" variant={Number(target) === preset ? "default" : "outline"} aria-pressed={Number(target) === preset} onClick={() => { setTarget(String(preset)); clearResults(); }}>
+            {preset} KB
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+  const formatOptions = (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {!passport && (
+        <Field label={isHi ? "आउटपुट फ़ॉर्मेट" : "Output format"}>
+          <GlassSelect aria-label="Output format" className={selectClass} value={mime} disabled={Boolean(examSpec)} onChange={(e) => setMime(e.target.value as ImageMime)}>
+            {Object.entries(IMAGE_TYPES).map(([type, label]) => <option key={type} value={type}>{label}</option>)}
+          </GlassSelect>
+        </Field>
+      )}
+      {mime !== "image/png" && (
+        <Field label={isHi ? `इमेज क्वालिटी (${quality}%)` : `Image quality (${quality}%)`}>
+          <input className="w-full accent-primary" type="range" min="1" max="100" value={quality} onChange={(e) => setQuality(Number(e.target.value))} />
+        </Field>
+      )}
+    </div>
+  );
+  const actions = (
+    <div className="flex flex-wrap gap-2">
+      <Button type="submit" className={compactPreset ? "min-h-11" : undefined} disabled={busy || !files.length}>
+        {compress
+          ? isHi ? "इमेज कंप्रेस करें" : "Compress images"
+          : isHi ? "प्रीव्यू तैयार करें" : "Create preview"}
+      </Button>
+      <Button type="button" variant="outline" disabled={busy} onClick={resetAll}>
+        {isHi ? "रीसेट करें" : "Reset"}
+      </Button>
+    </div>
+  );
+
   return (
     <Card>
       <CardContent className="space-y-5 p-4 sm:p-6">
@@ -330,25 +383,29 @@ export function ImageTool({
           }
           multiple={allowMultiple}
           disabled={busy}
+          label={isHi ? allowMultiple ? "इमेज चुनें या यहाँ छोड़ें" : "एक इमेज चुनें या यहाँ छोड़ें" : undefined}
           onFiles={selectFiles}
         />
         {files.length > 0 && <p className="break-all text-sm text-muted-foreground">{files.map((file) => file.name).join(", ")}</p>}
         <form className="space-y-4" onSubmit={processImages} onChange={clearResults}>
           <fieldset className="space-y-4" disabled={busy}>
-            {compress ? (
-              <div className="space-y-2">
-                <Field label={isHi ? "अधिकतम आकार (KB)" : "Maximum size per image (KB)"}>
-                  <Input type="number" min="1" max="12288" step="0.1" value={target} onChange={(e) => setTarget(e.target.value)} required />
-                </Field>
-                <div className="flex flex-wrap gap-2">
-                  {presets.map((preset) => (
-                    <Button key={preset} type="button" size="sm" variant={Number(target) === preset ? "default" : "outline"} aria-pressed={Number(target) === preset} onClick={() => { setTarget(String(preset)); clearResults(); }}>
-                      {preset} KB
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            ) : fixedDimensions ? (
+            {compactPreset ? (
+              <>
+                <p className="text-sm font-medium">
+                  {isHi ? "अधिकतम आकार" : "Maximum size"} {target || "—"} KB · {IMAGE_TYPES[mime]}
+                </p>
+                {actions}
+                <details className="rounded-xl border px-3 py-2" onInvalid={(event) => { event.currentTarget.open = true; }}>
+                  <summary className="cursor-pointer py-1.5 text-sm font-medium text-primary">
+                    {isHi ? "आकार, फ़ॉर्मेट और क्वालिटी बदलें" : "Adjust size, format and quality"}
+                  </summary>
+                  <div className="space-y-3 py-2">
+                    {sizeOptions}
+                    {formatOptions}
+                  </div>
+                </details>
+              </>
+            ) : compress ? sizeOptions : fixedDimensions ? (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <Field label={isHi ? "चौड़ाई (Width)" : "Width"}><Input type="number" min={unit === "px" ? 1 : 0.01} step={unit === "px" ? 1 : 0.01} value={width} readOnly={Boolean(examSpec)} required onChange={(e) => setWidth(e.target.value)} /></Field>
                 <Field label={isHi ? "ऊंचाई (Height)" : "Height"}><Input type="number" min={unit === "px" ? 1 : 0.01} step={unit === "px" ? 1 : 0.01} value={height} readOnly={Boolean(examSpec)} required onChange={(e) => setHeight(e.target.value)} /></Field>
@@ -397,30 +454,8 @@ export function ImageTool({
                 <Field label={isHi ? "अधिकतम साइज (KB, वैकल्पिक)" : "Maximum size (KB, optional)"}><Input type="number" min="0.1" max="12288" step="0.1" value={target} readOnly={Boolean(examSpec)} onChange={(e) => setTarget(e.target.value)} /></Field>
               </div>
             )}
-            <div className="grid gap-3 sm:grid-cols-2">
-              {!passport && (
-                <Field label={isHi ? "आउटपुट फ़ॉर्मेट" : "Output format"}>
-                  <GlassSelect aria-label="Output format" className={selectClass} value={mime} disabled={Boolean(examSpec)} onChange={(e) => setMime(e.target.value as ImageMime)}>
-                    {Object.entries(IMAGE_TYPES).map(([type, label]) => <option key={type} value={type}>{label}</option>)}
-                  </GlassSelect>
-                </Field>
-              )}
-              {mime !== "image/png" && (
-                <Field label={isHi ? `इमेज क्वालिटी (${quality}%)` : `Image quality (${quality}%)`}>
-                  <input className="w-full accent-primary" type="range" min="1" max="100" value={quality} onChange={(e) => setQuality(Number(e.target.value))} />
-                </Field>
-              )}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button type="submit" disabled={busy || !files.length}>
-                {compress
-                  ? isHi ? "इमेज कंप्रेस करें" : "Compress images"
-                  : isHi ? "प्रीव्यू तैयार करें" : "Create preview"}
-              </Button>
-              <Button type="button" variant="outline" disabled={busy} onClick={resetAll}>
-                {isHi ? "रीसेट करें" : "Reset"}
-              </Button>
-            </div>
+            {!compactPreset && formatOptions}
+            {!compactPreset && actions}
           </fieldset>
         </form>
         {progress && <p role="status" className="text-sm text-muted-foreground">{progress}</p>}

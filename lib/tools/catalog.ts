@@ -369,7 +369,7 @@ const CHILD_TOOL_ALIASES: Record<string, string[]> = {
   "/tools/merge-pdf": ["पीडीएफ जोड़ना", "पीडीएफ मर्ज", "pdf jodna", "pdf kaise jode"],
   "/tools/compress-pdf": ["पीडीएफ छोटा करना", "पीडीएफ साइज कम करना", "pdf size kam karna"],
   "/tools/split-pdf": ["पीडीएफ पेज अलग करना", "पीडीएफ बाँटना", "pdf pages alag karna"],
-  "/tools/images-to-pdf": ["फोटो से पीडीएफ", "पीडीएफ बनाना", "photo se pdf banana"],
+  "/tools/images-to-pdf": ["फोटो से पीडीएफ", "पीडीएफ बनाना", "photo se pdf banana", "jpg to pdf", "png to pdf", "webp to pdf"],
   "/tools/docverse/aadhaar-masking": ["आधार मास्क", "आधार कार्ड मास्क"],
   "/tools/docverse/resize-signature": ["सिग्नेचर साइज", "हस्ताक्षर छोटा करना"],
   "/tools/docverse/exam-documents": ["परीक्षा फोटो", "UPSC फोटो सिग्नेचर", "SSC फोटो"],
@@ -380,9 +380,10 @@ const CHILD_TOOL_ALIASES: Record<string, string[]> = {
   "/tools/business/marketplace-seller-payout": ["सेलर पेआउट", "सेटलमेंट चेक", "seller payment check"],
   "/tools/education/attendance-calculator": ["हाजिरी कैलकुलेटर", "अटेंडेंस कैलकुलेटर", "attendance kitni hai"],
   "/tools/education/cgpa-percentage": ["सीजीपीए प्रतिशत", "सीजीपीए से प्रतिशत"],
+  "/tools/developer/json-tools": ["json tools", "json formatter", "json validator"],
   "/tools/seo/utm-builder": ["कैंपेन लिंक", "यूटीएम लिंक"],
   "/tools/gst-calculator": ["GST कैलकुलेटर", "जीएसटी कैलकुलेटर", "GST जोड़ना"],
-  "/jobs/tools/typing-speed-test": ["टाइपिंग टेस्ट", "टाइपिंग स्पीड", "हिंदी टाइपिंग टेस्ट"],
+  "/jobs/tools/typing-speed-test": ["टाइपिंग टेस्ट", "टाइपिंग स्पीड", "हिंदी टाइपिंग टेस्ट", "hindi typing test"],
   "/jobs/tools/exam-age-eligibility": ["परीक्षा उम्र", "सरकारी नौकरी उम्र"],
   "/tools/text/kruti-dev-unicode": ["कृति देव यूनिकोड", "कृति देव से यूनिकोड"],
   "/tools/text/letter-application-maker": ["आवेदन पत्र", "छुट्टी का आवेदन"],
@@ -422,12 +423,23 @@ function normalizeSearchText(text: string): string {
   return text.normalize("NFC").toLowerCase()
     .replace(/\u093c/g, "")
     .replace(/[०-९]/g, (digit) => String(digit.charCodeAt(0) - 0x0966))
+    .replace(/\b(?:jpeg|jpe)\b/g, "jpg")
+    .replace(/\bpdff\b/g, "pdf")
+    .replace(/\bpdfs\b/g, "pdf")
     .replace(/(\d)(kb|mb|केबी|एमबी)/g, "$1 $2");
 }
 
 export function searchToolCatalog(query: string, limit = 12, all = getUnifiedToolCatalog()): ToolCatalogEntry[] {
-  const terms = normalizeSearchText(query).trim().split(/\s+/).filter(Boolean);
-  if (!terms.length) return all.slice(0, limit);
+  const normalized = normalizeSearchText(query).trim().replace(/\s+/g, " ")
+    .replace(/\b(jpg|png|webp|heic|svg|pdf)\s*(?:->|→|\binto\b)\s*(jpg|png|webp|pdf)\b/g, "$1 to $2");
+  if (!normalized) return all.slice(0, limit);
+  const terms = normalized
+    .replace(/\b(?:a|an|the|how|two|three|files?)\b/g, " ")
+    .split(/\s+/)
+    .filter(Boolean);
+  if (!terms.length) return [];
+  const conversion = normalized.match(/\b(jpg|png|webp|heic|svg|pdf) to (jpg|png|webp|pdf)\b/);
+  const pdfTarget = /^(?:compress )?pdf (?:under|below|within|to) \d+(?:\.\d+)? (?:kb|mb)$/.test(normalized);
   const matches = terms.map((term) => {
     if (!/^\d+$/.test(term)) return (text: string) => text.includes(term);
     const number = new RegExp(`(?:^|\\D)${term}(?:\\D|$)`);
@@ -437,10 +449,13 @@ export function searchToolCatalog(query: string, limit = 12, all = getUnifiedToo
   return all
     .map((entry) => {
       const nameL = normalizeSearchText(entry.name);
-      const aliases = (entry.hindiAliases ?? []).join(" ");
-      const hay = normalizeSearchText(`${entry.name} ${entry.description} ${entry.keywords.join(" ")} ${aliases} ${entry.verse}`);
+      const aliases = (entry.hindiAliases ?? []).map(normalizeSearchText);
+      const matchesConversion = conversion && [nameL, ...aliases].some((label) => label.includes(`${conversion[1]} to ${conversion[2]}`));
+      if (conversion && !matchesConversion) return null;
+      if (pdfTarget && entry.path === "/tools/compress-pdf") return { entry, score: 100 };
+      const hay = normalizeSearchText(`${entry.name} ${entry.description} ${entry.keywords.join(" ")} ${aliases.join(" ")} ${entry.verse}`);
       if (!matches.every((match) => match(hay))) return null;
-      let score = 1;
+      let score = nameL === normalized || aliases.includes(normalized) ? 50 : nameL.includes(normalized) ? 20 : 1;
       for (const t of terms) {
         if (nameL.startsWith(t)) score += 5;
         else if (nameL.includes(t)) score += 3;

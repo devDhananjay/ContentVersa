@@ -233,6 +233,7 @@ async function sumPayouts(since: Date, until?: Date): Promise<number> {
 export type ToolIntelligenceRow = {
   slug: string;
   opens: number;
+  starts: number;
   completions: number;
   failures: number;
   downloads: number;
@@ -243,14 +244,15 @@ export type ToolIntelligenceSummary = {
   daysIncluded: number;
   totalEvents: number;
   totalOpens: number;
+  totalStarts: number;
   totalCompletions: number;
   totalFailures: number;
   totalDownloads: number;
-  completionRatePct: number;
-  failureRatePct: number;
   avgDurationMs: number;
   searches: number;
   zeroResultSearches: number;
+  searchResultClicks: number;
+  audienceClicks: number;
   topTools: ToolIntelligenceRow[];
 };
 
@@ -258,14 +260,15 @@ const EMPTY_TOOL_INTELLIGENCE: ToolIntelligenceSummary = {
   daysIncluded: 0,
   totalEvents: 0,
   totalOpens: 0,
+  totalStarts: 0,
   totalCompletions: 0,
   totalFailures: 0,
   totalDownloads: 0,
-  completionRatePct: 0,
-  failureRatePct: 0,
   avgDurationMs: 0,
   searches: 0,
   zeroResultSearches: 0,
+  searchResultClicks: 0,
+  audienceClicks: 0,
   topTools: [],
 };
 
@@ -290,6 +293,7 @@ export async function getToolIntelligenceSummary(days = 14): Promise<ToolIntelli
 
     let totalEvents = 0;
     let totalOpens = 0;
+    let totalStarts = 0;
     let totalCompletions = 0;
     let totalFailures = 0;
     let totalDownloads = 0;
@@ -297,10 +301,12 @@ export async function getToolIntelligenceSummary(days = 14): Promise<ToolIntelli
     let durationSamples = 0;
     let searches = 0;
     let zeroResultSearches = 0;
+    let searchResultClicks = 0;
+    let audienceClicks = 0;
 
     const toolMap = new Map<
       string,
-      { opens: number; completions: number; failures: number; downloads: number; durationSum: number; samples: number }
+      { opens: number; starts: number; completions: number; failures: number; downloads: number; durationSum: number; samples: number }
     >();
 
     for (const row of filtered) {
@@ -314,6 +320,7 @@ export async function getToolIntelligenceSummary(days = 14): Promise<ToolIntelli
             string,
             {
               opens?: number;
+              starts?: number;
               completions?: number;
               failures?: number;
               downloads?: number;
@@ -325,8 +332,12 @@ export async function getToolIntelligenceSummary(days = 14): Promise<ToolIntelli
           zeroResultSearches?: number;
         };
 
-        for (const count of Object.values(parsed.events ?? {})) {
-          if (typeof count === "number") totalEvents += count;
+        for (const [event, count] of Object.entries(parsed.events ?? {})) {
+          if (typeof count !== "number") continue;
+          totalEvents += count;
+          if (event === "tool_start" || event === "tool_started") totalStarts += count;
+          if (event === "search_result_clicked") searchResultClicks += count;
+          if (event === "audience_entry_clicked") audienceClicks += count;
         }
         if (typeof parsed.searches === "number") searches += parsed.searches;
         if (typeof parsed.zeroResultSearches === "number") {
@@ -336,6 +347,7 @@ export async function getToolIntelligenceSummary(days = 14): Promise<ToolIntelli
         for (const [slug, metrics] of Object.entries(parsed.tools ?? {})) {
           const entry = toolMap.get(slug) ?? {
             opens: 0,
+            starts: 0,
             completions: 0,
             failures: 0,
             downloads: 0,
@@ -350,6 +362,7 @@ export async function getToolIntelligenceSummary(days = 14): Promise<ToolIntelli
           const dSamples = metrics.durationSamples ?? 0;
 
           entry.opens += opens;
+          entry.starts += metrics.starts ?? 0;
           entry.completions += completions;
           entry.failures += failures;
           entry.downloads += downloads;
@@ -370,11 +383,11 @@ export async function getToolIntelligenceSummary(days = 14): Promise<ToolIntelli
       }
     }
 
-    const baseAttempt = Math.max(totalOpens, totalCompletions + totalFailures, 1);
     const topTools: ToolIntelligenceRow[] = Array.from(toolMap.entries())
       .map(([slug, m]) => ({
         slug,
         opens: m.opens,
+        starts: m.starts,
         completions: m.completions,
         failures: m.failures,
         downloads: m.downloads,
@@ -387,14 +400,15 @@ export async function getToolIntelligenceSummary(days = 14): Promise<ToolIntelli
       daysIncluded: filtered.length,
       totalEvents,
       totalOpens,
+      totalStarts,
       totalCompletions,
       totalFailures,
       totalDownloads,
-      completionRatePct: totalOpens > 0 || totalCompletions > 0 ? Math.round((totalCompletions / baseAttempt) * 100) : 0,
-      failureRatePct: totalOpens > 0 || totalFailures > 0 ? Math.round((totalFailures / baseAttempt) * 100) : 0,
       avgDurationMs: durationSamples > 0 ? Math.round(durationSum / durationSamples) : 0,
       searches,
       zeroResultSearches,
+      searchResultClicks,
+      audienceClicks,
       topTools,
     };
   } catch (err) {

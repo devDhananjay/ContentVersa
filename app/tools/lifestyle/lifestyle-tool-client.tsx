@@ -18,5 +18,5 @@ export function LifestyleToolClient({ slug }: { slug: string }) {
   if (slug === "wellness-trackers") return <WellnessTrackersTool />;
   const tool = lifestyleCalcMap.get(slug);
   if (!tool) return null;
-  return <CalculatorWorkbench title={tool.title} fields={tool.fields} compute={tool.compute} />;
+  return <CalculatorWorkbench toolSlug={slug} title={tool.title} fields={tool.fields} compute={tool.compute} />;
 }

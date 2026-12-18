@@ -14,5 +14,5 @@ export function FinanceCalcClient({ slug, rules }: { slug: string; rules?: Finan
         ? { rate: rules.sukanyaDefaultRatePct }
         : undefined
     : undefined;
-  return <CalculatorWorkbench title={tool.title} fields={tool.fields} compute={tool.compute} rules={rules} initialOverrides={initialOverrides} />;
+  return <CalculatorWorkbench toolSlug={slug} title={tool.title} fields={tool.fields} compute={tool.compute} rules={rules} initialOverrides={initialOverrides} />;
 }

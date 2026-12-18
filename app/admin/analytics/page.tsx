@@ -64,7 +64,7 @@ export default async function AdminAnalyticsPage() {
             Tool intelligence (last 14 days)
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Measured aggregate lifecycle events only (no raw user inputs, queries, or document contents).
+            Counts are recorded events. Use session analytics for unique users and conversion rates.
           </p>
         </div>
 
@@ -76,7 +76,7 @@ export default async function AdminAnalyticsPage() {
             </div>
             <p className="mt-2 text-2xl font-bold">{formatNumber(toolStats.totalCompletions)}</p>
             <p className="text-xs text-muted-foreground mt-1">
-              Completion ratio: {toolStats.completionRatePct}% · Avg {toolStats.avgDurationMs} ms
+              Starts: {formatNumber(toolStats.totalStarts)} · Avg recorded duration: {toolStats.avgDurationMs} ms
             </p>
           </div>
           <div className="rounded-2xl border bg-card p-4">
@@ -96,18 +96,19 @@ export default async function AdminAnalyticsPage() {
             </div>
             <p className="mt-2 text-2xl font-bold">{formatNumber(toolStats.totalFailures)}</p>
             <p className="text-xs text-muted-foreground mt-1">
-              Failure ratio: {toolStats.failureRatePct}%
+              Audience shortcut clicks: {formatNumber(toolStats.audienceClicks)}
             </p>
           </div>
           <div className="rounded-2xl border bg-card p-4">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>Universal searches</span>
+              <span>Searches with results</span>
               <Search className="h-4 w-4 text-purple-500" />
             </div>
             <p className="mt-2 text-2xl font-bold">{formatNumber(toolStats.searches)}</p>
             <p className="text-xs text-muted-foreground mt-1">
               Zero-result searches: {formatNumber(toolStats.zeroResultSearches)}
             </p>
+            <p className="text-xs text-muted-foreground">Result clicks: {formatNumber(toolStats.searchResultClicks)}</p>
           </div>
         </div>
 
@@ -129,6 +130,7 @@ export default async function AdminAnalyticsPage() {
                   <tr>
                     <th className="text-left px-4 py-2.5 font-medium">Tool slug</th>
                     <th className="text-right px-4 py-2.5 font-medium">Opens</th>
+                    <th className="text-right px-4 py-2.5 font-medium">Starts</th>
                     <th className="text-right px-4 py-2.5 font-medium">Completions</th>
                     <th className="text-right px-4 py-2.5 font-medium">Downloads</th>
                     <th className="text-right px-4 py-2.5 font-medium">Failures</th>
@@ -140,6 +142,7 @@ export default async function AdminAnalyticsPage() {
                     <tr key={row.slug}>
                       <td className="px-4 py-2.5 font-mono text-xs">{row.slug}</td>
                       <td className="px-4 py-2.5 text-right">{formatNumber(row.opens)}</td>
+                      <td className="px-4 py-2.5 text-right">{formatNumber(row.starts)}</td>
                       <td className="px-4 py-2.5 text-right">{formatNumber(row.completions)}</td>
                       <td className="px-4 py-2.5 text-right">{formatNumber(row.downloads)}</td>
                       <td className="px-4 py-2.5 text-right">{formatNumber(row.failures)}</td>

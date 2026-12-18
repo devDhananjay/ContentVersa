@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 
-export function FilePicker({ accept, hint, multiple, disabled, onFiles }: {
+export function FilePicker({ accept, hint, multiple, disabled, label, onFiles }: {
   accept: string;
   hint: string;
   multiple?: boolean;
   disabled: boolean;
+  label?: string;
   onFiles: (files: File[]) => void;
 }) {
   const [dragging, setDragging] = useState(false);
@@ -27,7 +28,7 @@ export function FilePicker({ accept, hint, multiple, disabled, onFiles }: {
       }}
     >
       <label className="block space-y-2 text-sm font-medium">
-        <span>{multiple ? "Choose or drop files" : "Choose or drop a file"}</span>
+        <span>{label ?? (multiple ? "Choose or drop files" : "Choose or drop a file")}</span>
         <Input
           type="file"
           accept={accept}

@@ -28,7 +28,7 @@ export function RecordToolVisit() {
 
   useEffect(() => {
     const path = pathname?.replace(/^\/hi(?=\/)/, "").replace(/\/$/, "");
-    if (!path?.startsWith("/tools/") || ["/tools/text", "/tools/docverse"].includes(path)) return;
+    if (!path?.startsWith("/tools/") || ["/tools/all", "/tools/text", "/tools/docverse"].includes(path)) return;
     saveToolPaths(RECENT_TOOLS, [path, ...readToolPaths(RECENT_TOOLS).filter((entry) => entry !== path)].slice(0, 8));
   }, [pathname]);
 
