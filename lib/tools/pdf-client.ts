@@ -110,10 +110,8 @@ export async function compressPdf(file: File): Promise<{
   assertPdfFile(file);
   const before = file.size;
   const src = await loadPdf(await fileToBytes(file), file.name);
-  const out = await PDFDocument.create();
-  const pages = await out.copyPages(src, src.getPageIndices());
-  pages.forEach((p) => out.addPage(p));
-  const bytes = await out.save({ useObjectStreams: true });
+  if (src.isEncrypted) throw new Error("Use an unlocked PDF to compress this document.");
+  const bytes = await src.save({ useObjectStreams: true, updateFieldAppearances: false });
   return { bytes, before, after: bytes.byteLength };
 }
 

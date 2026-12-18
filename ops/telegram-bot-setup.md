@@ -26,13 +26,14 @@ Invite: https://t.me/+TPRn45-lJA44N2U1 — bot `@ContentVerseTipsBot` is admin (
 ## 3) EC2 cron (IST, 6 slots)
 
 ```cron
-TZ=Asia/Kolkata
+CRON_TZ=Asia/Kolkata
 0 8  * * * cd /home/ec2-user/ContentVersa && bash scripts/cron-telegram-tips.sh 0 >> /tmp/telegram-tips.log 2>&1
 0 11 * * * cd /home/ec2-user/ContentVersa && bash scripts/cron-telegram-tips.sh 1 >> /tmp/telegram-tips.log 2>&1
 0 14 * * * cd /home/ec2-user/ContentVersa && bash scripts/cron-telegram-tips.sh 2 >> /tmp/telegram-tips.log 2>&1
 0 17 * * * cd /home/ec2-user/ContentVersa && bash scripts/cron-telegram-tips.sh 3 >> /tmp/telegram-tips.log 2>&1
 0 20 * * * cd /home/ec2-user/ContentVersa && bash scripts/cron-telegram-tips.sh 4 >> /tmp/telegram-tips.log 2>&1
 0 22 * * * cd /home/ec2-user/ContentVersa && bash scripts/cron-telegram-tips.sh 5 >> /tmp/telegram-tips.log 2>&1
+CRON_TZ=UTC
 ```
 
 ≈ har 2–3 ghante, **6 baar / din** — mass nahi.

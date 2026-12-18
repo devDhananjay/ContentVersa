@@ -1,5 +1,5 @@
 const STATIC_CACHE = "cv-static-v1";
-const PAGES_CACHE = "cv-pages-v1";
+const PAGES_CACHE = "cv-pages-v2";
 
 const NEVER_CACHE_PREFIXES = [
   "/api/",
@@ -64,7 +64,7 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys.map((key) => {
-            if (!keep.has(key)) return caches.delete(key);
+            if (/^cv-(?:static|pages)-v\d+$/.test(key) && !keep.has(key)) return caches.delete(key);
             return Promise.resolve(false);
           })
         )
@@ -103,7 +103,7 @@ self.addEventListener("fetch", (event) => {
             }
             return res;
           })
-          .catch(() => cached);
+          .catch(() => cached || Response.error());
         return cached || networkPromise;
       })
     );
@@ -111,21 +111,24 @@ self.addEventListener("fetch", (event) => {
   }
 
   // HTML navigations on safe client-side utility routes only
-  if (req.mode === "navigate" && isOfflineSafePage(url.pathname)) {
+  if (req.mode === "navigate" && !url.search && isOfflineSafePage(url.pathname)) {
     event.respondWith(
       fetch(req)
         .then(async (res) => {
-          if (res && res.status === 200 && res.type === "basic") {
+          const policy = res.headers.get("cache-control") || "";
+          if (res.status === 200 && res.type === "basic" &&
+              !res.redirected && /(?:^|,)\s*public\s*(?:,|$)/i.test(policy) &&
+              !/\b(?:private|no-store|no-cache)\b/i.test(policy)) {
             const cache = await caches.open(PAGES_CACHE);
-            cache.put(req, res.clone());
+            await cache.put(req, res.clone()).catch(() => undefined);
           }
           return res;
         })
         .catch(async () => {
-          const cached = await caches.match(req);
+          const cached = await (await caches.open(PAGES_CACHE)).match(req);
           if (cached) return cached;
           return new Response(
-            "<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Offline — ContentVerse</title><style>body{font-family:system-ui,sans-serif;max-width:520px;margin:64px auto;padding:0 20px;color:#0f172a}a{color:#2563eb}</style></head><body><h1>You are offline</h1><p>Previously opened local utility pages remain available offline. API-backed tools require an active connection.</p><p><a href='/tools'>Browse offline-capable tools</a></p></body></html>",
+            "<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Offline — ContentVerse</title><style>body{font-family:system-ui,sans-serif;max-width:520px;margin:64px auto;padding:0 20px;color:#0f172a}a{color:#2563eb}</style></head><body><h1>You are offline</h1><p>This page needs a connection. Reconnect and reload to continue.</p><p><a href='/tools'>Browse tools</a></p></body></html>",
             {
               status: 503,
               headers: { "Content-Type": "text/html; charset=utf-8" },

@@ -1,9 +1,12 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { downloadName, FilePicker, useObjectUrl } from "./file-controls";
+import { trackToolEvent } from "@/lib/analytics/tool-events";
+
+const TOOL = { tool_slug: "pdf-text-extract", module_hub: "docverse" };
 
 export function PdfTextExtractor() {
   const [file, setFile] = useState<File | null>(null);
@@ -12,7 +15,10 @@ export function PdfTextExtractor() {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
-  const downloadBlob = text ? new Blob([text], { type: "text/plain;charset=utf-8" }) : null;
+  const downloadBlob = useMemo(
+    () => text ? new Blob([text], { type: "text/plain;charset=utf-8" }) : null,
+    [text],
+  );
   const downloadUrl = useObjectUrl(downloadBlob);
 
   async function extract(event: FormEvent) {
@@ -22,6 +28,8 @@ export function PdfTextExtractor() {
     setError("");
     setText("");
     setCopied(false);
+    const startedAt = performance.now();
+    trackToolEvent("tool_start", { ...TOOL, format: "pdf" });
     try {
       const form = new FormData();
       form.append("file", file);
@@ -30,8 +38,10 @@ export function PdfTextExtractor() {
       if (!res.ok) throw new Error(data.error || "Extraction failed.");
       setText(data.text || "");
       setPages(Number(data.pages) || 0);
+      trackToolEvent("tool_success", { ...TOOL, duration_ms: performance.now() - startedAt });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not extract PDF text.");
+      trackToolEvent("tool_error", { ...TOOL, duration_ms: performance.now() - startedAt });
     } finally {
       setBusy(false);
     }
@@ -78,7 +88,7 @@ export function PdfTextExtractor() {
               </Button>
               {downloadUrl && (
                 <Button asChild>
-                  <a href={downloadUrl} download={downloadName(file?.name.replace(/\.pdf$/i, "") || "extracted-text", "txt")}>Download .txt</a>
+                  <a href={downloadUrl} download={downloadName(file?.name.replace(/\.pdf$/i, "") || "extracted-text", "txt")} onClick={() => trackToolEvent("tool_download", { ...TOOL, format: "txt" })}>Download .txt</a>
                 </Button>
               )}
             </div>

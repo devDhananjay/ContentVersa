@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { isToolActive } from "@/lib/tools/feature-flags";
 import { extractSelectablePdfText } from "@/lib/tools/pdf-extract-engine";
-import { checkRateLimit, clientIpFromRequest } from "@/lib/tools/rate-limit";
+import { checkRateLimitAsync, clientIpFromRequest } from "@/lib/tools/rate-limit";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const MAX_REQUEST_BYTES = MAX_BYTES + 256 * 1024;
+const MAX_CONCURRENT_EXTRACTIONS = 2;
+let activeExtractions = 0;
 
 export async function POST(req: Request) {
   if (!(await isToolActive("docverse", "pdf-text-extract"))) {
@@ -12,7 +14,7 @@ export async function POST(req: Request) {
   }
 
   const ip = clientIpFromRequest(req);
-  const limit = checkRateLimit(`pdf-extract:${ip}`, 20, 60_000);
+  const limit = await checkRateLimitAsync(`pdf-extract:${ip}`, 20, 60_000);
   if (!limit.allowed) {
     return NextResponse.json(
       { error: "Too many PDF extraction requests. Please wait a moment and try again." },
@@ -24,6 +26,15 @@ export async function POST(req: Request) {
   if (contentLength > MAX_REQUEST_BYTES) {
     return NextResponse.json({ error: "Upload exceeds the 10 MB limit." }, { status: 413 });
   }
+
+  if (activeExtractions >= MAX_CONCURRENT_EXTRACTIONS) {
+    return NextResponse.json(
+      { error: "PDF extraction is busy. Try again in a few seconds." },
+      { status: 503, headers: { "Retry-After": "5" } },
+    );
+  }
+  activeExtractions += 1;
+  const startedAt = performance.now();
 
   try {
     const formData = await req.formData();
@@ -48,10 +59,17 @@ export async function POST(req: Request) {
       );
     }
 
-    return NextResponse.json({ text: result.text, pages: result.pages });
+    return NextResponse.json({ text: result.text, pages: result.pages }, {
+      headers: {
+        "Cache-Control": "no-store",
+        "Server-Timing": `pdf-extract;dur=${Math.round(performance.now() - startedAt)}`,
+      },
+    });
   } catch (err) {
     const message = err instanceof Error ? err.message : "The PDF could not be processed.";
     const status = /password|pages|corrupted/i.test(message) ? 422 : 500;
     return NextResponse.json({ error: message }, { status });
+  } finally {
+    activeExtractions -= 1;
   }
 }

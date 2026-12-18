@@ -54,6 +54,7 @@ export default async function GuideArticlePage({ params }: Props) {
   const article = getGuideArticle(sectionSlug, slug);
   const section = getGuideSection(sectionSlug);
   if (!article || !section) notFound();
+  const primaryTool = article.relatedHref?.startsWith("/tools/") ? article.relatedHref : null;
 
   const jsonLd = guideArticleJsonLd(article, section);
   const cluster = article.clusterId
@@ -132,6 +133,14 @@ export default async function GuideArticlePage({ params }: Props) {
             <p className="text-muted-foreground leading-relaxed">
               {article.description}
             </p>
+            {primaryTool && (
+              <Button asChild size="sm" className="gap-2">
+                <Link href={primaryTool}>
+                  {article.relatedLabel || "Open the tool"}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            )}
           </header>
 
           {/* ATF — compact MREC after title */}
@@ -263,11 +272,11 @@ export default async function GuideArticlePage({ params }: Props) {
           {/* End unit before related links */}
           <HubAdSense className="!px-0" />
 
-          {(article.relatedHref || section.relatedHub) && (
+          {((article.relatedHref && !primaryTool) || section.relatedHub) && (
             <div className="rounded-2xl border border-border/60 bg-card/50 p-5">
               <p className="text-sm font-semibold">Continue</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                {article.relatedHref ? (
+                {article.relatedHref && !primaryTool ? (
                   <Link href={article.relatedHref}>
                     <Button size="sm" className="gap-2">
                       {article.relatedLabel || "Related hub"}{" "}

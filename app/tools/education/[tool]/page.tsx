@@ -4,6 +4,7 @@ import { VerseToolShell } from "@/components/tools/verse-tool-shell";
 import { buildMetadata } from "@/lib/seo";
 import { allEducationToolsMeta, EDUCATION_TOOLS_PATH } from "@/lib/tools/education-tools";
 import { EducationToolClient } from "../education-tool-client";
+import { getRequestLocale } from "@/lib/i18n/locale-server";
 
 type Props = { params: Promise<{ tool: string }> };
 const bySlug = new Map(allEducationToolsMeta.map((t) => [t.slug, t]));
@@ -32,6 +33,7 @@ export default async function EducationToolPage({ params }: Props) {
   const { tool: slug } = await params;
   const tool = bySlug.get(slug);
   if (!tool) notFound();
+  const attendanceLocale = slug === "attendance-calculator" ? await getRequestLocale() : null;
   return (
     <VerseToolShell
       tool={tool}
@@ -40,6 +42,18 @@ export default async function EducationToolPage({ params }: Props) {
       related={allEducationToolsMeta.filter((t) => t.slug !== slug)}
     >
       <EducationToolClient slug={slug} />
+      {attendanceLocale && (
+        <section className="max-w-2xl space-y-2 text-sm">
+          <h2 className="text-base font-semibold">
+            {attendanceLocale === "hi" ? "75% उपस्थिति का उदाहरण" : "Example: recovering to 75% attendance"}
+          </h2>
+          <p className="text-muted-foreground">
+            {attendanceLocale === "hi"
+              ? "अगर आपने 100 में से 70 कक्षाएँ ली हैं, तो अगली 20 कक्षाएँ लगातार लेने पर आपकी उपस्थिति 120 में से 90, यानी 75%, होगी। अपने संस्थान से लागू न्यूनतम उपस्थिति की पुष्टि करें।"
+              : "If you attended 70 out of 100 classes, attending the next 20 takes you to 90 out of 120, or 75%. Confirm the required threshold with your institution."}
+          </p>
+        </section>
+      )}
     </VerseToolShell>
   );
 }

@@ -4,14 +4,14 @@ export const TOOL_EXPANSION_GUIDES: GuideArticle[] = [
   {
     slug: "how-to-compress-image-to-20kb-india",
     section: "money",
-    title: "How to Compress an Image to 20KB Without Losing Clarity",
+    title: "How to Compress a Photo to 20 KB for an Online Form",
     shortTitle: "Compress image to 20KB",
-    description: "Step-by-step guide to reducing passport photos and scanned documents to 20KB or 50KB for Indian online forms.",
+    description: "Reduce a photo to 20 KB for an online form and check the exact file size, dimensions and clarity before uploading.",
     keywords: ["compress image to 20kb", "reduce photo size kb", "exam photo size"],
     readingMinutes: 5,
     updatedLabel: "Dec 2026",
-    relatedHref: "/tools/docverse/compress-image",
-    relatedLabel: "Compress Image to KB",
+    relatedHref: "/tools/docverse/compress-image-20kb",
+    relatedLabel: "Compress a photo to 20 KB",
     clusterId: "docverse-exam",
     blocks: [
       {
@@ -24,12 +24,12 @@ export const TOOL_EXPANSION_GUIDES: GuideArticle[] = [
       {
         heading: "Steps to hit 20KB cleanly",
         paragraphs: [
-          "Open the DocVerse Compress Image to KB tool, upload your JPG, PNG or WebP file, and choose the 20 KB preset. Everything runs locally inside your browser so personal photos are never uploaded to a third-party server.",
+          "Open the 20 KB compressor and choose your JPG, PNG or WebP file. Select JPG if your form asks for it, then check the exact byte count and pixel dimensions next to the preview. Your file is processed in your browser.",
         ],
         bullets: [
-          "Use JPG format for portrait photographs; PNG files rarely fit under 20KB.",
-          "Check the output preview before downloading to confirm faces and signatures remain sharp.",
-          "If a portal requires exact pixel dimensions (such as 200 × 230 px), use Resize Image or Exam Documents first.",
+          "For a strict 20,000-byte cap, check that the displayed output has 20,000 bytes or fewer.",
+          "Check clarity at full size before downloading. Keep the original if a smaller copy blurs important details.",
+          "If the form specifies both pixel dimensions and a size range, use the exam preset if available. Check both measurements on the downloaded file.",
         ],
       },
     ],

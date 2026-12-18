@@ -13,9 +13,9 @@ export function EmiCalculatorTool() {
 
   const result = React.useMemo(() => {
     return calculateEmi({
-      principal: Number(principal) || 0,
-      annualRate: Number(rate) || 0,
-      tenureMonths: Number(tenure) || 0,
+      principal: Number(principal),
+      annualRate: rate.trim() ? Number(rate) : Number.NaN,
+      tenureMonths: Number(tenure),
     });
   }, [principal, rate, tenure]);
 

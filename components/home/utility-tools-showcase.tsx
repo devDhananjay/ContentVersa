@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { useLocale } from "@/components/i18n/use-dictionary";
 import { UniversalToolSearch } from "@/components/tools/universal-tool-search";
-import { FAVORITE_TOOLS, RECENT_TOOLS, readToolPaths } from "@/components/tools/tool-directory-storage";
+import { FAVORITE_TOOLS, RECENT_TOOLS, readToolPaths, saveToolPaths } from "@/components/tools/tool-directory-storage";
 import {
   POPULAR_TOOL_PATHS,
   VERSE_MODULES,
@@ -117,10 +117,18 @@ export function UtilityToolsShowcase() {
             )}
             {recentTools.length > 0 && (
               <div className="space-y-2 rounded-2xl border border-border/60 bg-muted/20 p-3.5">
-                <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
-                  <Clock className="h-3.5 w-3.5 text-primary" />
-                  {isHi ? "हाल ही में उपयोग किए गए" : "Recently Used Tools"}
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                    <Clock className="h-3.5 w-3.5 text-primary" />
+                    {isHi ? "हाल ही में उपयोग किए गए" : "Recently Used Tools"}
+                  </p>
+                  <button type="button" className="min-h-8 text-xs text-muted-foreground underline" onClick={() => {
+                    saveToolPaths(RECENT_TOOLS, []);
+                    setRecentPaths([]);
+                  }}>
+                    {isHi ? "हाल की सूची हटाएँ" : "Clear recent tools"}
+                  </button>
+                </div>
                 <div className="flex flex-wrap gap-1.5">
                   {recentTools.map((tool) => {
                     const visual = VERSE_ICONS[tool.verse];

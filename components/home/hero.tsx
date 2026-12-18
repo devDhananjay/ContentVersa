@@ -366,6 +366,19 @@ export function Hero({ categories, trendingContent }: Props) {
               />
             </div>
 
+            <nav aria-label={t("home.hubTools")} className="flex flex-wrap justify-center gap-2 text-xs font-medium">
+              {[
+                ["/tools/docverse/compress-image-20kb", t("home.quickImage", "Compress image to 20 KB")],
+                ["/tools/docverse/exam-documents", t("home.quickExam", "Exam photos and signatures")],
+                ["/tools/compress-pdf", t("home.quickPdf", "Compress PDF")],
+                ["/tools/education/attendance-calculator", t("home.quickAttendance", "Attendance calculator")],
+              ].map(([href, label]) => (
+                <LocaleLink key={href} href={href} prefetch={false} className="inline-flex min-h-9 items-center rounded-full border bg-card/90 px-3 hover:text-primary">
+                  {label}
+                </LocaleLink>
+              ))}
+            </nav>
+
             {trendingContent}
 
             <div className="flex items-center justify-center gap-2.5">

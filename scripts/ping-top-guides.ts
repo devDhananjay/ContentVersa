@@ -1,10 +1,10 @@
 /**
- * Ping IndexNow + sitemap endpoints for priority hubs/guides.
+ * Notify IndexNow of updated, priority hubs/guides.
  *   npx tsx scripts/ping-top-guides.ts
  */
 import { GUIDE_ARTICLES } from "../lib/guides/registry";
 import { SITE } from "../lib/seo";
-import { notifySearchEnginesOfUrls } from "../lib/seo/ping-index";
+import { pingIndexNow } from "../lib/seo/ping-index";
 import { loadScriptEnv } from "./load-script-env";
 
 loadScriptEnv();
@@ -33,8 +33,12 @@ async function main() {
     ...priority.map((g) => `${SITE.url}/guides/${g.section}/${g.slug}`),
   ];
 
+  if (process.argv.includes("--dry-run")) {
+    console.log(urls.join("\n"));
+    return;
+  }
   console.log(`Pinging ${urls.length} URLs…`);
-  await notifySearchEnginesOfUrls(urls);
+  await pingIndexNow(urls);
   console.log("Done. Also submit/refresh sitemaps in Google Search Console.");
 }
 

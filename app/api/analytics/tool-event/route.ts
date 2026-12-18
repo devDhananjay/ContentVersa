@@ -128,8 +128,10 @@ export async function POST(req: NextRequest) {
     if (event === "search_performed") bucket.searches += 1;
     if (event === "search_no_results") bucket.zeroResultSearches += 1;
 
-    if (tool_slug !== "universal-search" && Object.keys(bucket.tools).length < 400) {
-      const current = bucket.tools[tool_slug] ?? {
+    const knownTool = Object.hasOwn(bucket.tools, tool_slug);
+    if (tool_slug !== "universal-search" && tool_slug !== "universal-tool-search" &&
+        (knownTool || Object.keys(bucket.tools).length < 400)) {
+      const current = (knownTool ? bucket.tools[tool_slug] : undefined) ?? {
         opens: 0,
         completions: 0,
         failures: 0,
@@ -145,7 +147,7 @@ export async function POST(req: NextRequest) {
         current.totalDurationMs += duration_ms;
         current.durationSamples += 1;
       }
-      bucket.tools[tool_slug] = current;
+      bucket.tools = { ...bucket.tools, [tool_slug]: current };
     }
 
     const jsonPayload = bucket as unknown as Prisma.InputJsonValue;

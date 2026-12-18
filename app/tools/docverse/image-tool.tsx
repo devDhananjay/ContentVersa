@@ -35,6 +35,7 @@ function ImageResult({
   enforceLimits,
   isHi,
   analyticsSlug,
+  listingCheck,
   onDownloaded,
 }: {
   result: Result;
@@ -42,6 +43,7 @@ function ImageResult({
   enforceLimits: boolean;
   isHi: boolean;
   analyticsSlug: string;
+  listingCheck?: boolean;
   onDownloaded?: () => void;
 }) {
   const url = useObjectUrl(result.blob);
@@ -59,14 +61,28 @@ function ImageResult({
       <div className="min-w-0 flex-1 space-y-1 text-sm">
         <p className="break-all font-medium">{result.file.name}</p>
         <p>
-          {formatSize(result.file.size)} → {formatSize(result.blob.size)} · {result.width} × {result.height} px
+          {formatSize(result.file.size)} → {formatSize(result.blob.size)} · {extension.toUpperCase()} · {result.width} × {result.height} px
           {savingsPct > 0 && (
             <span className="ml-2 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
               -{savingsPct}%
             </span>
           )}
         </p>
+        <p className="text-xs text-muted-foreground">
+          {isHi ? "डाउनलोड का सटीक आकार" : "Exact download size"}{" "}
+          {result.blob.size.toLocaleString(isHi ? "hi-IN" : "en-IN")} {isHi ? "बाइट" : "bytes"}
+        </p>
         {result.status && <p className="text-muted-foreground">{result.status}</p>}
+        {listingCheck && (
+          <p className="text-xs text-muted-foreground">
+            {isHi ? "Amazon India तकनीकी जाँच:" : "Amazon India technical check:"}{" "}
+            {Math.max(result.width, result.height) < 500 || Math.max(result.width, result.height) > 10000
+              ? (isHi ? "सबसे लंबी भुजा 500–10,000 px होनी चाहिए।" : "Longest side must be 500–10,000 px.")
+              : result.blob.type === "image/jpeg" || result.blob.type === "image/png"
+                ? (isHi ? "आकार और फ़ाइल फ़ॉर्मैट स्वीकार्य हैं।" : "Dimensions and file format meet the technical check.")
+                : (isHi ? "इस टूल में JPG या PNG आउटपुट चुनें।" : "Choose JPG or PNG output in this tool.")}
+          </p>
+        )}
       </div>
       {url && (!enforceLimits || !result.outsideLimits) && (
         <Button asChild>
@@ -124,6 +140,7 @@ export function ImageTool({
   const defaultName = examSpec ? (signature ? "signature" : "photo") : "";
   const [files, setFiles] = useState<File[]>([]);
   const [results, setResults] = useState<Result[]>([]);
+  const [listingCheck, setListingCheck] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [progress, setProgress] = useState("");
   const [name, setName] = useState(defaultName);
@@ -184,22 +201,30 @@ export function ImageTool({
     }
     setFiles(chosen);
     setName(defaultName);
-    trackToolEvent("tool_started", { tool_slug: toolSlug, module_hub: "docverse" });
   }
 
   async function processImages(event: FormEvent) {
     event.preventDefault();
     if (busy || !files.length) return;
     clearResults();
-    const maxBytes = target ? Math.floor(Number(target) * 1024) : undefined;
-    const minBytes = minimum ? Math.ceil(Number(minimum) * 1024) : 0;
+    const bytesPerKb = compress ? 1000 : 1024;
+    const maxBytes = target ? Math.floor(Number(target) * bytesPerKb) : undefined;
+    const minBytes = minimum ? Math.ceil(Number(minimum) * bytesPerKb) : 0;
     const scale = unit === "px" ? 1 : Number(dpi) / (unit === "cm" ? 2.54 : unit === "mm" ? 25.4 : 1);
     const dimensions = { width: Math.round(Number(width) * scale), height: Math.round(Number(height) * scale) };
     const completed: Result[] = [];
     const failures: string[] = [];
+    const startedAt = performance.now();
+    const analytics = { tool_slug: toolSlug, module_hub: "docverse" };
+    let succeeded = false;
+    trackToolEvent("tool_started", analytics);
 
     try {
       if (!allowDownscale) checkImageSize(dimensions.width, dimensions.height);
+      if ((maxBytes !== undefined && (!Number.isSafeInteger(maxBytes) || maxBytes <= 0)) ||
+          !Number.isSafeInteger(minBytes) || minBytes < 0) {
+        throw new Error(isHi ? "KB में वैध फ़ाइल आकार डालें।" : "Enter a valid file size in KB.");
+      }
       if (maxBytes != null && minBytes > maxBytes) {
         throw new Error(isHi ? "न्यूनतम आकार अधिकतम आकार से कम या बराबर होना चाहिए।" : "Minimum size must be at or below maximum size.");
       }
@@ -256,18 +281,16 @@ export function ImageTool({
         setZipBlob(await createZipBlob(zipEntries));
       }
       if (completed.length > 0 && completed.some((item) => !item.outsideLimits)) {
-        trackToolEvent("tool_completed", {
-          tool_slug: toolSlug,
-          module_hub: "docverse",
-          format: mime.split("/")[1],
-        });
+        succeeded = true;
         onCompleted?.();
-      } else if (failures.length > 0) {
-        trackToolEvent("tool_failed", { tool_slug: toolSlug, module_hub: "docverse" });
       }
     } catch (error) {
       failures.push(error instanceof Error ? error.message : (isHi ? "चुनी गई फ़ाइलें प्रोसेस नहीं हो सकीं।" : "Could not process the selected files."));
     } finally {
+      trackToolEvent(succeeded ? "tool_completed" : "tool_failed", {
+        ...analytics,
+        duration_ms: performance.now() - startedAt,
+      });
       setErrors(failures);
       setProgress("");
     }
@@ -424,9 +447,25 @@ export function ImageTool({
               {results.map((result, index) => {
                 const baseName = result.file.name.replace(/\.[^.]+$/, "");
                 const output = name ? (results.length > 1 ? `${name}-${index + 1}` : name) : `${baseName}-edited`;
-                return <ImageResult key={index} result={result} name={output} enforceLimits={Boolean(examSpec)} isHi={isHi} analyticsSlug={toolSlug} />;
+                return <ImageResult key={index} result={result} name={output} enforceLimits={Boolean(examSpec)} isHi={isHi} analyticsSlug={toolSlug} listingCheck={bulkResize && listingCheck} />;
               })}
             </ul>
+            {bulkResize && (
+              <div className="space-y-2 text-sm">
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" checked={listingCheck} onChange={(event) => setListingCheck(event.target.checked)} />
+                  {isHi ? "Amazon India के लिए आकार और फ़ॉर्मैट जाँचें" : "Check dimensions and format for Amazon India"}
+                </label>
+                {listingCheck && (
+                  <p className="text-xs text-muted-foreground">
+                    {isHi ? "कैटेगरी, बैकग्राउंड और स्टाइल के नियम अलग से जाँचें।" : "Check category, background and composition requirements separately."}{" "}
+                    <a href="https://sellercentral.amazon.in/help/hub/reference/external/G200421970?locale=en-IN" target="_blank" rel="noopener noreferrer" className="text-primary underline">
+                      {isHi ? "Amazon India की गाइड" : "Amazon India guide"}
+                    </a>
+                  </p>
+                )}
+              </div>
+            )}
             {passport && (
               <div className="space-y-3 rounded-lg border p-3">
                 <div className="grid gap-3 sm:grid-cols-2">

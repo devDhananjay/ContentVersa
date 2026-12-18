@@ -1,12 +1,13 @@
 "use client";
 
 import { GlassSelect } from "@/components/ui/glass-select";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Building2, Hash, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { formatInr } from "@/lib/tools/finance-rules";
+import { importInvoiceItems, INVOICE_CSV_TEMPLATE, MAX_INVOICE_CSV_BYTES, MAX_INVOICE_ITEMS, type InvoiceLineItem as LineItem } from "@/lib/tools/invoice-csv";
 
 const DOC_TYPES = [
   "GST Tax Invoice",
@@ -24,15 +25,6 @@ const DOC_TYPES = [
   "Freelance Invoice",
   "Packing Slip",
 ] as const;
-
-type LineItem = {
-  description: string;
-  hsn: string;
-  qty: number;
-  rate: number;
-  discountPct: number;
-  taxPct: number;
-};
 
 const DRAFT_KEY = "cv_bizverse_doc_draft_v1";
 
@@ -57,6 +49,9 @@ export function BusinessDocumentMaker() {
   ]);
   const [draftMsg, setDraftMsg] = useState("");
   const [pdfBusy, setPdfBusy] = useState(false);
+  const [csvStatus, setCsvStatus] = useState("");
+  const [pendingItems, setPendingItems] = useState<LineItem[]>([]);
+  const importRequest = useRef(0);
 
   const isNonTaxDoc = docType === "Non-GST Invoice" || docType === "Delivery Challan" || docType === "Packing Slip" || docType === "Business Letterhead";
 
@@ -100,6 +95,24 @@ export function BusinessDocumentMaker() {
 
   function addItem() {
     setItems((prev) => [...prev, { description: `Item ${prev.length + 1}`, hsn: "", qty: 1, rate: 0, discountPct: 0, taxPct: 18 }]);
+  }
+
+  async function importItems(file: File) {
+    const request = ++importRequest.current;
+    setCsvStatus("");
+    setPendingItems([]);
+    if (file.size > MAX_INVOICE_CSV_BYTES) {
+      setCsvStatus("Choose a CSV file up to 256 KB.");
+      return;
+    }
+    try {
+      const rows = importInvoiceItems(await file.text(), MAX_INVOICE_ITEMS);
+      if (request === importRequest.current) setPendingItems(rows);
+    } catch (error) {
+      if (request === importRequest.current) {
+        setCsvStatus(error instanceof Error ? error.message : "Could not read this CSV.");
+      }
+    }
   }
 
   function updateItem(idx: number, patch: Partial<LineItem>) {
@@ -300,8 +313,42 @@ export function BusinessDocumentMaker() {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <p className="text-sm font-semibold">Line items</p>
-              <Button type="button" size="sm" variant="outline" onClick={addItem}>Add item</Button>
+              <Button type="button" size="sm" variant="outline" onClick={addItem} disabled={items.length >= MAX_INVOICE_ITEMS}>Add item</Button>
             </div>
+            <div className="flex flex-wrap items-end gap-3">
+              <label className="grid gap-1 text-sm">
+                <span>Add line items from CSV</span>
+                <Input type="file" accept=".csv,text/csv" onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  if (file) void importItems(file);
+                }} />
+              </label>
+              <a
+                href={`data:text/csv;charset=utf-8,${encodeURIComponent(INVOICE_CSV_TEMPLATE)}`}
+                download="invoice-line-items.csv"
+                className="text-sm text-primary underline"
+              >
+                Download CSV template
+              </a>
+            </div>
+            {pendingItems.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <Button type="button" size="sm" disabled={items.length + pendingItems.length > MAX_INVOICE_ITEMS}
+                  onClick={() => {
+                    setItems((current) => [...current, ...pendingItems]);
+                    setCsvStatus(`Added ${pendingItems.length} line item(s). Review the totals before exporting.`);
+                    setPendingItems([]);
+                  }}>
+                  Add {pendingItems.length} CSV line item(s)
+                </Button>
+                <Button type="button" size="sm" variant="ghost" onClick={() => setPendingItems([])}>Discard</Button>
+                {items.length + pendingItems.length > MAX_INVOICE_ITEMS && (
+                  <p className="text-sm text-muted-foreground">An invoice can have up to {MAX_INVOICE_ITEMS} line items.</p>
+                )}
+              </div>
+            )}
+            {csvStatus && <p role="status" className="text-sm text-muted-foreground">{csvStatus}</p>}
             {items.map((item, idx) => (
               <div key={idx} className="grid gap-2 rounded-lg border p-3 sm:grid-cols-[2fr_1fr_0.7fr_1fr_0.7fr_0.7fr_auto]">
                 <Input placeholder="Description" value={item.description} onChange={(e) => updateItem(idx, { description: e.target.value })} />

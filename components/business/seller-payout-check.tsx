@@ -13,6 +13,7 @@ import {
   MARKETPLACE_DEFAULTS,
   SAMPLE_SETTLEMENT_CSVS,
   buildAuditReportCsv,
+  compareSellerOrderIds,
   reconcileSettlementCsv,
   type MarketplaceId,
   type SellerFeeAssumptions,
@@ -30,7 +31,11 @@ export function SellerPayoutCheck() {
   const [csvText, setCsvText] = useState<string>("");
   const [fileName, setFileName] = useState<string>("");
   const [filter, setFilter] = useState<"all" | "flagged" | "returns">("all");
-  const completedSent = useRef(false);
+  const [uploadError, setUploadError] = useState("");
+  const [orderComparison, setOrderComparison] = useState<ReturnType<typeof compareSellerOrderIds> | null>(null);
+  const [comparisonError, setComparisonError] = useState("");
+  const uploadRequest = useRef(0);
+  const attempt = useRef(false);
 
   // Pilot enquiry state
   const [pilotEmail, setPilotEmail] = useState("");
@@ -51,6 +56,11 @@ export function SellerPayoutCheck() {
   }
 
   function loadSample(kind: "meesho" | "amazon") {
+    uploadRequest.current += 1;
+    setUploadError("");
+    setOrderComparison(null);
+    setComparisonError("");
+    attempt.current = true;
     selectMarketplace(kind);
     setCsvText(SAMPLE_SETTLEMENT_CSVS[kind]);
     setFileName(`sample-${kind}-settlement.csv`);
@@ -59,11 +69,41 @@ export function SellerPayoutCheck() {
 
   async function onFileUpload(file: File | undefined) {
     if (!file) return;
-    if (file.size > 15 * 1024 * 1024) return;
-    const text = await file.text();
-    setCsvText(text);
-    setFileName(file.name);
-    trackToolEvent("tool_started", { tool_slug: "marketplace-seller-payout", module_hub: "business", format: "csv" });
+    const request = ++uploadRequest.current;
+    setUploadError("");
+    if (file.size > 15 * 1024 * 1024 || file.size === 0) {
+      setUploadError(isHi ? "15 MB तक की गैर-खाली CSV चुनें।" : "Choose a non-empty CSV up to 15 MB.");
+      return;
+    }
+    try {
+      const text = await file.text();
+      if (request !== uploadRequest.current) return;
+      if (!text.trim()) {
+        setUploadError(isHi ? "CSV खाली है।" : "The CSV is empty.");
+        return;
+      }
+      attempt.current = true;
+      setOrderComparison(null);
+      setComparisonError("");
+      setCsvText(text);
+      setFileName(file.name);
+      trackToolEvent("tool_started", { tool_slug: "marketplace-seller-payout", module_hub: "business", format: "csv" });
+    } catch {
+      if (request === uploadRequest.current) setUploadError(isHi ? "CSV फ़ाइल नहीं पढ़ी जा सकी।" : "The CSV could not be read.");
+    }
+  }
+
+  async function compareOrders(file: File) {
+    const request = ++uploadRequest.current;
+    setOrderComparison(null);
+    setComparisonError("");
+    try {
+      if (file.size > 15 * 1024 * 1024) throw new Error("Choose a CSV file up to 15 MB.");
+      const ordersCsv = await file.text();
+      if (request === uploadRequest.current) setOrderComparison(compareSellerOrderIds(ordersCsv, csvText));
+    } catch (error) {
+      if (request === uploadRequest.current) setComparisonError(error instanceof Error ? error.message : "Could not compare the CSV files.");
+    }
   }
 
   const reconciliation = useMemo(() => {
@@ -72,9 +112,9 @@ export function SellerPayoutCheck() {
   }, [csvText, fees]);
 
   useEffect(() => {
-    if (reconciliation?.summary && !completedSent.current) {
-      completedSent.current = true;
-      trackToolEvent("tool_completed", { tool_slug: "marketplace-seller-payout", module_hub: "business" });
+    if (reconciliation && attempt.current) {
+      attempt.current = false;
+      trackToolEvent(reconciliation.summary ? "tool_completed" : "tool_failed", { tool_slug: "marketplace-seller-payout", module_hub: "business" });
     }
   }, [reconciliation]);
 
@@ -197,6 +237,7 @@ export function SellerPayoutCheck() {
                 }}
               />
             </label>
+            {uploadError && <p role="alert" className="text-sm text-destructive">{uploadError}</p>}
           </div>
 
           {/* Step 2: Manual Fee Inputs */}
@@ -288,6 +329,43 @@ export function SellerPayoutCheck() {
             <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
               {reconciliation.error}
             </p>
+          )}
+          {Boolean(reconciliation?.summary?.repeatedOrderIds) && (
+            <p role="status" className="rounded-lg border border-amber-500/40 p-3 text-sm">
+              {isHi
+                ? `${reconciliation?.summary?.repeatedOrderIds} ऑर्डर ID एक से ज़्यादा पंक्तियों में हैं। कुल में सभी पंक्तियाँ शामिल हैं।`
+                : `${reconciliation?.summary?.repeatedOrderIds} order ID(s) appear on multiple rows. Totals include all rows. Check for repeat entries or separate adjustments before using the totals.`}
+            </p>
+          )}
+          {reconciliation?.summary && (
+            <details className="space-y-3 rounded-lg border p-3 text-sm">
+              <summary className="cursor-pointer font-semibold">{isHi ? "ऑर्डर CSV से मिलाएँ" : "Compare with an order CSV"}</summary>
+              <label className="grid max-w-md gap-2">
+                <span>{isHi ? "एक ही अवधि की ऑर्डर CSV चुनें" : "Choose an order export for the same settlement period"}</span>
+                <Input type="file" accept=".csv,text/csv" onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  if (file) void compareOrders(file);
+                }} />
+              </label>
+              {comparisonError && <p role="alert" className="text-destructive">{comparisonError}</p>}
+              {orderComparison && (
+                <div className="space-y-2" role="status">
+                  <p>{isHi ? "मेल खाने वाले ऑर्डर" : "Matched IDs"} {orderComparison.matched}</p>
+                  <p className="break-all">
+                    {isHi ? "सेटलमेंट में नहीं मिले" : "Missing from settlement"} {orderComparison.missing.length}
+                    {orderComparison.missing.length > 0 && ` · ${orderComparison.missing.slice(0, 10).join(", ")}`}
+                  </p>
+                  <p className="break-all">
+                    {isHi ? "केवल सेटलमेंट में मिले" : "Found only in settlement"} {orderComparison.settlementOnly.length}
+                    {orderComparison.settlementOnly.length > 0 && ` · ${orderComparison.settlementOnly.slice(0, 10).join(", ")}`}
+                  </p>
+                  {orderComparison.blankRows > 0 && (
+                    <p>{isHi ? "खाली ID वाली पंक्तियाँ छोड़ी गईं" : "Rows skipped because their ID was blank"} {orderComparison.blankRows}</p>
+                  )}
+                </div>
+              )}
+            </details>
           )}
 
           {/* Step 3: Reconciliation Output */}

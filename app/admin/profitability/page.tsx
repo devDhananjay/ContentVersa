@@ -6,6 +6,7 @@ import { DEFAULT_KPI_TARGETS, readSettingJson } from "@/lib/admin/expansion-stor
 import { isDatabaseConfigured, prisma, safeDbQuery } from "@/lib/prisma";
 import { formatInr } from "@/lib/tools/finance-rules";
 import { ProfitabilityClient } from "./profitability-client";
+import { PaidPilotPlanner } from "./paid-pilot-planner";
 
 export const dynamic = "force-dynamic";
 
@@ -115,6 +116,7 @@ export default async function AdminProfitabilityPage() {
         </CardContent>
       </Card>
 
+      <PaidPilotPlanner />
       <ProfitabilityClient initialTargets={targets} />
     </div>
   );

@@ -88,17 +88,20 @@ export const educationCalcTools: CalcToolDef[] = [
       { id: "target", label: "Target Attendance (%)", type: "number", defaultValue: 75, min: 50, max: 99, step: 1 },
     ],
     compute(v) {
-      const att = num(v.attended);
-      const tot = num(v.total);
-      const targetPct = num(v.target);
-      if (tot <= 0 || targetPct <= 0 || targetPct >= 100) {
-        return { metrics: [], error: "Enter total classes greater than 0 and target percentage between 1% and 99%." };
+      const att = num(v.attended, NaN);
+      const tot = num(v.total, NaN);
+      const targetPct = num(v.target, NaN);
+      if (!Number.isSafeInteger(att) || !Number.isSafeInteger(tot) || att < 0 || tot < 1) {
+        return { metrics: [], error: "Enter whole class counts. Total classes must be at least one." };
       }
-      const target = targetPct / 100;
+      if (!Number.isInteger(targetPct) || targetPct < 1 || targetPct > 99) {
+        return { metrics: [], error: "Enter a whole target percentage between 1% and 99%." };
+      }
       if (att > tot) return { metrics: [], error: "Attended classes cannot exceed total conducted classes." };
       const cur = (att / tot) * 100;
-      if (att / tot >= target) {
-        const canMiss = Math.floor(att / target - tot);
+      const pointsAboveTarget = BigInt(att) * 100n - BigInt(tot) * BigInt(targetPct);
+      if (pointsAboveTarget >= 0n) {
+        const canMiss = pointsAboveTarget / BigInt(targetPct);
         return {
           metrics: [
             { label: "Current Attendance", value: `${cur.toFixed(2)}%`, highlight: true },
@@ -106,11 +109,12 @@ export const educationCalcTools: CalcToolDef[] = [
           ],
         };
       }
-      const need = Math.ceil((target * tot - att) / (1 - target));
+      const pointsPerClass = BigInt(100 - targetPct);
+      const need = (-pointsAboveTarget + pointsPerClass - 1n) / pointsPerClass;
       return {
         metrics: [
           { label: "Current Attendance", value: `${cur.toFixed(2)}%`, highlight: true },
-          { label: `Classes Needed for ${Math.round(target * 100)}%`, value: `Attend next ${need} consecutive class(es)`, highlight: true },
+          { label: `Classes Needed for ${targetPct}%`, value: `Attend next ${need} consecutive class(es)`, highlight: true },
         ],
       };
     },

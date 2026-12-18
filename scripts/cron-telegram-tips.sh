@@ -2,13 +2,14 @@
 # ContentVerse — Telegram tips (5–6×/day, 2–3h gap). Not a mass blaster.
 # Usage: cron-telegram-tips.sh <slot 0-5>
 # Crontab (IST):
-#   TZ=Asia/Kolkata
+#   CRON_TZ=Asia/Kolkata
 #   0 8  * * * .../cron-telegram-tips.sh 0 >> /tmp/telegram-tips.log 2>&1
 #   0 11 * * * .../cron-telegram-tips.sh 1 >> /tmp/telegram-tips.log 2>&1
 #   0 14 * * * .../cron-telegram-tips.sh 2 >> /tmp/telegram-tips.log 2>&1
 #   0 17 * * * .../cron-telegram-tips.sh 3 >> /tmp/telegram-tips.log 2>&1
 #   0 20 * * * .../cron-telegram-tips.sh 4 >> /tmp/telegram-tips.log 2>&1
 #   0 22 * * * .../cron-telegram-tips.sh 5 >> /tmp/telegram-tips.log 2>&1
+#   CRON_TZ=UTC
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ENV_FILE=".env"

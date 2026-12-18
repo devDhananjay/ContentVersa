@@ -1,5 +1,5 @@
 /**
- * Notify search engines when Live News / blogs publish — IndexNow + sitemap ping.
+ * Notify participating search engines when a canonical page changes.
  */
 
 import { SITE } from "@/lib/seo";
@@ -17,67 +17,37 @@ export function indexNowKeyLocation(): string {
 }
 
 export async function pingIndexNow(urls: string[]): Promise<void> {
-  const list = [...new Set(urls.map((u) => u.trim()).filter(Boolean))].slice(
-    0,
-    100
-  );
+  const site = new URL(SITE.url);
+  const list = [...new Set(urls.flatMap((value) => {
+    try {
+      const url = new URL(value.trim());
+      if (url.origin !== site.origin || url.search || url.hash || url.username || url.password) return [];
+      return [url.href];
+    } catch {
+      return [];
+    }
+  }))].slice(0, 100);
   if (!list.length) return;
 
-  const body = {
-    host: new URL(SITE.url).host,
-    key: INDEXNOW_KEY,
-    keyLocation: indexNowKeyLocation(),
-    urlList: list,
-  };
-
-  const endpoints = [
-    "https://api.indexnow.org/indexnow",
-    "https://www.bing.com/indexnow",
-  ];
-
-  await Promise.allSettled(
-    endpoints.map(async (endpoint) => {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json; charset=utf-8" },
-        body: JSON.stringify(body),
-        cache: "no-store",
-      });
-      if (!res.ok) {
-        console.warn(
-          `[indexnow] ${endpoint} → ${res.status}`,
-          (await res.text().catch(() => "")).slice(0, 120)
-        );
-      } else {
-        console.log(`[indexnow] ok ${endpoint} urls=${list.length}`);
-      }
-    })
-  );
-}
-
-/** Ask Google/Bing to refetch sitemaps (best-effort; GSC submit still recommended). */
-export async function pingSitemaps(): Promise<void> {
-  const sitemaps = [
-    `${SITE.url}/sitemap.xml`,
-    `${SITE.url}/news-sitemap.xml`,
-  ];
-  await Promise.allSettled(
-    sitemaps.flatMap((sitemapUrl) => [
-      fetch(
-        `https://www.google.com/ping?sitemap=${encodeURIComponent(sitemapUrl)}`,
-        { cache: "no-store" }
-      ).catch(() => null),
-      fetch(
-        `https://www.bing.com/ping?sitemap=${encodeURIComponent(sitemapUrl)}`,
-        { cache: "no-store" }
-      ).catch(() => null),
-    ])
-  );
+  const res = await fetch("https://api.indexnow.org/indexnow", {
+    method: "POST",
+    headers: { "Content-Type": "application/json; charset=utf-8" },
+    body: JSON.stringify({
+      host: site.host,
+      key: INDEXNOW_KEY,
+      keyLocation: indexNowKeyLocation(),
+      urlList: list,
+    }),
+    cache: "no-store",
+    signal: AbortSignal.timeout(8_000),
+  });
+  if (!res.ok) throw new Error(`IndexNow returned HTTP ${res.status}.`);
+  console.log(`[indexnow] HTTP ${res.status} for ${list.length} URL(s)`);
 }
 
 export async function notifySearchEnginesOfUrls(urls: string[]): Promise<void> {
   try {
-    await Promise.all([pingIndexNow(urls), pingSitemaps()]);
+    await pingIndexNow(urls);
   } catch (err) {
     console.warn("[seo-ping]", err);
   }

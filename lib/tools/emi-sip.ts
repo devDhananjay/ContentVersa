@@ -24,7 +24,11 @@ export type SipResult = {
 
 export function calculateEmi(input: EmiInput): EmiResult | null {
   const { principal, annualRate, tenureMonths } = input;
-  if (principal <= 0 || tenureMonths <= 0 || annualRate < 0) return null;
+  if (
+    !Number.isFinite(principal) || principal <= 0 ||
+    !Number.isFinite(annualRate) || annualRate < 0 ||
+    !Number.isFinite(tenureMonths) || tenureMonths <= 0
+  ) return null;
 
   const monthlyRate = annualRate / 12 / 100;
   if (monthlyRate === 0) {
@@ -36,9 +40,10 @@ export function calculateEmi(input: EmiInput): EmiResult | null {
     };
   }
 
-  const factor = Math.pow(1 + monthlyRate, tenureMonths);
-  const emi = (principal * monthlyRate * factor) / (factor - 1);
+  const paymentFactor = -Math.expm1(-tenureMonths * Math.log1p(monthlyRate));
+  const emi = principal * (monthlyRate / paymentFactor);
   const totalPayment = emi * tenureMonths;
+  if (!Number.isFinite(totalPayment)) return null;
   return {
     emi: round2(emi),
     totalPayment: round2(totalPayment),

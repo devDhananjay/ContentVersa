@@ -121,6 +121,7 @@ export function ExamPreparation({ presets }: { presets: Array<ExamPreset & { id:
     : [];
   const checkedCount = checklist.filter((_, idx) => Boolean(checkedItems[idx])).length;
   const applyUrl = preset?.desk?.applyUrl ?? preset?.source;
+  const requiresLivePhoto = preset?.desk?.livePhotoRequired === true;
   const ageCalcPath = withLocalePrefix("/jobs/tools/exam-age-eligibility", locale);
 
   return (
@@ -238,7 +239,6 @@ export function ExamPreparation({ presets }: { presets: Array<ExamPreset & { id:
                       trackToolEvent("official_apply_clicked", {
                         tool_slug: analyticsSlug,
                         module_hub: "docverse",
-                        label: preset.exam,
                       })
                     }
                   >
@@ -306,13 +306,13 @@ export function ExamPreparation({ presets }: { presets: Array<ExamPreset & { id:
               </div>
             )}
 
-            {(preset.desk?.livePhotoNoteEn || preset.desk?.livePhotoNoteHi) && (
+            {(requiresLivePhoto || preset.desk?.livePhotoNoteEn || preset.desk?.livePhotoNoteHi) && (
               <div className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-muted-foreground">
                 <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
                 <p>
-                  {isHi
-                    ? preset.desk.livePhotoNoteHi ?? preset.desk.livePhotoNoteEn
-                    : preset.desk.livePhotoNoteEn}{" "}
+                  {requiresLivePhoto
+                    ? (isHi ? "आधिकारिक आवेदन पोर्टल पर लाइव फोटो लें।" : "Capture the photo live in the official application portal.")
+                    : (isHi ? preset.desk?.livePhotoNoteHi ?? preset.desk?.livePhotoNoteEn : preset.desk?.livePhotoNoteEn)}{" "}
                   {isHi
                     ? "आपकी सभी फ़ाइलें केवल आपके ब्राउज़र में प्रोसेस होती हैं।"
                     : "Your images stay strictly on your device."}
@@ -321,7 +321,7 @@ export function ExamPreparation({ presets }: { presets: Array<ExamPreset & { id:
             )}
           </div>
 
-          <section key={`${preset.id}-photo`} aria-label="Exam photo editor" className="space-y-3">
+          {!requiresLivePhoto && <section key={`${preset.id}-photo`} aria-label="Exam photo editor" className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-lg font-semibold">
                 {isHi ? "2. पासपोर्ट फोटो तैयार करें" : "2. Prepare Photo"}
@@ -342,12 +342,12 @@ export function ExamPreparation({ presets }: { presets: Array<ExamPreset & { id:
               analyticsSlug={`${analyticsSlug}-photo`}
               onCompleted={() => setPhotoDone(true)}
             />
-          </section>
+          </section>}
 
           <section key={`${preset.id}-signature`} aria-label="Exam signature editor" className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-lg font-semibold">
-                {isHi ? "3. हस्ताक्षर (Signature) तैयार करें" : "3. Prepare Signature"}
+                {requiresLivePhoto ? "2." : "3."} {isHi ? "हस्ताक्षर तैयार करें" : "Prepare Signature"}
               </h3>
               {sigDone && (
                 <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
@@ -369,13 +369,13 @@ export function ExamPreparation({ presets }: { presets: Array<ExamPreset & { id:
 
           <div className="rounded-xl border bg-muted/20 p-4 text-sm space-y-2">
             <p className="font-semibold">
-              {isHi ? "4. डाउनलोड के बाद अगला कदम" : "4. Next steps before final upload"}
+              {requiresLivePhoto ? "3." : "4."} {isHi ? "डाउनलोड के बाद अगला कदम" : "Next steps before final upload"}
             </p>
             <ol className="list-decimal space-y-1 pl-5 text-xs text-muted-foreground">
               <li>
-                {isHi
-                  ? "फोटो और हस्ताक्षर डाउनलोड करने के बाद दोनों की फ़ाइल साइज (KB) और स्पष्टता एक बार जांच लें।"
-                  : "After downloading both files, verify their KB size and clarity in preview."}
+                {requiresLivePhoto
+                  ? (isHi ? "डाउनलोड किए गए हस्ताक्षर का आकार और स्पष्टता जाँच लें।" : "Check the size and clarity of the downloaded signature.")
+                  : (isHi ? "डाउनलोड की गई फोटो और हस्ताक्षर का आकार और स्पष्टता जाँच लें।" : "Check the size and clarity of the downloaded photo and signature.")}
               </li>
               <li>
                 {isHi

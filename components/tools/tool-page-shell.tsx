@@ -42,7 +42,7 @@ export function ToolPageShell({
       <PageBack href="/tools" label={t("tools.indiaTools")} />
 
       <header className="max-w-3xl space-y-3">
-        <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
+        <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
           <ToolIcon slug={slug} className="h-3.5 w-3.5" />
           {t("tools.indiaTools")}
           {tool.badge ? (
@@ -50,7 +50,7 @@ export function ToolPageShell({
               {tool.badge}
             </Badge>
           ) : null}
-        </p>
+        </div>
         <h1 className="font-display text-3xl font-bold tracking-tight md:text-4xl">
           {tool.shortTitle}
         </h1>

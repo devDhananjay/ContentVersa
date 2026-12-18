@@ -84,9 +84,10 @@ export type ReconciliationSummary = {
   unexpectedDeductionTotal: number;
   returnAndRtoLossTotal: number;
   flaggedCount: number;
+  repeatedOrderIds: number;
 };
 
-export function parseCsvMatrix(text: string): string[][] {
+export function parseCsvMatrix(text: string, strict = false): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = "";
@@ -121,6 +122,7 @@ export function parseCsvMatrix(text: string): string[][] {
       cell += ch;
     }
   }
+  if (strict && inQuotes) throw new Error("Close the quoted value before importing the CSV.");
   row.push(cell.trim());
   if (row.some((c) => c.length > 0)) rows.push(row);
   return rows;
@@ -136,6 +138,35 @@ function findColumn(headers: string[], candidates: string[]): number {
     if (idx !== -1) return idx;
   }
   return -1;
+}
+
+export function compareSellerOrderIds(ordersCsv: string, settlementCsv: string) {
+  function collect(csv: string) {
+    const [header, ...rows] = parseCsvMatrix(csv, true);
+    const index = header?.map(normalizeHeader).findIndex((value) =>
+      ["order_id", "amazon_order_id", "order_number", "order_no", "sub_order_no", "suborder_id"].includes(value),
+    ) ?? -1;
+    if (index < 0 || rows.length === 0) throw new Error("Both CSV files need an Order ID column and at least one order row.");
+    const ids = new Set<string>();
+    let blankRows = 0;
+    for (const row of rows) {
+      const id = row[index];
+      if (id) ids.add(id);
+      else blankRows += 1;
+    }
+    if (!ids.size) throw new Error("No order IDs were found.");
+    return { ids, blankRows };
+  }
+
+  const orders = collect(ordersCsv);
+  const settlements = collect(settlementCsv);
+  const missing = [...orders.ids].filter((id) => !settlements.ids.has(id));
+  return {
+    matched: orders.ids.size - missing.length,
+    missing,
+    settlementOnly: [...settlements.ids].filter((id) => !orders.ids.has(id)),
+    blankRows: orders.blankRows + settlements.blankRows,
+  };
 }
 
 function parseMoney(raw: string | undefined): number {
@@ -200,9 +231,16 @@ export function reconcileSettlementCsv(
   }
 
   const rows: ReconciledOrderRow[] = [];
+  const seenOrders = new Set<string>();
+  const repeatedOrders = new Set<string>();
   for (let r = 1; r < matrix.length; r++) {
     const line = matrix[r];
-    const orderId = (orderIdx !== -1 ? line[orderIdx] : "") || `ROW-${r}`;
+    const sourceOrderId = orderIdx !== -1 ? line[orderIdx] : "";
+    const orderId = sourceOrderId || `ROW-${r}`;
+    if (sourceOrderId) {
+      if (seenOrders.has(sourceOrderId)) repeatedOrders.add(sourceOrderId);
+      seenOrders.add(sourceOrderId);
+    }
     const sku = (skuIdx !== -1 ? line[skuIdx] : "") || "—";
     const orderDate = (dateIdx !== -1 ? line[dateIdx] : "") || "—";
     const rawStatus = (statusIdx !== -1 ? line[statusIdx] : "") || "Delivered";
@@ -279,6 +317,7 @@ export function reconcileSettlementCsv(
       unexpectedDeductionTotal,
       returnAndRtoLossTotal,
       flaggedCount,
+      repeatedOrderIds: repeatedOrders.size,
     },
   };
 }
@@ -312,7 +351,11 @@ export function buildAuditReportCsv(summary: ReconciliationSummary): string {
     ]),
   ];
   return lines
-    .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+    .map((row) => row.map((cell, index) => {
+      // Preserve signed amounts in numeric columns while exporting imported IDs and labels as text.
+      const value = index < 4 && /^[=+\-@\t\r\n]/.test(cell.trimStart()) ? `'${cell}` : cell;
+      return `"${value.replace(/"/g, '""')}"`;
+    }).join(","))
     .join("\n");
 }
 

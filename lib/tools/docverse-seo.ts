@@ -47,12 +47,12 @@ export const DOCVERSE_SEO: Partial<Record<string, DocverseSeoBoost>> = {
     ],
   },
   "compress-image-20kb": {
-    titleEnBoost: "Compress Photo to 20 KB Free — SSC, UPSC, Bank Form Upload India",
+    titleEnBoost: "Compress Photo to 20 KB Online — JPG, PNG & WebP",
     descriptionEnBoost:
-      "Compress a photo or signature to 20 KB or under for SSC, UPSC, IBPS, and bank form uploads. Processing stays in your browser.",
-    titleHi: "फोटो 20 केबी करें — SSC, UPSC और बैंक फॉर्म अपलोड मुफ़्त",
+      "Reduce a photo or signature to a 20,000-byte target in your browser. Preview the result and check its exact size, format and dimensions before downloading.",
+    titleHi: "फोटो 20 KB तक छोटा करें — JPG, PNG और WebP",
     descriptionHi:
-      "SSC, UPSC, IBPS और बैंक फॉर्म के लिए फोटो या सिग्नेचर को 20 KB या कम करें। फोटो छोटा करना इसी डिवाइस पर होता है।",
+      "फोटो या हस्ताक्षर का आकार 20,000 बाइट तक घटाएँ। डाउनलोड से पहले फ़ाइल का सही आकार, फ़ॉर्मैट और पिक्सेल देखें।",
     keywords: [
       "compress photo to 20kb",
       "फोटो 20 केबी",
