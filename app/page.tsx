@@ -10,6 +10,7 @@ import {
 import { HomeHeroShell } from "@/components/home/home-hero-shell";
 import { Hero, HeroTrendingLinks, type HeroTrendKeyword } from "@/components/home/hero";
 import { UtilityToolsShowcase } from "@/components/home/utility-tools-showcase";
+import { AudienceEntryPoints } from "@/components/tools/audience-entry-points";
 import { VidyoraPartnerRotatorSection } from "@/components/partners/vidyora-partner-ad";
 import { HomeStickySidebar } from "@/components/home/home-sticky-sidebar";
 import { HomeModuleSpotlight } from "@/components/home/home-module-spotlight";
@@ -45,6 +46,8 @@ import { getHomeModulePreviews } from "@/lib/home/module-previews";
 import { getGovtJobsCached } from "@/lib/jobs/data";
 import { getGoldPriceSnapshot } from "@/lib/goldverse/gold-price";
 import { getHomeFeaturedTools, toolPath } from "@/lib/tools/registry";
+import { directoryTools } from "@/lib/tools/directory";
+import { getDisabledToolPaths, getToolFlags } from "@/lib/tools/feature-flags";
 import { GUIDE_SECTIONS, guideSectionPath } from "@/lib/guides/registry";
 import { SiteJsonLd } from "@/components/seo/site-json-ld";
 import { Reveal, ScrollProgress } from "@/components/home/motion";
@@ -174,6 +177,7 @@ export default async function HomePage() {
   const liveNews = getLiveNewsForHome(8).catch(() => []);
   const trends = fetchIndiaTrends().catch(() => []);
   const keywords = getNewsTrendingKeywords(5).catch(() => []);
+  const disabledToolPaths = getToolFlags().then((flags) => getDisabledToolPaths(flags, directoryTools));
 
   const toolItems = getHomeFeaturedTools(4).map((tool) => ({
     title: tool.shortTitle,
@@ -202,6 +206,15 @@ export default async function HomePage() {
       </div>
 
       <div className="xl:[&_.container]:pl-16 2xl:[&_.container]:pl-20">
+        <Suspense fallback={null}>
+          <HomeSection data={disabledToolPaths}>
+            {(disabledPaths) => (
+              <div className="container py-8 md:py-10">
+                <AudienceEntryPoints locale={locale} disabledPaths={disabledPaths} featured />
+              </div>
+            )}
+          </HomeSection>
+        </Suspense>
         <VidyoraPartnerRotatorSection slotId="home-everyday-tools-above" />
         <UtilityToolsShowcase />
 

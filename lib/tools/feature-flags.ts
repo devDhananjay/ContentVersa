@@ -59,3 +59,12 @@ export function hubAndSlugFromPath(path: string): { hub: string; slug: string } 
   if (clean.startsWith("/tools/")) return { hub: "legacy", slug: clean.slice("/tools/".length) };
   return { hub: "other", slug: clean };
 }
+
+export function getDisabledToolPaths(flags: ToolFeatureFlags, tools: readonly { path: string }[]): string[] {
+  return tools
+    .filter(({ path }) => {
+      const { hub, slug } = hubAndSlugFromPath(path);
+      return !isToolActiveInFlags(flags, hub, slug);
+    })
+    .map(({ path }) => path);
+}

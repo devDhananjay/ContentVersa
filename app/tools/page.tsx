@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowDown, Search } from "lucide-react";
 import { ToolsHubGrid, ToolsHubIntro } from "@/components/tools/tools-hub-grid";
+import { AudienceEntryPoints } from "@/components/tools/audience-entry-points";
 import { HubAdSense } from "@/components/ads/hub-adsense";
 import { BandAd } from "@/components/ads/band-ad";
 import { MrecAd } from "@/components/ads/mrec-ad";
@@ -20,7 +21,7 @@ import {
 import { buildMetadata } from "@/lib/seo";
 import { getPopularTools } from "@/lib/tools/directory-usage";
 import { directoryTools } from "@/lib/tools/directory";
-import { getToolFlags, hubAndSlugFromPath, isToolActiveInFlags } from "@/lib/tools/feature-flags";
+import { getDisabledToolPaths, getToolFlags, isToolActiveInFlags } from "@/lib/tools/feature-flags";
 import { TEXTVERSE_PATH } from "@/lib/tools/textverse";
 import { DOCVERSE_PATH } from "@/lib/tools/docverse";
 import { TOOLS_HUB_PATH } from "@/lib/tools/registry";
@@ -54,17 +55,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ToolsHubPage() {
   const { getRequestLocale } = await import("@/lib/i18n/locale-server");
   const { getDictionary, t } = await import("@/lib/i18n/get-dictionary");
+  const { withLocalePrefix } = await import("@/lib/i18n/config");
   const [locale, popularPaths, flags] = await Promise.all([
     getRequestLocale(),
     getPopularTools(),
     getToolFlags(),
   ]);
-  const disabledPaths = directoryTools
-    .filter((tool) => {
-      const info = hubAndSlugFromPath(tool.path);
-      return !isToolActiveInFlags(flags, info.hub, info.slug);
-    })
-    .map((tool) => tool.path);
+  const disabledPaths = getDisabledToolPaths(flags, directoryTools);
   const dict = getDictionary(locale);
   const blocks = [
     toolsHubJsonLd(),
@@ -77,6 +74,12 @@ export default async function ToolsHubPage() {
       <HubJsonLd blocks={blocks} />
       <PageBack href="/" label={t(dict, "common.home")} />
       <ToolsHubIntro />
+      <Link
+        href={withLocalePrefix("/tools/all", locale)}
+        className="inline-flex min-h-11 items-center rounded-full border border-primary/30 bg-primary/10 px-4 text-sm font-semibold text-primary hover:bg-primary/15"
+      >
+        {locale === "hi" ? "श्रेणी के अनुसार सभी टूल देखें" : "Browse all tools by category"}
+      </Link>
       <a
         href="#tool-directory"
         className="flex min-h-11 items-center gap-2 rounded-xl border border-primary/20 bg-primary/[0.07] px-3 text-sm font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:hidden"
@@ -85,6 +88,7 @@ export default async function ToolsHubPage() {
         {t(dict, "hubs.findTool")}
         <ArrowDown aria-hidden="true" className="ml-auto size-4" />
       </a>
+      <AudienceEntryPoints locale={locale} disabledPaths={disabledPaths} />
       <HubEditorialIntro title={t(dict, "hubs.toolsEditorialTitle")}>
         <p>{t(dict, "hubs.toolsEditorialBody")}</p>
         <p>

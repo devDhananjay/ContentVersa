@@ -378,9 +378,13 @@ export function ExamPreparation({ presets }: { presets: Array<ExamPreset & { id:
                   : (isHi ? "डाउनलोड की गई फोटो और हस्ताक्षर का आकार और स्पष्टता जाँच लें।" : "Check the size and clarity of the downloaded photo and signature.")}
               </li>
               <li>
-                {isHi
-                  ? "यदि किसी दस्तावेज़ को PDF में बदलना हो तो Scan to PDF या Merge PDF टूल का उपयोग करें।"
-                  : "Need PDF conversion or page merging? Use Scan to PDF or Merge PDF in DocVerse."}
+                <Link href={withLocalePrefix(`${DOCVERSE_PATH}/scan-to-pdf`, locale)} className="font-medium text-primary hover:underline">
+                  {isHi ? "दस्तावेज़ को PDF में स्कैन करें" : "Scan a document to PDF"}
+                </Link>
+                {" · "}
+                <Link href={withLocalePrefix("/tools/merge-pdf", locale)} className="font-medium text-primary hover:underline">
+                  {isHi ? "PDF फ़ाइलें जोड़ें" : "Merge PDF files"}
+                </Link>
               </li>
               <li>
                 {isHi

@@ -28,14 +28,15 @@ export function SellerPayoutCheck() {
   const isHi = locale === "hi";
   const [marketplace, setMarketplace] = useState<MarketplaceId>("meesho");
   const [fees, setFees] = useState<SellerFeeAssumptions>(MARKETPLACE_DEFAULTS.meesho);
-  const [csvText, setCsvText] = useState<string>("");
+  const [settlement, setSettlement] = useState<{ text: string; format: "meesho" | "amazon" | "csv" } | null>(null);
+  const csvText = settlement?.text ?? "";
   const [fileName, setFileName] = useState<string>("");
   const [filter, setFilter] = useState<"all" | "flagged" | "returns">("all");
   const [uploadError, setUploadError] = useState("");
   const [orderComparison, setOrderComparison] = useState<ReturnType<typeof compareSellerOrderIds> | null>(null);
   const [comparisonError, setComparisonError] = useState("");
   const uploadRequest = useRef(0);
-  const attempt = useRef(false);
+  const trackedSettlement = useRef<typeof settlement>(null);
 
   // Pilot enquiry state
   const [pilotEmail, setPilotEmail] = useState("");
@@ -60,9 +61,8 @@ export function SellerPayoutCheck() {
     setUploadError("");
     setOrderComparison(null);
     setComparisonError("");
-    attempt.current = true;
     selectMarketplace(kind);
-    setCsvText(SAMPLE_SETTLEMENT_CSVS[kind]);
+    setSettlement({ text: SAMPLE_SETTLEMENT_CSVS[kind], format: kind });
     setFileName(`sample-${kind}-settlement.csv`);
     trackToolEvent("tool_started", { tool_slug: "marketplace-seller-payout", module_hub: "business", format: kind });
   }
@@ -82,10 +82,9 @@ export function SellerPayoutCheck() {
         setUploadError(isHi ? "CSV खाली है।" : "The CSV is empty.");
         return;
       }
-      attempt.current = true;
       setOrderComparison(null);
       setComparisonError("");
-      setCsvText(text);
+      setSettlement({ text, format: "csv" });
       setFileName(file.name);
       trackToolEvent("tool_started", { tool_slug: "marketplace-seller-payout", module_hub: "business", format: "csv" });
     } catch {
@@ -112,11 +111,15 @@ export function SellerPayoutCheck() {
   }, [csvText, fees]);
 
   useEffect(() => {
-    if (reconciliation && attempt.current) {
-      attempt.current = false;
-      trackToolEvent(reconciliation.summary ? "tool_completed" : "tool_failed", { tool_slug: "marketplace-seller-payout", module_hub: "business" });
+    if (settlement && reconciliation && trackedSettlement.current !== settlement) {
+      trackedSettlement.current = settlement;
+      trackToolEvent(reconciliation.summary ? "tool_completed" : "tool_failed", {
+        tool_slug: "marketplace-seller-payout",
+        module_hub: "business",
+        format: settlement.format,
+      });
     }
-  }, [reconciliation]);
+  }, [reconciliation, settlement]);
 
   const visibleRows = useMemo(() => {
     const rows = reconciliation?.summary?.rows ?? [];
@@ -138,7 +141,7 @@ export function SellerPayoutCheck() {
     trackToolEvent("file_downloaded", {
       tool_slug: "marketplace-seller-payout",
       module_hub: "business",
-      format: "csv",
+      format: settlement?.format,
     });
   }
 
