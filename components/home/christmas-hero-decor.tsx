@@ -15,7 +15,7 @@ function onMqChange(mq: MediaQueryList, handler: () => void) {
 
 /**
  * Homepage-only Christmas extras (Santa / gift / star).
- * Site-wide jhalar + snow live in ChristmasSiteDecor.
+ * Site-wide snow lives in ChristmasSiteDecor.
  */
 export function ChristmasHeroDecor({ className }: { className?: string }) {
   const [show, setShow] = React.useState(false);

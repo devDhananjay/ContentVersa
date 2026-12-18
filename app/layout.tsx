@@ -84,7 +84,7 @@ export default async function RootLayout({
           */}
           <div id="site-content" className="flex min-h-screen flex-col min-w-0 w-full max-w-full">
             <SiteHeader />
-            {/* Christmas jhalar + snow site-wide; swap for New Year style later */}
+            {/* Christmas snow site-wide; swap for New Year style later */}
             <ChristmasSiteDecor />
             <main
               id="main-content"

@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { isChristmasSeason } from "@/lib/season/festive";
-import { cn } from "@/lib/utils";
 
 type Flake = {
   x: number;
@@ -16,18 +15,6 @@ type Flake = {
   rot: number;
   rotSpeed: number;
 };
-
-const BAUBLES: { color: string; gloss: string; left: string; delay: string; size: string }[] = [
-  { color: "#C62828", gloss: "#FFCDD2", left: "4%", delay: "0s", size: "1.85rem" },
-  { color: "#F9A825", gloss: "#FFF59D", left: "14%", delay: "0.35s", size: "1.45rem" },
-  { color: "#2E7D32", gloss: "#A5D6A7", left: "24%", delay: "0.7s", size: "1.7rem" },
-  { color: "#1565C0", gloss: "#90CAF9", left: "34%", delay: "0.15s", size: "1.4rem" },
-  { color: "#AD1457", gloss: "#F8BBD0", left: "44%", delay: "0.9s", size: "1.75rem" },
-  { color: "#F9A825", gloss: "#FFF59D", left: "56%", delay: "0.45s", size: "1.5rem" },
-  { color: "#C62828", gloss: "#FFCDD2", left: "68%", delay: "1.1s", size: "1.9rem" },
-  { color: "#00695C", gloss: "#80CBC4", left: "80%", delay: "0.25s", size: "1.45rem" },
-  { color: "#6A1B9A", gloss: "#E1BEE7", left: "90%", delay: "0.6s", size: "1.65rem" },
-];
 
 function onMqChange(mq: MediaQueryList, handler: () => void) {
   if (typeof mq.addEventListener === "function") {
@@ -79,31 +66,21 @@ function drawSnowflake(
 }
 
 /**
- * Site-wide Christmas chrome: hanging jhalar under the header + light snow.
+ * Site-wide Christmas chrome: light snow.
  * Active through the Christmas season; swap for New Year style later.
  */
 export function ChristmasSiteDecor() {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const [show, setShow] = React.useState(false);
   const [animate, setAnimate] = React.useState(false);
-  const [isDesktop, setIsDesktop] = React.useState(true);
 
   React.useEffect(() => {
     if (!isChristmasSeason()) return;
     setShow(true);
     const reduceMq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const deskMq = window.matchMedia("(min-width: 768px)");
-    const sync = () => {
-      setAnimate(!reduceMq.matches);
-      setIsDesktop(deskMq.matches);
-    };
+    const sync = () => setAnimate(!reduceMq.matches);
     sync();
-    const offR = onMqChange(reduceMq, sync);
-    const offD = onMqChange(deskMq, sync);
-    return () => {
-      offR();
-      offD();
-    };
+    return onMqChange(reduceMq, sync);
   }, []);
 
   React.useEffect(() => {
@@ -183,7 +160,7 @@ export function ChristmasSiteDecor() {
     };
   }, [show, animate]);
 
-  if (!show) return null;
+  if (!show || !animate) return null;
 
   return (
     <div
@@ -191,94 +168,7 @@ export function ChristmasSiteDecor() {
       aria-hidden
       data-cv-festive="christmas-site"
     >
-      {animate ? (
-        <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
-      ) : null}
-
-      {/* Jhalar sits just under the fixed header */}
-      <div
-        className="absolute left-0 right-0 top-[var(--site-header-offset,4.5rem)]"
-        data-cv-festive="christmas-jhalar"
-      >
-        <svg
-          className="h-12 w-full opacity-95 md:h-14"
-          viewBox="0 0 1200 70"
-          preserveAspectRatio="none"
-        >
-          <path
-            d="M0 14 Q 100 40 200 14 T 400 14 T 600 14 T 800 14 T 1000 14 T 1200 14"
-            fill="none"
-            stroke="rgba(80,60,40,0.4)"
-            strokeWidth="2"
-          />
-          {[70, 160, 260, 350, 450, 540, 640, 730, 830, 920, 1020, 1110].map((x, i) => (
-            <g key={x}>
-              <line
-                x1={x}
-                y1={i % 2 === 0 ? 18 : 26}
-                x2={x}
-                y2={i % 2 === 0 ? 30 : 38}
-                stroke="rgba(80,60,40,0.45)"
-                strokeWidth="1.5"
-              />
-              <circle
-                className={animate ? "cv-xmas-glow" : undefined}
-                style={{ animationDelay: `${(i % 6) * 0.28}s` }}
-                cx={x}
-                cy={i % 2 === 0 ? 36 : 44}
-                r="4.5"
-                fill={["#F9A825", "#EF5350", "#66BB6A", "#42A5F5", "#FFD54F", "#EC407A"][i % 6]}
-              />
-            </g>
-          ))}
-        </svg>
-
-        {BAUBLES.map((b, i) => (
-          <div
-            key={i}
-            className={cn(
-              "absolute top-8 md:top-9",
-              animate && "cv-xmas-swing",
-              !isDesktop && i > 4 && "hidden",
-            )}
-            style={{
-              left: b.left,
-              animationDelay: b.delay,
-              width: b.size,
-              height: `calc(${b.size} + 1rem)`,
-            }}
-          >
-            <span className="mx-auto block h-2.5 w-px bg-stone-500/50" />
-            <SiteBauble color={b.color} gloss={b.gloss} />
-          </div>
-        ))}
-      </div>
+      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
     </div>
-  );
-}
-
-function SiteBauble({
-  color,
-  gloss,
-}: {
-  color: string;
-  gloss: string;
-}) {
-  const uid = React.useId().replace(/:/g, "");
-  const gradId = `site-bauble-${uid}`;
-  return (
-    <svg viewBox="0 0 64 72" className="mx-auto block drop-shadow-md">
-      <rect x="26" y="2" width="12" height="10" rx="2" fill="#F9A825" />
-      <path d="M20 12h24v6H20z" fill="#D4A017" />
-      <defs>
-        <radialGradient id={gradId} cx="35%" cy="30%" r="65%">
-          <stop offset="0%" stopColor={gloss} />
-          <stop offset="45%" stopColor={color} />
-          <stop offset="100%" stopColor="#1a1a1a" stopOpacity="0.55" />
-        </radialGradient>
-      </defs>
-      <circle cx="32" cy="42" r="22" fill={`url(#${gradId})`} />
-      <ellipse cx="24" cy="32" rx="7" ry="10" fill="white" opacity="0.35" />
-    </svg>
   );
 }
