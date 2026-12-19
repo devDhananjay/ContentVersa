@@ -9,7 +9,7 @@ import {
 import { HomeHeroShell } from "@/components/home/home-hero-shell";
 import { Hero, HeroTrendingLinks, type HeroTrendKeyword } from "@/components/home/hero";
 import { UtilityToolsShowcase } from "@/components/home/utility-tools-showcase";
-import { AudienceEntryPoints } from "@/components/tools/audience-entry-points";
+import { HomeTaskDesk } from "@/components/home/home-task-desk";
 import { VidyoraPartnerRotatorSection } from "@/components/partners/vidyora-partner-ad";
 import { HomeStickySidebar } from "@/components/home/home-sticky-sidebar";
 import { HomeModuleSpotlight } from "@/components/home/home-module-spotlight";
@@ -45,7 +45,7 @@ import { getHomeModulePreviews } from "@/lib/home/module-previews";
 import { getGovtJobsCached } from "@/lib/jobs/data";
 import { getGoldPriceSnapshot } from "@/lib/goldverse/gold-price";
 import { getHomeFeaturedTools, toolPath } from "@/lib/tools/registry";
-import { directoryTools } from "@/lib/tools/directory";
+import { getUnifiedToolCatalog, VERSE_MODULES } from "@/lib/tools/catalog";
 import { getDisabledToolPaths, getToolFlags } from "@/lib/tools/feature-flags";
 import { GUIDE_SECTIONS, guideSectionPath } from "@/lib/guides/registry";
 import { SiteJsonLd } from "@/components/seo/site-json-ld";
@@ -141,6 +141,7 @@ export default async function HomePage() {
 
   const homeSidebarSections = [
     { id: "home-top", label: t(dict, "home.sidebarHome") },
+    { id: "home-task-desk", label: locale === "hi" ? "अपना काम चुनें" : "Choose a task" },
     { id: "everyday-tools", label: locale === "hi" ? "टूल्स" : "Tools" },
     { id: "home-reels", label: t(dict, "home.sidebarReels") },
     { id: "home-live-news", label: t(dict, "home.sidebarLiveNews") },
@@ -176,7 +177,10 @@ export default async function HomePage() {
   const liveNews = getLiveNewsForHome(8).catch(() => []);
   const trends = fetchIndiaTrends().catch(() => []);
   const keywords = getNewsTrendingKeywords(5).catch(() => []);
-  const disabledToolPaths = getToolFlags().then((flags) => getDisabledToolPaths(flags, directoryTools));
+  const disabledToolPaths = getToolFlags().then((flags) => getDisabledToolPaths(flags, [
+    ...getUnifiedToolCatalog(),
+    ...VERSE_MODULES.map(({ href }) => ({ path: href })),
+  ]));
 
   const featuredToolPaths = getHomeFeaturedTools(4).map((tool) => toolPath(tool.slug));
   const articleSections = Promise.all([articleCandidates, liveNews, reading]).then(([recent, news, resume]) => {
@@ -221,15 +225,15 @@ export default async function HomePage() {
       <div className="xl:[&_.container]:pl-16 2xl:[&_.container]:pl-20">
         <Suspense fallback={null}>
           <HomeSection data={disabledToolPaths}>
-            {(disabledPaths) => (
-              <div className="container py-8 md:py-10">
-                <AudienceEntryPoints locale={locale} disabledPaths={disabledPaths} featured />
-              </div>
-            )}
+            {(disabledPaths) => <HomeTaskDesk locale={locale} disabledPaths={disabledPaths} />}
           </HomeSection>
         </Suspense>
         <VidyoraPartnerRotatorSection slotId="home-everyday-tools-above" />
-        <UtilityToolsShowcase featuredPaths={featuredToolPaths} />
+        <Suspense fallback={null}>
+          <HomeSection data={disabledToolPaths}>
+            {(disabledPaths) => <UtilityToolsShowcase featuredPaths={featuredToolPaths} disabledPaths={disabledPaths} />}
+          </HomeSection>
+        </Suspense>
 
         <div id="home-reels" className="scroll-mt-[calc(var(--site-header-offset)+1rem)]">
           <ReelsStripSection />

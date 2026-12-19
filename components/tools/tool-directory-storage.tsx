@@ -6,10 +6,14 @@ import { usePathname } from "next/navigation";
 export const RECENT_TOOLS = "cv.recent-tools.v1";
 export const FAVORITE_TOOLS = "cv.favorite-tools.v1";
 
+export function isStorableToolPath(path: unknown): path is string {
+  return typeof path === "string" && /^\/(?:tools|jobs\/tools|goldverse\/calculators)\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(path);
+}
+
 export function readToolPaths(key: string): string[] {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
-    return Array.isArray(value) ? value.filter((path): path is string => typeof path === "string" && path.startsWith("/tools/")).slice(0, 80) : [];
+    return Array.isArray(value) ? [...new Set(value.filter(isStorableToolPath))].slice(0, 80) : [];
   } catch {
     return [];
   }
@@ -23,13 +27,21 @@ export function saveToolPaths(key: string, paths: string[]) {
   }
 }
 
+export function recordRecentTool(path: string, fallback: string[] = []) {
+  if (!isStorableToolPath(path)) return fallback;
+  const stored = readToolPaths(RECENT_TOOLS);
+  const next = [path, ...new Set([...stored, ...fallback].filter((entry) => entry !== path))].slice(0, 8);
+  saveToolPaths(RECENT_TOOLS, next);
+  return next;
+}
+
 export function RecordToolVisit() {
   const pathname = usePathname();
 
   useEffect(() => {
     const path = pathname?.replace(/^\/hi(?=\/)/, "").replace(/\/$/, "");
     if (!path?.startsWith("/tools/") || ["/tools/all", "/tools/text", "/tools/docverse"].includes(path)) return;
-    saveToolPaths(RECENT_TOOLS, [path, ...readToolPaths(RECENT_TOOLS).filter((entry) => entry !== path)].slice(0, 8));
+    recordRecentTool(path);
   }, [pathname]);
 
   return null;

@@ -1,155 +1,200 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Search, WifiOff, X } from "lucide-react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { ArrowUpRight, Bookmark, Search, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { useLocale } from "@/components/i18n/use-dictionary";
+import { isStorableToolPath } from "@/components/tools/tool-directory-storage";
 import { trackToolEvent } from "@/lib/analytics/tool-events";
-import { searchToolCatalog } from "@/lib/tools/catalog";
+import { withLocalePrefix } from "@/lib/i18n/config";
+import { searchToolCatalog, type ToolCatalogEntry } from "@/lib/tools/catalog";
 import { VERSE_ICONS } from "@/lib/tools/verse-icons";
+import { cn } from "@/lib/utils";
 
-export function UniversalToolSearch({
-  placeholderEn = "Search 150+ tools (e.g. compress image 20kb, CDS photo, jewellery bill, JSON, GST invoice)…",
-  placeholderHi = "150+ टूल खोजें (जैसे 20kb फोटो, CDS फॉर्म, ज्वेलरी बिल, GST इनवॉइस)…",
-}: {
-  placeholderEn?: string;
-  placeholderHi?: string;
+export function UniversalToolSearch({ available, onVisit, savedPaths, onToggleSaved }: {
+  available: ToolCatalogEntry[];
+  onVisit: (path: string) => void;
+  savedPaths: string[];
+  onToggleSaved: (path: string) => void;
 }) {
   const locale = useLocale();
   const isHi = locale === "hi";
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const resultLinks = useRef<Array<HTMLAnchorElement | null>>([]);
   const lastTrackedQuery = useRef("");
-
-  const results = useMemo(() => {
-    if (!query.trim()) return [];
-    return searchToolCatalog(query, 8);
-  }, [query]);
+  const inputId = useId();
+  const resultsId = useId();
+  const term = query.trim().normalize("NFC");
+  const results = useMemo(() => term ? searchToolCatalog(term, 8, available) : [], [term, available]);
+  const showResults = open && term.length > 0;
 
   useEffect(() => {
-    function onKeyDown(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
+    function onKeyDown(event: KeyboardEvent) {
+      if (!event.defaultPrevented && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
         inputRef.current?.focus();
-        setOpen(true);
       }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  const recordSearch = useCallback(() => {
+    if (!term || term === lastTrackedQuery.current) return;
+    lastTrackedQuery.current = term;
+    trackToolEvent(results.length ? "search_performed" : "search_no_results", {
+      tool_slug: "universal-tool-search",
+      module_hub: "home",
+      result_count: results.length,
+    });
+  }, [term, results.length]);
+
   useEffect(() => {
-    const trimmed = query.trim();
-    if (trimmed.length < 3 || trimmed === lastTrackedQuery.current) return;
-    const timer = setTimeout(() => {
-      lastTrackedQuery.current = trimmed;
-      trackToolEvent(results.length > 0 ? "search_performed" : "search_no_results", {
-        tool_slug: "universal-tool-search",
-        module_hub: "tools",
-        result_count: results.length,
-      });
-    }, 600);
-    return () => clearTimeout(timer);
-  }, [query, results.length]);
+    if (!term) lastTrackedQuery.current = "";
+    if (term.length < 2) return;
+    const timer = window.setTimeout(recordSearch, 600);
+    return () => window.clearTimeout(timer);
+  }, [term, recordSearch]);
+
+  function selectTool(tool: ToolCatalogEntry) {
+    recordSearch();
+    trackToolEvent("search_result_clicked", { tool_slug: tool.slug, module_hub: tool.verse });
+    onVisit(tool.path);
+    setOpen(false);
+  }
 
   return (
-    <div className="relative w-full">
+    <form
+      role="search"
+      aria-label={isHi ? "टूल खोज" : "Tool search"}
+      className="relative w-full"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && showResults) {
+          event.preventDefault();
+          inputRef.current?.focus();
+          setOpen(false);
+        }
+      }}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const first = results[0];
+        if (!first || !showResults) return;
+        selectTool(first);
+        router.push(withLocalePrefix(first.path, locale));
+      }}
+    >
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2">
+        <label htmlFor={inputId} className="text-sm font-semibold">{isHi ? "अपना टूल खोजें" : "Find a tool"}</label>
+        <kbd className="hidden rounded border border-border px-1.5 py-0.5 text-xs text-muted-foreground sm:inline">Ctrl / ⌘ K</kbd>
+      </div>
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-primary" />
         <Input
+          id={inputId}
           ref={inputRef}
+          type="search"
+          autoComplete="off"
+          maxLength={120}
           value={query}
           onFocus={() => setOpen(true)}
-          onChange={(e) => {
-            setQuery(e.target.value);
+          onChange={(event) => {
+            setQuery(event.target.value);
             setOpen(true);
           }}
-          placeholder={isHi ? placeholderHi : placeholderEn}
-          aria-label={isHi ? "यूनिवर्सल टूल खोज" : "Search all ContentVerse tools"}
-          className="h-12 rounded-2xl border-border/80 bg-background/95 pl-10 pr-10 text-sm shadow-sm"
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowDown" || !results.length) return;
+            event.preventDefault();
+            if (showResults) resultLinks.current[0]?.focus();
+            else setOpen(true);
+          }}
+          placeholder={isHi ? "जैसे 20 KB फ़ोटो, PDF जोड़ना या GST इनवॉइस" : "Try 20 KB photo, merge PDFs, or GST invoice"}
+          aria-keyshortcuts="Control+K Meta+K"
+          aria-controls={showResults ? resultsId : undefined}
+          className="h-12 rounded-xl bg-background pl-10 pr-12 text-sm [&::-webkit-search-cancel-button]:appearance-none"
         />
-        {query ? (
-          <div className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center">
-            <button
-              type="button"
-              onClick={() => {
-                setQuery("");
-                inputRef.current?.focus();
-              }}
-              aria-label="Clear search"
-              className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        ) : null}
+        {query && (
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              inputRef.current?.focus();
+            }}
+            aria-label={isHi ? "खोज साफ़ करें" : "Clear search"}
+            className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <X aria-hidden="true" className="size-4" />
+          </button>
+        )}
       </div>
-
-      {open && query.trim().length > 0 && (
-        <div
-          role="region"
-          aria-label="Tool search results"
-          className="glass-menu absolute inset-x-0 top-[calc(100%+0.4rem)] z-50 max-h-80 overflow-auto rounded-2xl p-2"
-        >
+      <p role="status" className="sr-only">
+        {showResults ? (isHi ? `${results.length} टूल मिले।` : `${results.length} tool results.`) : ""}
+      </p>
+      {showResults && (
+        <div id={resultsId} className="absolute inset-x-0 top-full z-30 mt-1.5 max-h-80 overflow-y-auto rounded-xl border bg-popover p-2 shadow-lg">
           {results.length > 0 ? (
-            <ul className="space-y-1">
-              {results.map((item) => {
+            <ul aria-label={isHi ? "खोज के परिणाम" : "Tool search results"} className="space-y-1">
+              {results.map((item, index) => {
                 const visual = VERSE_ICONS[item.verse];
-                const ItemIcon = visual.icon;
+                const Icon = visual.icon;
+                const saved = savedPaths.includes(item.path);
                 return (
-                <li key={item.id}>
-                  <LocaleLink
-                    href={item.path}
-                    onClick={() => {
-                      trackToolEvent("search_result_clicked", { tool_slug: item.slug, module_hub: item.verse });
-                      setOpen(false);
-                    }}
-                    className="glass-menu-row flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-left"
-                  >
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${visual.boxClass}`}
-                        aria-hidden="true"
-                      >
-                        <ItemIcon className="h-4 w-4" />
+                  <li key={item.path} className="flex items-center gap-1">
+                    <LocaleLink
+                      href={item.path}
+                      prefetch={false}
+                      ref={(node) => { resultLinks.current[index] = node; }}
+                      onClick={() => selectTool(item)}
+                      onKeyDown={(event) => {
+                        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+                        event.preventDefault();
+                        const next = index + (event.key === "ArrowDown" ? 1 : -1);
+                        if (next < 0) inputRef.current?.focus();
+                        else resultLinks.current[next]?.focus();
+                      }}
+                      className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                    >
+                      <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg", visual.boxClass)} aria-hidden="true">
+                        <Icon className="size-4" />
                       </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-foreground">
-                          {item.name}
-                        </p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {item.description}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      {item.offlineCapable && (
-                        <Badge variant="outline" className="hidden gap-1 text-[10px] sm:inline-flex">
-                          <WifiOff className="h-2.5 w-2.5" /> Offline
-                        </Badge>
-                      )}
-                      <Badge variant="secondary" className="text-[10px] capitalize">
-                        {item.verse}
-                      </Badge>
-                      <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
-                    </div>
-                  </LocaleLink>
-                </li>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold">{item.name}</span>
+                        <span className="block truncate text-xs text-muted-foreground">{item.description}</span>
+                      </span>
+                      <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-primary" />
+                    </LocaleLink>
+                    {isStorableToolPath(item.path) && (
+                      <button
+                        type="button"
+                        aria-label={isHi ? `${item.name} सहेजें` : `Save ${item.name}`}
+                        aria-pressed={saved}
+                        onClick={() => onToggleSaved(item.path)}
+                        className={cn("grid size-11 shrink-0 place-items-center rounded-lg hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring", saved ? "text-primary" : "text-muted-foreground")}
+                      >
+                        <Bookmark aria-hidden="true" className={cn("size-4", saved && "fill-current")} />
+                      </button>
+                    )}
+                  </li>
                 );
               })}
             </ul>
           ) : (
-            <div className="px-3 py-4 text-center text-xs text-muted-foreground">
-              {isHi
-                ? "कोई सीधा टूल नहीं मिला — /tools या /search पर सभी टूल्स और गाइड देखें।"
-                : "No direct tool match. Browse all 150+ utilities on /tools or try broader keywords."}
+            <div className="space-y-1 px-3 py-3 text-sm text-muted-foreground">
+              <p>{isHi ? "कोई टूल नहीं मिला। दूसरा शब्द आज़माएँ।" : "No matching tool. Try another term."}</p>
+              <LocaleLink href="/tools/all" prefetch={false} className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline">
+                {isHi ? "सभी टूल देखें" : "Browse all tools"}
+              </LocaleLink>
             </div>
           )}
         </div>
       )}
-    </div>
+    </form>
   );
 }
