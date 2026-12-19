@@ -38,114 +38,39 @@ export type SitePageSlug = (typeof SITE_PAGE_SLUGS)[number];
 const DEFAULT_PAGES: Record<SitePageSlug, Omit<SitePageData, "updatedAt">> = {
   about: {
     slug: "about",
-    badge: "Company",
-    title: "Building the home for bold writers",
+    title: "About ContentVerse India",
     subtitle:
-      "ContentVerse India is a publisher of original Indian guides, explainers, and stories — built in India, with human review and fair monetization in rupees. Tools and live data sit alongside the writing; they do not replace it.",
+      "ContentVerse India builds everyday tools for people in India and publishes practical guides in English and Hindi.",
     sections: [
       {
-        heading: "Our mission",
-        paragraphs: [
-          "We started ContentVerse India because great writing deserves more than a noisy feed and a broken payout model. Our goal is simple: help creators publish beautifully, grow an audience that actually reads, and earn in Indian Rupees — transparently.",
-          "From long-form essays and News in 60 shorts to polls, tips, and creator dashboards — every feature is designed around the writer’s studio, not the algorithm’s mood. We believe India’s internet deserves world-class editorial tools that respect both creators and readers.",
-          "ContentVerse India (contentverse.co.in) is an India-first platform. We publish and host original work in English and Hindi, with human moderation, clear policies, and compliance with Indian law including the IT Act, 2000, IT Rules, 2021, and the Digital Personal Data Protection Act, 2023.",
-        ],
-      },
-      {
-        heading: "What we offer readers",
-        paragraphs: [
-          "Readers come to ContentVerse India for long-form articles they can bookmark and share — explainers, tutorials, opinion, and reporting across technology, finance, lifestyle, sports, careers, and more.",
-          "Live cricket scores, market data, and job listings sit alongside our writing as utilities. They help you stay informed, but our primary value — and what we ask search engines to rank — is original editorial content that meets our quality bar.",
-        ],
+        heading: "What we build",
         bullets: [
-          "Original long-form articles with cover images, author profiles, and related reads",
-          "Threaded comments, reactions (like, love, fire, clap, insightful), and tips in ₹",
-          "Reading streaks, bookmarks, and personalised recommendations for signed-in readers",
-          "Clear legal pages: Content Policy, Privacy, Terms, and Cookies",
-        ],
-      },
-      {
-        heading: "What we offer creators",
-        paragraphs: [
-          "Creators get a full studio: drafts, scheduling, SEO fields, AI writing assist, analytics, and a wallet for tips. Submissions go through human review so the public library stays high quality.",
-          "Verified creators in our Creator Program can earn through tips, featuring, and transparent dashboards — always with payout rules and tax responsibilities explained in our Terms.",
-        ],
-        bullets: [
-          "Write, schedule, and edit posts (including live edits that stay published)",
-          "AI assist for drafts, excerpts, tags, and SEO metadata",
-          "Moderation queue with approve, request changes, or reject",
-          "Tips, leaderboard, and category featuring for quality work",
-        ],
-      },
-      {
-        heading: "What we believe",
-        bullets: [
-          "Readers reward depth — not clickbait or thin AI spam.",
-          "Creators should own their audience and understand their earnings.",
-          "Moderation should be human, fast, and fair.",
-          "Advertising (including Google AdSense) must respect privacy and publisher policies.",
-          "India’s internet deserves world-class editorial tools built for local creators.",
-        ],
-      },
-      {
-        heading: "Editorial standards (for readers & advertisers)",
-        paragraphs: [
-          "ContentVerse India’s primary identity is original Indian guides, explainers, and reported stories. We keep one strong URL per search intent: overlapping blog posts are merged into a pillar guide and redirected. We reject thin rewrites, scraped pages, keyword-stuffed filler, and cloned “what to know today” articles.",
-          "Where we use AI assist in the studio, a human still decides what goes live. Utility tools (IFSC, EMI, tax estimates, live scores, job boards) help readers finish a task — they are secondary to editorial pages and are labelled as independent utilities, not government portals.",
-        ],
-        bullets: [
-          "Prefer 800+ word explainers with rupee examples, checklists, FAQs, and a last-reviewed date",
-          "Disclose when content is educational (tax, investments, legal) and not formal advice",
-          "Named operator in India, grievance contact, and public About / Policy / Privacy / Terms",
-          "Respond to valid reports and legal notices under Indian intermediary rules",
+          "DocumentVerse helps you prepare photos, PDFs and files for online applications.",
+          "ExamVerse brings application checklists, exam practice and study tools together.",
+          "BusinessVerse helps small businesses prepare invoices and check marketplace payouts.",
+          "SalaryVerse helps workers read a CTC breakdown and estimate take-home pay.",
+          "GoldVerse helps shoppers compare jewellery quotes and find hallmarking information.",
         ],
       },
       {
         heading: "Who runs ContentVerse India",
         paragraphs: [
-          "ContentVerse India is operated from India by a small product and editorial team. Public articles show the author’s name, profile, and publish/update dates. Money, tax, and scheme pages carry an educational disclaimer and links to official sources (SEBI, RBI, Income Tax, GST, BIS).",
-          "Our public contact for readers, creators, and grievance redressal is listed on the Contact page and in policy documents.",
-          `For partnership, press, or policy questions, email ${CONTACT_EMAIL}. We aim to reply within a few business days.`,
+          "ContentVerse India is run by a product and editorial team based in India. Our tools, articles and public contact information are available at contentverse.co.in.",
+          `For support, corrections, press, partnerships or grievances, write to ${CONTACT_EMAIL}. Our public phone number and contact form are on the Contact page.`,
         ],
       },
       {
-        heading: "By the numbers",
-        cards: [
-          {
-            title: "Categories",
-            description:
-              "Technology, AI, finance, lifestyle, sports, careers, and more — with room to grow as the community expands.",
-            meta: "21+ topics",
-          },
-          {
-            title: "Creator tools",
-            description:
-              "Drafts, scheduling, SEO, AI assist, analytics, tips, notifications, and a full dashboard.",
-            meta: "All-in-one studio",
-          },
-          {
-            title: "Payouts",
-            description:
-              "Wallet, tips, and revenue tracking in INR with clear tax and KYC expectations.",
-            meta: "₹ native",
-          },
-          {
-            title: "Trust & safety",
-            description:
-              "Content Policy, human moderation, report tools, and grievance contact for readers and creators.",
-            meta: "Policy-first",
-          },
-        ],
-      },
-      {
-        heading: "Trust, ads & compliance",
+        heading: "How we publish",
         paragraphs: [
-          "We may show Google AdSense and other ads on eligible pages. We disclose advertising cookies in our Cookie Policy and do not sell personal data. Creators and readers can review Privacy, Terms, and Content Policy anytime from the footer.",
-          "We act as an intermediary under Indian IT law: we host user content, enforce policies, and respond to valid legal orders and user reports.",
+          "Our editorial standards explain how we use sources, review content and handle corrections. When applying for an exam or public service, check the current requirements on the official portal before submitting.",
+          "Our Privacy and Cookie Policies describe how the site handles data and advertising. Sponsored placements and paid referral links are labelled where they appear.",
         ],
       },
       {
-        callout: `Questions? Write to ${CONTACT_EMAIL} — we read every message.`,
+        heading: "For creators",
+        paragraphs: [
+          "Writers can publish original articles in English or Hindi. Visit the Creator Program for submission guidelines, review, and details about publishing and payments.",
+        ],
       },
     ],
   },

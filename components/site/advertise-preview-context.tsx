@@ -25,10 +25,12 @@ const INITIAL: AdvertisePreviewState = {
 
 export function AdvertisePreviewProvider({
   children,
+  initialAdType = "",
 }: {
   children: React.ReactNode;
+  initialAdType?: string;
 }) {
-  const [state, setState] = React.useState<AdvertisePreviewState>(INITIAL);
+  const [state, setState] = React.useState<AdvertisePreviewState>({ ...INITIAL, adType: initialAdType });
 
   const setPreview = React.useCallback((patch: Partial<AdvertisePreviewState>) => {
     setState((prev) => ({ ...prev, ...patch }));

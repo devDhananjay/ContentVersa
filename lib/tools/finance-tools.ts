@@ -75,7 +75,7 @@ export const financeTools: CalcToolDef[] = [
     lastUpdated: UPDATED,
     disclaimer: FINANCE_DISCLAIMER,
     sources: LABOUR_SOURCES,
-    formula: "In-Hand Monthly = (Gross Earnings − Employee PF − Professional Tax − Monthly TDS) ÷ 12",
+    formula: "Monthly In-Hand = (Annual Gross Salary − Annual Employee PF) ÷ 12 − Monthly Professional Tax − Monthly TDS",
     fields: [
       { id: "ctc", label: "Annual CTC (₹)", type: "number", defaultValue: 1200000, min: 60000, max: 100000000, step: 10000, slider: true },
       { id: "basicPct", label: "Basic (% of CTC)", type: "number", defaultValue: 40, min: 20, max: 70, step: 1 },

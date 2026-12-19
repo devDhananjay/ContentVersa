@@ -16,6 +16,11 @@ import {
   resetToiRewriteProviderState,
   rewriteToiHeadline,
 } from "@/lib/seo/toi-news-rewrite";
+import {
+  isUsefulNewsArticle,
+  USEFUL_NEWS_KEYWORD,
+  usefulNewsNarrative,
+} from "@/lib/seo/useful-news-format";
 import { fetchToiArticleText } from "@/lib/seo/toi-article-fetch";
 import {
   categoryHintForToiItem,
@@ -226,11 +231,13 @@ export async function runToiNewsIngest(options?: {
     }
 
     const article = rewrite.article;
-    const words = wordCount(article.content || "");
+    const narrative = usefulNewsNarrative(article.content || "");
+    const words = wordCount(narrative);
     const okQuality =
-      article.provider === "local"
-        ? words >= 320 && (article.content?.trim().length ?? 0) >= 1200
-        : Boolean(article.content && passesDraftQualityGate(article.content));
+      isUsefulNewsArticle(article.content || "") &&
+      (article.provider === "local"
+        ? words >= 320 && narrative.length >= 1200
+        : Boolean(narrative && passesDraftQualityGate(narrative)));
     if (!okQuality) {
       failed++;
       console.warn(
@@ -277,6 +284,7 @@ export async function runToiNewsIngest(options?: {
         metaKeywords: [
           sourceKey,
           "toi-rewrite",
+          USEFUL_NEWS_KEYWORD,
           "toi-rss",
           `toi-feed:${item.feedKey}`,
           enriched.articleBody ? "toi-full-article" : "toi-rss-only",

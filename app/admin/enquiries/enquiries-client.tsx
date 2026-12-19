@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import type { AlertSubscriptionRecord, BusinessEnquiryRecord } from "@/lib/tools/alerts-store";
+import { getPartnershipOffer } from "@/lib/site/partnership-offers";
 import { dispatchAlertDigestAction, updateEnquiryAction } from "./actions";
 
 export function EnquiriesClient({
@@ -50,7 +51,7 @@ export function EnquiriesClient({
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-4">
-          <CardTitle>Business &amp; School ERP Enquiries ({filtered.length})</CardTitle>
+          <CardTitle>Business Enquiries ({filtered.length})</CardTitle>
           <GlassSelect value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-9 px-3 text-xs">
             <option value="all">All statuses</option>
             <option value="new">New</option>
@@ -80,7 +81,7 @@ export function EnquiriesClient({
                 <input type="hidden" name="replyEmail" value={item.email} />
                 <div className="flex flex-wrap justify-between gap-2">
                   <div>
-                    <p className="font-semibold">{item.institution} ({item.kind})</p>
+                    <p className="font-semibold">{item.institution} · {getPartnershipOffer(item.offer)?.title ?? item.kind}</p>
                     <p className="text-xs text-muted-foreground">
                       {item.contactName} · {item.email} {item.studentCount ? `· ${item.studentCount}` : ""} · Submitted {item.createdAt.slice(0, 10)}
                     </p>
@@ -92,6 +93,7 @@ export function EnquiriesClient({
                     <option value="closed">Closed</option>
                   </GlassSelect>
                 </div>
+                {item.notes && <p className="whitespace-pre-wrap break-words text-muted-foreground">{item.notes}</p>}
                 <Input name="followUpNotes" defaultValue={item.followUpNotes} placeholder="Internal follow-up notes" />
                 <div className="space-y-2 border-t pt-2">
                   <label className="flex items-center gap-2 text-xs">

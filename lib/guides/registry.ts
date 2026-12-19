@@ -3,6 +3,7 @@ import { TOP_30_TOPIC_ARTICLES } from "./top-30-topics";
 import { EVERGREEN_PACK_OCT_2026 } from "./evergreen-pack-oct2026";
 import { HIGH_CPC_PACK_OCT_2026 } from "./high-cpc-pack-oct2026";
 import { TOOL_EXPANSION_GUIDES } from "./tool-expansion-guides";
+import { PRIORITY_WORKFLOW_GUIDES } from "./priority-workflows";
 
 export const GUIDES_HUB_PATH = "/guides";
 
@@ -193,6 +194,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
 ];
 
 export const GUIDE_ARTICLES: GuideArticle[] = [
+  ...PRIORITY_WORKFLOW_GUIDES,
   ...PILLAR_GUIDE_ARTICLES,
   ...TOP_30_TOPIC_ARTICLES,
   ...EVERGREEN_PACK_OCT_2026,

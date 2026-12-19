@@ -31,14 +31,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const section = getGuideSection(slug);
   if (!section) return buildMetadata({ title: "Guide", noIndex: true });
   const enDict = getDictionary("en");
-  const hiDict = getDictionary("hi");
   return buildLocaleHubMetadata({
     path: `${GUIDES_HUB_PATH}/${section.slug}`,
     titleEn: tf(enDict, "seo.guidesSectionTitle", { name: section.title }),
-    titleHi: tf(hiDict, "seo.guidesSectionTitle", { name: section.title }),
+    titleHi: section.title,
     descriptionEn: section.description,
     descriptionHi: section.description,
     keywords: section.keywords,
+    bilingualIndex: false,
   });
 }
 
@@ -51,7 +51,7 @@ export default async function GuideSectionPage({ params }: Props) {
   const jsonLd = guideSectionJsonLd(section);
 
   return (
-    <div className="container space-y-8 py-8 md:py-10">
+    <div lang="en" className="container space-y-8 py-8 md:py-10">
       {jsonLd.map((block, i) => (
         <script
           key={i}

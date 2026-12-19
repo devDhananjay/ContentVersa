@@ -120,6 +120,15 @@ export default async function GoldVersePage() {
         </div>
       </section>
 
+      <div className="flex flex-wrap gap-x-6">
+        <Link href="/guides/money/compare-jeweller-quotes-by-line-item" lang="en" prefetch={false} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">
+          Read the jewellery quote checklist
+        </Link>
+        <Link href={`${withLocalePrefix("/advertise", locale)}?offer=jewellery#advertise-form`} prefetch={false} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">
+          {locale === "hi" ? "ज्वेलर पार्टनरशिप के लिए अनुरोध भेजें" : "Enquire about a jewellery partnership"}
+        </Link>
+      </div>
+
       <FakeGoldChecklist />
 
       <GoldVerseToolsStrip />

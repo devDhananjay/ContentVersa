@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { isDatabaseConfigured, prisma } from "@/lib/prisma";
+import { PARTNERSHIP_OFFERS, type PartnershipOffer } from "@/lib/site/partnership-offers";
+import { isDatabaseConfigured, prisma, safeDbQuery } from "@/lib/prisma";
 
 export type AlertTopic = "job_alerts" | "exam_alerts" | "gold_price_alerts";
 
@@ -18,7 +19,8 @@ export interface AlertSubscriptionRecord {
 }
 
 export interface BusinessEnquiryRecord {
-  kind: "school_erp" | "sponsorship" | "api_access" | "seller_pilot";
+  kind: "school_erp" | "sponsorship" | "api_access" | "seller_pilot" | "affiliate";
+  offer?: PartnershipOffer["id"];
   institution: string;
   contactName: string;
   email: string;
@@ -131,6 +133,8 @@ export async function listAlertSubscriptions() {
 
 export async function createBusinessEnquiry(input: {
   kind: BusinessEnquiryRecord["kind"];
+  offer?: PartnershipOffer["id"];
+  submissionId?: string;
   institution: string;
   contactName: string;
   email: string;
@@ -139,9 +143,14 @@ export async function createBusinessEnquiry(input: {
 }) {
   assertDb();
   const now = new Date().toISOString();
-  const key = `enquiry.${input.kind}.${Date.now()}.${randomUUID().slice(0, 6)}`;
+  const offerSubmission = input.offer && input.submissionId;
+  const suffix = offerSubmission
+    ? `${input.offer}.${offerSubmission}`
+    : `${Date.now()}.${randomUUID().slice(0, 6)}`;
+  const key = `enquiry.${input.kind}.${suffix}`;
   const record: BusinessEnquiryRecord = {
     kind: input.kind,
+    ...(input.offer ? { offer: input.offer } : {}),
     institution: input.institution.trim(),
     contactName: input.contactName.trim(),
     email: input.email.trim().toLowerCase(),
@@ -153,8 +162,30 @@ export async function createBusinessEnquiry(input: {
     createdAt: now,
     updatedAt: now,
   };
-  await prisma.siteSetting.create({ data: { key, valueJson: record as unknown as object } });
-  return { key };
+  const data = { key, valueJson: record as unknown as object };
+  if (offerSubmission) {
+    const { count } = await prisma.siteSetting.createMany({ data: [data], skipDuplicates: true });
+    return { key, created: count === 1 };
+  }
+  await prisma.siteSetting.create({ data });
+  return { key, created: true };
+}
+
+export async function getCommercialEnquiryCounts() {
+  if (!isDatabaseConfigured()) return null;
+  return safeDbQuery(null, async () => {
+    const offers = await Promise.all(PARTNERSHIP_OFFERS.map(async (offer) => ({
+      title: offer.title,
+      count: await prisma.siteSetting.count({
+        where: {
+          key: { startsWith: `enquiry.${offer.kind}.` },
+          valueJson: { path: ["offer"], equals: offer.id },
+        },
+      }),
+    })));
+    const sellerPilot = await prisma.siteSetting.count({ where: { key: { startsWith: "enquiry.seller_pilot." } } });
+    return [...offers, { title: "Seller payout audit pilot", count: sellerPilot }];
+  }, "commercial enquiry counts");
 }
 
 export async function listBusinessEnquiries() {

@@ -30,7 +30,7 @@ import { allGoldToolsMeta, GOLD_TOOLS_PATH } from "@/lib/tools/gold-tools";
 import { TEXTVERSE_PATH, textverseTools } from "@/lib/tools/textverse";
 import { socialTools, SOCIAL_TOOLS_PATH } from "@/lib/tools/social-tools";
 import { mediaTools, MEDIA_TOOLS_PATH } from "@/lib/tools/media-tools";
-import { GUIDE_SECTIONS, guideSitemapEntries } from "@/lib/guides/registry";
+import { guideSitemapEntries } from "@/lib/guides/registry";
 import { getToolFlags, hubAndSlugFromPath, isToolActiveInFlags } from "@/lib/tools/feature-flags";
 import { MONEY_TOPIC_SLUGS } from "@/lib/finance/money-topics";
 import { isRedirectedPath, isNoindexFinanceTopic } from "@/lib/seo/content-redirects";
@@ -214,11 +214,6 @@ const HI_STATIC_HUBS: Array<{
   { path: "/hi/news", changeFrequency: "hourly", priority: 0.85 },
   { path: "/hi/categories", changeFrequency: "daily", priority: 0.75 },
   { path: "/hi/guides", changeFrequency: "weekly", priority: 0.85 },
-  ...GUIDE_SECTIONS.map((s) => ({
-    path: `/hi/guides/${s.slug}`,
-    changeFrequency: "weekly" as SitemapFreq,
-    priority: 0.76,
-  })),
   { path: "/hi/about", changeFrequency: "monthly", priority: 0.45 },
   { path: "/hi/contact", changeFrequency: "monthly", priority: 0.45 },
   { path: "/hi/advertise", changeFrequency: "monthly", priority: 0.45 },

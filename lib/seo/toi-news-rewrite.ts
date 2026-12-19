@@ -1,6 +1,7 @@
 /**
- * Multi-provider TOI rewrite: Gemini → OpenAI → Groq → local light paraphrase.
- * Goal: keep the SAME actual news (facts, quotes, places) — only reword lightly.
+ * Multi-provider TOI rewrite: Gemini → OpenAI → Groq → local paraphrase.
+ * New stories keep the source facts, then use the useful-news structure.
+ * Already published posts are not rewritten by this module.
  */
 
 import {
@@ -11,6 +12,7 @@ import {
 } from "@/lib/ai/gemini";
 import { CATEGORIES } from "@/lib/data/categories";
 import type { ToiRssItem } from "@/lib/seo/toi-rss";
+import { applyUsefulNewsFormat } from "@/lib/seo/useful-news-format";
 
 export type RewriteArticle = {
   title: string;
@@ -38,16 +40,23 @@ const REWRITE_SCHEMA = {
 };
 
 const SYSTEM_PROMPT = [
-  "You are a news rewrite desk for ContentVerse India.",
+  "You are a news desk for ContentVerse India.",
   "You receive the ACTUAL news article text from a public source.",
-  "Your job: LIGHTLY REWRITE it — same news, same facts, same quotes, same places and numbers.",
-  "Change sentence structure and some keywords/phrasing so it is not a verbatim copy.",
-  "KEEP speaker quotes accurate (you may only fix punctuation). Do NOT invent new quotes or facts.",
-  "Do NOT add editorial sections like 'what to watch', 'why this matters', or invented background.",
-  "Output Markdown: short news paragraphs. If the source lists top quotes, put them under ## Key quotes as bullets.",
-  "Open with a dateline when present (e.g. NEW DELHI: …).",
-  "Title: lightly polish the original headline (same meaning).",
-  "Never claim you are Times of India.",
+  "Rewrite it in clear original wording. Keep the same facts, quotes, places, numbers, and dates.",
+  "KEEP speaker quotes accurate. You may fix punctuation only. Do NOT invent quotes, numbers, official orders, penalties, or background.",
+  "Never claim you are Times of India. Do NOT call the story an official government notice unless the source says so.",
+  "Write Markdown with exactly these ## headings, in this order: ## Summary, ## What happened, ## Official source, ## Impact for readers in India, ## What you can do next, ## Confirmed and not confirmed, ## Related tools, ## Sources.",
+  "Summary: 2-4 sentences of what the source actually reports.",
+  "What happened: the news in short paragraphs. Open with a dateline when the source has one. If the source has quotes, add ### Key quotes with those quotes only.",
+  "Official source: name only an authority, court, ministry, company, or spokesperson that the source itself names. If none is named, say the source does not name a separate official order.",
+  "Impact for readers in India: explain only an impact the source states. If the source states no wider impact, say that. Do not invent numbers.",
+  "What you can do next: only a step supported by the source. Do not invent helplines. If no step is supported, say readers can use the source link for updates.",
+  "Confirmed and not confirmed: separate what the source states from what it does not confirm.",
+  "Related tools: you may mention a ContentVerse tool only if it directly helps this story. Otherwise say no matching tool is needed.",
+  "Sources: include the original headline and the source URL given in the prompt.",
+  "Do not use old filler headings such as 'what is confirmed so far' or 'why this matters in india'.",
+  "Never publish a full Aadhaar number or a full PNR. Write that the number is withheld.",
+  "Title: polish the original headline without changing its meaning.",
 ].join(" ");
 
 /** Detect old filler template so we can refresh published posts. */
@@ -78,12 +87,13 @@ function buildUserPrompt(item: ToiRssItem, categorySlug: string): string {
   return [
     `Category desk: ${cat?.name ?? categorySlug}`,
     `Original headline: ${item.title}`,
+    item.link ? `Source URL: ${item.link}` : "",
     item.publishedAt ? `Date: ${item.publishedAt}` : "",
     "",
-    "ACTUAL NEWS TEXT (lightly rewrite — keep all facts and quotes):",
+    "ACTUAL NEWS TEXT (rewrite this news into the useful structure — keep all facts and quotes, add no new facts):",
     source.slice(0, 10000),
     "",
-    "Return JSON: title, excerpt (~160 chars), content (markdown rewrite of THIS news), metaDescription, tags (3–5).",
+    "Return JSON: title, excerpt (~160 chars), content (markdown with the required ## headings), metaDescription, tags (3–5).",
   ]
     .filter(Boolean)
     .join("\n");
@@ -91,11 +101,14 @@ function buildUserPrompt(item: ToiRssItem, categorySlug: string): string {
 
 function finalizeArticle(
   data: Omit<RewriteArticle, "provider">,
-  provider: RewriteArticle["provider"]
+  provider: RewriteArticle["provider"],
+  item: ToiRssItem,
+  categorySlug: string
 ): RewriteArticle {
+  const deduped = dedupeBriefingParagraphs(data.content.trim());
   return {
     ...data,
-    content: dedupeBriefingParagraphs(data.content.trim()),
+    content: applyUsefulNewsFormat(deduped, item, categorySlug),
     provider,
   };
 }
@@ -103,7 +116,8 @@ function finalizeArticle(
 function normalizeAiJson(
   raw: Partial<RewriteArticle>,
   item: ToiRssItem,
-  provider: RewriteArticle["provider"]
+  provider: RewriteArticle["provider"],
+  categorySlug: string
 ): RewriteArticle | null {
   if (!raw.title || !raw.content) return null;
   const content = String(raw.content).trim();
@@ -135,7 +149,9 @@ function normalizeAiJson(
             .slice(0, 5)
         : ["India news", "ContentVerse", "Live news"],
     },
-    provider
+    provider,
+    item,
+    categorySlug
   );
 }
 
@@ -161,7 +177,7 @@ async function rewriteWithOpenAICompatible(options: {
           content: `${options.user}\n\nRespond with a single JSON object only (no markdown fences).`,
         },
       ],
-      max_tokens: 4096,
+      max_tokens: 8192,
       temperature: 0.35,
       response_format: { type: "json_object" },
     }),
@@ -319,7 +335,7 @@ export function rewriteLocally(
   }
 
   if (quotes.length) {
-    paras.push("## Key quotes");
+    paras.push("### Key quotes");
     for (const q of quotes) {
       const cleaned = lightSwap(q).replace(/^["“]|["”]$/g, "");
       paras.push(`- “${cleaned}”`);
@@ -343,7 +359,9 @@ export function rewriteLocally(
         .filter(Boolean)
         .slice(0, 5),
     },
-    "local"
+    "local",
+    item,
+    categorySlug
   );
 }
 
@@ -379,7 +397,7 @@ export async function rewriteToiHeadline(
       { apiKey: getGeminiBlogApiKey() || undefined }
     );
     if (result.ok) {
-      const article = normalizeAiJson(result.data, item, "gemini");
+      const article = normalizeAiJson(result.data, item, "gemini", categorySlug);
       if (article) return { ok: true, article };
     } else if (result.failure?.quotaExceeded) {
       skipGeminiForProcess = true;
@@ -397,7 +415,7 @@ export async function rewriteToiHeadline(
       system,
       user,
     });
-    const article = raw ? normalizeAiJson(raw, item, "openai") : null;
+    const article = raw ? normalizeAiJson(raw, item, "openai", categorySlug) : null;
     if (article) return { ok: true, article };
   }
 
@@ -411,7 +429,7 @@ export async function rewriteToiHeadline(
       system,
       user,
     });
-    const article = raw ? normalizeAiJson(raw, item, "groq") : null;
+    const article = raw ? normalizeAiJson(raw, item, "groq", categorySlug) : null;
     if (article) return { ok: true, article };
   }
 

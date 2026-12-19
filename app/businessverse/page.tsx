@@ -88,6 +88,23 @@ export default async function BusinessVersePage() {
             : "Manage daily shop sales, Udhaar Khata, cash denomination totals, price lists, UPI QR codes with amount, and launch full GST/Proforma/Quotation/PO/Challan documents."}
         </p>
       </header>
+      <section className="space-y-2 rounded-2xl border border-border/70 bg-card p-5">
+        <h2 className="font-display text-xl font-bold">{isHi ? "मार्केटप्लेस पेआउट जाँचें" : "Check your marketplace payout"}</h2>
+        <p className="text-sm text-muted-foreground">
+          {isHi ? "सेटलमेंट CSV जाँचें, रिपोर्ट डाउनलोड करें और पायलट के लिए अनुरोध भेजें।" : "Review a settlement CSV, export the audit and request a quote for an assisted review."}
+        </p>
+        <div className="flex flex-wrap gap-x-5">
+          <Link href={withLocalePrefix("/tools/business/marketplace-seller-payout", locale)} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline">
+            {isHi ? "पेआउट टूल खोलें" : "Open Seller Payout Check"} <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
+          <Link href={`${withLocalePrefix("/tools/business/marketplace-seller-payout", locale)}#seller-pilot`} prefetch={false} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">
+            {isHi ? "पायलट के लिए अनुरोध भेजें" : "Request an assisted audit"}
+          </Link>
+          <Link href="/guides/money/reconcile-marketplace-settlement-csv" lang="en" prefetch={false} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">
+            Read the settlement guide
+          </Link>
+        </div>
+      </section>
       <ToolVisitorCount name="BusinessVerse" path="/businessverse" />
       <ToolSearchPerformance path={withLocalePrefix("/businessverse", locale)} />
 

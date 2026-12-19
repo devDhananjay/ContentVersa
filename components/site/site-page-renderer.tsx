@@ -56,6 +56,7 @@ const RELATED_LINKS: { href: string; labelKey: string; fallback: string }[] = [
   { href: "/jobs", labelKey: "nav.jobs", fallback: "Jobs" },
   { href: "/tools", labelKey: "nav.indiaTools", fallback: "India Tools" },
   { href: "/policy", labelKey: "pages.policy", fallback: "Content Policy" },
+  { href: "/editorial-standards", labelKey: "pages.editorialStandards", fallback: "Editorial standards" },
   { href: "/privacy", labelKey: "pages.privacy", fallback: "Privacy" },
   { href: "/terms", labelKey: "pages.terms", fallback: "Terms" },
   { href: "/cookies", labelKey: "pages.cookies", fallback: "Cookies" },
@@ -103,9 +104,11 @@ export async function SitePageRenderer({ page }: { page: SitePageData }) {
             >
               {section.heading ? (
                 <div className="flex items-start gap-3 mb-5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-neon-purple/10 text-xs font-bold text-neon-purple">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
+                  {page.slug !== "about" && (
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-neon-purple/10 text-xs font-bold text-neon-purple">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                  )}
                   <h2 className="font-display text-xl md:text-2xl font-bold tracking-tight pt-0.5">
                     {section.heading}
                   </h2>

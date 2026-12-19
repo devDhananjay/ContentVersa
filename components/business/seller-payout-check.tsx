@@ -1,8 +1,9 @@
 "use client";
 
+import { LocaleLink } from "@/components/i18n/locale-link";
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { AlertTriangle, CheckCircle2, Download, ExternalLink, FileSpreadsheet, Sparkles, Upload } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, Sparkles, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -173,8 +174,8 @@ export function SellerPayoutCheck() {
       });
       setPilotMsg(
         isHi
-          ? `पायलट अनुरोध सेव हो गया (Ref: ${data.referenceId})। हम अगले सेटलमेंट साइकिल में आपसे संपर्क करेंगे।`
-          : `Pilot request recorded (Ref: ${data.referenceId}). We will reach out with onboarding steps for your next settlement cycle.`,
+          ? `पायलट अनुरोध सेव हो गया (Ref: ${data.referenceId})। हम काम और कीमत के बारे में आपसे संपर्क करेंगे।`
+          : `Pilot request recorded (Ref: ${data.referenceId}). We will follow up about scope and pricing.`,
       );
       setPilotEmail("");
       setPilotStore("");
@@ -478,25 +479,26 @@ export function SellerPayoutCheck() {
         </CardContent>
       </Card>
 
-      {/* Paid Pilot & Disclosed Shipping Partner Referral */}
+      {/* Seller pilot and partnership enquiry */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="border-primary/25 bg-primary/[0.03]">
+        <Card id="seller-pilot" className="scroll-mt-28 border-primary/25 bg-primary/[0.03]">
           <CardContent className="space-y-3 p-5">
             <div className="flex items-center gap-2 text-primary">
               <Sparkles className="h-4 w-4" />
               <h3 className="text-base font-semibold">
-                {isHi ? "मासिक रिकंसिलिएशन पायलट (Assisted Setup)" : "Monthly Payout Audit & Bulk Export Pilot"}
+                {isHi ? "सेलर पेआउट ऑडिट पायलट" : "Assisted Seller Payout Audit"}
               </h3>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
               {isHi
-                ? "बेसिक टूल हमेशा मुफ्त है। यदि आप हर सेटलमेंट साइकिल में थोक SKU ऑडिट या असिस्टेड रिपोर्ट चाहते हैं, तो हमारे अर्ली सेलर पायलट के लिए अनुरोध भेजें।"
-                : "Basic CSV audit stays free. Join our early seller pilot for multi-file bulk reconciliation, SKU-level overcharge claims, and monthly settlement reports."}
+                ? "अपने अगले सेटलमेंट की जाँच के लिए सहायता का अनुरोध करें। काम और कीमत की पुष्टि के बाद पायलट शुरू होता है। CSV टूल मुफ़्त है।"
+                : "Request a guided review of one marketplace settlement, a discrepancy checklist and an export walkthrough. We agree on scope and pricing before starting. The CSV tool is free."}
             </p>
             <form onSubmit={submitPilotEnquiry} className="space-y-2.5">
               <div className="grid gap-2 sm:grid-cols-2">
                 <Input
                   required
+                  aria-label={isHi ? "स्टोर का नाम" : "Store name"}
                   value={pilotStore}
                   onChange={(e) => setPilotStore(e.target.value)}
                   placeholder={isHi ? "स्टोर / कंपनी नाम" : "Store or business name"}
@@ -504,16 +506,17 @@ export function SellerPayoutCheck() {
                 <Input
                   required
                   type="email"
+                  aria-label={isHi ? "संपर्क ईमेल" : "Contact email"}
                   value={pilotEmail}
                   onChange={(e) => setPilotEmail(e.target.value)}
                   placeholder="seller@store.com"
                 />
               </div>
               <GlassSelect
+                aria-label={isHi ? "मासिक ऑर्डर" : "Monthly order volume"}
                 value={pilotVolume}
                 onChange={(e) => setPilotVolume(e.target.value)}
                 className={selectClass}
-                aria-label="Monthly order volume"
               >
                 <option value="Under 500 orders/month">Under 500 orders / month</option>
                 <option value="500–2,000 orders/month">500 – 2,000 orders / month</option>
@@ -549,34 +552,17 @@ export function SellerPayoutCheck() {
 
         <Card>
           <CardContent className="space-y-3 p-5">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-base font-semibold">
-                {isHi ? "RTO और शिपिंग लागत कम करें" : "Reduce RTO & Shipping Deductions"}
-              </h3>
-              <Badge variant="outline">Partner Disclosure</Badge>
-            </div>
-            <p className="text-xs text-muted-foreground leading-relaxed">
+            <h3 className="text-base font-semibold">
+              {isHi ? "कारोबारी पार्टनरशिप" : "Seller partnerships"}
+            </h3>
+            <p className="text-sm text-muted-foreground">
               {isHi
-                ? "यदि आपके पेआउट में RTO या रिवर्स शिपिंग कटौती अधिक है, तो मल्टी-कूरियर एग्रीगेटर और NDR वेरिफ़िकेशन का उपयोग करके RTO कम किया जा सकता है।"
-                : "If RTO or reverse-shipping charges are eating into your settlements, compare multi-courier aggregators with automated NDR verification."}
+                ? "लॉजिस्टिक्स या सेलर सॉफ़्टवेयर का रेफ़रल प्रोग्राम है? समीक्षा के लिए शर्तें भेजें।"
+                : "Run a referral programme for logistics or seller software? Send your terms for review."}
             </p>
-            <div className="rounded-lg border bg-muted/20 p-3 text-xs text-muted-foreground space-y-2">
-              <p>
-                <strong>{isHi ? "अफ़िलिएट प्रकटीकरण:" : "Affiliate / Partner Disclosure:"}</strong>{" "}
-                {isHi
-                  ? "यदि आप पार्टनर लिंक के माध्यम से साइन-अप करते हैं तो ContentVerse को रेफ़रल कमीशन मिल सकता है (ASCI दिशानिर्देशों के अनुरूप)।"
-                  : "ContentVerse may earn a referral fee if you register through partner links below (disclosed per ASCI guidelines)."}
-              </p>
-              <a
-                href="https://www.shiprocket.in/partners/"
-                target="_blank"
-                rel="sponsored noopener noreferrer"
-                className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline"
-              >
-                Explore Shiprocket Logistics &amp; Partner Program
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            </div>
+            <LocaleLink href="/advertise?offer=affiliate#advertise-form" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">
+              {isHi ? "पार्टनरशिप का प्रस्ताव भेजें" : "Propose a partnership"}
+            </LocaleLink>
           </CardContent>
         </Card>
       </div>

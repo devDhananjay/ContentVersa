@@ -54,6 +54,11 @@ import { blogAdSlots, getAdDensity } from "@/lib/ads/density";
 import { getBlogSeriesMeta } from "@/lib/data/series";
 import { PageBack } from "@/components/site/page-back";
 import { dedupeBriefingParagraphs } from "@/lib/seo/toi-news-rewrite";
+import {
+  parseUsefulNewsSections,
+  USEFUL_NEWS_KEYWORD,
+} from "@/lib/seo/useful-news-format";
+import { UsefulNewsArticle } from "@/components/news/useful-news-article";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { getDictionary, t } from "@/lib/i18n/get-dictionary";
 import { resolveLocalizedBlog } from "@/lib/i18n/blog-translations";
@@ -178,10 +183,12 @@ export default async function BlogPage({
   const isPublic = blog.status === "PUBLISHED";
   const category = CATEGORIES.find((c) => c.slug === blog.category);
   const isToiBriefing = Boolean(blog.metaKeywords?.includes("toi-rewrite"));
+  const isUsefulNews = Boolean(blog.metaKeywords?.includes(USEFUL_NEWS_KEYWORD));
   const rawBody = localized.content;
   const bodyContent = isToiBriefing
     ? dedupeBriefingParagraphs(rawBody)
     : rawBody;
+  const usefulSections = isUsefulNews ? parseUsefulNewsSections(bodyContent) : null;
   const toc = extractTOC(bodyContent);
   const url = `${SITE.url}${withLocalePrefix(`/blog/${blog.slug}`, locale)}`;
 
@@ -312,6 +319,9 @@ export default async function BlogPage({
             {blog.premium && <Badge variant="orange">Premium</Badge>}
             {blog.trending && <Badge variant="pink">🔥 Trending</Badge>}
             {blog.editorPick && <Badge variant="neon">Editor&apos;s Pick</Badge>}
+            {usefulSections ? (
+              <Badge variant="orange">Useful briefing</Badge>
+            ) : null}
           </div>
           <h1 className="font-display text-3xl md:text-5xl font-semibold tracking-[-0.01em] leading-[1.2]">
             {localized.title}
@@ -442,8 +452,21 @@ export default async function BlogPage({
             {ymylKind ? (
               <YmylDisclaimer kind={ymylKind} className="mb-6 rounded-2xl border border-amber-500/25 bg-amber-500/5 p-4 text-sm text-muted-foreground" />
             ) : null}
-            <h2 className="font-display text-2xl font-bold mb-6">Full story</h2>
-            {(() => {
+            {usefulSections ? null : (
+              <h2 className="font-display text-2xl font-bold mb-6">Full story</h2>
+            )}
+            {usefulSections ? (
+              <UsefulNewsArticle
+                content={bodyContent}
+                midAd={
+                  showAds && adSlots.midArticle ? (
+                    <AdSlot variant="mrec">
+                      <GoogleAdSense slotKey="inArticle" width={300} height={250} />
+                    </AdSlot>
+                  ) : null
+                }
+              />
+            ) : (() => {
               const parts = bodyContent.split(/\n\n+/);
               if (!showAds || !adSlots.midArticle || parts.length < 4) {
                 return renderMarkdown(bodyContent);

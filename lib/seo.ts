@@ -36,6 +36,11 @@ export const SITE_NAV_HUBS = [
     description: "Negative marking, Hindi typing test, mock quizzes for SSC UPSC banking",
   },
   {
+    name: "BusinessVerse",
+    path: "/businessverse",
+    description: "Seller payout reconciliation, profit calculators and invoice tools",
+  },
+  {
     name: "SalaryVerse",
     path: "/salaryverse",
     description: "CTC to in-hand salary, income tax new vs old regime India",
@@ -86,9 +91,9 @@ export const SITE = {
    * Homepage `<title>` / SERP purple link.
    * Brand + tagline for the clickable result title.
    */
-  homeTitle: "ContentVerse India — original Indian guides, explainers and stories",
+  homeTitle: "ContentVerse India | Everyday Tools & Guides for India",
   description:
-    "ContentVerse India publishes original Indian guides, explainers and stories — plus free calculators, cricket scores, and jobs as supporting tools. Educational content, human review, India-first.",
+    "Use ContentVerse India to prepare PDFs and exam forms, check seller payouts, estimate take-home pay and compare jewellery quotes. Explore free tools and practical guides.",
   get url() {
     return siteUrl();
   },

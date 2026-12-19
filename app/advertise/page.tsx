@@ -19,6 +19,8 @@ import { AdvertiseLiveInventory } from "@/components/site/advertise-live-invento
 import { AdvertisePreviewProvider } from "@/components/site/advertise-preview-context";
 import { PageBack } from "@/components/site/page-back";
 import { buildLocaleHubMetadata } from "@/lib/i18n/locale-metadata";
+import { getPartnershipOffer, PARTNERSHIP_OFFERS } from "@/lib/site/partnership-offers";
+import { withLocalePrefix } from "@/lib/i18n/config";
 import { CONTACT_EMAIL } from "@/lib/site-contact";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { getDictionary, t } from "@/lib/i18n/get-dictionary";
@@ -65,35 +67,24 @@ const PLACEMENTS = [
   },
 ] as const;
 
-const PILOT_PACKAGES = [
-  {
-    title: "Exam Digest & Prep Desk — 30-Day Pilot",
-    audience: "Coaching institutes & exam-prep partners",
-    deliverables:
-      "Clearly labelled Sponsored slot in weekly exam digests and Exam Application Desk guides, UTM-tagged links, and verified click/lead reporting.",
-    tag: "30-day pilot",
-  },
-  {
-    title: "Seller Workflow & Logistics — 30-Day Pilot",
-    audience: "Shipping aggregators, CA/GST & e-commerce tools",
-    deliverables:
-      "Contextual Sponsored placement after Seller Profit & Payout Check reports with rel=\"sponsored\" disclosure and qualified lead attribution.",
-    tag: "30-day pilot",
-  },
-] as const;
-
 const STEPS = [
   { n: "01", title: "Share a brief", body: "Brand, format, hubs, and dates." },
   { n: "02", title: "Get a quote", body: "Slots, rates, and creative specs." },
   { n: "03", title: "Go live", body: "Launch with clear sponsorship labels." },
 ] as const;
 
-export default async function AdvertisePage() {
-  const locale = await getRequestLocale();
+export default async function AdvertisePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ offer?: string | string[] }>;
+}) {
+  const [locale, params] = await Promise.all([getRequestLocale(), searchParams]);
+  const selectedOffer = getPartnershipOffer(typeof params.offer === "string" ? params.offer : undefined);
+  const advertisePath = withLocalePrefix("/advertise", locale);
   const dict = getDictionary(locale);
 
   return (
-    <AdvertisePreviewProvider>
+    <AdvertisePreviewProvider key={selectedOffer?.id} initialAdType={selectedOffer ? (selectedOffer.kind === "affiliate" ? "other" : "hub-sponsor") : ""}>
     <div className="relative overflow-hidden">
       <DisableAutoAds />
 
@@ -225,35 +216,36 @@ export default async function AdvertisePage() {
         <section className="mb-14">
           <div className="mb-5">
             <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-              Direct sponsorship pilots
+              Partnerships
             </p>
             <h2 className="mt-1 font-display text-2xl font-bold tracking-tight">
-              30-day vertical pilot packages
+              Sponsorship packages and affiliate partnerships
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Every placement is clearly labelled Sponsored with rel=&quot;sponsored&quot; outbound links, UTM tracking, and transparent audience/click reporting.
+              Placements are subject to availability and a campaign agreement. Paid placements and referral links carry a disclosure.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            {PILOT_PACKAGES.map((pkg) => (
+            {PARTNERSHIP_OFFERS.map((pkg) => (
               <div
-                key={pkg.title}
+                key={pkg.id}
                 className="rounded-2xl border border-primary/25 bg-card/80 p-5 space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
-                    {pkg.tag}
+                    {pkg.kind === "sponsorship" ? "30-day pilot" : "Affiliate"}
                   </span>
                   <span className="text-xs text-muted-foreground">{pkg.audience}</span>
                 </div>
                 <h3 className="font-display text-base font-bold">{pkg.title}</h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">{pkg.deliverables}</p>
-                <a
-                  href="#advertise-form"
-                  className="inline-flex items-center gap-1.5 pt-1 text-xs font-semibold text-primary hover:underline"
+                <p className="text-sm leading-relaxed text-muted-foreground">{pkg.description}</p>
+                <Link
+                  href={`${advertisePath}?offer=${pkg.id}#advertise-form`}
+                  prefetch={false}
+                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
                 >
-                  Request this 30-day pilot <ArrowRight className="h-3.5 w-3.5" />
-                </a>
+                  {pkg.kind === "sponsorship" ? "Request this pilot" : "Propose a partnership"} <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                </Link>
               </div>
             ))}
           </div>
@@ -262,7 +254,7 @@ export default async function AdvertisePage() {
         {/* Form + aside */}
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_300px]">
           <div id="advertise-form" className="scroll-mt-28">
-            <AdvertiseForm />
+            <AdvertiseForm offer={selectedOffer} />
           </div>
 
           <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start">

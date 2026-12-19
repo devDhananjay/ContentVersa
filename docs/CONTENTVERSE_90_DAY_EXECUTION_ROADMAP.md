@@ -14,6 +14,22 @@ This roadmap covers the 227 destinations across 11 categories in the current cat
 | Campaign preparation | Nine tagged destinations checked and first campaign copy ready in the audience roadmap. |
 | Pending evidence and deeper rollout | GA4 configuration is present in production HTML. Property reporting, partner distribution, audience and revenue outcomes, deeper tool-by-tool output tests, broader Hindi localization and field performance baselines remain open. |
 
+## Five priority verticals
+
+The growth release puts DocumentVerse, ExamVerse, BusinessVerse, SalaryVerse and GoldVerse on the English and Hindi homepages in that order. Each hub has a direct task shortcut and a guide. The seven English guide section pages use one canonical URL each. Their Hindi URLs still serve the English content for visitors and are omitted from the sitemap.
+
+| Vertical | First organic landing | Relevant distribution | Measure |
+| --- | --- | --- | --- |
+| DocumentVerse | [Fix a rejected PDF](/guides/jobs/fix-pdf-rejected-by-online-form) | Form centres and college admissions help desks | Valid PDF downloads |
+| ExamVerse | [Prepare an exam signature](/guides/jobs/how-to-prepare-signature-for-ssc-application) | Coaching resource pages and exam communities | Exam document outputs |
+| BusinessVerse | [Reconcile a marketplace settlement](/guides/money/reconcile-marketplace-settlement-csv) | Seller educators and marketplace accountant resource pages | Real CSV audit exports and assisted audit requests |
+| SalaryVerse | [Understand take-home salary](/guides/money/how-to-calculate-in-hand-salary-india) | Career resource pages and placement cells | Valid CTC calculations |
+| GoldVerse | [Compare jeweller quotes](/guides/money/compare-jeweller-quotes-by-line-item) | Jewellery buying resource pages and consumer education publishers | Quote comparisons and jewellery sponsorship enquiries |
+
+For editorial outreach, offer a guide that solves a task the audience already has. For example, an admissions help desk can share the rejected-PDF checklist with applicants who encounter upload errors. A seller educator can share the settlement guide and use a synthetic CSV during a walkthrough. Ask for an editorial link where the resource fits. Use UTM links where a partner agrees to measurable distribution.
+
+The Advertise page accepts requests for ExamVerse, seller workflow and GoldVerse sponsorships, plus affiliate proposals. BusinessVerse links to a quoted, assisted payout audit pilot. The admin enquiry inbox stores the selected offer and brief. The monetization dashboard counts persisted requests by offer. Track paid commitments and affiliate revenue once agreements are approved and transactions settle.
+
 ## Delivery plan
 
 | Window | Product and engineering | Acquisition and business | Exit check |

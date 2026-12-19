@@ -48,12 +48,16 @@ function MarkdownChunk({
   );
 }
 
-export function renderMarkdown(content: string) {
+export function renderMarkdown(
+  content: string,
+  options?: { as?: "article" | "div"; className?: string }
+) {
   const idFor = createHeadingIdAllocator();
   const parts = splitMarkdownEmbeds(content);
+  const Wrapper = options?.as === "div" ? "div" : "article";
 
   return (
-    <article className="prose-content">
+    <Wrapper className={options?.className ?? "prose-content"}>
       {parts.map((part, i) => {
         if (part.type === "youtube") {
           return <YouTubeEmbed key={`yt-${i}-${part.src}`} src={part.src} />;
@@ -65,7 +69,7 @@ export function renderMarkdown(content: string) {
           <MarkdownChunk key={`md-${i}`} content={part.value} idFor={idFor} />
         );
       })}
-    </article>
+    </Wrapper>
   );
 }
 

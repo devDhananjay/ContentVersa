@@ -9,6 +9,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { useAdvertisePreview } from "@/components/site/advertise-preview-context";
+import { trackToolEvent } from "@/lib/analytics/tool-events";
+import type { PartnershipOffer } from "@/lib/site/partnership-offers";
 import { useDictionary } from "@/components/i18n/use-dictionary";
 
 const AD_TYPES = [
@@ -33,18 +35,24 @@ const BUDGETS = [
 const selectClass =
   "h-10 w-full px-3 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-export function AdvertiseForm() {
+export function AdvertiseForm({ offer }: { offer?: PartnershipOffer }) {
   const { t } = useDictionary();
   const [busy, setBusy] = React.useState(false);
+  const [referenceId, setReferenceId] = React.useState<string>();
+  const submissionId = React.useRef<string | undefined>(undefined);
+  const initialAdType = offer?.kind === "affiliate" ? "other" : offer ? "hub-sponsor" : "";
   const { brand, website, adType, placements, setPreview } =
     useAdvertisePreview();
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
+    setReferenceId(undefined);
     const form = e.currentTarget;
     const data = new FormData(form);
     try {
+      if (offer && !submissionId.current) submissionId.current = crypto.randomUUID();
       const res = await fetch("/api/advertise", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -58,16 +66,24 @@ export function AdvertiseForm() {
           budget: data.get("budget") || "",
           placements: data.get("placements") || "",
           message: data.get("message"),
+          ...(offer ? { offer: offer.id, consent: data.get("consent") === "on", submissionId: submissionId.current } : {}),
         }),
       });
-      const json = (await res.json()) as { error?: string; ok?: boolean };
-      if (!res.ok) {
+      const json = (await res.json()) as { error?: string; ok?: boolean; referenceId?: string };
+      if (!res.ok || !json.ok) {
         toast.error(json.error || t("forms.error"));
         return;
       }
+      if (offer && json.referenceId) {
+        submissionId.current = undefined;
+        setReferenceId(json.referenceId);
+        trackToolEvent("business_enquiry_submitted", { tool_slug: offer.id, module_hub: "advertise" });
+      }
       toast.success(t("forms.success"));
       form.reset();
-      setPreview({ brand: "", website: "", adType: "", placements: "" });
+      setPreview({ brand: "", website: "", adType: initialAdType, placements: "" });
+    } catch {
+      toast.error(t("forms.error"));
     } finally {
       setBusy(false);
     }
@@ -103,6 +119,8 @@ export function AdvertiseForm() {
       </div>
 
       <div className="space-y-5 px-6 pb-6 md:px-8 md:pb-8">
+        {offer && <p className="rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 text-sm font-semibold">{offer.title}</p>}
+        {referenceId && <p role="status" className="text-sm font-medium">Request recorded. Reference {referenceId}</p>}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="adv-name">{t("forms.fullName")}</Label>
@@ -216,6 +234,12 @@ export function AdvertiseForm() {
           />
         </div>
 
+        {offer && (
+          <label className="flex items-start gap-2 text-sm">
+            <input name="consent" type="checkbox" required className="mt-1" />
+            I agree to be contacted about this request.
+          </label>
+        )}
         <div className="flex flex-col gap-3 border-t border-border/50 pt-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-muted-foreground">
             No spam — only campaign follow-ups on your work email.

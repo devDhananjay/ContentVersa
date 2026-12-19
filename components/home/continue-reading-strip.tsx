@@ -21,7 +21,7 @@ type ContinueItem = {
 };
 
 /** Unfinished articles when history exists; otherwise latest stories so the strip always shows. */
-export async function ContinueReadingStrip() {
+export async function ContinueReadingStrip({ historyOnly = false }: { historyOnly?: boolean } = {}) {
   const locale = await getRequestLocale();
   const dict = getDictionary(locale);
 
@@ -45,6 +45,8 @@ export async function ContinueReadingStrip() {
       items = [];
     }
   }
+
+  if (historyOnly && !items.length) return null;
 
   if (!items.length) {
     try {

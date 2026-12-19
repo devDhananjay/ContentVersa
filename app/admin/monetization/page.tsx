@@ -6,12 +6,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DEFAULT_ADSENSE_CONFIG, readSettingJson } from "@/lib/admin/expansion-store";
 import { isSearchConsoleConfigured } from "@/lib/analytics/search-console";
+import { getCommercialEnquiryCounts } from "@/lib/tools/alerts-store";
 import { MonetizationClient } from "./monetization-client";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminMonetizationPage() {
-  const config = await readSettingJson("platform.adsense.config", DEFAULT_ADSENSE_CONFIG);
+  const [config, enquiryCounts] = await Promise.all([
+    readSettingJson("platform.adsense.config", DEFAULT_ADSENSE_CONFIG),
+    getCommercialEnquiryCounts(),
+  ]);
   let adsTxtPreview = "public/ads.txt not found";
   try {
     adsTxtPreview = fs.readFileSync(path.join(process.cwd(), "public/ads.txt"), "utf8").trim() || "Empty";
@@ -58,6 +62,24 @@ export default async function AdminMonetizationPage() {
             <p className="font-semibold">public/ads.txt</p>
             <pre className="mt-1 overflow-x-auto">{adsTxtPreview}</pre>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader><CardTitle>Recorded partnership and pilot requests</CardTitle></CardHeader>
+        <CardContent className="space-y-3 text-sm">
+          <p className="text-muted-foreground">All-time enquiries saved to the admin inbox, including requests still awaiting review.</p>
+          {enquiryCounts ? (
+            <dl className="space-y-2">
+              {enquiryCounts.map(({ title, count }) => (
+                <div key={title} className="flex justify-between gap-4 border-b pb-2">
+                  <dt>{title}</dt>
+                  <dd className="font-semibold tabular-nums">{count}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : <p>Enquiry counts are currently unavailable.</p>}
+          <Link href="/admin/enquiries" className="font-medium text-primary hover:underline">Open enquiries</Link>
         </CardContent>
       </Card>
 
