@@ -6,6 +6,9 @@ import { ArrowRight, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { VoiceSearchButton } from "@/components/search/voice-search-button";
+import { SearchSuggestionList, useSiteSearchSuggestions } from "@/components/search/search-suggestions";
+import { useLocale } from "@/components/i18n/use-dictionary";
+import { withLocalePrefix } from "@/lib/i18n/config";
 import { useVoiceSearch } from "@/lib/hooks/use-voice-search";
 import { cn } from "@/lib/utils";
 
@@ -39,23 +42,36 @@ export function SiteVoiceSearch({
   value,
 }: SiteVoiceSearchProps) {
   const router = useRouter();
+  const locale = useLocale();
   const [query, setQuery] = React.useState(value ?? initialQuery);
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const suggestionsEnabled = (searchPath.split("?")[0] || "/search") === "/search";
+  const suggestions = useSiteSearchSuggestions(query, suggestionsEnabled);
 
   React.useEffect(() => {
     if (value !== undefined) setQuery(value);
   }, [value]);
 
+  React.useEffect(() => {
+    function onPointerDown(event: MouseEvent) {
+      if (!rootRef.current?.contains(event.target as Node)) suggestions.setOpen(false);
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    return () => document.removeEventListener("mousedown", onPointerDown);
+  }, [suggestions.setOpen]);
+
   const navigateTo = React.useCallback(
     (raw: string) => {
       const q = raw.trim();
       const base = searchPath.split("?")[0] || "/search";
-      router.push(q ? `${base}?q=${encodeURIComponent(q)}` : base);
+      const path = q ? `${base}?q=${encodeURIComponent(q)}` : base;
+      router.push(withLocalePrefix(path, locale));
     },
-    [router, searchPath]
+    [router, searchPath, locale]
   );
 
   const voice = useVoiceSearch({
-    lang: "en-IN",
+    lang: locale === "hi" ? "hi-IN" : "en-IN",
     onFinal: (transcript) => {
       const q = transcript.trim();
       setQuery(q);
@@ -69,14 +85,24 @@ export function SiteVoiceSearch({
 
   const isHero = size === "hero";
 
+  function openActiveSuggestion() {
+    const hit = suggestions.hits[suggestions.active];
+    if (!hit) return false;
+    suggestions.setOpen(false);
+    router.push(withLocalePrefix(hit.href, locale));
+    return true;
+  }
+
   return (
-    <div className={cn("w-full", className)}>
+    <div ref={rootRef} className={cn("relative w-full", className)}>
       <form
         role="search"
         onSubmit={(e) => {
           e.preventDefault();
+          if (suggestions.open && suggestions.active >= 0 && openActiveSuggestion()) return;
           const q = query.trim();
           onQueryChange?.(q);
+          suggestions.setOpen(false);
           if (navigateOnSubmit) navigateTo(q);
         }}
         className={cn("relative group w-full", isHero && "mx-auto")}
@@ -99,11 +125,28 @@ export function SiteVoiceSearch({
               setQuery(v);
               onQueryChange?.(v.trim());
             }}
+            onKeyDown={(event) => {
+              if (!suggestionsEnabled || !suggestions.open) return;
+              if (event.key === "ArrowDown") {
+                event.preventDefault();
+                suggestions.setActive((current) => (current + 1) % suggestions.hits.length);
+              } else if (event.key === "ArrowUp") {
+                event.preventDefault();
+                suggestions.setActive((current) => (current <= 0 ? suggestions.hits.length - 1 : current - 1));
+              } else if (event.key === "Escape") {
+                suggestions.setOpen(false);
+              }
+            }}
+            onFocus={() => {
+              if (suggestions.hits.length) suggestions.setOpen(true);
+            }}
             placeholder={
               voice.listening ? "Listening… speak now" : placeholder
             }
             autoComplete="off"
             aria-label="Search"
+            aria-autocomplete="list"
+            aria-expanded={suggestions.open}
             className={cn(
               voice.listening && "ring-2 ring-primary/25 border-primary/35",
               isHero
@@ -149,6 +192,14 @@ export function SiteVoiceSearch({
             )}
           </div>
         </div>
+        {suggestionsEnabled && suggestions.open ? (
+          <SearchSuggestionList
+            hits={suggestions.hits}
+            active={suggestions.active}
+            query={query}
+            onPick={() => suggestions.setOpen(false)}
+          />
+        ) : null}
       </form>
       {voice.error ? (
         <p

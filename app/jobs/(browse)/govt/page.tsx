@@ -20,7 +20,7 @@ import { buildHreflangAlternates } from "@/lib/i18n/hreflang";
 export const dynamic = "force-dynamic";
 
 type PageProps = {
-  searchParams: Promise<{ cat?: string }>;
+  searchParams: Promise<{ cat?: string; q?: string }>;
 };
 
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
@@ -56,11 +56,15 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
 export default async function GovtJobsPage({ searchParams }: PageProps) {
   const locale = await getRequestLocale();
   const dict = getDictionary(locale);
-  const { cat } = await searchParams;
+  const { cat, q } = await searchParams;
   const category = parseGovtCategory(cat);
   const data = await getGovtJobsCached(category);
   const meta = GOVT_CATEGORIES.find((item) => item.id === category)!;
   const showDate = category === "jobs";
+  const listingQuery = q?.trim().toLowerCase() ?? "";
+  const listings = listingQuery
+    ? data.listings.filter((item) => item.title.toLowerCase().includes(listingQuery))
+    : data.listings;
 
   return (
     <div className="space-y-6">
@@ -142,9 +146,9 @@ export default async function GovtJobsPage({ searchParams }: PageProps) {
         )}
       </p>
 
-      {data.listings.length > 0 ? (
+      {listings.length > 0 ? (
         <div className="grid gap-3">
-          {data.listings.map((item) => (
+          {listings.map((item) => (
             <GovtJobCard key={item.link} item={item} showDate={showDate && data.source === "live"} />
           ))}
         </div>

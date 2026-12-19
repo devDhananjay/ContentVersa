@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { ArrowRight, BookOpen, Newspaper, Sparkles, Wrench } from "lucide-react";
+import { ArrowRight, BookOpen, Briefcase, Landmark, Newspaper, Sparkles, Wrench } from "lucide-react";
 import { PageBack } from "@/components/site/page-back";
 import { SiteVoiceSearch } from "@/components/search/site-voice-search";
 import { LocaleLink } from "@/components/i18n/locale-link";
@@ -80,7 +80,7 @@ function Section({
       </h2>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {hits.map((h) => (
-          <HitCard key={`${h.type}-${h.href}`} hit={h} openLabel={openLabel} />
+          <HitCard key={`${h.type}-${h.href}-${h.title}`} hit={h} openLabel={openLabel} />
         ))}
       </div>
     </section>
@@ -145,6 +145,18 @@ export default async function SearchPage({
           <p className="mt-6 text-sm text-muted-foreground">
             {result.total} · “{result.query}”
           </p>
+          {result.best ? (
+            <section className="mt-6">
+              <h2 className="mb-3 font-display text-lg font-bold">{t(dict, "hubs.searchBest")}</h2>
+              <HitCard hit={result.best} openLabel={openLabel} />
+            </section>
+          ) : null}
+          <Section
+            title={t(dict, "hubs.searchSectionTools")}
+            icon={<Wrench className="h-4 w-4 text-primary" />}
+            hits={result.tools}
+            openLabel={openLabel}
+          />
           <Section
             title={t(dict, "hubs.searchSectionGuides")}
             icon={<BookOpen className="h-4 w-4 text-primary" />}
@@ -152,9 +164,21 @@ export default async function SearchPage({
             openLabel={openLabel}
           />
           <Section
-            title={t(dict, "hubs.searchSectionTools")}
-            icon={<Wrench className="h-4 w-4 text-primary" />}
-            hits={[...result.tools, ...result.hubs]}
+            title={t(dict, "hubs.searchSectionSchemes")}
+            icon={<Landmark className="h-4 w-4 text-primary" />}
+            hits={result.schemes}
+            openLabel={openLabel}
+          />
+          <Section
+            title={t(dict, "hubs.searchSectionJobs")}
+            icon={<Briefcase className="h-4 w-4 text-primary" />}
+            hits={result.jobs}
+            openLabel={openLabel}
+          />
+          <Section
+            title={t(dict, "hubs.searchSectionPages")}
+            icon={<Sparkles className="h-4 w-4 text-primary" />}
+            hits={[...result.hubs, ...result.pages]}
             openLabel={openLabel}
           />
           <Section

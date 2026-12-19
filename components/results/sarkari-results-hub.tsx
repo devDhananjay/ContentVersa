@@ -15,10 +15,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { useDictionary } from "@/components/i18n/use-dictionary";
 
-export function SarkariResultsHub() {
+export function SarkariResultsHub({ initialQuery = "" }: { initialQuery?: string }) {
   const { t } = useDictionary();
   const [category, setCategory] = useState("all");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const boards = filterBoards(category, query);
 
   return (

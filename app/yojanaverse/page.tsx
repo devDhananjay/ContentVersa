@@ -44,9 +44,14 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function YojanaVersePage() {
+export default async function YojanaVersePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ scheme?: string }>;
+}) {
   const locale = await getRequestLocale();
   const isHi = locale === "hi";
+  const { scheme } = await searchParams;
   const hubJsonLd = toolHubCollectionJsonLd({
     name: "YojanaVerse — Government Scheme Finder",
     description: PAGE_DESC,
@@ -94,7 +99,7 @@ export default async function YojanaVersePage() {
       <ToolVisitorCount name="YojanaVerse" path="/yojanaverse" />
       <ToolSearchPerformance path={withLocalePrefix("/yojanaverse", locale)} />
 
-      <YojanaVerseFinder />
+      <YojanaVerseFinder initialSchemeId={scheme} />
 
       <ToolSeoContent
         guide={HUB_SEO_GUIDES.yojanaverse}

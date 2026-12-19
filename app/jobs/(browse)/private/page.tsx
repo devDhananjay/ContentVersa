@@ -30,9 +30,14 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function PrivateJobsPage() {
+export default async function PrivateJobsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
   const locale = await getRequestLocale();
   const dict = getDictionary(locale);
+  const { q } = await searchParams;
 
   return (
     <div className="space-y-6">
@@ -43,7 +48,7 @@ export default async function PrivateJobsPage() {
         description="Search and filter curated roles from Indian companies. External apply links open company career pages."
       />
 
-      <PrivateJobsBoard jobs={PRIVATE_JOBS} />
+      <PrivateJobsBoard jobs={PRIVATE_JOBS} initialQuery={q?.trim() ?? ""} />
       <HubAdSense />
     </div>
   );

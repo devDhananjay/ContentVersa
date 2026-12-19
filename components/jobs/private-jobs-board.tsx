@@ -16,8 +16,14 @@ const FILTERS: Array<PrivateJob["type"] | "all"> = [
   "Part-time",
 ];
 
-export function PrivateJobsBoard({ jobs }: { jobs: PrivateJob[] }) {
-  const [query, setQuery] = useState("");
+export function PrivateJobsBoard({
+  jobs,
+  initialQuery = "",
+}: {
+  jobs: PrivateJob[];
+  initialQuery?: string;
+}) {
+  const [query, setQuery] = useState(initialQuery);
   const [type, setType] = useState<(typeof FILTERS)[number]>("all");
 
   const filtered = useMemo(() => {

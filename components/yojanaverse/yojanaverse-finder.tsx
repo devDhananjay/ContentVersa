@@ -12,14 +12,15 @@ import { VERIFIED_SCHEMES, type GovtScheme, type SchemeCategory } from "@/lib/yo
 
 const SAVED_KEY = "cv_yojanaverse_saved_v1";
 
-export function YojanaVerseFinder() {
+export function YojanaVerseFinder({ initialSchemeId }: { initialSchemeId?: string }) {
+  const initialScheme = VERIFIED_SCHEMES.find((scheme) => scheme.id === initialSchemeId) ?? null;
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<SchemeCategory | "ALL">("ALL");
-  const [age, setAge] = useState<string>("28");
+  const [age, setAge] = useState<string>(initialScheme ? "" : "28");
   const [group, setGroup] = useState<"all" | "farmer" | "women" | "student" | "senior" | "msme" | "worker">("all");
   const [showSavedOnly, setShowSavedOnly] = useState(false);
   const [savedIds, setSavedIds] = useState<string[]>([]);
-  const [selected, setSelected] = useState<GovtScheme | null>(VERIFIED_SCHEMES[0]);
+  const [selected, setSelected] = useState<GovtScheme | null>(initialScheme ?? VERIFIED_SCHEMES[0]);
 
   useEffect(() => {
     try {

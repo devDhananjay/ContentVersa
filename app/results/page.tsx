@@ -40,9 +40,14 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function ResultsPage() {
+export default async function ResultsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
   const locale = await getRequestLocale();
   const dict = getDictionary(locale);
+  const { q } = await searchParams;
 
   return (
     <div className="container max-w-5xl space-y-8 py-8 md:py-10">
@@ -75,7 +80,7 @@ export default async function ResultsPage() {
         </p>
       </HubEditorialIntro>
 
-      <SarkariResultsHub />
+      <SarkariResultsHub initialQuery={q?.trim() ?? ""} />
       <HubAdSense />
       <RelatedHubs current="results" />
     </div>
