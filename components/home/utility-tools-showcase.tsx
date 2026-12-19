@@ -15,7 +15,7 @@ import {
 } from "@/lib/tools/catalog";
 import { VERSE_ICONS } from "@/lib/tools/verse-icons";
 
-export function UtilityToolsShowcase() {
+export function UtilityToolsShowcase({ featuredPaths }: { featuredPaths: string[] }) {
   const locale = useLocale();
   const isHi = locale === "hi";
   const [recentPaths, setRecentPaths] = useState<string[]>([]);
@@ -29,13 +29,11 @@ export function UtilityToolsShowcase() {
     setFavPaths(readToolPaths(FAVORITE_TOOLS).slice(0, 6));
   }, []);
 
-  const popularTools = useMemo(
-    () =>
-      POPULAR_TOOL_PATHS.map((p) => byPath.get(p)).filter(
-        (t): t is ToolCatalogEntry => Boolean(t),
-      ),
-    [byPath],
-  );
+  const modulePaths = new Set(VERSE_MODULES.map((module) => module.href));
+  const popularTools = [...new Set([...POPULAR_TOOL_PATHS, ...featuredPaths])]
+    .filter((path) => !modulePaths.has(path))
+    .map((path) => byPath.get(path))
+    .filter((tool): tool is ToolCatalogEntry => Boolean(tool));
   const recentTools = useMemo(
     () =>
       recentPaths

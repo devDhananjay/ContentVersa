@@ -24,17 +24,20 @@ export type WeeklyTopic = {
   color: string;
 };
 
-/** The homepage only needs public card data. Read the recent articles once. */
-export function getHomeArticles() {
-  return cache.wrap("home:public-articles", 45, async () => {
-    const recent = await getPublishedBlogsLiteHybrid(40);
-    const latest = recent.slice(0, 10);
-    const trending = latest.filter((blog) => blog.trending);
-    const picks = recent.filter((blog) => blog.editorPick);
+/** Read recent public cards once. Selection happens per homepage request. */
+export function getHomeArticleCandidates() {
+  return cache.wrap("home:article-candidates", 45, () => getPublishedBlogsLiteHybrid(40));
+}
 
-    return {
-      trending: (trending.length >= 5 ? trending : latest).slice(0, 5),
-      editorPicks: (picks.length >= 4 ? picks : recent).slice(0, 3),
-    };
-  });
+export function selectHomeArticles(
+  recent: Awaited<ReturnType<typeof getHomeArticleCandidates>>,
+  excludedSlugs: ReadonlySet<string>,
+) {
+  const candidates = [...new Map(recent.filter((blog) => !excludedSlugs.has(blog.slug))
+    .map((blog) => [blog.slug, blog])).values()];
+  const picked = candidates.filter((blog) => blog.editorPick).slice(0, 3);
+  const reserved = new Set(picked.map((blog) => blog.slug));
+  const available = candidates.filter((blog) => !reserved.has(blog.slug));
+  const trending = [...available.filter((blog) => blog.trending), ...available.filter((blog) => !blog.trending)].slice(0, 5);
+  return { trending, editorPicks: picked };
 }

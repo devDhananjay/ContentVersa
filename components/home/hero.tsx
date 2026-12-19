@@ -81,69 +81,6 @@ export type HeroTrendKeyword = {
   traffic?: string;
 };
 
-/** Keyword links in the hero body line (SIP, Schemes, Jobs…). */
-const HERO_TOPIC_LINKS = [
-  { key: "heroKwSip", href: "/tools/sip-calculator" },
-  { key: "heroKwSchemes", href: "/guides/schemes" },
-  { key: "heroKwJobs", href: "/jobs" },
-  { key: "heroKwHuid", href: "/huid-verification" },
-  { key: "heroKwMoney", href: "/guides/money" },
-  { key: "heroKwAi", href: "/ai" },
-  { key: "heroKwMovies", href: "/cineverse" },
-  { key: "heroKwGold", href: "/goldverse" },
-] as const;
-
-const HERO_MODULE_LINKS = [
-  { key: "heroKwOcr", href: "/moneyverse/screenshot-scan" },
-  { key: "heroKwMoneyVerse", href: "/moneyverse" },
-  { key: "heroKwCineVerse", href: "/cineverse" },
-  { key: "heroKwGoldVerse", href: "/goldverse" },
-] as const;
-
-function heroLinkClass(cinematic: boolean) {
-  return cn(
-    "font-semibold text-foreground/90 underline decoration-primary/35 underline-offset-[3px] transition-colors",
-    "hover:text-primary hover:decoration-primary",
-    cinematic && "dark:text-white/90 dark:decoration-orange-300/40 dark:hover:text-orange-200"
-  );
-}
-
-function HeroBodyLinks({ cinematic }: { cinematic: boolean }) {
-  const { t } = useDictionary();
-  const linkClass = heroLinkClass(cinematic);
-
-  return (
-    <>
-      {HERO_TOPIC_LINKS.map((item, i) => (
-        <React.Fragment key={item.key}>
-          {i > 0 ? ", " : null}
-          <LocaleLink href={item.href} className={linkClass}>
-            {t(`home.${item.key}`)}
-          </LocaleLink>
-        </React.Fragment>
-      ))}
-      {", "}
-      <LocaleLink href="/tools" className={linkClass}>
-        {t("home.heroKwTools")}
-      </LocaleLink>
-      {t("home.heroBodyAmp")}
-      <LocaleLink href="/news" className={linkClass}>
-        {t("home.heroKwNews")}
-      </LocaleLink>
-      {t("home.heroBodyMid")}
-      {HERO_MODULE_LINKS.map((item, i) => (
-        <React.Fragment key={item.key}>
-          {i > 0 ? (i === HERO_MODULE_LINKS.length - 1 ? t("home.heroBodyAnd") : ", ") : null}
-          <LocaleLink href={item.href} className={linkClass}>
-            {t(`home.${item.key}`)}
-          </LocaleLink>
-        </React.Fragment>
-      ))}
-      {"."}
-    </>
-  );
-}
-
 export function HeroTrendingLinks({ keywords }: { keywords: HeroTrendKeyword[] }) {
   const { t } = useDictionary();
   const cinematic = isHomeHeroVideoEnabled();
@@ -350,7 +287,7 @@ export function Hero({ categories, trendingContent }: Props) {
                 cinematic && "dark:text-white/65"
               )}
             >
-              <HeroBodyLinks cinematic={cinematic} />
+              {t("home.heroBody")}
             </p>
 
             <div className="w-full">
@@ -373,7 +310,7 @@ export function Hero({ categories, trendingContent }: Props) {
                 ["/tools/compress-pdf", t("home.quickPdf", "Compress PDF")],
                 ["/tools/education/attendance-calculator", t("home.quickAttendance", "Attendance calculator")],
               ].map(([href, label]) => (
-                <LocaleLink key={href} href={href} prefetch={false} className="inline-flex min-h-9 items-center rounded-full border bg-card/90 px-3 hover:text-primary">
+                <LocaleLink key={href} href={href} prefetch={false} className="inline-flex min-h-10 items-center rounded-full border bg-card/90 px-3 hover:text-primary">
                   {label}
                 </LocaleLink>
               ))}

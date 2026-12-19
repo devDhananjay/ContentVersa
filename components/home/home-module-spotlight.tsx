@@ -137,8 +137,8 @@ export function HomeModuleSpotlight({
         tint && "border-y border-border/60 bg-muted/40"
       )}
     >
-      <div className="container py-12 md:py-16">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div className="container grid gap-y-6 py-10 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4 md:gap-y-8 md:py-16">
+        <div className="sm:col-start-1 sm:row-start-1">
           <div className="flex items-start gap-4">
             <span className="hidden h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary sm:grid">
               <Icon className="h-5 w-5" />
@@ -153,17 +153,12 @@ export function HomeModuleSpotlight({
               </p>
             </div>
           </div>
-          <Link href={href} className="hidden sm:block">
-            <Button variant="outline" size="sm" className="gap-2 rounded-full">
-              {cta} <ArrowRight className="h-4 w-4" />
-            </Button>
-          </Link>
         </div>
 
-        {children}
+        {children ? <div className="sm:col-span-2">{children}</div> : null}
 
         {items?.length ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className={cn("grid gap-4 sm:col-span-2 sm:grid-cols-2", items.length > 2 && "lg:grid-cols-4")}>
             {items.map((item) => {
               const visual = resolveSpotlightCardVisual(item, Icon);
               const ItemIcon = visual.icon;
@@ -209,13 +204,11 @@ export function HomeModuleSpotlight({
           </div>
         ) : null}
 
-        <div className="mt-6 sm:hidden">
+        <Button asChild variant="outline" className="min-h-11 w-full gap-2 rounded-full sm:col-start-2 sm:row-start-1 sm:w-auto sm:self-end">
           <Link href={href}>
-            <Button variant="gradient" className="w-full gap-2">
-              {cta} <ArrowRight className="h-4 w-4" />
-            </Button>
+            {cta} <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
-        </div>
+        </Button>
       </div>
     </section>
   );

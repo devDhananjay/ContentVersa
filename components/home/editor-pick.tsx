@@ -12,83 +12,9 @@ import { formatNumber, getInitials, timeAgo } from "@/lib/utils";
 import { useDictionary } from "@/components/i18n/use-dictionary";
 import { tf } from "@/lib/i18n/get-dictionary";
 
-type PickCard = {
-  id: string;
-  href: string;
-  title: string;
-  excerpt: string;
-  coverImage: string | null;
-  readingTime: number;
-  views: number;
-  publishedAt: string;
-  author: { name: string; avatar?: string };
-  isDemo?: boolean;
-};
-
-/** Offline / empty-DB fallback — real India guides, not fake blog slugs. */
-const DEMO_PICKS: PickCard[] = [
-  {
-    id: "demo-sip",
-    href: "/guides/money/sip-calculator-india-beginners-guide",
-    title: "SIP for beginners — how much to start in India",
-    excerpt:
-      "A clear path from first SIP to habit: amount, tenure, and mistakes to skip.",
-    coverImage: null,
-    readingTime: 8,
-    views: 12400,
-    publishedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 4).toISOString(),
-    author: { name: "Editors" },
-    isDemo: true,
-  },
-  {
-    id: "demo-cibil",
-    href: "/guides/money/credit-score-cibil-india-guide",
-    title: "CIBIL / credit score: what actually moves it",
-    excerpt:
-      "What lenders look at, what myths waste time, and how to repair without panic.",
-    coverImage: null,
-    readingTime: 10,
-    views: 9800,
-    publishedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 9).toISOString(),
-    author: { name: "Editors" },
-    isDemo: true,
-  },
-  {
-    id: "demo-huid",
-    href: "/guides/money/huid-hallmark-gold-buying-india",
-    title: "HUID explained: verify hallmarked gold before you pay",
-    excerpt:
-      "Hallmark checklist, invoice traps, and how to verify HUID on the BIS app.",
-    coverImage: null,
-    readingTime: 7,
-    views: 7600,
-    publishedAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 14).toISOString(),
-    author: { name: "Editors" },
-    isDemo: true,
-  },
-];
-
-function toCards(blogs: Blog[]): PickCard[] {
-  return blogs.slice(0, 3).map((b) => ({
-    id: b.id,
-    href: `/blog/${b.slug}`,
-    title: b.title,
-    excerpt: b.excerpt,
-    coverImage: b.coverImage,
-    readingTime: b.readingTime,
-    views: b.views,
-    publishedAt: b.publishedAt,
-    author: { name: b.author.name, avatar: b.author.avatar },
-  }));
-}
-
-interface Props {
-  blogs: Blog[];
-}
-
-export function EditorPick({ blogs }: Props) {
+export function EditorPick({ blogs }: { blogs: Blog[] }) {
   const { t, dict } = useDictionary();
-  const picks = blogs.length > 0 ? toCards(blogs) : DEMO_PICKS;
+  if (!blogs.length) return null;
 
   return (
     <section
@@ -106,7 +32,7 @@ export function EditorPick({ blogs }: Props) {
             <span className="text-gradient italic">{t("home.editorTitleAccent")}</span>
           </h2>
         </div>
-        <Link href={blogs.length ? "/blogs?sort=editor" : "/guides"} className="hidden sm:block">
+        <Link href="/blogs?sort=editor" className="hidden sm:block">
           <Button variant="outline" className="gap-2 rounded-full">
             {t("home.editorSeeAll")} <ArrowRight className="h-4 w-4" />
           </Button>
@@ -114,16 +40,16 @@ export function EditorPick({ blogs }: Props) {
       </div>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {picks.map((b) => (
+        {blogs.map((b) => (
           <article
             key={b.id}
             className="v2-raised v2-lift group flex flex-col overflow-hidden"
           >
-            <Link href={b.href} className="relative aspect-[16/10] shrink-0 bg-muted/50">
+            <div className="relative aspect-[16/10] shrink-0 bg-muted/50">
               {b.coverImage ? (
                 <Image
                   src={resolveBlogCoverImage(b.coverImage)}
-                  alt={b.title}
+                  alt=""
                   fill
                   sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -137,9 +63,9 @@ export function EditorPick({ blogs }: Props) {
               >
                 <Crown className="mr-1 h-3 w-3" /> {t("home.editorPickBadge")}
               </Badge>
-            </Link>
+            </div>
             <div className="flex flex-1 flex-col p-5">
-              <Link href={b.href}>
+              <Link href={`/blog/${b.slug}`}>
                 <h3 className="font-display text-xl font-semibold leading-snug tracking-tight line-clamp-2 group-hover:text-primary">
                   {b.title}
                 </h3>
@@ -172,7 +98,7 @@ export function EditorPick({ blogs }: Props) {
       </div>
 
       <div className="mt-6 sm:hidden">
-        <Link href={blogs.length ? "/blogs?sort=editor" : "/guides"}>
+        <Link href="/blogs?sort=editor">
           <Button variant="gradient" className="w-full gap-2">
             {t("home.editorSeeAllPicks")} <ArrowRight className="h-4 w-4" />
           </Button>

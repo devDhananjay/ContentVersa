@@ -5,7 +5,6 @@ import {
   Clapperboard,
   Gem,
   Wallet,
-  Wrench,
 } from "lucide-react";
 import { HomeHeroShell } from "@/components/home/home-hero-shell";
 import { Hero, HeroTrendingLinks, type HeroTrendKeyword } from "@/components/home/hero";
@@ -19,7 +18,7 @@ import { Newsletter } from "@/components/home/newsletter";
 import { SportsTeaser } from "@/components/home/sports-teaser";
 import { FinanceTeaser } from "@/components/home/finance-teaser";
 import { TrendingSection } from "@/components/home/trending";
-import { ContinueReadingStrip } from "@/components/home/continue-reading-strip";
+import { ContinueReadingStrip, getHomeReadingProgress } from "@/components/home/continue-reading-strip";
 import { EditorPick } from "@/components/home/editor-pick";
 import { FeaturedCreators } from "@/components/home/featured-creators";
 import { StayEngagedStrip } from "@/components/home/stay-engaged-strip";
@@ -31,7 +30,7 @@ import { ReelsStripSection } from "@/components/reels/reels-strip-section";
 import { LiveNewsSection } from "@/components/home/live-news-section";
 import { LiveNewsReturnScroll } from "@/components/home/live-news-return-scroll";
 import { TrendingSearchesSection } from "@/components/home/trending-searches-section";
-import { getHomeArticles } from "@/lib/data/home-data";
+import { getHomeArticleCandidates, selectHomeArticles } from "@/lib/data/home-data";
 import { getFeaturedCreatorsHybrid } from "@/lib/data/blog-db";
 import { CATEGORIES } from "@/lib/data/categories";
 import { cache } from "@/lib/redis";
@@ -156,7 +155,6 @@ export default async function HomePage() {
     { id: "home-finance", label: t(dict, "home.sidebarFinance") },
     { id: "home-money", label: t(dict, "home.sidebarMoney") },
     { id: "home-gold", label: t(dict, "home.sidebarGold") },
-    { id: "home-tools", label: t(dict, "home.sidebarTools") },
     { id: "home-cine", label: t(dict, "home.sidebarCine") },
     { id: "explore-modules", label: t(dict, "home.sidebarMore") },
     { id: "featured-creators", label: t(dict, "home.sidebarCreators") },
@@ -164,7 +162,8 @@ export default async function HomePage() {
     { id: "newsletter", label: t(dict, "home.sidebarNewsletter") },
   ];
 
-  const articles = getHomeArticles().catch(() => ({ trending: [], editorPicks: [] }));
+  const articleCandidates = getHomeArticleCandidates().catch(() => []);
+  const reading = getHomeReadingProgress().catch(() => ({ items: [], userId: null }));
   const creators = cache.wrap("home:featured-creators", 60, () => getFeaturedCreatorsHybrid(12)).catch(() => []);
   const sports = getSportsTeaserData().catch(() => null);
   const finance = getFinanceTickerDataCached().catch(() => null);
@@ -179,17 +178,31 @@ export default async function HomePage() {
   const keywords = getNewsTrendingKeywords(5).catch(() => []);
   const disabledToolPaths = getToolFlags().then((flags) => getDisabledToolPaths(flags, directoryTools));
 
-  const toolItems = getHomeFeaturedTools(4).map((tool) => ({
-    title: tool.shortTitle,
-    href: toolPath(tool.slug),
-    meta: tool.badge || "Free India tool",
-  }));
+  const featuredToolPaths = getHomeFeaturedTools(4).map((tool) => toolPath(tool.slug));
+  const articleSections = Promise.all([articleCandidates, liveNews, reading]).then(([recent, news, resume]) => {
+    const excludedSlugs = new Set([
+      ...news.filter((card) => card.hasBriefing).map((card) => card.href.replace(/^\/blog\//, "")),
+      ...resume.items.map((item) => item.slug),
+    ]);
+    return selectHomeArticles(recent, excludedSlugs);
+  });
 
   return (
     <>
       <SiteJsonLd />
       <ScrollProgress />
-      <HomeStickySidebar sections={homeSidebarSections} />
+      <Suspense fallback={null}>
+        <HomeSection data={Promise.all([articleSections, liveNews, reading])}>
+          {([{ trending, editorPicks }, news, resume]) => (
+            <HomeStickySidebar sections={homeSidebarSections.filter(({ id }) =>
+              (id !== "continue-reading" || resume.items.length > 0) &&
+              (id !== "editor-picks" || editorPicks.length > 0) &&
+              (id !== "home-articles" || trending.length > 0) &&
+              (id !== "home-live-news" || news.length > 0)
+            )} />
+          )}
+        </HomeSection>
+      </Suspense>
 
       {/* Hero + its own L/R rails — centered, no page-wide shift */}
       <div id="home-top" className="scroll-mt-0">
@@ -216,7 +229,7 @@ export default async function HomePage() {
           </HomeSection>
         </Suspense>
         <VidyoraPartnerRotatorSection slotId="home-everyday-tools-above" />
-        <UtilityToolsShowcase />
+        <UtilityToolsShowcase featuredPaths={featuredToolPaths} />
 
         <div id="home-reels" className="scroll-mt-[calc(var(--site-header-offset)+1rem)]">
           <ReelsStripSection />
@@ -256,16 +269,16 @@ export default async function HomePage() {
 
         <HomeEditorialSection />
 
-        <ContinueReadingStrip />
+        <Suspense fallback={null}>
+          <HomeSection data={reading}>{(progress) => <ContinueReadingStrip {...progress} />}</HomeSection>
+        </Suspense>
 
         <Suspense fallback={null}>
-          <HomeSection data={articles}>
+          <HomeSection data={articleSections}>
             {({ trending, editorPicks }) => (
               <>
-                <div id="home-articles" className="scroll-mt-24">
-                  <TrendingSection blogs={trending} />
-                </div>
-                <Reveal><EditorPick blogs={editorPicks} /></Reveal>
+                {trending.length > 0 && <TrendingSection blogs={trending} />}
+                {editorPicks.length > 0 && <Reveal><EditorPick blogs={editorPicks} /></Reveal>}
               </>
             )}
           </HomeSection>
@@ -397,39 +410,25 @@ export default async function HomePage() {
             {(gold) => {
               const goldCity =
                 gold?.rates?.find((row) => /delhi/i.test(row.city)) || gold?.rates?.[0];
-              const goldItems = goldCity
-                ? [
-                    {
-                      title: `${goldCity.city} 22K`,
-                      href: "/goldverse",
-                      meta: `₹${goldCity.gold22k.toLocaleString("en-IN")} / 10g`,
-                    },
-                    {
-                      title: `${goldCity.city} 24K`,
-                      href: "/goldverse",
-                      meta: `₹${goldCity.gold24k.toLocaleString("en-IN")} / 10g`,
-                    },
-                    {
-                      title: "HUID buying guide",
-                      href: "/guides/money/huid-hallmark-gold-buying-india",
-                      meta: "Hallmark checklist",
-                    },
-                    {
-                      title: "City rates",
-                      href: "/goldverse",
-                      meta: "Live prices",
-                    },
-                  ]
-                : [
-                    { title: "Live gold rates", href: "/goldverse", meta: "City-wise 22K / 24K" },
-                    {
-                      title: "HUID buying guide",
-                      href: "/guides/money/huid-hallmark-gold-buying-india",
-                      meta: "Hallmark checklist",
-                    },
-                    { title: "Gold loan vs personal", href: "/guides/money/gold-loan-vs-personal-loan-india", meta: "When each fits" },
-                    { title: "Money guides", href: "/guides/money", meta: "SIP, tax, EMI" },
-                  ];
+              const goldItems = [
+                {
+                  title: locale === "hi" ? "गहनों का बिल जाँचें" : "Check a jewellery bill",
+                  href: "/goldverse/calculators/jewellery-price-bill",
+                  meta: locale === "hi" ? "वजन, शुद्धता और शुल्क" : "Weight, purity and charges",
+                },
+                {
+                  title: locale === "hi" ? "HUID खरीदारी गाइड" : "HUID buying guide",
+                  href: "/guides/money/huid-hallmark-gold-buying-india",
+                },
+                {
+                  title: locale === "hi" ? "ज्वेलर के कोटेशन की तुलना" : "Compare jewellery quotes",
+                  href: "/guides/money/compare-jeweller-quotes-by-line-item",
+                },
+                {
+                  title: locale === "hi" ? "गोल्ड लोन और पर्सनल लोन" : "Gold loan vs personal loan",
+                  href: "/guides/money/gold-loan-vs-personal-loan-india",
+                },
+              ];
               return (
                 <Reveal>
                   <HomeModuleSpotlight
@@ -448,31 +447,20 @@ export default async function HomePage() {
                     icon={Gem}
                     accentClassName="text-amber-700 dark:text-amber-300"
                     items={goldItems}
-                  />
+                  >
+                    {goldCity && (
+                      <p className="rounded-xl border bg-card px-4 py-3 text-sm tabular-nums">
+                        <span className="font-semibold">{goldCity.city}</span>
+                        {" · "}22K ₹{goldCity.gold22k.toLocaleString("en-IN")} / 10g
+                        {" · "}24K ₹{goldCity.gold24k.toLocaleString("en-IN")} / 10g
+                      </p>
+                    )}
+                  </HomeModuleSpotlight>
                 </Reveal>
               );
             }}
           </HomeSection>
         </Suspense>
-
-        <Reveal>
-          <HomeModuleSpotlight
-            id="home-tools"
-            eyebrow={t(dict, "home.spotlightToolsEyebrow")}
-            title={
-              <>
-                {t(dict, "home.spotlightToolsTitleBefore")}{" "}
-                <span className="text-gradient">{t(dict, "home.spotlightToolsTitleAccent")}</span>
-              </>
-            }
-            description={t(dict, "home.spotlightToolsDesc")}
-            href="/tools"
-            cta={t(dict, "home.spotlightToolsCta")}
-            icon={Wrench}
-            accentClassName="text-teal-700 dark:text-teal-300"
-            items={toolItems}
-          />
-        </Reveal>
 
         <Reveal>
           <HomeModuleSpotlight
@@ -495,16 +483,6 @@ export default async function HomePage() {
                 title: t(dict, "home.spotlightCineItem1"),
                 href: "/guides/movies/where-to-watch-ott-india",
                 meta: t(dict, "home.spotlightCineMeta1"),
-              },
-              {
-                title: t(dict, "home.spotlightCineItem2"),
-                href: "/cineverse",
-                meta: t(dict, "home.spotlightCineMeta2"),
-              },
-              {
-                title: t(dict, "home.spotlightCineItem3"),
-                href: "/cineverse",
-                meta: t(dict, "home.spotlightCineMeta3"),
               },
               {
                 title: t(dict, "home.spotlightCineItem4"),
