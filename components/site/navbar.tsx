@@ -3,6 +3,7 @@
 import * as React from "react";
 import { usePathname } from "next/navigation";
 import { PenSquare, Menu } from "lucide-react";
+import { HeaderSearch } from "@/components/search/header-search";
 import { Logo } from "./logo";
 import { NavDropdown } from "./nav-dropdown";
 import { NavWeatherChip } from "./nav-weather-chip";
@@ -131,6 +132,7 @@ export function Navbar({
 
         <Dialog open={mobileOpen} onOpenChange={setMobileOpen}>
           <div className="flex shrink-0 items-center gap-1 min-[1400px]:gap-1.5">
+            <HeaderSearch immersive={immersive} />
             <NavWeatherChip
               immersive={immersive}
               className="hidden size-9 max-w-[7.5rem] justify-center p-0 xl:inline-flex min-[1400px]:size-auto min-[1400px]:px-2.5 min-[1400px]:py-1 [&>span]:hidden min-[1400px]:[&>span]:inline"

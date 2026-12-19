@@ -6,6 +6,7 @@ import { ArrowRight, Wallet } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageBack } from "@/components/site/page-back";
+import { VerseHubContinue } from "@/components/seo/verse-hub-continue";
 import { SalaryVerseWorkbench } from "@/components/salaryverse/salaryverse-workbench";
 import { buildMetadata, SITE, toolHubCollectionJsonLd } from "@/lib/seo";
 import { buildHreflangAlternates } from "@/lib/i18n/hreflang";
@@ -134,6 +135,7 @@ export default async function SalaryVersePage() {
         <a href="https://www.incometax.gov.in/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">incometax.gov.in</a> &amp;{" "}
         <a href="https://www.epfindia.gov.in/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">epfindia.gov.in</a>). Actual payslips and TDS depend on employer salary structure, surcharge/rebates, and declarations.
       </p>
+      <VerseHubContinue current="/salaryverse" />
     </div>
   );
 }

@@ -29,8 +29,13 @@ const TELEGRAM_URL =
 
 const TOOLS = [
   { key: "footer.allIndiaTools", href: "/tools" },
+  { key: "footer.documentverse", href: "/documentverse" },
+  { key: "footer.examverse", href: "/examverse" },
+  { key: "footer.salaryverse", href: "/salaryverse" },
+  { key: "footer.bhashaverse", href: "/bhashaverse" },
   { key: "footer.salaryTaxCalc", href: "/tools/salary-tax-calculator" },
   { key: "footer.mergePdf", href: "/tools/merge-pdf" },
+  { key: "footer.compress20kb", href: "/tools/docverse/compress-image-20kb" },
   { key: "footer.weather", href: "/tools/weather" },
   { key: "footer.ifscFinder", href: "/tools/ifsc-finder" },
   { key: "footer.huidVerify", href: "/huid-verification" },

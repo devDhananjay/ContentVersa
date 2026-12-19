@@ -4,6 +4,7 @@ import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import { CalendarDays } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { PageBack } from "@/components/site/page-back";
+import { VerseHubContinue } from "@/components/seo/verse-hub-continue";
 import { DailyVerseDashboard } from "@/components/dailyverse/dailyverse-dashboard";
 import { getDailyQuiz } from "@/lib/quizzes/daily";
 import { QUIZ_BANK } from "@/lib/quizzes/catalog";
@@ -101,6 +102,7 @@ export default async function DailyVersePage() {
         guide={HUB_SEO_GUIDES.dailyverse}
         hrefFor={(p) => withLocalePrefix(p, locale)}
       />
+      <VerseHubContinue current="/dailyverse" />
     </div>
   );
 }

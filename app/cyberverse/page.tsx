@@ -4,6 +4,7 @@ import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import { ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { PageBack } from "@/components/site/page-back";
+import { VerseHubContinue } from "@/components/seo/verse-hub-continue";
 import { CyberVerseWorkbench } from "@/components/cyberverse/cyberverse-workbench";
 import { buildMetadata, SITE, toolHubCollectionJsonLd } from "@/lib/seo";
 import { buildHreflangAlternates } from "@/lib/i18n/hreflang";
@@ -95,6 +96,7 @@ export default async function CyberVersePage() {
         guide={HUB_SEO_GUIDES.cyberverse}
         hrefFor={(p) => withLocalePrefix(p, locale)}
       />
+      <VerseHubContinue current="/cyberverse" />
     </div>
   );
 }

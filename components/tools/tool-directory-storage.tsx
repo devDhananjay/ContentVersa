@@ -22,6 +22,7 @@ export function readToolPaths(key: string): string[] {
 export function saveToolPaths(key: string, paths: string[]) {
   try {
     localStorage.setItem(key, JSON.stringify(paths));
+    window.dispatchEvent(new Event("cv-tool-storage"));
   } catch {
     // The directory can still be used when browser storage is unavailable.
   }
@@ -40,7 +41,8 @@ export function RecordToolVisit() {
 
   useEffect(() => {
     const path = pathname?.replace(/^\/hi(?=\/)/, "").replace(/\/$/, "");
-    if (!path?.startsWith("/tools/") || ["/tools/all", "/tools/text", "/tools/docverse"].includes(path)) return;
+    if (!path || ["/tools/all", "/tools/text", "/tools/docverse", "/tools/pdf", "/tools/image"].includes(path)) return;
+    if (!isStorableToolPath(path)) return;
     recordRecentTool(path);
   }, [pathname]);
 

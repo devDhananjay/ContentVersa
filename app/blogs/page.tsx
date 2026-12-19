@@ -9,6 +9,7 @@ import { CATEGORIES } from "@/lib/data/categories";
 import { BLOG_PAGE_SIZE_DEFAULT, parseBlogPageSize } from "@/lib/blogs/list-params";
 import { HubAdSense } from "@/components/ads/hub-adsense";
 import { PageBack } from "@/components/site/page-back";
+import { RelatedHubs } from "@/components/seo/related-hubs";
 import { buildMetadata, SITE } from "@/lib/seo";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { getDictionary, t } from "@/lib/i18n/get-dictionary";
@@ -239,6 +240,9 @@ export default async function BlogsPage({
           />
         </>
       )}
+      <div className="mt-8">
+        <RelatedHubs current="blogs" multiplex={false} />
+      </div>
     </div>
   );
 }

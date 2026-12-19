@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { House, Sparkles, UserRound, Wallet, Wrench } from "lucide-react";
+import { BookOpen, House, UserRound, Wallet, Wrench } from "lucide-react";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { useDictionary } from "@/components/i18n/use-dictionary";
 import { isNavActive } from "@/lib/site/nav-config";
@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 const MOBILE_TABS = [
   { href: "/", labelKey: "mobile.home", icon: House },
   { href: "/tools", labelKey: "mobile.tools", icon: Wrench },
-  { href: "/ai", labelKey: "mobile.ai", icon: Sparkles },
+  { href: "/guides", labelKey: "mobile.guides", icon: BookOpen },
   { href: "/moneyverse", labelKey: "mobile.money", icon: Wallet },
   // Settings is client-light; /dashboard overview still loads heavy stats.
   { href: "/dashboard/settings", labelKey: "mobile.profile", icon: UserRound },
@@ -31,7 +31,7 @@ export function MobileNav() {
             tab.href === "/dashboard/settings"
               ? Boolean(pathname?.startsWith("/dashboard"))
               : isNavActive(pathname, tab.href);
-          const featured = tab.href === "/ai";
+          const featured = tab.href === "/guides";
           return (
             <LocaleLink
               key={tab.href}

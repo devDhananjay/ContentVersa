@@ -52,7 +52,8 @@ import { YmylDisclaimer } from "@/components/seo/ymyl-disclaimer";
 import { ymylKindForBlogCategory } from "@/lib/seo/ymyl";
 import { blogAdSlots, getAdDensity } from "@/lib/ads/density";
 import { getBlogSeriesMeta } from "@/lib/data/series";
-import { PageBack } from "@/components/site/page-back";
+import { PageTrail } from "@/components/site/page-back";
+import { ArticleNextSteps } from "@/components/blog/article-next-steps";
 import { dedupeBriefingParagraphs } from "@/lib/seo/toi-news-rewrite";
 import {
   parseUsefulNewsSections,
@@ -210,6 +211,23 @@ export default async function BlogPage({
   const contentLocale = localized.usedFallback ? "en" : localized.locale;
   const canonical = blogCanonicalUrl(blog.slug, blog.canonicalUrl, contentLocale);
   const coverSrc = resolveBlogCoverImage(blog.coverImage || category?.banner);
+  const crumbParent = isToiBriefing
+    ? { href: "/news", label: t(dict, "nav.liveNews") }
+    : category
+      ? { href: `/category/${category.slug}`, label: t(dict, `categories.${category.slug}`, category.name) }
+      : { href: "/blogs", label: t(dict, "footer.blogs") };
+  const breadcrumbLd =
+    !isPublic || !isIndexableArticle(blog) || canonical !== url
+      ? null
+      : {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: `${SITE.url}${withLocalePrefix("/", locale)}` },
+            { "@type": "ListItem", position: 2, name: crumbParent.label, item: `${SITE.url}${withLocalePrefix(crumbParent.href, locale)}` },
+            { "@type": "ListItem", position: 3, name: localized.title, item: canonical },
+          ],
+        };
   const jsonLd =
     !isPublic || !isIndexableArticle(blog) || canonical !== url
       ? null
@@ -248,18 +266,22 @@ export default async function BlogPage({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
       ) : null}
+      {breadcrumbLd ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, "\\u003c") }}
+        />
+      ) : null}
 
       <article lang={htmlLang(contentLocale)} className="container max-w-5xl py-8 md:py-12">
-        <PageBack
-          href={isToiBriefing ? "/news" : category ? `/category/${category.slug}` : "/blogs"}
-          label={
-            isToiBriefing
-              ? t(dict, "nav.liveNews")
-              : category
-                ? t(dict, `categories.${category.slug}`, category.name)
-                : t(dict, "footer.blogs")
-          }
+        <PageTrail
           className="mb-6"
+          back={{ href: crumbParent.href, label: crumbParent.label }}
+          crumbs={[
+            { href: "/", label: t(dict, "common.home") },
+            { href: crumbParent.href, label: crumbParent.label },
+            { label: localized.title },
+          ]}
         />
         {!isPublic ? (
           <div className="mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -633,6 +655,7 @@ export default async function BlogPage({
           <StickyWhatsAppShare url={url} title={localized.title} />
         ) : null}
 
+        {isPublic ? <ArticleNextSteps category={blog.category} isNews={isToiBriefing} locale={locale} /> : null}
         <Suspense fallback={null}>
           <RecommendedBlogs slug={slug} />
         </Suspense>

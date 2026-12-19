@@ -4,6 +4,7 @@ import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import { Gamepad2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { PageBack } from "@/components/site/page-back";
+import { VerseHubContinue } from "@/components/seo/verse-hub-continue";
 import { GameVerseArcade } from "@/components/gameverse/gameverse-arcade";
 import { buildMetadata, SITE, toolHubCollectionJsonLd } from "@/lib/seo";
 import { buildHreflangAlternates } from "@/lib/i18n/hreflang";
@@ -94,6 +95,7 @@ export default async function GameVersePage() {
         guide={HUB_SEO_GUIDES.gameverse}
         hrefFor={(p) => withLocalePrefix(p, locale)}
       />
+      <VerseHubContinue current="/gameverse" />
     </div>
   );
 }

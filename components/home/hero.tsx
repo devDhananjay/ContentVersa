@@ -1,8 +1,7 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
-import { ArrowUpRight, BookOpen, Megaphone, Sparkles, TrendingUp } from "lucide-react";
+import { ArrowUpRight, BookOpen, Calculator, FileArchive, GraduationCap, ImageDown, Megaphone, Sparkles, TrendingUp } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { StickyRailAd } from "@/components/ads/sticky-rail-ad";
 import { SiteVoiceSearch } from "@/components/search/site-voice-search";
@@ -304,21 +303,21 @@ export function Hero({ categories, trendingContent }: Props) {
               />
             </div>
 
-            <nav aria-label={t("home.hubTools")} className="grid w-full max-w-lg grid-cols-2 gap-2 sm:grid-cols-4">
+            <nav aria-label={t("home.hubTools")} className="flex w-full max-w-lg flex-wrap justify-center gap-2 text-xs font-medium">
               {[
-                { href: "/tools/docverse/compress-image-20kb", label: t("home.quickImage", "Compress image to 20 KB"), image: "photo" },
-                { href: "/tools/docverse/exam-documents", label: t("home.quickExam", "Exam photos and signatures"), image: "exam" },
-                { href: "/tools/compress-pdf", label: t("home.quickPdf", "Compress PDF"), image: "pdf" },
-                { href: "/tools/education/attendance-calculator", label: t("home.quickAttendance", "Attendance calculator"), image: "attendance" },
-              ].map(({ href, label, image }) => (
+                { href: "/tools/docverse/compress-image-20kb", label: t("home.quickImage", "Compress image to 20 KB"), icon: ImageDown },
+                { href: "/tools/docverse/exam-documents", label: t("home.quickExam", "Exam photos and signatures"), icon: GraduationCap },
+                { href: "/tools/compress-pdf", label: t("home.quickPdf", "Compress PDF"), icon: FileArchive },
+                { href: "/tools/education/attendance-calculator", label: t("home.quickAttendance", "Attendance calculator"), icon: Calculator },
+              ].map(({ href, label, icon: Icon }) => (
                 <LocaleLink
                   key={href}
                   href={href}
                   prefetch={false}
-                  className="group flex min-h-[4.25rem] min-w-0 items-center gap-2 rounded-xl border border-border/75 bg-card/90 p-1.5 text-left shadow-sm transition-colors hover:border-primary/45 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-col sm:items-start sm:gap-1.5 sm:p-2"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border bg-card/90 px-3 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <Image src={`/brand/home-shortcuts/${image}.webp`} alt="" width={48} height={48} unoptimized className="size-11 shrink-0 rounded-lg object-cover sm:size-12" />
-                  <span className="min-w-0 text-xs font-semibold leading-snug">{label}</span>
+                  <Icon aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
+                  {label}
                 </LocaleLink>
               ))}
             </nav>

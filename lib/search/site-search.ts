@@ -11,7 +11,7 @@ import {
   guideArticlePath,
   guideSectionPath,
 } from "@/lib/guides/registry";
-import { TOOL_REGISTRY, toolPath } from "@/lib/tools/registry";
+import { searchToolCatalog } from "@/lib/tools/catalog";
 
 export type SiteSearchHit = {
   type: "blog" | "guide" | "tool" | "hub";
@@ -77,6 +77,41 @@ const HUB_PAGES: Array<{
     href: "/guides",
     keywords: ["guides", "explainer", "schemes"],
     badge: "Guides",
+  },
+  {
+    title: "DocumentVerse — photo, PDF and exam documents",
+    description: "Compress photos to 20 KB, make passport photos, mask Aadhaar and prepare exam files.",
+    href: "/documentverse",
+    keywords: ["documentverse", "compress", "20kb", "passport", "pdf", "photo"],
+    badge: "DocumentVerse",
+  },
+  {
+    title: "ExamVerse — exam calculators and typing",
+    description: "Negative marking, typing practice and mock tests for Indian exams.",
+    href: "/examverse",
+    keywords: ["examverse", "ssc", "upsc", "typing", "exam"],
+    badge: "ExamVerse",
+  },
+  {
+    title: "SalaryVerse — CTC to in-hand salary",
+    description: "Estimate take-home pay and compare tax regimes.",
+    href: "/salaryverse",
+    keywords: ["salaryverse", "ctc", "in hand", "salary", "tax"],
+    badge: "SalaryVerse",
+  },
+  {
+    title: "BhashaVerse — Hindi typing and text tools",
+    description: "Hindi typing, Kruti Dev to Unicode and application letters.",
+    href: "/bhashaverse",
+    keywords: ["bhashaverse", "hindi typing", "kruti dev", "unicode"],
+    badge: "BhashaVerse",
+  },
+  {
+    title: "Jobs — Sarkari and private openings",
+    description: "Government job notifications and career links for India.",
+    href: "/jobs",
+    keywords: ["jobs", "sarkari", "naukri", "vacancy"],
+    badge: "Jobs",
   },
 ];
 
@@ -192,24 +227,14 @@ function searchGuides(q: string, terms: string[], limit: number): SiteSearchHit[
     .map((x) => x.hit);
 }
 
-function searchTools(terms: string[], limit: number): SiteSearchHit[] {
-  return TOOL_REGISTRY.map((t) => {
-    const hay = `${t.title} ${t.shortTitle} ${t.description} ${t.keywords.join(" ")} ${t.slug}`;
-    return {
-      hit: {
-        type: "tool" as const,
-        title: t.shortTitle || t.title,
-        description: t.description.slice(0, 160),
-        href: toolPath(t.slug),
-        badge: t.badge || "Tool",
-      },
-      score: scoreText(hay, terms),
-    };
-  })
-    .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map((x) => x.hit);
+function searchTools(query: string, limit: number): SiteSearchHit[] {
+  return searchToolCatalog(query, limit).map((tool) => ({
+    type: "tool" as const,
+    title: tool.shortName || tool.name,
+    description: tool.description.slice(0, 160),
+    href: tool.path,
+    badge: "Tool",
+  }));
 }
 
 function searchHubs(terms: string[], limit: number): SiteSearchHit[] {
@@ -259,16 +284,18 @@ export async function searchSite(query: string): Promise<SiteSearchResult> {
   const [blogs, guides, tools, hubs] = await Promise.all([
     searchBlogsDb(q, 12),
     Promise.resolve(searchGuides(q, terms, 10)),
-    Promise.resolve(searchTools(terms, 8)),
+    Promise.resolve(searchTools(q, 12)),
     Promise.resolve(searchHubs(terms, 6)),
   ]);
+  const toolPaths = new Set(tools.map((hit) => hit.href));
+  const uniqueHubs = hubs.filter((hit) => !toolPaths.has(hit.href));
 
   return {
     query: q,
     blogs,
     guides,
     tools,
-    hubs,
-    total: blogs.length + guides.length + tools.length + hubs.length,
+    hubs: uniqueHubs,
+    total: blogs.length + guides.length + tools.length + uniqueHubs.length,
   };
 }

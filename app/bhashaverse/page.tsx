@@ -6,6 +6,7 @@ import { ArrowRight, Languages } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageBack } from "@/components/site/page-back";
+import { VerseHubContinue } from "@/components/seo/verse-hub-continue";
 import { BhashaVerseWorkbench } from "@/components/bhashaverse/bhashaverse-workbench";
 import { buildMetadata, SITE, toolHubCollectionJsonLd } from "@/lib/seo";
 import { buildHreflangAlternates } from "@/lib/i18n/hreflang";
@@ -131,6 +132,7 @@ export default async function BhashaVersePage() {
         guide={HUB_SEO_GUIDES.bhashaverse}
         hrefFor={(p) => withLocalePrefix(p, locale)}
       />
+      <VerseHubContinue current="/bhashaverse" />
     </div>
   );
 }

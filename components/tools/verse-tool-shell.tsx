@@ -5,6 +5,8 @@ import { BandAd } from "@/components/ads/band-ad";
 import { HubAdSense } from "@/components/ads/hub-adsense";
 import { PageBack } from "@/components/site/page-back";
 import { RelatedToolsNav } from "@/components/tools/related-tools-nav";
+import { TopicClusterLinks } from "@/components/seo/topic-cluster-links";
+import { getTopicClusterForTool } from "@/lib/seo/topic-clusters";
 import { ToolFeedback } from "@/components/tools/tool-feedback";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
@@ -205,6 +207,10 @@ export async function VerseToolShell({
       ) : null}
 
       <RelatedToolsNav hubTitle={hubTitle} hubPath={hubPath} items={activeRelated} />
+      {(() => {
+        const cluster = getTopicClusterForTool(tool.slug);
+        return cluster ? <TopicClusterLinks cluster={cluster} currentHref={`${hubPath}/${tool.slug}`} /> : null;
+      })()}
       <ToolFeedback toolSlug={tool.slug} moduleHub={tool.hub} />
     </div>
   );

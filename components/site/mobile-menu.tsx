@@ -82,6 +82,15 @@ export function SiteMobileMenu() {
             </div>
           </div>
 
+          <DialogClose asChild>
+            <LocaleLink
+              href="/search"
+              className="flex min-h-11 items-center rounded-2xl border bg-card/60 px-3 text-sm font-medium"
+            >
+              {t("common.search")}
+            </LocaleLink>
+          </DialogClose>
+
           <div className="grid grid-cols-2 gap-2">
             <DialogClose asChild>
               <Button asChild variant="outline" className="h-auto min-h-11 min-w-0 whitespace-normal px-2 text-center">

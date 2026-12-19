@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Radio } from "lucide-react";
 import { StickyRailAd } from "@/components/ads/sticky-rail-ad";
 import { NewsDeskClient } from "@/components/news/news-desk-client";
+import { RelatedHubs } from "@/components/seo/related-hubs";
 import { getNewsDesk } from "@/lib/data/live-news";
 import { buildMetadata, SITE } from "@/lib/seo";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
@@ -121,6 +122,9 @@ export default async function NewsHubPage() {
           </div>
 
           <NewsDeskClient desk={desk} />
+          <div className="mt-8">
+            <RelatedHubs current="blogs" multiplex={false} />
+          </div>
         </div>
 
         <StickyRailAd slotKey="hub" sticky label="Sponsored right" />

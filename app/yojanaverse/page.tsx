@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Landmark } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { PageBack } from "@/components/site/page-back";
+import { VerseHubContinue } from "@/components/seo/verse-hub-continue";
 import { YojanaVerseFinder } from "@/components/yojanaverse/yojanaverse-finder";
 import { buildMetadata, SITE, toolHubCollectionJsonLd } from "@/lib/seo";
 import { buildHreflangAlternates } from "@/lib/i18n/hreflang";
@@ -100,6 +101,7 @@ export default async function YojanaVersePage() {
         hrefFor={(p) => withLocalePrefix(p, locale)}
       />
       <YmylDisclaimer kind={HUB_SEO_GUIDES.yojanaverse.ymylKind ?? "schemes"} />
+      <VerseHubContinue current="/yojanaverse" />
     </div>
   );
 }

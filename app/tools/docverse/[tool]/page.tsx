@@ -251,9 +251,13 @@ export default async function DocverseToolPage({ params }: Props) {
       ) : null}
       <ToolFeedback toolSlug={tool} moduleHub="docverse" />
       <nav className="flex flex-wrap gap-x-5 gap-y-2 border-t pt-4" aria-label="Related DocVerse tools">
-        {Object.entries(docverseTools).filter(([slug]) => slug !== tool).map(([slug, related]) => (
-          <Link key={slug} href={withLocalePrefix(`${DOCVERSE_PATH}/${slug}`, locale)} className="text-sm text-primary hover:underline">{related.title}</Link>
+        {(depth?.relatedLinks?.length
+          ? depth.relatedLinks.filter((link) => link.href !== `${DOCVERSE_PATH}/${tool}`)
+          : Object.entries(docverseTools).filter(([slug]) => slug !== tool).slice(0, 6).map(([slug, related]) => ({ href: `${DOCVERSE_PATH}/${slug}`, label: related.title }))
+        ).map((link) => (
+          <Link key={link.href} href={withLocalePrefix(link.href, locale)} className="text-sm text-primary hover:underline">{link.label}</Link>
         ))}
+        <Link href={withLocalePrefix("/guides", locale)} className="text-sm text-primary hover:underline">{isHi ? "भारत गाइड्स" : "India guides"}</Link>
         {tool === "word-counter" && <Link href={withLocalePrefix(TEXTVERSE_PATH, locale)} className="text-sm text-primary hover:underline">TextVerse</Link>}
       </nav>
     </div>

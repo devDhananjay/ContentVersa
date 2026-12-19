@@ -22,6 +22,10 @@ export const NAV_ITEM_I18N: Record<
   "/goldverse": { label: "nav.goldverse", description: "nav.goldverseDesc" },
   "/moneyverse": { label: "nav.moneyverse", description: "nav.moneyverseDesc" },
   "/tools": { label: "nav.indiaTools", description: "nav.indiaToolsDesc" },
+  "/documentverse": { label: "nav.documentverse", description: "nav.documentverseDesc" },
+  "/examverse": { label: "nav.examverse", description: "nav.examverseDesc" },
+  "/salaryverse": { label: "nav.salaryverse", description: "nav.salaryverseDesc" },
+  "/bhashaverse": { label: "nav.bhashaverse", description: "nav.bhashaverseDesc" },
   "/ai": { label: "nav.aiNav", description: "nav.aiNavDesc" },
   "/jobs": { label: "nav.jobs" },
 };
