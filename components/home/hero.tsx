@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { ArrowUpRight, BookOpen, Megaphone, Sparkles, TrendingUp } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { StickyRailAd } from "@/components/ads/sticky-rail-ad";
@@ -303,15 +304,21 @@ export function Hero({ categories, trendingContent }: Props) {
               />
             </div>
 
-            <nav aria-label={t("home.hubTools")} className="flex flex-wrap justify-center gap-2 text-xs font-medium">
+            <nav aria-label={t("home.hubTools")} className="grid w-full max-w-lg grid-cols-2 gap-2 sm:grid-cols-4">
               {[
-                ["/tools/docverse/compress-image-20kb", t("home.quickImage", "Compress image to 20 KB")],
-                ["/tools/docverse/exam-documents", t("home.quickExam", "Exam photos and signatures")],
-                ["/tools/compress-pdf", t("home.quickPdf", "Compress PDF")],
-                ["/tools/education/attendance-calculator", t("home.quickAttendance", "Attendance calculator")],
-              ].map(([href, label]) => (
-                <LocaleLink key={href} href={href} prefetch={false} className="inline-flex min-h-10 items-center rounded-full border bg-card/90 px-3 hover:text-primary">
-                  {label}
+                { href: "/tools/docverse/compress-image-20kb", label: t("home.quickImage", "Compress image to 20 KB"), image: "photo" },
+                { href: "/tools/docverse/exam-documents", label: t("home.quickExam", "Exam photos and signatures"), image: "exam" },
+                { href: "/tools/compress-pdf", label: t("home.quickPdf", "Compress PDF"), image: "pdf" },
+                { href: "/tools/education/attendance-calculator", label: t("home.quickAttendance", "Attendance calculator"), image: "attendance" },
+              ].map(({ href, label, image }) => (
+                <LocaleLink
+                  key={href}
+                  href={href}
+                  prefetch={false}
+                  className="group flex min-h-[4.25rem] min-w-0 items-center gap-2 rounded-xl border border-border/75 bg-card/90 p-1.5 text-left shadow-sm transition-colors hover:border-primary/45 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-col sm:items-start sm:gap-1.5 sm:p-2"
+                >
+                  <Image src={`/brand/home-shortcuts/${image}.webp`} alt="" width={48} height={48} unoptimized className="size-11 shrink-0 rounded-lg object-cover sm:size-12" />
+                  <span className="min-w-0 text-xs font-semibold leading-snug">{label}</span>
                 </LocaleLink>
               ))}
             </nav>

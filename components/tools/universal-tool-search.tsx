@@ -33,17 +33,6 @@ export function UniversalToolSearch({ available, onVisit, savedPaths, onToggleSa
   const results = useMemo(() => term ? searchToolCatalog(term, 8, available) : [], [term, available]);
   const showResults = open && term.length > 0;
 
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (!event.defaultPrevented && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        inputRef.current?.focus();
-      }
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
-
   const recordSearch = useCallback(() => {
     if (!term || term === lastTrackedQuery.current) return;
     lastTrackedQuery.current = term;
@@ -91,10 +80,7 @@ export function UniversalToolSearch({ available, onVisit, savedPaths, onToggleSa
         router.push(withLocalePrefix(first.path, locale));
       }}
     >
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2">
-        <label htmlFor={inputId} className="text-sm font-semibold">{isHi ? "अपना टूल खोजें" : "Find a tool"}</label>
-        <kbd className="hidden rounded border border-border px-1.5 py-0.5 text-xs text-muted-foreground sm:inline">Ctrl / ⌘ K</kbd>
-      </div>
+      <label htmlFor={inputId} className="mb-2 block text-sm font-semibold">{isHi ? "अपना टूल खोजें" : "Find a tool"}</label>
       <div className="relative">
         <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-primary" />
         <Input
@@ -116,7 +102,6 @@ export function UniversalToolSearch({ available, onVisit, savedPaths, onToggleSa
             else setOpen(true);
           }}
           placeholder={isHi ? "जैसे 20 KB फ़ोटो, PDF जोड़ना या GST इनवॉइस" : "Try 20 KB photo, merge PDFs, or GST invoice"}
-          aria-keyshortcuts="Control+K Meta+K"
           aria-controls={showResults ? resultsId : undefined}
           className="h-12 rounded-xl bg-background pl-10 pr-12 text-sm [&::-webkit-search-cancel-button]:appearance-none"
         />
@@ -134,6 +119,28 @@ export function UniversalToolSearch({ available, onVisit, savedPaths, onToggleSa
           </button>
         )}
       </div>
+      {!term && (
+        <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={isHi ? "खोज के उदाहरण" : "Try a search"}>
+          {(isHi
+            ? ["PDF जोड़ना", "20 KB फ़ोटो", "इन-हैंड सैलरी"]
+            : ["Merge PDFs", "20 KB photo", "Take-home salary"]
+          ).map((example) => (
+            <li key={example}>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery(example);
+                  inputRef.current?.focus();
+                  setOpen(true);
+                }}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs font-medium text-muted-foreground hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Search aria-hidden="true" className="size-3" />{example}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       <p role="status" className="sr-only">
         {showResults ? (isHi ? `${results.length} टूल मिले।` : `${results.length} tool results.`) : ""}
       </p>

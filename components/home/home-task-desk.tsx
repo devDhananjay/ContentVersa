@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, Bookmark, BriefcaseBusiness, Clock, FileText, Gem, GraduationCap, Wallet } from "lucide-react";
+import { ArrowUpRight, Bookmark, BriefcaseBusiness, Clock, FileText, Gem, GraduationCap, RotateCcw, Wallet } from "lucide-react";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import {
   FAVORITE_TOOLS, RECENT_TOOLS, isStorableToolPath, readToolPaths, recordRecentTool, saveToolPaths,
@@ -125,17 +125,21 @@ export function HomeTaskDesk({ locale, disabledPaths }: { locale: AppLocale; dis
   );
   const toolsByPath = useMemo(() => new Map(availableTools.map((tool) => [tool.path, tool])), [availableTools]);
   const availableWorkflows = workflows.filter(({ shortcuts }) => shortcuts.some(({ path }) => toolsByPath.has(path)));
-  const workflowFromRecent = recents
-    .filter((path) => toolsByPath.has(path))
-    .map((path) => availableWorkflows.find(({ shortcuts }) => shortcuts.some((shortcut) => shortcut.path === path)))
-    .find(Boolean);
-  const active = availableWorkflows.find(({ id }) => id === preferred) ?? workflowFromRecent ?? availableWorkflows[0];
+  const availableRecents = recents.filter((path) => toolsByPath.has(path));
+  const lastTool = availableRecents[0];
+  const recentWorkflow = availableWorkflows.find(({ shortcuts }) => shortcuts.some(({ path }) => path === lastTool));
+  const active = availableWorkflows.find(({ id }) => id === preferred) ?? recentWorkflow ?? availableWorkflows[0];
 
   const savedSet = new Set(favorites);
-  const savedTools = favorites.filter((path) => toolsByPath.has(path)).slice(0, 6);
-  const recentTools = recents.filter((path) => toolsByPath.has(path) && !savedSet.has(path)).slice(0, 4);
+  const savedTools = favorites.filter((path) => toolsByPath.has(path) && path !== lastTool).slice(0, 6);
+  const recentTools = availableRecents.slice(1).filter((path) => !savedSet.has(path)).slice(0, 4);
   const labels = new Map<string, string>(workflows.flatMap(({ shortcuts }) => [...shortcuts]).map((step) => [step.path, step[locale]] as const));
   const toolLabel = (path: string) => labels.get(path) ?? toolsByPath.get(path)?.shortName ?? path;
+  const workflowSteps = recentWorkflow?.shortcuts ?? [];
+  const lastStepIndex = workflowSteps.findIndex(({ path }) => path === lastTool);
+  const nextTool = [...workflowSteps.slice(lastStepIndex + 1), ...workflowSteps.slice(0, lastStepIndex)]
+    .find(({ path }) => toolsByPath.has(path) && !savedSet.has(path) && !recentTools.includes(path));
+  const nextIsInActiveWorkflow = recentWorkflow?.id === active?.id;
 
   useEffect(() => {
     const load = () => {
@@ -206,7 +210,13 @@ export function HomeTaskDesk({ locale, disabledPaths }: { locale: AppLocale; dis
                         visit(step.path);
                         trackToolEvent("audience_entry_clicked", { tool_slug: step.path.slice(1), module_hub: active.id });
                       }} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg px-1.5 text-sm font-medium hover:bg-muted hover:text-primary">
-                        <span className="flex-1">{step[locale]}</span><ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-primary" />
+                        <span className="flex-1">
+                          {nextIsInActiveWorkflow && nextTool?.path === step.path && (
+                            <span className="block text-xs font-semibold text-primary">{isHi ? "आगे आज़माएँ" : "Try next"}</span>
+                          )}
+                          {step[locale]}
+                        </span>
+                        <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-primary" />
                       </LocaleLink>
                       <ToolPin path={step.path} label={step[locale]} saved={savedSet.has(step.path)} onToggle={toggleFavorite} locale={locale} />
                     </li>
@@ -220,6 +230,31 @@ export function HomeTaskDesk({ locale, disabledPaths }: { locale: AppLocale; dis
           )}
 
             <aside aria-labelledby="home-saved-heading" className="min-w-0 space-y-4 rounded-2xl border border-border/70 bg-muted/20 p-3.5 sm:p-4">
+              {lastTool && (
+                <div className="space-y-2 rounded-xl border border-primary/20 bg-primary/5 p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2">
+                    <h3 className="flex items-center gap-2 font-display text-base font-semibold">
+                      <RotateCcw aria-hidden="true" className="size-4 text-primary" />
+                      {isHi ? "जहाँ छोड़ा था" : "Pick up where you left off"}
+                    </h3>
+                    <button type="button" onClick={() => { saveToolPaths(RECENT_TOOLS, []); setRecents([]); }} className="min-h-9 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
+                      {isHi ? "इतिहास साफ़ करें" : "Clear history"}
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <LocaleLink href={lastTool} onClick={() => visit(lastTool)} prefetch={false} className="flex min-h-11 flex-1 items-center justify-between gap-2 rounded-lg border border-primary/20 bg-background px-3 text-sm font-semibold text-primary hover:bg-primary/10">
+                      {toolLabel(lastTool)} <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
+                    </LocaleLink>
+                    <ToolPin path={lastTool} label={toolLabel(lastTool)} saved={savedSet.has(lastTool)} onToggle={toggleFavorite} locale={locale} />
+                  </div>
+                  {nextTool && !nextIsInActiveWorkflow && (
+                    <LocaleLink href={nextTool.path} onClick={() => visit(nextTool.path)} prefetch={false} className="inline-flex min-h-10 flex-wrap items-center gap-x-1.5 rounded-lg px-1 text-sm hover:text-primary">
+                      <span className="text-muted-foreground">{isHi ? "आगे आज़माएँ" : "Try next"}</span>
+                      <span className="font-medium underline underline-offset-2">{nextTool[locale]}</span>
+                    </LocaleLink>
+                  )}
+                </div>
+              )}
               <div>
                 <h3 id="home-saved-heading" className="flex items-center gap-2 font-display text-lg font-semibold">
                   <Bookmark aria-hidden="true" className="size-4 text-primary" />{isHi ? "सहेजे गए टूल" : "Saved tools"}
@@ -233,16 +268,13 @@ export function HomeTaskDesk({ locale, disabledPaths }: { locale: AppLocale; dis
                       </li>
                     ))}
                   </ul>
-                ) : <p className="mt-2 text-sm text-muted-foreground">{isHi ? "अगली बार जल्दी खोलने के लिए टूल सहेजें।" : "Save a tool to find it here next time."}</p>}
+                ) : !lastTool || !savedSet.has(lastTool) ? (
+                  <p className="mt-2 text-sm text-muted-foreground">{isHi ? "अगली बार जल्दी खोलने के लिए टूल सहेजें।" : "Save a tool to find it here next time."}</p>
+                ) : null}
               </div>
               {recentTools.length > 0 && (
                 <div className="border-t border-border/65 pt-3">
-                  <div className="flex flex-wrap items-center justify-between gap-x-2">
-                    <h3 className="flex items-center gap-2 text-sm font-semibold"><Clock aria-hidden="true" className="size-4 text-primary" />{isHi ? "हाल में खोले गए" : "Recently opened"}</h3>
-                    <button type="button" onClick={() => { saveToolPaths(RECENT_TOOLS, []); setRecents([]); }} className="min-h-11 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
-                      {isHi ? "इतिहास साफ़ करें" : "Clear history"}
-                    </button>
-                  </div>
+                  <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold"><Clock aria-hidden="true" className="size-4 text-primary" />{isHi ? "हाल में खोले गए" : "Recently opened"}</h3>
                   <ul className="flex flex-wrap gap-1.5">
                     {recentTools.map((path) => (
                       <li key={path}><LocaleLink href={path} onClick={() => visit(path)} prefetch={false} className="inline-flex min-h-10 items-center rounded-full border border-border bg-background px-3 text-xs font-medium hover:border-primary/50 hover:text-primary">{toolLabel(path)}</LocaleLink></li>

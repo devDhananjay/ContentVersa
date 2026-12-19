@@ -374,7 +374,7 @@ const CHILD_TOOL_ALIASES: Record<string, string[]> = {
   "/tools/docverse/resize-signature": ["सिग्नेचर साइज", "हस्ताक्षर छोटा करना"],
   "/tools/docverse/exam-documents": ["परीक्षा फोटो", "UPSC फोटो सिग्नेचर", "SSC फोटो"],
   "/tools/docverse/heic-to-jpg": ["HEIC to JPG", "आईफोन फोटो JPG"],
-  "/tools/finance/ctc-salary-breakup": ["सैलरी कितनी मिलेगी", "इन हैंड सैलरी", "CTC breakup"],
+  "/tools/finance/ctc-salary-breakup": ["सैलरी कितनी मिलेगी", "इन हैंड सैलरी", "इन-हैंड सैलरी", "CTC breakup", "take-home salary"],
   "/tools/salary-tax-calculator": ["इनकम टैक्स कैलकुलेटर", "सैलरी टैक्स"],
   "/tools/business/invoice-generator": ["जीएसटी बिल", "GST invoice", "बिल बनाना"],
   "/tools/business/marketplace-seller-payout": ["सेलर पेआउट", "सेटलमेंट चेक", "seller payment check"],
