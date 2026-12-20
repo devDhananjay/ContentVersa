@@ -106,7 +106,7 @@ export function ImageBase64() {
                 <Textarea rows={7} maxLength={MAX_TEXT} value={input} onChange={(event) => { setInput(event.target.value); clearResult(); }} required spellCheck={false} />
               </label>
             ) : (
-              <FilePicker accept="image/jpeg,image/png,image/webp" hint={source?.name ?? "One JPG, PNG or WebP image up to 3 MB."} disabled={busy} onFiles={(files) => {
+              <FilePicker accept="image/jpeg,image/png,image/webp" hint={source?.name ?? "One JPG, PNG or WebP image up to 3 MB."} disabled={busy} preview={source} onFiles={(files) => {
                 clearResult();
                 setSource(files.length === 1 ? files[0] : undefined);
                 if (files.length > 1) setError("Choose one image.");

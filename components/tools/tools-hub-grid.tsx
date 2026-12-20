@@ -14,6 +14,8 @@ import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import { getUnifiedToolCatalog, searchToolCatalog } from "@/lib/tools/catalog";
 import { DIRECTORY_CATEGORIES, directoryTools, type DirectoryCategory } from "@/lib/tools/directory";
 import { CATEGORY_VISUALS, resolveHubVisual } from "@/lib/tools/verse-icons";
+import { ToolWorkspaceHeader } from "./tool-workspace-header";
+import { ToolRelatedIcon } from "./tool-related-links";
 import { ToolHubCardIcon } from "./tool-hub-card-icon";
 import { FAVORITE_TOOLS, RECENT_TOOLS, readToolPaths, saveToolPaths } from "./tool-directory-storage";
 
@@ -54,7 +56,11 @@ const supplementalItems = catalog.filter(({ path }) => !covered.has(path)).map((
   category: tool.category,
   terms: tool.keywords.join(" "),
 }));
-const allDirectoryItems: typeof directoryTools = [...STANDALONE_HUB_CARDS, ...directoryTools, ...supplementalItems];
+const moneyVerseTools: typeof directoryTools = [
+  { path: "/moneyverse/bank-statement-analyzer", title: "Bank Statement Analyzer", description: "Review credits, debits and recurring payments from a bank statement PDF.", category: "Finance", terms: "bank statement pdf transaction analyzer" },
+  { path: "/moneyverse/screenshot-scan", title: "UPI Screenshot Scan", description: "Read payment details from a UPI screenshot.", category: "Finance", terms: "upi receipt screenshot ocr scan" },
+];
+const allDirectoryItems: typeof directoryTools = [...STANDALONE_HUB_CARDS, ...directoryTools, ...supplementalItems, ...moneyVerseTools];
 const alphabetical = [...allDirectoryItems].sort((a, b) => a.title.localeCompare(b.title, "en"));
 const byPath = new Map(allDirectoryItems.map((tool) => [tool.path, tool]));
 
@@ -195,7 +201,8 @@ export function ToolsHubGrid({
           {suggestedTools.filter(({ path }) => !disabledSet.has(path)).map((item) => (
             <button key={item.path} type="button" aria-pressed={search === item.query && category === "all"}
               onClick={() => { setCategory("all"); updateSearch(item.query); }}
-              className="min-h-11 rounded-full border bg-background px-3 text-sm font-medium hover:border-foreground/40 aria-pressed:bg-primary aria-pressed:text-primary-foreground">
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border bg-background px-3 text-sm font-medium hover:border-foreground/40 aria-pressed:bg-primary aria-pressed:text-primary-foreground">
+              <ToolRelatedIcon href={item.path} className="size-4 shrink-0" />
               {hi ? item.hi : item.en}
             </button>
           ))}
@@ -274,18 +281,12 @@ export function ToolsHubGrid({
 export function ToolsHubIntro() {
   const { t } = useDictionary();
   return (
-    <header className="tool-workspace-hero space-y-3 rounded-3xl border bg-card p-5 sm:p-8">
-      <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
-        <Wrench className="h-3.5 w-3.5" />
-        {t("hubs.toolsBadge")}
-      </p>
-      <h1 className="font-display text-4xl font-bold tracking-tight md:text-5xl">
-        {t("hubs.toolsTitle")}
-      </h1>
-      <p className="max-w-2xl text-sm text-muted-foreground md:text-base leading-relaxed">
-        {t("hubs.toolsSub")}
-      </p>
-      <ToolVisitorCount name={t("hubs.toolsTitle")} path="/tools" />
-    </header>
+    <ToolWorkspaceHeader
+      title={t("hubs.toolsTitle")}
+      description={t("hubs.toolsSub")}
+      category={t("hubs.toolsBadge")}
+      icon={<Wrench />}
+      detail={<ToolVisitorCount name={t("hubs.toolsTitle")} path="/tools" />}
+    />
   );
 }

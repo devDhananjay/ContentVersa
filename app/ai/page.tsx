@@ -1,4 +1,4 @@
-import { ToolWorkspaceActions } from "@/components/tools/tool-workspace-actions";
+import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import type { Metadata } from "next";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
@@ -61,19 +61,7 @@ export default async function ContentVerseAiPage() {
 
       <PageBack href="/" label={t(dict, "common.home")} />
 
-      <header className="tool-workspace-hero rounded-3xl border border-border/80 bg-card p-5 sm:p-8 space-y-3">
-        <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-          <Sparkles className="h-3.5 w-3.5" />
-          {t(dict, "hubs.aiTitle")}
-        </p>
-        <h1 className="font-display text-3xl font-extrabold tracking-tight md:text-5xl">
-          {t(dict, "hubs.aiHeading")}
-        </h1>
-        <p className="max-w-2xl text-sm text-muted-foreground md:text-base">
-          {t(dict, "hubs.aiBody")}
-        </p>
-        <ToolWorkspaceActions path="/ai" />
-      </header>
+      <ToolWorkspaceHeader title={t(dict, "hubs.aiHeading")} description={t(dict, "hubs.aiBody")} category={t(dict, "hubs.aiTitle")} icon={<Sparkles />} path="/ai" />
       <ToolVisitorCount name="ContentVerse India AI" path="/ai" />
       <ToolSearchPerformance path={withLocalePrefix(CV_AI_PATH, locale)} />
 

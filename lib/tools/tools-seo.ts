@@ -74,6 +74,10 @@ export function toolFaq(tool: ToolDef) {
       {
         q: "What is the maximum file size?",
         a: "Each file can be up to 25 MB. Very large or encrypted PDFs may fail — unlock or compress offline first if needed.",
+      },
+      {
+        q: "Can I preview my files in the browser?",
+        a: "Yes. The input preview opens after you select a supported file. When the tool creates a PDF up to 25 MB, you can also review its pages in Result preview.",
       }
     );
   }

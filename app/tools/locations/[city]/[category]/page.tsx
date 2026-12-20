@@ -1,3 +1,5 @@
+import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
+import { MapPin } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -62,25 +64,23 @@ export default async function LocationPlacesPage({ params }: Props) {
   return (
     <div className="container space-y-6 py-8 md:py-10">
       <PageBack href={`${TOOLS_HUB_PATH}/nearby-${category}`} label={`${label} finder`} />
-      <header className="max-w-3xl space-y-2">
-        <p className="text-xs font-bold uppercase tracking-wider text-primary">India Tools · Locations</p>
-        <h1 className="font-display text-3xl font-bold tracking-tight">
-          Nearby {label} in {cityDef.name}
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Search {label.toLowerCase()} around {cityDef.name}. You can also use &quot;Near me&quot; on the
-          tool for GPS-based results.
-        </p>
-        <p className="text-sm">
-          <Link href={`${TOOLS_HUB_PATH}/nearby-${category}`} className="text-primary hover:underline">
-            Open full {label} finder
-          </Link>
-          {" · "}
-          <Link href={TOOLS_HUB_PATH} className="text-primary hover:underline">
-            All tools
-          </Link>
-        </p>
-      </header>
+      <ToolWorkspaceHeader
+        title={`Nearby ${label} in ${cityDef.name}`}
+        description={`Search ${label.toLowerCase()} around ${cityDef.name} or use “Near me” for GPS-based results.`}
+        category="India Tools · Locations"
+        icon={<MapPin />}
+        detail={(
+          <p className="text-sm">
+            <Link href={`${TOOLS_HUB_PATH}/nearby-${category}`} className="text-primary hover:underline">
+              Open full {label} finder
+            </Link>
+            {" · "}
+            <Link href={TOOLS_HUB_PATH} className="text-primary hover:underline">
+              All tools
+            </Link>
+          </p>
+        )}
+      />
       <NearbyPlacesTool defaultCategory={cat} defaultCity={cityDef.name} autoSearch />
 
       {/* Ads below the search UI — horizontal + rectangle */}

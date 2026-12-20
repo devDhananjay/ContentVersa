@@ -1,10 +1,9 @@
-import { ToolWorkspaceActions } from "@/components/tools/tool-workspace-actions";
+import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import type { Metadata } from "next";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import Link from "next/link";
 import { ArrowRight, GraduationCap } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageBack } from "@/components/site/page-back";
 import { VerseHubContinue } from "@/components/seo/verse-hub-continue";
@@ -74,24 +73,15 @@ export default async function ExamVersePage() {
       />
       <PageBack href={withLocalePrefix("/tools", locale)} label={isHi ? "सभी टूल्स" : "All Tools"} />
 
-      <header className="tool-workspace-hero rounded-3xl border border-border/80 bg-card p-5 sm:p-8 space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary" className="gap-1">
-            <GraduationCap className="h-3.5 w-3.5 text-primary" />
-            {isHi ? "छात्र और प्रतियोगी परीक्षा मंच" : "Students & Competitive Exams"}
-          </Badge>
-          <Badge variant="outline">SSC · UPSC · IBPS · RRB · NEET · JEE</Badge>
-        </div>
-        <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">
-          ExamVerse — {isHi ? "परीक्षा कैलकुलेटर, टाइपिंग टेस्ट और मॉक अभ्यास" : "Exam Calculators, Typing Practice & Mock Tests"}
-        </h1>
-        <p className="max-w-3xl text-muted-foreground">
-          {isHi
+      <ToolWorkspaceHeader
+        title={`ExamVerse — ${isHi ? "परीक्षा कैलकुलेटर, टाइपिंग टेस्ट और मॉक अभ्यास" : "Exam Calculators, Typing Practice & Mock Tests"}`}
+        description={isHi
             ? "निगेटिव मार्किंग व स्कोर गणना, SGPA/CGPA, हिंदी और अंग्रेज़ी टाइपिंग अभ्यास, विषयवार मॉक टेस्ट, स्टडी प्लानर और डॉक्यूमेंट तैयारी टूल्स।"
             : "Calculate scores with negative marking, compute SGPA/CGPA, practice English & Hindi typing (Unicode/InScript/Remington), revise bookmarked & incorrect MCQs, and connect directly with Sarkari job notifications and DocumentVerse."}
-        </p>
-        <ToolWorkspaceActions path="/examverse" />
-      </header>
+        category="ExamVerse"
+        icon={<GraduationCap />}
+        path="/examverse"
+      />
       <ToolVisitorCount name="ExamVerse" path="/examverse" />
       <ToolSearchPerformance path={withLocalePrefix("/examverse", locale)} />
 

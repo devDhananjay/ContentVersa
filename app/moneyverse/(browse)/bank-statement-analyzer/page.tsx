@@ -1,3 +1,4 @@
+import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FileSearch } from "lucide-react";
@@ -45,16 +46,7 @@ export default async function BankStatementAnalyzerPage() {
 
       <PageBack href="/moneyverse" label={t(dict, "nav.moneyverse")} />
 
-      <header className="max-w-3xl space-y-4">
-        <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-400">
-          <FileSearch className="h-3.5 w-3.5" />
-          AI · MoneyVerse · Private
-        </p>
-        <h1 className="font-display text-3xl font-bold tracking-tight md:text-4xl">
-          Bank Statement Analyzer for India
-        </h1>
-        <p className="text-sm leading-relaxed text-muted-foreground md:text-base">{lead}</p>
-      </header>
+      <ToolWorkspaceHeader title="Bank Statement Analyzer for India" description={lead} category="MoneyVerse" icon={<FileSearch />} path="/moneyverse/bank-statement-analyzer" />
 
       <article className="max-w-3xl space-y-4 text-sm leading-relaxed text-muted-foreground md:text-base">
         {paragraphs.map((p) => (

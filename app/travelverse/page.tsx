@@ -1,10 +1,9 @@
-import { ToolWorkspaceActions } from "@/components/tools/tool-workspace-actions";
+import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import type { Metadata } from "next";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import Link from "next/link";
 import { ArrowRight, Compass } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageBack } from "@/components/site/page-back";
 import { VerseHubContinue } from "@/components/seo/verse-hub-continue";
@@ -73,24 +72,15 @@ export default async function TravelVersePage() {
       />
       <PageBack href={withLocalePrefix("/tools", locale)} label={isHi ? "सभी टूल्स" : "All Tools"} />
 
-      <header className="tool-workspace-hero rounded-3xl border border-border/80 bg-card p-5 sm:p-8 space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary" className="gap-1">
-            <Compass className="h-3.5 w-3.5 text-primary" />
-            {isHi ? "भारतीय यात्रा और परिवहन टूल्स" : "Indian Travel & Transport Utilities"}
-          </Badge>
-          <Badge variant="outline">Zero Fabricated Live Rail/Toll Data</Badge>
-        </div>
-        <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">
-          TravelVerse — {isHi ? "यात्रा बजट, रेलवे, मेट्रो और वाहन टूल्स" : "Road Trip, Railway Reference, Metro & Vehicle Tools"}
-        </h1>
-        <p className="max-w-3xl text-muted-foreground">
-          {isHi
+      <ToolWorkspaceHeader
+        title={`TravelVerse — ${isHi ? "यात्रा बजट, रेलवे, मेट्रो और वाहन टूल्स" : "Road Trip, Railway Reference, Metro & Vehicle Tools"}`}
+        description={isHi
             ? "रोड ट्रिप पेट्रोल/डीजल/EV खर्च, टोल अनुमान, रेलवे स्टेशन कोड, मेट्रो किराया, वाहन उम्र और आधिकारिक चालान व NTES/IRCTC लिंक एक जगह देखें।"
             : "Plan road trips, compare petrol vs diesel vs EV running costs, search Indian railway station codes and coach layouts, estimate metro fares, and access official RTO/Challan/IRCTC portals."}
-        </p>
-        <ToolWorkspaceActions path="/travelverse" />
-      </header>
+        category="TravelVerse"
+        icon={<Compass />}
+        path="/travelverse"
+      />
       <ToolVisitorCount name="TravelVerse" path="/travelverse" />
       <ToolSearchPerformance path={withLocalePrefix("/travelverse", locale)} />
 

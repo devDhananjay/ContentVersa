@@ -17,6 +17,7 @@ export function SplitPdfTool() {
   const [from, setFrom] = React.useState("1");
   const [to, setTo] = React.useState("1");
   const [pages, setPages] = React.useState<number | null>(null);
+  const [result, setResult] = React.useState<Blob | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -52,10 +53,12 @@ export function SplitPdfTool() {
 
   const onRun = async () => {
     if (!file) return;
+    setResult(null);
     setBusy(true);
     setError(null);
     try {
       const bytes = await splitPdf(file, Number(from), Number(to));
+      setResult(new Blob([new Uint8Array(bytes)], { type: "application/pdf" }));
       downloadPdfBytes(bytes, `split-p${from}-${to}.pdf`);
     } catch (e) {
       setError(hi ? "पेज नहीं निकले। पहला और आखिरी पेज तथा फ़ाइल की जाँच करें।" : e instanceof Error ? e.message : "Split failed");
@@ -68,6 +71,7 @@ export function SplitPdfTool() {
     <PdfToolCard
       title={hi ? "PDF से पेज निकालें" : "Split PDF — extract pages"}
       busy={busy}
+      result={result}
       error={error}
       onRun={onRun}
       runLabel={hi ? "पेज निकालें और डाउनलोड करें" : "Extract & download"}
@@ -77,7 +81,10 @@ export function SplitPdfTool() {
         accept="application/pdf,.pdf"
         disabled={busy}
         files={files}
-        setFiles={setFiles}
+        setFiles={(next) => {
+          setResult(null);
+          setFiles(next);
+        }}
         label={hi ? "पेज निकालने के लिए PDF चुनें" : "Choose a PDF to split"}
       />
       {pages != null ? (
@@ -90,7 +97,10 @@ export function SplitPdfTool() {
               min={1}
               max={pages}
               value={from}
-              onChange={(e) => setFrom(e.target.value)}
+              onChange={(e) => {
+                setResult(null);
+                setFrom(e.target.value);
+              }}
             />
           </div>
           <div className="space-y-1">
@@ -101,7 +111,10 @@ export function SplitPdfTool() {
               min={1}
               max={pages}
               value={to}
-              onChange={(e) => setTo(e.target.value)}
+              onChange={(e) => {
+                setResult(null);
+                setTo(e.target.value);
+              }}
             />
           </div>
         </div>

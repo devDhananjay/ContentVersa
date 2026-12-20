@@ -444,6 +444,7 @@ export function ImageTool({
               multiple={allowMultiple}
               disabled={busy}
               label={isHi ? allowMultiple ? "इमेज चुनें या यहाँ छोड़ें" : "एक इमेज चुनें या यहाँ छोड़ें" : undefined}
+              preview={files}
               onFiles={selectFiles}
             />
             {files.length > 0 && (

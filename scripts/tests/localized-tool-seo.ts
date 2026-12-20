@@ -4,7 +4,7 @@ import { ATTENDANCE_PATH } from "../../lib/tools/education-tools";
 
 const origin = new URL(process.argv[2] ?? "http://127.0.0.1:3001").origin;
 const site = "https://contentverse.co.in";
-const paths = [...HINDI_LEGACY_TOOL_SLUGS.map((slug) => `/tools/${slug}`), ATTENDANCE_PATH];
+const paths = [...HINDI_LEGACY_TOOL_SLUGS.map((slug) => `/tools/${slug}`), ATTENDANCE_PATH, "/tools/docverse/pdf-preview"];
 
 async function read(path: string) {
   const response = await fetch(origin + path, { signal: AbortSignal.timeout(20_000) });

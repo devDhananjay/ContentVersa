@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { trackToolEvent } from "@/lib/analytics/tool-events";
 import { FilePicker, downloadName, formatSize, useObjectUrl } from "./file-controls";
+import { DocumentPreview } from "@/components/tools/document-preview";
 import { inspectImage } from "./image-processing";
 import { openLocalPdf } from "./pdf-processing";
 
@@ -136,6 +137,7 @@ export function TextToPdfTool() {
             </Button>
           )}
         </div>
+        {pdfBlob && <DocumentPreview blob={pdfBlob} result />}
       </CardContent>
     </Card>
   );
@@ -219,6 +221,7 @@ export function PdfMetadataPageSizeTool() {
           accept="application/pdf,.pdf"
           hint="Inspect or edit PDF Title/Author/Subject metadata, or convert page size to A4 / Letter / Legal locally."
           disabled={false}
+          preview={file}
           onFiles={onFiles}
         />
         {err && <p role="alert" className="text-xs text-destructive">{err}</p>}
@@ -264,6 +267,7 @@ export function PdfMetadataPageSizeTool() {
                 </Button>
               )}
             </div>
+            {outBlob && <DocumentPreview blob={outBlob} result />}
           </div>
         )}
       </CardContent>
@@ -341,6 +345,7 @@ export function PdfFormFillerTool() {
           accept="application/pdf,.pdf"
           hint="Open a fillable AcroForm PDF locally, fill text & checkbox fields, and export or flatten."
           disabled={false}
+          preview={file}
           onFiles={onFiles}
         />
         {err && <p role="alert" className="text-xs text-destructive">{err}</p>}
@@ -382,6 +387,7 @@ export function PdfFormFillerTool() {
                 </Button>
               )}
             </div>
+            {outBlob && <DocumentPreview blob={outBlob} result />}
           </div>
         )}
       </CardContent>
@@ -438,14 +444,20 @@ export function ComparePdfsTool() {
     <Card>
       <CardContent className="space-y-4 p-4 sm:p-6">
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="text-xs font-medium space-y-1">
-            <span>Original PDF</span>
-            <Input type="file" accept="application/pdf,.pdf" onChange={(e) => setFileA(e.target.files?.[0] ?? null)} />
-          </label>
-          <label className="text-xs font-medium space-y-1">
-            <span>Revised PDF</span>
-            <Input type="file" accept="application/pdf,.pdf" onChange={(e) => setFileB(e.target.files?.[0] ?? null)} />
-          </label>
+          <div className="space-y-2">
+            <label className="block space-y-1 text-xs font-medium">
+              <span>Original PDF</span>
+              <Input type="file" accept="application/pdf,.pdf" onChange={(e) => setFileA(e.target.files?.[0] ?? null)} />
+            </label>
+            {fileA && <DocumentPreview blob={fileA} />}
+          </div>
+          <div className="space-y-2">
+            <label className="block space-y-1 text-xs font-medium">
+              <span>Revised PDF</span>
+              <Input type="file" accept="application/pdf,.pdf" onChange={(e) => setFileB(e.target.files?.[0] ?? null)} />
+            </label>
+            {fileB && <DocumentPreview blob={fileB} />}
+          </div>
         </div>
         <Button type="button" onClick={compare} disabled={busy || !fileA || !fileB} className="gap-1.5">
           <FileDiff className="h-4 w-4" /> {busy ? "Comparing…" : "Compare Two PDFs"}
@@ -480,6 +492,7 @@ export function DocumentValidatorTool() {
   const [maxKb, setMaxKb] = useState("200");
   const [reqW, setReqW] = useState("");
   const [reqH, setReqH] = useState("");
+  const [source, setSource] = useState<File>();
   const [inspection, setInspection] = useState<{
     name: string;
     sizeBytes: number;
@@ -495,6 +508,7 @@ export function DocumentValidatorTool() {
     const file = files[0];
     if (!file) return;
     const selected = ++selection.current;
+    setSource(file);
     setInspection(null);
     let width: number | undefined;
     let height: number | undefined;
@@ -572,6 +586,7 @@ export function DocumentValidatorTool() {
           accept="image/jpeg,image/png,image/webp,application/pdf,.pdf"
           hint="Check exact KB size, image dimensions (px), or PDF page count against exam portal upload rules locally."
           disabled={false}
+          preview={source}
           onFiles={validateFile}
         />
 

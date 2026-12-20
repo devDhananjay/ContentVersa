@@ -1,5 +1,7 @@
 "use client";
 
+import { DocumentPreview } from "@/components/tools/document-preview";
+
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -89,6 +91,7 @@ export function DocumentScanner() {
           accept="image/jpeg,image/png,image/webp"
           hint="Upload 1 to 15 photos of pages or receipts. Each page is fitted onto A4."
           disabled={busy}
+          preview={files}
           onFiles={(chosen) => {
             setOutput(null);
             setError("");
@@ -115,6 +118,7 @@ export function DocumentScanner() {
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         {url && output && (
           <div className="space-y-3 border-t pt-4">
+            <DocumentPreview blob={output} result />
             <p className="text-sm">PDF ready · {formatSize(output.size)}</p>
             <label className="block max-w-sm space-y-1.5 text-sm font-medium">
               <span>Download filename</span>

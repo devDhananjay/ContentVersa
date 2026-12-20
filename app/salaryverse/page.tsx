@@ -1,10 +1,9 @@
-import { ToolWorkspaceActions } from "@/components/tools/tool-workspace-actions";
+import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import type { Metadata } from "next";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import Link from "next/link";
 import { ArrowRight, Wallet } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageBack } from "@/components/site/page-back";
 import { VerseHubContinue } from "@/components/seo/verse-hub-continue";
@@ -75,24 +74,16 @@ export default async function SalaryVersePage() {
       />
       <PageBack href={withLocalePrefix("/tools", locale)} label={isHi ? "सभी टूल्स" : "All Tools"} />
 
-      <header className="tool-workspace-hero rounded-3xl border border-border/80 bg-card p-5 sm:p-8 space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary" className="gap-1">
-            <Wallet className="h-3.5 w-3.5 text-emerald-500" />
-            {isHi ? "भारतीय वेतन और कर कैलकुलेटर" : "Indian Salary, Tax & HR Studio"}
-          </Badge>
-          <Badge variant="outline">FY 2024-25 · FY 2025-26 · FY 2026-27</Badge>
-        </div>
-        <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">
-          SalaryVerse — {isHi ? "CTC से इन-हैंड सैलरी, टैक्स और ऑफर तुलना" : "CTC to In-Hand, Tax Comparator & Job Offer Studio"}
-        </h1>
-        <p className="max-w-3xl text-muted-foreground">
-          {isHi
+      <ToolWorkspaceHeader
+        title={`SalaryVerse — ${isHi ? "CTC से इन-हैंड सैलरी, टैक्स और ऑफर तुलना" : "CTC to In-Hand, Tax Comparator & Job Offer Studio"}`}
+        description={isHi
             ? "वित्तीय वर्ष के अनुसार नया बनाम पुराना इनकम टैक्स, EPF/EPS, राज्य-वार प्रोफेशनल टैक्स, फुल एंड फाइनल सेटलमेंट, सैलरी स्लिप और दो जॉब ऑफर्स की स्पष्ट तुलना करें।"
             : "Versioned Indian statutory rules for CTC breakup, Old vs New tax regime, state-wise Professional Tax, EPF/EPS, Full & Final settlement, printable salary slips, and visual Job Offer comparisons."}
-        </p>
-        <ToolWorkspaceActions path="/salaryverse" />
-      </header>
+        category="SalaryVerse"
+        icon={<Wallet />}
+        path="/salaryverse"
+        detail="FY 2024-25 · FY 2025-26 · FY 2026-27"
+      />
       <ToolVisitorCount name="SalaryVerse" path="/salaryverse" />
       <ToolSearchPerformance path={withLocalePrefix("/salaryverse", locale)} />
 

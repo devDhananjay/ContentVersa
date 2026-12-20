@@ -1,4 +1,4 @@
-import { ToolWorkspaceActions } from "@/components/tools/tool-workspace-actions";
+import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import type { Metadata } from "next";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
@@ -46,30 +46,26 @@ export default async function HuidVerificationPage() {
 
       <PageBack href="/" label={t(dict, "common.home")} />
 
-      <header className="tool-workspace-hero rounded-3xl border border-border/80 bg-card p-5 sm:p-8 space-y-3">
-        <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-          <ShieldCheck className="h-3.5 w-3.5" />
-          {t(dict, "hubs.huidBadge")}
-        </p>
-        <h1 className="font-display text-3xl font-bold tracking-tight md:text-4xl">
-          {t(dict, "hubs.huidTitle")}
-        </h1>
-        <p className="text-sm text-muted-foreground md:text-base leading-relaxed">
-          {t(dict, "hubs.huidSub")}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          Part of{" "}
-          <Link href="/goldverse" className="text-foreground hover:underline">
-            ContentVerse India GoldVerse
-          </Link>
-          — gold rates, hallmark guide and buyer tools. Also see{" "}
-          <Link href="/guides/money/huid-hallmark-gold-buying-india" className="text-foreground hover:underline">
-            gold buying & HUID checklist
-          </Link>
-          .
-        </p>
-        <ToolWorkspaceActions path="/huid-verification" />
-      </header>
+      <ToolWorkspaceHeader
+        title={t(dict, "hubs.huidTitle")}
+        description={t(dict, "hubs.huidSub")}
+        category="GoldVerse"
+        icon={<ShieldCheck />}
+        path={HUID_VERIFICATION_PATH}
+        detail={
+          <p>
+            Part of{" "}
+            <Link href={withLocalePrefix("/goldverse", locale)} className="text-foreground hover:underline">
+              ContentVerse India GoldVerse
+            </Link>
+            — gold rates, hallmark guide and buyer tools. Also see{" "}
+            <Link href={withLocalePrefix("/guides/money/huid-hallmark-gold-buying-india", locale)} className="text-foreground hover:underline">
+              gold buying & HUID checklist
+            </Link>
+            .
+          </p>
+        }
+      />
       <ToolVisitorCount name="HUID Verification" path="/huid-verification" />
       <ToolSearchPerformance path={withLocalePrefix(HUID_VERIFICATION_PATH, locale)} />
 

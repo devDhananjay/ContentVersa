@@ -1,3 +1,5 @@
+import { Bell } from "lucide-react";
+import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import { PageBack } from "@/components/site/page-back";
 import { buildMetadata } from "@/lib/seo";
 import { AlertsClient } from "./alerts-client";
@@ -19,12 +21,7 @@ export default async function ToolAlertsPage({
   return (
     <div className="container max-w-3xl space-y-8 py-8 md:py-10">
       <PageBack href="/tools" label="India Tools" />
-      <header className="space-y-2">
-        <h1 className="font-display text-3xl font-bold tracking-tight">Optional Alerts &amp; Reminders</h1>
-        <p className="text-muted-foreground">
-          Subscribe with explicit consent for government/private job digests, exam deadline reminders, or gold price summaries. Basic tools never require registration.
-        </p>
-      </header>
+      <ToolWorkspaceHeader title="Optional Alerts & Reminders" description="Subscribe to job digests, exam deadline reminders or gold price summaries." category="India Tools" icon={<Bell />} />
       <AlertsClient unsubscribeToken={unsubscribe} />
     </div>
   );

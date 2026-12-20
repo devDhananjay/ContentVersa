@@ -54,6 +54,7 @@ export function PdfTextExtractor() {
           accept=".pdf,application/pdf"
           hint="Choose an unlocked PDF with selectable text, up to 10 MB. Files are processed in memory and never saved."
           disabled={busy}
+          preview={file}
           onFiles={(chosen) => {
             setError("");
             setText("");

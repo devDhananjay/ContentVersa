@@ -62,6 +62,7 @@ export function BackgroundRemover() {
           accept="image/jpeg,image/png,image/webp"
           hint="Best for portraits or signatures with a uniform studio or paper background (up to 12 MB)."
           disabled={busy}
+          preview={file}
           onFiles={(files) => {
             setOutput(null);
             setError("");

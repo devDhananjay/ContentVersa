@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Copy, Share2 } from "lucide-react";
+import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { useLocale } from "@/components/i18n/use-dictionary";
 import { PRODUCTION_SITE_URL } from "@/lib/site-config";
 
@@ -54,6 +55,7 @@ export function ToolShareActions({ title, path }: { title: string; path: string 
         rel="noopener noreferrer"
         className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium hover:border-primary/50"
       >
+        <WhatsAppIcon className="size-4 shrink-0 text-green-700 dark:text-[#25D366]" />
         {isHi ? "WhatsApp पर शेयर करें" : "Share on WhatsApp"}
       </a>
       <button

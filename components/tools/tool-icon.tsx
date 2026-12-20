@@ -80,5 +80,5 @@ const ICONS: Record<ToolSlug, LucideIcon> = {
 
 export function ToolIcon({ slug, className }: { slug: ToolSlug; className?: string }) {
   const Icon = ICONS[slug];
-  return <Icon className={className} />;
+  return <Icon className={className} aria-hidden="true" />;
 }

@@ -8,14 +8,17 @@ import { downloadPdfBytes, mergePdfs } from "@/lib/tools/pdf-client";
 export function MergePdfTool() {
   const hi = useLocale() === "hi";
   const [files, setFiles] = React.useState<File[]>([]);
+  const [result, setResult] = React.useState<Blob | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
   const onRun = async () => {
+    setResult(null);
     setBusy(true);
     setError(null);
     try {
       const bytes = await mergePdfs(files);
+      setResult(new Blob([new Uint8Array(bytes)], { type: "application/pdf" }));
       downloadPdfBytes(bytes, "merged.pdf");
     } catch (e) {
       setError(hi ? "PDF नहीं जुड़ीं। बिना पासवर्ड वाली वैध फ़ाइलें चुनें और आकार सीमा जाँचें।" : e instanceof Error ? e.message : "Merge failed");
@@ -28,6 +31,7 @@ export function MergePdfTool() {
     <PdfToolCard
       title={hi ? "PDF फ़ाइलें जोड़ें" : "Merge PDF files"}
       busy={busy}
+      result={result}
       error={error}
       onRun={onRun}
       runLabel={hi ? "जोड़ें और डाउनलोड करें" : "Merge & download"}
@@ -38,7 +42,10 @@ export function MergePdfTool() {
         multiple
         disabled={busy}
         files={files}
-        setFiles={setFiles}
+        setFiles={(next) => {
+          setResult(null);
+          setFiles(next);
+        }}
         label={hi ? "PDF उसी क्रम में जोड़ें जिस क्रम में पेज चाहिए" : "Add PDFs to merge (order = page order)"}
       />
       {files.length === 1 ? (

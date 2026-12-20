@@ -13,6 +13,16 @@ const nextConfig: NextConfig = {
   // Put canonicals, hreflang and robots directives in Googlebot's initial HTML head.
   htmlLimitedBots: new RegExp(`${HTML_LIMITED_BOT_UA_RE.source}|Googlebot`, "i"),
   serverExternalPackages: ["pdf-parse"],
+  webpack(config) {
+    // Module workers need a JavaScript MIME type when served by the production static host.
+    config.module.rules.push({
+      test: /pdf\.worker\.min\.mjs$/,
+      dependency: "url",
+      type: "asset/resource",
+      generator: { filename: "static/media/[name].[contenthash:8].js" },
+    });
+    return config;
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },

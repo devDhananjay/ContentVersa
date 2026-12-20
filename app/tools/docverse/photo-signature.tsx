@@ -71,11 +71,11 @@ export function PhotoSignature() {
         <div className="grid gap-4 sm:grid-cols-2">
           <section className="space-y-2" aria-label="Photo upload">
             <h2 className="font-semibold">Photo</h2>
-            <FilePicker accept="image/jpeg,image/png,image/webp" hint={photo?.name ?? "JPG, PNG or WebP, up to 12 MB."} disabled={busy} onFiles={(files) => choose(files, setPhoto)} />
+            <FilePicker accept="image/jpeg,image/png,image/webp" hint={photo?.name ?? "JPG, PNG or WebP, up to 12 MB."} disabled={busy} preview={photo} onFiles={(files) => choose(files, setPhoto)} />
           </section>
           <section className="space-y-2" aria-label="Signature upload">
             <h2 className="font-semibold">Signature</h2>
-            <FilePicker accept="image/jpeg,image/png,image/webp" hint={signature?.name ?? "Use a tightly cropped signature."} disabled={busy} onFiles={(files) => choose(files, setSignature)} />
+            <FilePicker accept="image/jpeg,image/png,image/webp" hint={signature?.name ?? "Use a tightly cropped signature."} disabled={busy} preview={signature} onFiles={(files) => choose(files, setSignature)} />
           </section>
         </div>
         <Button type="button" onClick={combine} disabled={busy || !photo || !signature}>Combine files</Button>

@@ -1,5 +1,7 @@
 "use client";
 
+import { DocumentPreview } from "@/components/tools/document-preview";
+
 import { useState, type FormEvent } from "react";
 import type { PDFDocument } from "pdf-lib";
 import { ArrowDown, ArrowUp, RotateCw } from "lucide-react";
@@ -92,7 +94,7 @@ export function PdfOrganizer() {
   return (
     <Card>
       <CardContent className="space-y-4 p-4 sm:p-6">
-        <FilePicker accept=".pdf,application/pdf" hint="One unlocked PDF, up to 25 MB and 250 pages." disabled={busy} onFiles={readPdf} />
+        <FilePicker accept=".pdf,application/pdf" hint="One unlocked PDF, up to 25 MB and 250 pages." disabled={busy} preview={loaded?.file} onFiles={readPdf} />
         {loaded && (
           <form className="space-y-4" onSubmit={generatePdf}>
             <fieldset className="space-y-4" disabled={busy}>
@@ -146,6 +148,7 @@ export function PdfOrganizer() {
         )}
         <p role="status" className={progress ? "text-sm text-muted-foreground" : "sr-only"}>{progress || announcement}</p>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        {output && <DocumentPreview blob={output} result />}
         {url && output && (
           <div className="flex flex-wrap items-center gap-3" aria-live="polite">
             <span className="text-sm text-muted-foreground">{kept} pages · {formatSize(output.size)}</span>

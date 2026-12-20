@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { PDF_MAX_BYTES, formatBytes } from "@/lib/tools/pdf-client";
+import { DocumentPreview, DocumentPreviews } from "./document-preview";
 
 export function PdfPrivacyNote() {
   const hi = useLocale() === "hi";
@@ -133,6 +134,7 @@ export function PdfFilePicker({
         disabled={disabled}
         onRemove={(index) => setFiles((prev) => prev.filter((_, i) => i !== index))}
       />
+      <DocumentPreviews files={files} />
     </div>
   );
 }
@@ -145,6 +147,7 @@ export function PdfToolCard({
   onRun,
   runLabel,
   disabled,
+  result,
 }: {
   title: string;
   children: React.ReactNode;
@@ -153,6 +156,7 @@ export function PdfToolCard({
   onRun: () => void;
   runLabel: string;
   disabled?: boolean;
+  result?: Blob | null;
 }) {
   const hi = useLocale() === "hi";
   return (
@@ -175,6 +179,7 @@ export function PdfToolCard({
               runLabel
             )}
           </Button>
+          {result && <DocumentPreview blob={result} result />}
         </CardContent>
       </Card>
     </div>

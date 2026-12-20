@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { MultiplexAd } from "@/components/ads/multiplex-ad";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { useDictionary } from "@/components/i18n/use-dictionary";
+import { ToolRelatedIcon } from "@/components/tools/tool-related-links";
 import { cn } from "@/lib/utils";
 import {
   getRelatedHubLinks,
@@ -46,6 +47,7 @@ export function RelatedHubs({
             href={link.href}
             className="inline-flex items-center gap-1.5 rounded-full border bg-background px-3.5 py-1.5 text-sm font-medium hover:border-neon-purple/40 hover:text-neon-purple transition-colors"
           >
+            <ToolRelatedIcon href={link.href} className="size-4 shrink-0" />
             {link.label}
             <ArrowRight className="h-3.5 w-3.5 opacity-60" aria-hidden />
           </LocaleLink>

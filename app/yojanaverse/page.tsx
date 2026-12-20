@@ -1,10 +1,9 @@
-import { ToolWorkspaceActions } from "@/components/tools/tool-workspace-actions";
+import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import type { Metadata } from "next";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import Link from "next/link";
 import { ArrowRight, Landmark } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { PageBack } from "@/components/site/page-back";
 import { VerseHubContinue } from "@/components/seo/verse-hub-continue";
 import { YojanaVerseFinder } from "@/components/yojanaverse/yojanaverse-finder";
@@ -77,27 +76,20 @@ export default async function YojanaVersePage({
       />
       <PageBack href={withLocalePrefix("/tools", locale)} label={isHi ? "सभी टूल्स" : "All Tools"} />
 
-      <header className="tool-workspace-hero rounded-3xl border border-border/80 bg-card p-5 sm:p-8 space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary" className="gap-1">
-            <Landmark className="h-3.5 w-3.5 text-emerald-500" />
-            {isHi ? "सरकारी योजना मार्गदर्शिका" : "Verified Official Source Directory"}
-          </Badge>
-          <Badge variant="outline">Zero PII Collected</Badge>
-        </div>
-        <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">
-          YojanaVerse — {isHi ? "सरकारी योजना खोजक और पात्रता सहायता" : "Indian Government Scheme Finder & Document Checklists"}
-        </h1>
-        <p className="max-w-3xl text-muted-foreground">
-          {isHi
+      <ToolWorkspaceHeader
+        title={`YojanaVerse — ${isHi ? "सरकारी योजना खोजक और पात्रता सहायता" : "Indian Government Scheme Finder & Document Checklists"}`}
+        description={isHi
             ? "किसान, महिला, छात्र, पेंशन, आवास, स्वास्थ्य और MSME से जुड़ी प्रमुख सरकारी योजनाओं के लाभ, आवश्यक दस्तावेज़ और आधिकारिक पोर्टल लिंक देखें।"
             : "Explore verified Central & State schemes by profile, review document checklists, save schemes locally, and open official government portals safely."}
-        </p>
-        <Link href={withLocalePrefix("/guides/schemes", locale)} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
-          Read Detailed India Scheme Explainers <ArrowRight className="h-4 w-4" />
-        </Link>
-        <ToolWorkspaceActions path="/yojanaverse" />
-      </header>
+        category="YojanaVerse"
+        icon={<Landmark />}
+        path="/yojanaverse"
+        detail={(
+          <Link href={withLocalePrefix("/guides/schemes", locale)} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+            Read Detailed India Scheme Explainers <ArrowRight className="h-4 w-4" />
+          </Link>
+        )}
+      />
       <ToolVisitorCount name="YojanaVerse" path="/yojanaverse" />
       <ToolSearchPerformance path={withLocalePrefix("/yojanaverse", locale)} />
 

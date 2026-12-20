@@ -1,5 +1,6 @@
 "use client";
 
+import { DocumentPreview } from "@/components/tools/document-preview";
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Building2, Hash, User } from "lucide-react";
@@ -49,6 +50,8 @@ export function BusinessDocumentMaker() {
   ]);
   const [draftMsg, setDraftMsg] = useState("");
   const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfPreview, setPdfPreview] = useState<Blob | null>(null);
+  const [pdfError, setPdfError] = useState("");
   const [csvStatus, setCsvStatus] = useState("");
   const [pendingItems, setPendingItems] = useState<LineItem[]>([]);
   const importRequest = useRef(0);
@@ -123,8 +126,10 @@ export function BusinessDocumentMaker() {
     setItems((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== idx) : prev));
   }
 
-  async function downloadPdf() {
+  async function generatePdf(download: boolean) {
     setPdfBusy(true);
+    setPdfPreview(null);
+    setPdfError("");
     try {
       const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
       const pdf = await PDFDocument.create();
@@ -222,12 +227,18 @@ export function BusinessDocumentMaker() {
 
       const bytes = new Uint8Array(await pdf.save({ useObjectStreams: false }));
       const blob = new Blob([bytes], { type: "application/pdf" });
+      if (!download) {
+        setPdfPreview(blob);
+        return;
+      }
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = `${docNumber.toLowerCase().replace(/[^a-z0-9-]+/g, "-") || "document"}.pdf`;
       a.click();
       URL.revokeObjectURL(url);
+    } catch {
+      setPdfError("Could not create the PDF. Check the document details and try again.");
     } finally {
       setPdfBusy(false);
     }
@@ -384,9 +395,12 @@ export function BusinessDocumentMaker() {
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" onClick={saveDraft}>Save profile locally</Button>
             <Button type="button" variant="outline" onClick={() => window.print()}>Print view</Button>
-            <Button type="button" onClick={downloadPdf} disabled={pdfBusy}>{pdfBusy ? "Building PDF..." : "Download PDF"}</Button>
+            <Button type="button" variant="outline" onClick={() => void generatePdf(false)} disabled={pdfBusy}>Preview PDF</Button>
+            <Button type="button" onClick={() => void generatePdf(true)} disabled={pdfBusy}>{pdfBusy ? "Building PDF..." : "Download PDF"}</Button>
           </div>
         </div>
+        {pdfPreview && <DocumentPreview blob={pdfPreview} result />}
+        {pdfError && <p role="alert" className="text-sm text-destructive">{pdfError}</p>}
         {draftMsg && <p className="text-xs text-muted-foreground">{draftMsg}</p>}
       </CardContent>
     </Card>

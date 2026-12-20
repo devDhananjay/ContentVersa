@@ -1,6 +1,7 @@
+import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Files } from "lucide-react";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageBack } from "@/components/site/page-back";
 import { buildMetadata, SITE, toolHubCollectionJsonLd } from "@/lib/seo";
@@ -41,10 +42,7 @@ export default async function DocversePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(hubJsonLd) }}
       />
       <PageBack href="/tools" label="India Tools" />
-      <header className="tool-workspace-hero space-y-2 rounded-3xl border border-border/80 bg-card p-5 sm:p-8">
-        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">DocVerse</h1>
-        <p className="max-w-2xl text-muted-foreground">{description}</p>
-      </header>
+      <ToolWorkspaceHeader title="DocVerse" description={description} category="India Tools" icon={<Files />} />
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Document and text tools</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

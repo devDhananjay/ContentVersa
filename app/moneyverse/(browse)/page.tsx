@@ -1,4 +1,3 @@
-import { ToolWorkspaceActions } from "@/components/tools/tool-workspace-actions";
 import type { Metadata } from "next";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
@@ -53,7 +52,6 @@ export default async function MoneyVersePage() {
   return (
     <div className="space-y-8">
       <HubJsonLd blocks={hubSeoJsonLdBlocks(MONEYVERSE_HUB_SEO)} />
-      <ToolWorkspaceActions path="/moneyverse" />
       <MoneyVerseHub />
       <HubEditorialIntro title={t(dict, "hubs.moneyEditorialTitle")}>
         <p>{t(dict, "hubs.moneyEditorialBody")}</p>

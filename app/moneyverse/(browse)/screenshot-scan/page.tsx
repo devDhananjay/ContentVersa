@@ -1,3 +1,4 @@
+import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ScanLine } from "lucide-react";
@@ -46,16 +47,7 @@ export default async function ScreenshotScanOcrPage() {
 
       <PageBack href="/moneyverse" label={t(dict, "nav.moneyverse")} />
 
-      <header className="max-w-3xl space-y-4">
-        <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-violet-300">
-          <ScanLine className="h-3.5 w-3.5" />
-          OCR · UPI · India
-        </p>
-        <h1 className="font-display text-3xl font-bold tracking-tight md:text-4xl">
-          Screenshot Scan (OCR) for UPI expenses
-        </h1>
-        <p className="text-sm text-muted-foreground md:text-base leading-relaxed">{lead}</p>
-      </header>
+      <ToolWorkspaceHeader title="Screenshot Scan (OCR) for UPI expenses" description={lead} category="MoneyVerse" icon={<ScanLine />} path="/moneyverse/screenshot-scan" />
 
       <article className="max-w-3xl space-y-4 text-sm leading-relaxed text-muted-foreground md:text-base">
         {paragraphs.map((p) => (

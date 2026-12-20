@@ -1,7 +1,9 @@
 "use client";
 
-import { LocaleLink } from "@/components/i18n/locale-link";
+import { useLocale } from "@/components/i18n/use-dictionary";
+import { withLocalePrefix } from "@/lib/i18n/config";
 import { trackToolEvent } from "@/lib/analytics/tool-events";
+import { ToolRelatedLinks } from "./tool-related-links";
 
 export function RelatedToolsNav({
   hubTitle,
@@ -12,23 +14,16 @@ export function RelatedToolsNav({
   hubPath: string;
   items: Array<{ slug: string; title: string }>;
 }) {
-  if (!items.length) return null;
+  const locale = useLocale();
   return (
-    <nav aria-label={`Related ${hubTitle} tools`} className="border-t pt-4">
-      <h2 className="mb-2 text-sm font-semibold">Related {hubTitle} tools</h2>
-      <ul className="flex flex-wrap gap-2">
-        {items.map((item) => (
-          <li key={item.slug}>
-            <LocaleLink
-              href={`${hubPath}/${item.slug}`} prefetch={false}
-              onClick={() => trackToolEvent("related_tool_clicked", { tool_slug: item.slug, module_hub: hubPath })}
-              className="inline-flex min-h-10 items-center rounded-full border px-3 py-1.5 text-xs font-medium text-primary hover:border-primary"
-            >
-              {item.title}
-            </LocaleLink>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <ToolRelatedLinks
+      title={locale === "hi" ? `${hubTitle} के संबंधित टूल` : `Related ${hubTitle} tools`}
+      links={items.map(({ slug, title }) => ({ href: `${hubPath}/${slug}`, label: title }))}
+      hrefFor={(href) => withLocalePrefix(href, locale)}
+      onLinkClick={(href) => trackToolEvent("related_tool_clicked", {
+        tool_slug: href.slice(hubPath.length + 1),
+        module_hub: hubPath,
+      })}
+    />
   );
 }

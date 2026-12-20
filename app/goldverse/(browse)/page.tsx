@@ -1,4 +1,3 @@
-import { ToolWorkspaceActions } from "@/components/tools/tool-workspace-actions";
 import type { Metadata } from "next";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
@@ -85,7 +84,6 @@ export default async function GoldVersePage() {
       <ToolVisitorCount name="GoldVerse" path="/goldverse" />
       <ToolSearchPerformance path={withLocalePrefix("/goldverse", locale)} />
 
-      <ToolWorkspaceActions path="/goldverse" />
       <HuidVerifyPanel />
 
       <section className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-500/10 via-card to-card p-5 md:p-6">

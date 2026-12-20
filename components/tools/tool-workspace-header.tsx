@@ -3,9 +3,10 @@ import { cn } from "@/lib/utils";
 import { ToolWorkspaceActions } from "./tool-workspace-actions";
 
 export function ToolWorkspaceHeader({
-  title, description, path, category, icon, detail,
+  title, description, path, category, icon, detail, titleId,
 }: {
   title: string;
+  titleId?: string;
   description: string;
   path?: string;
   category: string;
@@ -24,7 +25,7 @@ export function ToolWorkspaceHeader({
           <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground [&>svg]:size-[18px]" aria-hidden="true">{icon}</span>
           {category}
         </div>
-        <h1 className="text-pretty font-display text-[1.7rem] font-bold leading-[1.08] tracking-tight sm:text-[2.5rem] lg:text-[2.85rem]">{title}</h1>
+        <h1 id={titleId} className="text-pretty font-display text-[1.7rem] font-bold leading-[1.08] tracking-tight sm:text-[2.5rem] lg:text-[2.85rem]">{title}</h1>
         <p className="max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">{description}</p>
         {detail ? <div className="text-xs leading-relaxed text-muted-foreground sm:text-sm">{detail}</div> : null}
       </div>

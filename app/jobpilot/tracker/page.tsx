@@ -1,4 +1,6 @@
+import { ClipboardList } from "lucide-react";
 import { JobPilotTrackerClient } from "@/components/jobpilot/tracker-client";
+import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 
 export const metadata = {
   title: "Job Tracker — ContentVerse HirePilot",
@@ -6,13 +8,13 @@ export const metadata = {
 
 export default function JobPilotTrackerPage() {
   return (
-    <div className="container max-w-4xl py-10">
-      <h1 className="font-display text-3xl font-extrabold tracking-tight">
-        Job Tracker
-      </h1>
-      <p className="text-muted-foreground mt-1 mb-8">
-        Track applications from Saved → Offer.
-      </p>
+    <div className="container max-w-4xl space-y-8 py-10">
+      <ToolWorkspaceHeader
+        title="Job Tracker"
+        description="Track your applications from the jobs you save through interviews and offers."
+        category="HirePilot"
+        icon={<ClipboardList />}
+      />
       <JobPilotTrackerClient />
     </div>
   );

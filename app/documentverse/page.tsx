@@ -1,11 +1,10 @@
-import { ToolWorkspaceActions } from "@/components/tools/tool-workspace-actions";
+import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import type { Metadata } from "next";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import Link from "next/link";
 import { ArrowRight, FileCheck2, FileText, Image as ImageIcon, ShieldCheck, Sparkles } from "lucide-react";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { PageBack } from "@/components/site/page-back";
 import { VerseHubContinue } from "@/components/seo/verse-hub-continue";
 import { buildMetadata, SITE, toolHubCollectionJsonLd } from "@/lib/seo";
@@ -179,40 +178,31 @@ export default async function DocumentVerseHubPage() {
       />
       <PageBack href={withLocalePrefix("/tools", locale)} label={isHi ? "सभी टूल्स" : "All Tools"} />
 
-      <header className="tool-workspace-hero rounded-3xl border border-border/80 bg-card p-5 sm:p-8 space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary" className="gap-1">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
-            {isHi ? "100% ब्राउज़र-आधारित गोपनीयता" : "100% Browser-First Privacy"}
-          </Badge>
-          <Badge variant="outline">
-            {isHi ? "कोई लॉगिन आवश्यक नहीं" : "No Mandatory Sign-up"}
-          </Badge>
-        </div>
-        <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">
-          DocumentVerse — {isHi ? "इमेज, पासपोर्ट, परीक्षा और PDF टूल्स" : "Image, Passport, Exam Docs & PDF Studio"}
-        </h1>
-        <p className="max-w-3xl text-muted-foreground">
-          {isHi
+      <ToolWorkspaceHeader
+        title={`DocumentVerse — ${isHi ? "इमेज, पासपोर्ट, परीक्षा और PDF टूल्स" : "Image, Passport, Exam Docs & PDF Studio"}`}
+        description={isHi
             ? "SSC, UPSC, IBPS, NEET व सरकारी फ़ॉर्म के लिए फोटो/सिग्नेचर साइज़ करें, आधार मास्क करें, और बिना सर्वर पर फ़ाइल भेजे PDF व इमेज एडिट करें।"
             : "Compress photos to exact KB limits, create A4 & 4×6 passport/stamp sheets, clean signatures, mask Aadhaar locally, prepare verified exam uploads, and organize PDFs without uploading sensitive files."}
-        </p>
-        <div className="flex flex-wrap gap-2 pt-1 text-xs">
-          <a href="#compress" className="rounded-full border bg-background px-3 py-1.5 font-medium hover:border-primary">
-            <ImageIcon className="mr-1 inline h-3.5 w-3.5 text-primary" /> Compress to KB
-          </a>
-          <a href="#passport-exam" className="rounded-full border bg-background px-3 py-1.5 font-medium hover:border-primary">
-            <FileCheck2 className="mr-1 inline h-3.5 w-3.5 text-primary" /> Passport, Aadhaar &amp; Exams
-          </a>
-          <a href="#image-edit" className="rounded-full border bg-background px-3 py-1.5 font-medium hover:border-primary">
-            <Sparkles className="mr-1 inline h-3.5 w-3.5 text-primary" /> Resize &amp; Convert
-          </a>
-          <a href="#pdf" className="rounded-full border bg-background px-3 py-1.5 font-medium hover:border-primary">
-            <FileText className="mr-1 inline h-3.5 w-3.5 text-primary" /> PDF Suite
-          </a>
-        </div>
-        <ToolWorkspaceActions path="/documentverse" />
-      </header>
+        category="DocumentVerse"
+        icon={<ImageIcon />}
+        path="/documentverse"
+        detail={(
+          <div className="flex flex-wrap gap-2 pt-1 text-xs">
+            <a href="#compress" className="rounded-full border bg-background px-3 py-1.5 font-medium hover:border-primary">
+              <ImageIcon className="mr-1 inline h-3.5 w-3.5 text-primary" /> Compress to KB
+            </a>
+            <a href="#passport-exam" className="rounded-full border bg-background px-3 py-1.5 font-medium hover:border-primary">
+              <FileCheck2 className="mr-1 inline h-3.5 w-3.5 text-primary" /> Passport, Aadhaar &amp; Exams
+            </a>
+            <a href="#image-edit" className="rounded-full border bg-background px-3 py-1.5 font-medium hover:border-primary">
+              <Sparkles className="mr-1 inline h-3.5 w-3.5 text-primary" /> Resize &amp; Convert
+            </a>
+            <a href="#pdf" className="rounded-full border bg-background px-3 py-1.5 font-medium hover:border-primary">
+              <FileText className="mr-1 inline h-3.5 w-3.5 text-primary" /> PDF Suite
+            </a>
+          </div>
+        )}
+      />
       <ToolVisitorCount name="DocumentVerse" path="/documentverse" />
       <ToolSearchPerformance path={withLocalePrefix("/documentverse", locale)} />
 

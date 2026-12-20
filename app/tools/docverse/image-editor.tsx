@@ -67,7 +67,7 @@ export function ImageEditor() {
   return (
     <Card>
       <CardContent className="space-y-4 p-4 sm:p-6">
-        <FilePicker accept="image/jpeg,image/png,image/webp,image/svg+xml,image/bmp,.svg,.bmp" hint="One JPG, PNG, WebP, SVG or BMP image up to 12 MB. Re-encoding strips original EXIF metadata." disabled={busy} onFiles={(files) => {
+        <FilePicker accept="image/jpeg,image/png,image/webp,image/svg+xml,image/bmp,.svg,.bmp" hint="One JPG, PNG, WebP, SVG or BMP image up to 12 MB. Re-encoding strips original EXIF metadata." disabled={busy} preview={file} onFiles={(files) => {
           clearOutput();
           setFile(files.length === 1 ? files[0] : undefined);
           if (files.length > 1) setError("Choose one image.");

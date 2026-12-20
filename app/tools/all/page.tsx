@@ -1,3 +1,5 @@
+import { LayoutGrid } from "lucide-react";
+import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageBack } from "@/components/site/page-back";
@@ -50,13 +52,14 @@ export default async function AllToolsPage() {
   return (
     <div className="container max-w-6xl space-y-6 py-6 md:py-10">
       <PageBack href="/tools" label={isHi ? "टूल खोज" : "Tool search"} />
-      <section aria-labelledby="all-tools-title" className="tool-workspace-hero space-y-5 rounded-3xl border border-border/80 bg-card p-5 md:p-8">
-        <header className="space-y-2">
-          <h1 id="all-tools-title" className="font-display text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>
-          <p className="text-sm text-muted-foreground md:text-base">
-            {isHi ? "किसी श्रेणी पर जाएँ और अपनी ज़रूरत का टूल खोलें।" : "Jump to a category and open the tool you need."}
-          </p>
-        </header>
+      <ToolWorkspaceHeader
+        titleId="all-tools-title"
+        title={title}
+        description={isHi ? "किसी श्रेणी पर जाएँ और अपनी ज़रूरत का टूल खोलें।" : "Jump to a category and open the tool you need."}
+        category={isHi ? "भारत टूल्स" : "India Tools"}
+        icon={<LayoutGrid />}
+      />
+      <section aria-labelledby="all-tools-title" className="space-y-5 rounded-3xl border border-border/80 bg-card p-5 md:p-8">
         <AllToolsSearch locale={locale} disabledPaths={[...disabled]} />
         <nav aria-label={isHi ? "टूल की श्रेणियाँ" : "Tool categories"} className="flex flex-wrap gap-2">
           {groups.map(({ id, label, items }) => (

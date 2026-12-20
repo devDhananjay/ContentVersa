@@ -1,13 +1,16 @@
 import { ToolNextSteps } from "@/components/tools/tool-next-steps";
+import { ToolRelatedLinks } from "@/components/tools/tool-related-links";
+import { ToolShareActions } from "@/components/tools/tool-share-actions";
 import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import { resolveHubVisual } from "@/lib/tools/verse-icons";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageBack } from "@/components/site/page-back";
 import { Card, CardContent } from "@/components/ui/card";
 import { buildMetadata, SITE, utilityToolJsonLd } from "@/lib/seo";
 import { DOCVERSE_PATH } from "@/lib/tools/docverse";
-import { getToolFlags, isToolActive, isToolActiveInFlags } from "@/lib/tools/feature-flags";
+import { getToolFlags, isToolActiveInFlags } from "@/lib/tools/feature-flags";
+import { getRequestLocale } from "@/lib/i18n/locale-server";
+import { withLocalePrefix } from "@/lib/i18n/config";
 import { ToolSeoContent } from "@/components/seo/tool-seo-content";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
@@ -50,12 +53,21 @@ export async function generateMetadata({ params }: Props) {
 export default async function TextToolPage({ params }: Props) {
   const { tool } = await params;
   if (!isTextverseTool(tool)) notFound();
-  if (!(await isToolActive("text", tool))) notFound();
-  const flags = await getToolFlags();
+  const [flags, locale] = await Promise.all([getToolFlags(), getRequestLocale()]);
+  if (!isToolActiveInFlags(flags, "text", tool)) notFound();
   const { title, description, guide, example } = textverseTools[tool];
   const seoFaqs = TEXTVERSE_SEO[tool]?.faqs;
   const depth = TEXTVERSE_DEPTH[tool];
   const depthGuide = depth ? (seoFaqs?.length ? { ...depth, faqs: undefined } : depth) : undefined;
+  const relatedLinks = [
+    ...(isToolActiveInFlags(flags, "docverse", "word-counter")
+      ? [{ href: `${DOCVERSE_PATH}/word-counter`, label: "Word and Character Counter" }]
+      : []),
+    ...Object.entries(textverseTools)
+      .filter(([slug]) => slug !== tool && isToolActiveInFlags(flags, "text", slug))
+      .map(([slug, entry]) => ({ href: `${TEXTVERSE_PATH}/${slug}`, label: entry.title })),
+  ];
+  const hrefFor = (href: string) => withLocalePrefix(href, locale);
   const faqs = seoFaqs?.length ? seoFaqs : depth?.faqs;
   const Editor = components[tool];
   const ToolIcon = resolveHubVisual(`${TEXTVERSE_PATH}/${tool}`).icon;
@@ -93,7 +105,7 @@ export default async function TextToolPage({ params }: Props) {
         <p className="text-sm text-muted-foreground">{example}</p>
         {tool === "character-limits" && <a className="text-sm text-primary hover:underline" href={YOUTUBE_TITLE_SOURCE}>YouTube video title requirements</a>}
       </section>
-      {depthGuide ? <ToolSeoContent guide={depthGuide} /> : null}
+      {depthGuide ? <ToolSeoContent guide={depthGuide} hrefFor={hrefFor} /> : null}
       {seoFaqs?.length ? (
         <section className="space-y-3">
           <h2 className="text-xl font-semibold">Frequently asked questions</h2>
@@ -110,16 +122,12 @@ export default async function TextToolPage({ params }: Props) {
         </section>
       ) : null}
       <ToolVisitorCount name={title} path={`${TEXTVERSE_PATH}/${tool}`} />
-      <nav className="flex flex-wrap gap-x-5 gap-y-2 border-t pt-4" aria-label="Related TextVerse tools">
-        {isToolActiveInFlags(flags, "docverse", "word-counter") && (
-          <Link href={`${DOCVERSE_PATH}/word-counter`} className="text-sm text-primary hover:underline">Word and Character Counter</Link>
-        )}
-        {Object.entries(textverseTools)
-          .filter(([slug]) => slug !== tool && isToolActiveInFlags(flags, "text", slug))
-          .map(([slug, entry]) => (
-            <Link key={slug} href={`${TEXTVERSE_PATH}/${slug}`} className="text-sm text-primary hover:underline">{entry.title}</Link>
-          ))}
-      </nav>
+      <ToolShareActions title={title} path={hrefFor(`${TEXTVERSE_PATH}/${tool}`)} />
+      <ToolRelatedLinks
+        title={locale === "hi" ? "TextVerse के संबंधित टूल" : "Related TextVerse tools"}
+        links={relatedLinks}
+        hrefFor={hrefFor}
+      />
     </div>
   );
 }

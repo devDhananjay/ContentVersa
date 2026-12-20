@@ -12,6 +12,14 @@ function onDevice(limit: string) {
 }
 
 export const DOCVERSE_SEO: Partial<Record<string, DocverseSeoBoost>> = {
+  "pdf-preview": {
+    titleEnBoost: "PDF Viewer Online — Preview Pages and Check Page Size",
+    descriptionEnBoost: "Open a PDF in your browser, preview each page, and check the page count and first-page dimensions in millimetres. Files stay on your device.",
+    titleHi: "PDF व्यूअर — पेज देखें और पेज का आकार जाँचें",
+    descriptionHi: "PDF ब्राउज़र में खोलें, हर पेज का प्रीव्यू देखें और पहले पेज का आकार मिलीमीटर में जाँचें। फ़ाइल आपके डिवाइस पर रहती है।",
+    keywords: ["PDF viewer online", "PDF page preview", "check PDF page size", "PDF पेज का आकार"],
+    faqs: [],
+  },
   "compress-image-10kb": {
     titleEnBoost: "Compress Photo to 10 KB Free — Signature & Small Form Upload India",
     descriptionEnBoost:

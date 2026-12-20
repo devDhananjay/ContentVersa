@@ -1,5 +1,7 @@
 "use client";
 
+import { PdfPagePreview } from "@/components/tools/pdf-page-preview";
+
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useRef, useState } from "react";
 import { Download, Eye, FileText, Printer, ShieldAlert, ShieldCheck, Sparkles, Undo2 } from "lucide-react";
@@ -237,11 +239,11 @@ export function IdCardPrintLayout() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <p className="text-xs font-medium">Front Side Image (Required)</p>
-            <FilePicker accept="image/jpeg,image/png,image/webp" hint="Front of ID card (cropped)" disabled={false} onFiles={(f) => { setFrontFile(f[0] ?? null); setSheetBlob(null); }} />
+            <FilePicker accept="image/jpeg,image/png,image/webp" hint="Front of ID card (cropped)" disabled={false} preview={frontFile} onFiles={(f) => { setFrontFile(f[0] ?? null); setSheetBlob(null); }} />
           </div>
           <div className="space-y-1.5">
             <p className="text-xs font-medium">Back Side Image (Optional)</p>
-            <FilePicker accept="image/jpeg,image/png,image/webp" hint="Back of ID card (optional)" disabled={false} onFiles={(f) => { setBackFile(f[0] ?? null); setSheetBlob(null); }} />
+            <FilePicker accept="image/jpeg,image/png,image/webp" hint="Back of ID card (optional)" disabled={false} preview={backFile} onFiles={(f) => { setBackFile(f[0] ?? null); setSheetBlob(null); }} />
           </div>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -517,11 +519,7 @@ export function PdfPreviewInspector() {
                 </a>
               </Button>
             </div>
-            <iframe
-              title={`Preview of ${file.name}`}
-              src={previewUrl}
-              className="h-[520px] w-full rounded-lg border bg-muted/20"
-            />
+            <PdfPagePreview source={file} />
           </div>
         )}
       </CardContent>

@@ -1,10 +1,9 @@
-import { ToolWorkspaceActions } from "@/components/tools/tool-workspace-actions";
+import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import type { Metadata } from "next";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import Link from "next/link";
 import { ArrowRight, Languages } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageBack } from "@/components/site/page-back";
 import { VerseHubContinue } from "@/components/seo/verse-hub-continue";
@@ -77,24 +76,15 @@ export default async function BhashaVersePage() {
       />
       <PageBack href={withLocalePrefix("/tools", locale)} label={isHi ? "सभी टूल्स" : "All Tools"} />
 
-      <header className="tool-workspace-hero rounded-3xl border border-border/80 bg-card p-5 sm:p-8 space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary" className="gap-1">
-            <Languages className="h-3.5 w-3.5 text-primary" />
-            {isHi ? "हिन्दी और भारतीय भाषाएं" : "Hindi & Indian Languages"}
-          </Badge>
-          <Badge variant="outline">{isHi ? "ब्राउज़र-प्रथम प्रोसेसिंग" : "Local Browser Processing"}</Badge>
-        </div>
-        <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">
-          BhashaVerse — {isHi ? "हिन्दी टाइपिंग, अनुवाद और लेखन स्टूडियो" : "Indian Language & Hindi Utility Studio"}
-        </h1>
-        <p className="max-w-3xl text-muted-foreground">
-          {isHi
+      <ToolWorkspaceHeader
+        title={`BhashaVerse — ${isHi ? "हिन्दी टाइपिंग, अनुवाद और लेखन स्टूडियो" : "Indian Language & Hindi Utility Studio"}`}
+        description={isHi
             ? "अंग्रेज़ी से हिन्दी टाइपिंग, देवनागरी वर्चुअल कीबोर्ड, वॉइस टाइपिंग, कृति देव ↔ मंगल यूनिकोड कन्वर्टर, शब्द गणना और हिन्दी आवेदन-पत्र लेखन एक ही स्थान पर।"
             : "Type Hindi phonetically from English, use an on-screen Devanagari keyboard, dictate by voice, convert Kruti Dev ↔ Unicode, count Devanagari graphemes, write cheques in words, and draft Hindi letters."}
-        </p>
-        <ToolWorkspaceActions path="/bhashaverse" />
-      </header>
+        category="BhashaVerse"
+        icon={<Languages />}
+        path="/bhashaverse"
+      />
       <ToolVisitorCount name="BhashaVerse" path="/bhashaverse" />
       <ToolSearchPerformance path={withLocalePrefix("/bhashaverse", locale)} />
 

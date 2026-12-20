@@ -76,6 +76,7 @@ export function ImageCollage() {
           accept="image/jpeg,image/png,image/webp"
           hint="Select 2 to 6 JPG, PNG or WebP images."
           disabled={busy}
+          preview={files}
           onFiles={(chosen) => {
             setOutput(null);
             setError("");

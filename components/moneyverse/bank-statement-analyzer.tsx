@@ -8,6 +8,7 @@ import { useSession } from "@/components/auth/use-session";
 import { isAdminRole } from "@/lib/auth/roles";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DocumentPreview } from "@/components/tools/document-preview";
 import type {
   BankStatementAnalysis,
   BankStatementTransaction,
@@ -209,6 +210,7 @@ export function BankStatementAnalyzer() {
               </Button>
             </div>
           </div>
+          {file && <DocumentPreview blob={file} />}
           {effectiveQuota.unlimited ? (
             <p className="text-sm text-emerald-700 dark:text-emerald-300">
               Admin account — unlimited bank statement analyses.

@@ -2,6 +2,7 @@
 
 import { ArrowRight, BookOpen, FileSearch, ScanLine, Wallet } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import { PageBack } from "@/components/site/page-back";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { useDictionary } from "@/components/i18n/use-dictionary";
@@ -24,13 +25,13 @@ export function MoneyVerseBrowseShell({ children }: { children: React.ReactNode 
     <div className="container space-y-5 py-5 sm:space-y-7 sm:py-8">
       <PageBack href={home ? "/" : "/moneyverse"} label={home ? t("common.home") : t("hubs.moneyTitle")} />
       {home && (
-        <header className="space-y-3 rounded-3xl border bg-gradient-to-br from-card via-card to-emerald-500/10 p-5 sm:p-9">
-          <span className="inline-flex size-11 items-center justify-center rounded-2xl border border-emerald-600/20 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">
-            <Wallet aria-hidden="true" className="size-5" />
-          </span>
-          <h1 className="font-display text-4xl font-bold tracking-tight md:text-5xl">{t("hubs.moneyTitle")}</h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">{t("hubs.moneySub")}</p>
-        </header>
+        <ToolWorkspaceHeader
+          title={t("hubs.moneyTitle")}
+          description={t("hubs.moneySub")}
+          category={locale === "hi" ? "व्यक्तिगत वित्त" : "Personal finance"}
+          icon={<Wallet />}
+          path="/moneyverse"
+        />
       )}
 
       <nav aria-label={locale === "hi" ? "मनीवर्स के टूल" : "MoneyVerse tools"}

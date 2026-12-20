@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ToolRelatedLinks } from "@/components/tools/tool-related-links";
 import type { ToolGuide } from "@/lib/tools/tool-guide-types";
 
 type Props = {
@@ -57,19 +57,7 @@ export function ToolSeoContent({ guide, title, hrefFor = (p) => p, className }: 
         </section>
       ) : null}
 
-      {guide.relatedLinks?.length ? (
-        <nav aria-label="Related tools and guides" className="flex flex-wrap gap-x-4 gap-y-2 border-t pt-4">
-          {guide.relatedLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={hrefFor(link.href)}
-              className="text-sm font-medium text-primary hover:underline"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-      ) : null}
+      {guide.relatedLinks && <ToolRelatedLinks links={guide.relatedLinks} hrefFor={hrefFor} />}
 
       {guide.faqs?.length ? (
         <section className="space-y-3">

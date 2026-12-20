@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { trackToolEvent } from "@/lib/analytics/tool-events";
 import { FilePicker, downloadName, formatSize, useObjectUrl } from "./file-controls";
+import { DocumentPreview } from "@/components/tools/document-preview";
 import {
   embedImageDpi,
   encodeImage,
@@ -45,6 +46,7 @@ function rgbToHsl(r: number, g: number, b: number) {
 
 export function ImageExifTool() {
   const [meta, setMeta] = useState<ParsedImageMetadata | null>(null);
+  const [source, setSource] = useState<File>();
   const [cleanBlob, setCleanBlob] = useState<Blob | null>(null);
   const [fileName, setFileName] = useState("cleaned-image");
   const [err, setErr] = useState("");
@@ -55,6 +57,7 @@ export function ImageExifTool() {
     setMeta(null);
     setCleanBlob(null);
     const file = files[0];
+    setSource(file);
     if (!file) return;
     setFileName(file.name.replace(/\.[^.]+$/, "") + "-no-exif");
     try {
@@ -91,6 +94,7 @@ export function ImageExifTool() {
           accept="image/jpeg,image/png,image/webp"
           hint="Inspect EXIF, camera, GPS, and XMP tags locally and export a privacy-clean image with all metadata stripped."
           disabled={false}
+          preview={source}
           onFiles={onFiles}
         />
         {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
@@ -128,6 +132,7 @@ export function ImageExifTool() {
               </dl>
             )}
 
+            {cleanBlob && <DocumentPreview blob={cleanBlob} result />}
             {cleanBlob && cleanUrl && (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
                 <div className="flex items-center gap-2 text-sm">
@@ -363,6 +368,7 @@ export function ImageFilterDpiTool({ defaultMode = "pixelate" }: { defaultMode?:
             accept="image/jpeg,image/png,image/webp,image/svg+xml"
             hint="Pixelate images for privacy or convert to grayscale with custom print DPI (JPG/PNG)."
             disabled={false}
+            preview={file}
             onFiles={(f) => {
               setOutBlob(null);
               setFile(f[0] ?? null);

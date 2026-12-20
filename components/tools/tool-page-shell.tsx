@@ -20,7 +20,8 @@ import { ToolShareActions } from "./tool-share-actions";
 import { ToolIcon } from "./tool-icon";
 import { ToolVisitorCount } from "./tool-visitor-count";
 import { getHindiLegacyTool } from "@/lib/tools/hindi-legacy-tools";
-import { LocaleLink } from "@/components/i18n/locale-link";
+import { withLocalePrefix } from "@/lib/i18n/config";
+import { ToolRelatedLinks } from "./tool-related-links";
 
 /**
  * Shared shell for all /tools/[slug] pages (37 tools).
@@ -142,25 +143,13 @@ export function ToolPageShell({
           {/* Hub MREC between examples and FAQ */}
           <HubAdSense className="!px-0" />
 
-          {guide?.relatedLinks?.length ? (
-            <section className="max-w-3xl space-y-3">
-              <h2 className="font-display text-xl font-semibold">
-                {t("tools.relatedToolsHubs")}
-              </h2>
-              <ul className="flex flex-wrap gap-2">
-                {guide.relatedLinks.map((link) => (
-                  <li key={link.href}>
-                    <LocaleLink
-                      href={link.href}
-                      className="inline-flex rounded-full border px-3.5 py-2 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
-                    >
-                      {link.label}
-                    </LocaleLink>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
+          {guide?.relatedLinks && (
+            <ToolRelatedLinks
+              title={t("tools.relatedToolsHubs")}
+              links={guide.relatedLinks}
+              hrefFor={(href) => withLocalePrefix(href, locale)}
+            />
+          )}
 
           {cluster ? (
             <TopicClusterLinks cluster={cluster} currentHref={currentHref} />

@@ -9,7 +9,7 @@ export const FAVORITE_TOOLS = "cv.favorite-tools.v1";
 const standaloneToolPaths = new Set([
   "/ai", "/goldverse", "/huid-verification", "/moneyverse", "/bhashaverse", "/businessverse",
   "/cyberverse", "/dailyverse", "/documentverse", "/examverse", "/gameverse", "/salaryverse",
-  "/travelverse", "/yojanaverse",
+  "/travelverse", "/yojanaverse", "/moneyverse/bank-statement-analyzer", "/moneyverse/screenshot-scan",
 ]);
 
 export function isStandaloneToolPath(path: string) {

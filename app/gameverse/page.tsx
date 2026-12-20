@@ -1,9 +1,8 @@
-import { ToolWorkspaceActions } from "@/components/tools/tool-workspace-actions";
+import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import type { Metadata } from "next";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import { Gamepad2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { PageBack } from "@/components/site/page-back";
 import { VerseHubContinue } from "@/components/seo/verse-hub-continue";
 import { GameVerseArcade } from "@/components/gameverse/gameverse-arcade";
@@ -70,24 +69,15 @@ export default async function GameVersePage() {
       />
       <PageBack href={withLocalePrefix("/tools", locale)} label={isHi ? "सभी टूल्स" : "All Tools"} />
 
-      <header className="tool-workspace-hero rounded-3xl border border-border/80 bg-card p-5 sm:p-8 space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary" className="gap-1">
-            <Gamepad2 className="h-3.5 w-3.5 text-primary" />
-            {isHi ? "मुफ़्त दैनिक खेल और क्विज़" : "100% Free Client-Side Games"}
-          </Badge>
-          <Badge variant="outline">No Gambling · No Real-Money Betting</Badge>
-        </div>
-        <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">
-          GameVerse — {isHi ? "दैनिक क्विज़, पहेलियाँ और ब्रेन गेम्स" : "Daily India Quizzes, Word Puzzles & Brain Games"}
-        </h1>
-        <p className="max-w-3xl text-muted-foreground">
-          {isHi
+      <ToolWorkspaceHeader
+        title={`GameVerse — ${isHi ? "दैनिक क्विज़, पहेलियाँ और ब्रेन गेम्स" : "Daily India Quizzes, Word Puzzles & Brain Games"}`}
+        description={isHi
             ? "बिना लॉगिन के मुफ़्त में दैनिक भारत क्विज़, हिन्दी व अंग्रेज़ी शब्द पहेली, सुडोकू, 2048, मेमोरी गेम और गणित चुनौती खेलें व अपना स्कोर साझा करें।"
             : "Lightweight, family-friendly daily games built to run smoothly in your browser with streaks, achievement badges, and WhatsApp scorecards."}
-        </p>
-        <ToolWorkspaceActions path="/gameverse" />
-      </header>
+        category="GameVerse"
+        icon={<Gamepad2 />}
+        path="/gameverse"
+      />
       <ToolVisitorCount name="GameVerse" path="/gameverse" />
       <ToolSearchPerformance path={withLocalePrefix("/gameverse", locale)} />
 

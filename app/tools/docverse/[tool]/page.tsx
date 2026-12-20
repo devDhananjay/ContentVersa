@@ -1,8 +1,8 @@
 import { ToolNextSteps } from "@/components/tools/tool-next-steps";
+import { ToolRelatedLinks } from "@/components/tools/tool-related-links";
 import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import { resolveHubVisual } from "@/lib/tools/verse-icons";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { PageBack } from "@/components/site/page-back";
@@ -10,7 +10,7 @@ import { buildHreflangAlternates } from "@/lib/i18n/hreflang";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { withLocalePrefix } from "@/lib/i18n/config";
 import { buildMetadata, SITE, utilityToolJsonLd } from "@/lib/seo";
-import { isToolActive } from "@/lib/tools/feature-flags";
+import { getDisabledToolPaths, getToolFlags, isToolActiveInFlags } from "@/lib/tools/feature-flags";
 import { DOCVERSE_PATH, docverseTools, examDocumentSources, isDocverseTool } from "@/lib/tools/docverse";
 import { DOCVERSE_SEO } from "@/lib/tools/docverse-seo";
 import { DOCVERSE_DEPTH } from "@/lib/tools/docverse-depth";
@@ -105,17 +105,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function DocverseToolPage({ params }: Props) {
   const { tool } = await params;
   if (!isDocverseTool(tool)) notFound();
-  if (!(await isToolActive("docverse", tool))) notFound();
-  const locale = await getRequestLocale();
+  const [flags, locale] = await Promise.all([getToolFlags(), getRequestLocale()]);
+  if (!isToolActiveInFlags(flags, "docverse", tool)) notFound();
   const isHi = locale === "hi";
   const { title, description, guide } = docverseTools[tool];
   const seo = DOCVERSE_SEO[tool];
   const depth = DOCVERSE_DEPTH[tool];
   const depthGuide = depth
-    ? seo?.faqs?.length
-      ? { ...depth, faqs: undefined }
-      : depth
+    ? { ...depth, relatedLinks: undefined, faqs: seo?.faqs?.length ? undefined : depth.faqs }
     : undefined;
+  const relatedLinks = [
+    ...(depth?.relatedLinks?.length
+      ? depth.relatedLinks.filter(({ href }) => href !== `${DOCVERSE_PATH}/${tool}`)
+      : Object.entries(docverseTools)
+          .filter(([slug]) => slug !== tool && isToolActiveInFlags(flags, "docverse", slug))
+          .slice(0, 6)
+          .map(([slug, related]) => ({ href: `${DOCVERSE_PATH}/${slug}`, label: related.title }))),
+    { href: "/guides", label: isHi ? "भारत गाइड्स" : "India guides" },
+    ...(tool === "word-counter" ? [{ href: TEXTVERSE_PATH, label: "TextVerse" }] : []),
+  ];
+  const disabledRelated = new Set(getDisabledToolPaths(flags, relatedLinks.map(({ href }) => ({ path: href }))));
   const isExam = tool === "exam-documents";
   const presets = isExam ? await connection().then(listActiveExamPresets) : [];
   const meta = docverseMetaCopy(tool, isHi);
@@ -231,8 +240,14 @@ export default async function DocverseToolPage({ params }: Props) {
               : tool === "thumb-impression-resizer" ? <ImageTool mode="resize-image" examSpec={{ width: 240, height: 240, minKb: 20, maxKb: 50, format: "image/jpeg", instructions: "Default 240×240 px JPG (20–50 KB). Always verify against your specific notification." }} analyticsSlug={tool} />
               : <ImageTool mode={tool} />}
             <section className="space-y-2">
-              <h2 className="text-xl font-semibold">How to use it</h2>
-              <p className="text-sm text-muted-foreground">{guide}</p>
+              <h2 className="text-xl font-semibold">{isHi && tool === "pdf-preview" ? "PDF का प्रीव्यू कैसे देखें" : "How to use it"}</h2>
+              <p className="text-sm text-muted-foreground">
+                {tool === "pdf-preview"
+                  ? isHi
+                    ? "25 MB तक की बिना पासवर्ड वाली PDF चुनें। प्रीव्यू अपने आप खुल जाएगा। पिछले और अगले पेज के बटन से पेज बदलें। ऊपर कुल पेज और पहले पेज का आकार मिलीमीटर में देखें।"
+                    : "Choose an unlocked PDF up to 25 MB. The preview opens automatically. Use Previous page and Next page to review the document. The inspector shows the total page count and first-page dimensions in millimetres."
+                  : guide}
+              </p>
             </section>
           </>
         )}
@@ -263,16 +278,11 @@ export default async function DocverseToolPage({ params }: Props) {
       <ToolVisitorCount name={heading} path={`${DOCVERSE_PATH}/${tool}`} />
       <ToolShareActions title={heading} path={withLocalePrefix(`${DOCVERSE_PATH}/${tool}`, locale)} />
       <ToolFeedback toolSlug={tool} moduleHub="docverse" />
-      <nav className="flex flex-wrap gap-x-5 gap-y-2 border-t pt-4" aria-label="Related DocVerse tools">
-        {(depth?.relatedLinks?.length
-          ? depth.relatedLinks.filter((link) => link.href !== `${DOCVERSE_PATH}/${tool}`)
-          : Object.entries(docverseTools).filter(([slug]) => slug !== tool).slice(0, 6).map(([slug, related]) => ({ href: `${DOCVERSE_PATH}/${slug}`, label: related.title }))
-        ).map((link) => (
-          <Link key={link.href} href={withLocalePrefix(link.href, locale)} className="text-sm text-primary hover:underline">{link.label}</Link>
-        ))}
-        <Link href={withLocalePrefix("/guides", locale)} className="text-sm text-primary hover:underline">{isHi ? "भारत गाइड्स" : "India guides"}</Link>
-        {tool === "word-counter" && <Link href={withLocalePrefix(TEXTVERSE_PATH, locale)} className="text-sm text-primary hover:underline">TextVerse</Link>}
-      </nav>
+      <ToolRelatedLinks
+        links={relatedLinks.filter(({ href }) => !disabledRelated.has(href))}
+        title={isHi ? "संबंधित टूल और गाइड" : "Related tools and guides"}
+        hrefFor={(href) => withLocalePrefix(href, locale)}
+      />
     </div>
   );
 }

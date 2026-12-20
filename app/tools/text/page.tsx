@@ -1,6 +1,7 @@
+import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Type } from "lucide-react";
 import { PageBack } from "@/components/site/page-back";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { buildMetadata, SITE, toolHubCollectionJsonLd } from "@/lib/seo";
@@ -51,10 +52,7 @@ export default async function TextVerseDirectory() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(hubJsonLd) }}
       />
       <PageBack href="/tools" label="India Tools" />
-      <header className="tool-workspace-hero space-y-2 rounded-3xl border border-border/80 bg-card p-5 sm:p-8">
-        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">TextVerse</h1>
-        <p className="text-muted-foreground">{description}</p>
-      </header>
+      <ToolWorkspaceHeader title="TextVerse" description={description} category="India Tools" icon={<Type />} />
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="TextVerse directory">
         {entries.map(({ path, title, description }) => {
           const visual = resolveHubVisual(path);

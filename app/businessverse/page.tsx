@@ -1,10 +1,9 @@
-import { ToolWorkspaceActions } from "@/components/tools/tool-workspace-actions";
+import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import type { Metadata } from "next";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import Link from "next/link";
 import { ArrowRight, Store } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageBack } from "@/components/site/page-back";
 import { VerseHubContinue } from "@/components/seo/verse-hub-continue";
@@ -73,24 +72,15 @@ export default async function BusinessVersePage() {
       />
       <PageBack href={withLocalePrefix("/tools", locale)} label={isHi ? "सभी टूल्स" : "All Tools"} />
 
-      <header className="tool-workspace-hero rounded-3xl border border-border/80 bg-card p-5 sm:p-8 space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary" className="gap-1">
-            <Store className="h-3.5 w-3.5 text-primary" />
-            {isHi ? "व्यापार, MSME और फ्रीलांसर टूलकिट" : "MSME, Shopkeeper & Freelancer Suite"}
-          </Badge>
-          <Badge variant="outline">Guest-Friendly · Zero Mandatory Login</Badge>
-        </div>
-        <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">
-          BusinessVerse — {isHi ? "GST बिलिंग, डिजिटल दुकान और व्यापार कैलकुलेटर" : "GST Invoicing, Digital Dukaan & MSME Tools"}
-        </h1>
-        <p className="max-w-3xl text-muted-foreground">
-          {isHi
+      <ToolWorkspaceHeader
+        title={`BusinessVerse — ${isHi ? "GST बिलिंग, डिजिटल दुकान और व्यापार कैलकुलेटर" : "GST Invoicing, Digital Dukaan & MSME Tools"}`}
+        description={isHi
             ? "दुकानदारों, MSME और फ्रीलांसरों के लिए GST/Non-GST इनवॉइस, UPI QR, उधार खाता, कैश नोट काउंटिंग, शॉप पोस्टर और मार्जिन कैलकुलेटर।"
             : "Manage daily shop sales, Udhaar Khata, cash denomination totals, price lists, UPI QR codes with amount, and launch full GST/Proforma/Quotation/PO/Challan documents."}
-        </p>
-        <ToolWorkspaceActions path="/businessverse" />
-      </header>
+        category="BusinessVerse"
+        icon={<Store />}
+        path="/businessverse"
+      />
       <section className="space-y-2 rounded-2xl border border-border/70 bg-card p-5">
         <h2 className="font-display text-xl font-bold">{isHi ? "मार्केटप्लेस पेआउट जाँचें" : "Check your marketplace payout"}</h2>
         <p className="text-sm text-muted-foreground">

@@ -30,6 +30,7 @@ export function CompressPdfTool() {
     before: number;
     after: number;
     targetBytes?: number;
+    preview?: Blob;
     fallback?: { bytes: Uint8Array; filename: string };
   } | null>(null);
 
@@ -53,6 +54,7 @@ export function CompressPdfTool() {
       if (smaller && meetsTarget) downloadCompressedPdf(bytes, file.name);
       setResult({
         before, after, targetBytes,
+        preview: smaller ? new Blob([new Uint8Array(bytes)], { type: "application/pdf" }) : undefined,
         fallback: smaller && !meetsTarget ? { bytes, filename: file.name } : undefined,
       });
       const originalFits = targetBytes !== undefined && before <= targetBytes;
@@ -69,6 +71,7 @@ export function CompressPdfTool() {
     <PdfToolCard
       title={isHi ? "PDF का आकार घटाएँ" : "Compress PDF"}
       busy={busy}
+      result={result?.preview}
       error={error}
       onRun={onRun}
       runLabel={isHi ? "PDF कंप्रेस करें" : "Compress PDF"}
