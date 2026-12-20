@@ -37,9 +37,9 @@ const STEPS: Record<string, ArticleNextStep[]> = {
   ],
   movies: [
     { href: "/cineverse", label: "CineVerse", hint: "OTT, cast and where to watch" },
+    { href: "/guides/movies/where-to-watch-ott-india", label: "Where to watch OTT in India", hint: "Find the right streaming platform" },
     { href: "/guides/movies", label: "Movie guides", hint: "Release and watch checklists" },
-    { href: "/news", label: "Live News", hint: "India desk briefings" },
-    { href: "/blogs", label: "Articles", hint: "More stories" },
+    { href: "/category/movies", label: "Movie articles", hint: "Explore more release and streaming stories" },
   ],
   travel: [
     { href: "/travelverse", label: "TravelVerse", hint: "PNR, trains and public tools" },
@@ -106,6 +106,8 @@ const HI_LABELS: Record<string, string> = {
   Articles: "लेख",
   CineVerse: "CineVerse",
   "Movie guides": "मूवी गाइड्स",
+  "Where to watch OTT in India": "भारत में OTT कहाँ देखें",
+  "Movie articles": "फ़िल्मों पर लेख",
   TravelVerse: "TravelVerse",
   "Developer tools": "डेवलपर टूल्स",
   "AI tool guides": "AI टूल गाइड्स",
@@ -114,8 +116,7 @@ const HI_LABELS: Record<string, string> = {
 };
 
 export function getArticleNextSteps(category: string | null | undefined, isNews: boolean): ArticleNextStep[] {
-  if (isNews) return NEWS_STEPS;
-  return STEPS[category ?? ""] ?? DEFAULT_STEPS;
+  return STEPS[category ?? ""] ?? (isNews ? NEWS_STEPS : DEFAULT_STEPS);
 }
 
 export function localizeArticleNextStep(step: ArticleNextStep, locale: "en" | "hi"): ArticleNextStep {

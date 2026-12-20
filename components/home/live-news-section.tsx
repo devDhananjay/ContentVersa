@@ -10,11 +10,12 @@ import { cn } from "@/lib/utils";
 
 function formatRelative(
   iso: string,
+  renderedAt: number,
   t: (key: string, fallback?: string) => string
 ): string {
   const ms = Date.parse(iso);
   if (!Number.isFinite(ms)) return t("common.justNow");
-  const mins = Math.max(0, Math.round((Date.now() - ms) / 60_000));
+  const mins = Math.max(0, Math.round((renderedAt - ms) / 60_000));
   if (mins < 1) return t("common.justNow");
   if (mins < 60) return t("common.minsAgo").replace("{n}", String(mins));
   const hrs = Math.round(mins / 60);
@@ -52,9 +53,11 @@ function LiveNewsHeading({
 
 function NewsBox({
   card,
+  renderedAt,
   t,
 }: {
   card: LiveNewsCard;
+  renderedAt: number;
   t: (key: string, fallback?: string) => string;
 }) {
   return (
@@ -76,9 +79,9 @@ function NewsBox({
             <span className="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse motion-reduce:animate-none" />
             {t("news.title").split(/\s+/)[0] || "Live"}
           </span>
-          <span className="text-[11px] tabular-nums text-muted-foreground">
-            {formatRelative(card.publishedAt, t)}
-          </span>
+          <time dateTime={card.publishedAt} className="text-[11px] tabular-nums text-muted-foreground">
+            {formatRelative(card.publishedAt, renderedAt, t)}
+          </time>
         </div>
 
         <div className="flex flex-1 gap-3">
@@ -133,10 +136,11 @@ function NewsBox({
 
 interface Props {
   items: LiveNewsCard[];
+  renderedAt: number;
 }
 
 /** Home Live News — TOI headlines + ContentVerse briefings, under Reels. */
-export function LiveNewsSection({ items }: Props) {
+export function LiveNewsSection({ items, renderedAt }: Props) {
   const { t } = useDictionary();
   if (!items.length) return null;
 
@@ -168,7 +172,7 @@ export function LiveNewsSection({ items }: Props) {
 
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           {items.slice(0, 8).map((card) => (
-            <NewsBox key={card.id} card={card} t={t} />
+            <NewsBox key={card.id} card={card} renderedAt={renderedAt} t={t} />
           ))}
         </div>
       </div>

@@ -73,7 +73,7 @@ export default async function ExamVersePage() {
       />
       <PageBack href={withLocalePrefix("/tools", locale)} label={isHi ? "सभी टूल्स" : "All Tools"} />
 
-      <header className="space-y-3 rounded-2xl border bg-gradient-to-br from-indigo-500/10 via-background to-primary/5 p-6 md:p-8">
+      <header className="space-y-3 rounded-2xl border bg-gradient-to-br from-primary/10 via-background to-primary/5 p-6 md:p-8">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary" className="gap-1">
             <GraduationCap className="h-3.5 w-3.5 text-primary" />

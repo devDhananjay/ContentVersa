@@ -97,7 +97,7 @@ function sourceBadge(source: ChatMessage["source"], locale: Locale) {
   if (!label) return null;
   return (
     <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wide text-muted-foreground mt-1">
-      {source === "gemini" && <Sparkles className="h-3 w-3 text-neon-purple" />}
+      {source === "gemini" && <Sparkles className="h-3 w-3 text-primary" />}
       {label}
     </span>
   );
@@ -142,10 +142,10 @@ function NewsletterMiniForm({ locale }: { locale: Locale }) {
   return (
     <form
       onSubmit={onSubmit}
-      className="rounded-xl border border-dashed border-neon-purple/30 bg-neon-purple/5 p-2.5 space-y-2"
+      className="rounded-xl border border-dashed border-primary/30 bg-primary/5 p-2.5 space-y-2"
     >
       <div className="flex items-center gap-2 text-xs font-semibold">
-        <Mail className="h-3.5 w-3.5 text-neon-purple" />
+        <Mail className="h-3.5 w-3.5 text-primary" />
         {t.newsletterTitle}
       </div>
       <p className="text-[11px] text-muted-foreground -mt-1">{t.newsletterHint}</p>
@@ -358,16 +358,16 @@ export function HelpChatWidget() {
             "flex flex-col overflow-hidden max-h-[min(70vh,32rem)] mb-1"
           )}
         >
-          <header className="flex items-start justify-between gap-2 border-b border-border/60 px-4 py-3 bg-gradient-to-r from-neon-purple/10 to-neon-blue/10">
+          <header className="flex items-start justify-between gap-2 border-b border-border/60 px-4 py-3 bg-primary/5">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <BookOpen className="h-4 w-4 text-neon-purple shrink-0" />
+                <BookOpen className="h-4 w-4 text-primary shrink-0" />
                 <p className="font-semibold text-sm truncate">{t.title}</p>
               </div>
               <p className="text-[11px] text-muted-foreground mt-0.5">{t.subtitle}</p>
               <Link
                 href="/ai"
-                className="mt-1 inline-flex text-[11px] font-medium text-neon-purple hover:underline"
+                className="mt-1 inline-flex text-[11px] font-medium text-primary hover:underline"
               >
                 Open full ContentVerse India AI →
               </Link>
@@ -382,7 +382,7 @@ export function HelpChatWidget() {
                     }}
                   className={cn(
                     "px-2 py-1 transition-colors",
-                    locale === "en" ? "bg-neon-purple/20 text-foreground" : "text-muted-foreground"
+                    locale === "en" ? "bg-primary/20 text-foreground" : "text-muted-foreground"
                   )}
                 >
                   EN
@@ -395,7 +395,7 @@ export function HelpChatWidget() {
                     }}
                   className={cn(
                     "px-2 py-1 transition-colors",
-                    locale === "hi" ? "bg-neon-purple/20 text-foreground" : "text-muted-foreground"
+                    locale === "hi" ? "bg-primary/20 text-foreground" : "text-muted-foreground"
                   )}
                 >
                   हि
@@ -424,7 +424,7 @@ export function HelpChatWidget() {
                   className={cn(
                     "max-w-[92%] rounded-2xl px-3 py-2 text-sm leading-relaxed",
                     msg.role === "user"
-                      ? "bg-neon-purple/20 text-foreground rounded-br-md"
+                      ? "bg-primary/20 text-foreground rounded-br-md"
                       : "bg-muted/60 text-foreground rounded-bl-md"
                   )}
                 >
@@ -436,7 +436,7 @@ export function HelpChatWidget() {
                         <Link
                           key={link.href}
                           href={link.href}
-                          className="inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-1 text-xs hover:border-neon-purple/50 transition-colors"
+                          className="inline-flex items-center gap-1 rounded-md border border-border/70 bg-background/80 px-2 py-1 text-xs hover:border-primary/50 transition-colors"
                           onClick={() => setOpen(false)}
                         >
                           {link.label}
@@ -466,7 +466,7 @@ export function HelpChatWidget() {
                   key={s.label}
                   type="button"
                   disabled={loading}
-                  className="rounded-full border border-dashed border-border/70 bg-muted/30 px-2.5 py-1 text-[11px] hover:border-neon-purple/40 transition-colors disabled:opacity-50"
+                  className="rounded-full border border-dashed border-border/70 bg-muted/30 px-2.5 py-1 text-[11px] hover:border-primary/40 transition-colors disabled:opacity-50"
                   onClick={() => {
                     if (s.href) {
                       setOpen(false);

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LocaleLink } from "@/components/i18n/locale-link";
 import {
   ArrowRight,
   BookOpen,
@@ -60,10 +61,10 @@ export function GuideSectionCard({ section }: { section: GuideSection }) {
   const guides = getGuidesBySection(section.slug).slice(0, 2);
   const Icon = SECTION_ICONS[section.slug] ?? BookOpen;
   return (
-    <Link
+    <LocaleLink
       href={guideSectionPath(section.slug)}
-      prefetch
-      className="group flex flex-col rounded-2xl border border-border/60 bg-card p-4 text-foreground shadow-sm transition hover:border-primary/30 hover:bg-card sm:p-5"
+      prefetch={false}
+      className="group flex flex-col rounded-3xl border border-border/60 bg-card p-4 text-foreground shadow-sm transition hover:border-primary/30 hover:bg-card sm:p-5"
     >
       <div className="flex items-start gap-3">
         <span
@@ -95,9 +96,9 @@ export function GuideSectionCard({ section }: { section: GuideSection }) {
         ))}
       </ul>
       <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">
-        {t("guidesUi.openSection")} <ArrowRight className="h-3.5 w-3.5" />
+        {t("guidesUi.openSection")} <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
       </span>
-    </Link>
+    </LocaleLink>
   );
 }
 
@@ -157,17 +158,14 @@ export function TopThirtyGuidesGrid() {
         </p>
       </div>
       <ol className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {FEATURED_GUIDE_PATHS.map((item, i) => (
+        {FEATURED_GUIDE_PATHS.map((item) => (
           <li key={item.href}>
-            <Link
+            <LocaleLink
               href={item.href}
-              prefetch
+              prefetch={false}
               className="flex gap-3 rounded-xl border border-border/60 bg-card p-3 text-sm text-foreground shadow-sm transition-colors hover:border-primary/40 hover:bg-muted/30"
             >
-              <span className="w-6 shrink-0 pt-0.5 font-mono text-xs text-muted-foreground">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span className="min-w-0">
+              <span className="min-w-0 flex-1">
                 <span className="font-medium leading-snug text-foreground">
                   {item.label}
                 </span>
@@ -175,7 +173,8 @@ export function TopThirtyGuidesGrid() {
                   {item.intent}
                 </span>
               </span>
-            </Link>
+              <ArrowRight aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+            </LocaleLink>
           </li>
         ))}
       </ol>

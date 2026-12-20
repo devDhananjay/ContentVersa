@@ -95,7 +95,6 @@ export function ScreenReaderWidget() {
   return (
     <DialogTrigger>
       <A11yFab
-        variant="screen-reader"
         isActive={isActive}
         aria-label="Open screen reader accessibility tools"
       >

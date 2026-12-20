@@ -160,7 +160,7 @@ export async function Footer() {
     <footer className="relative mt-14 sm:mt-24 border-t border-border bg-card/60 bg-gradient-to-br from-primary/[0.045] to-transparent">
       <div className="absolute inset-x-0 top-0 mx-auto h-px max-w-7xl -translate-y-1/2 bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
 
-      <div className="container py-8 sm:py-12 md:py-14">
+      <div className="container pt-8 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] sm:pt-12 md:py-14">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,2fr)] lg:gap-14">
           <div>
             <Logo src={logoSrc} size="lg" />

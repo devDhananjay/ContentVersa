@@ -2,18 +2,18 @@
 
 import { GlassSelect } from "@/components/ui/glass-select";
 import * as React from "react";
-import Link from "next/link";
+import { LocaleLink } from "@/components/i18n/locale-link";
 import {
+  ArrowRight,
   Bell,
   ChevronLeft,
   ChevronRight,
-  FileSearch,
   IndianRupee,
   Loader2,
   Plus,
   Trash2,
   TrendingDown,
-  Wallet } from "lucide-react";
+} from "lucide-react";
 import { toast } from "sonner";
 import { useSession } from "@/components/auth/use-session";
 import { Button } from "@/components/ui/button";
@@ -47,12 +47,18 @@ function shiftMonth(key: string, delta: number) {
 }
 
 export function MoneyVerseHub() {
-  const { t } = useDictionary();
+  const { t, locale } = useDictionary();
+  const hi = locale === "hi";
   const { isSignedIn, loading: sessionLoading } = useSession();
   const [month, setMonth] = React.useState(monthKey());
-  const [summary, setSummary] = React.useState<MoneyMonthSummary | null>(null);
-  const [loading, setLoading] = React.useState(true);
+  const [snapshot, setSnapshot] = React.useState<MoneyMonthSummary | null>(null);
+  const [failedMonth, setFailedMonth] = React.useState<string | null>(null);
+  const [revision, setRevision] = React.useState(0);
+  const summary = snapshot?.month === month ? snapshot : null;
+  const failed = failedMonth === month;
+
   const [saving, setSaving] = React.useState(false);
+  const [savingReminder, setSavingReminder] = React.useState(false);
 
   const [amount, setAmount] = React.useState("");
   const [category, setCategory] = React.useState<MoneyExpenseCategory>("FOOD");
@@ -67,30 +73,51 @@ export function MoneyVerseHub() {
   const [remDay, setRemDay] = React.useState("5");
   const [remAmount, setRemAmount] = React.useState("");
 
-  const load = React.useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/moneyverse/summary?month=${month}`, {
-        cache: "no-store",
-        credentials: "include",
-      });
-      if (res.ok) {
-        const data = (await res.json()) as MoneyMonthSummary;
-        setSummary({ ...data, loggedIn: data.loggedIn || isSignedIn });
-        const edits: Record<string, string> = {};
-        for (const b of data.budgets) {
-          edits[b.category] = String(b.limitAmount);
-        }
-        setBudgetEdits(edits);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, [month, isSignedIn]);
-
   React.useEffect(() => {
-    if (!sessionLoading) void load();
-  }, [load, sessionLoading]);
+    if (sessionLoading || !isSignedIn) return;
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const res = await fetch(`/api/moneyverse/summary?month=${month}`, {
+          cache: "no-store",
+          credentials: "include",
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error("MoneyVerse summary unavailable");
+        const data = await res.json() as MoneyMonthSummary;
+        if (controller.signal.aborted) return;
+        if (!data.loggedIn || data.error) throw new Error("MoneyVerse summary unavailable");
+        setSnapshot(data);
+        setFailedMonth(null);
+        setBudgetEdits(Object.fromEntries(data.budgets.map((budget) => [budget.category, String(budget.limitAmount)])));
+      } catch {
+        if (!controller.signal.aborted) setFailedMonth(month);
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [month, revision, isSignedIn, sessionLoading]);
+
+  function selectMonth(delta: number) {
+    setFailedMonth(null);
+    setMonth((current) => shiftMonth(current, delta));
+  }
+
+  async function updateMoney(path: string, options: RequestInit, error: string) {
+    try {
+      const res = await fetch(path, { ...options, credentials: "include" });
+      if (!res.ok) {
+        toast.error(res.status === 401 ? t("moneyverseUi.signInToSave") : error);
+        return false;
+      }
+      setFailedMonth(null);
+      setRevision((current) => current + 1);
+      return true;
+    } catch {
+      toast.error(error);
+      return false;
+    }
+  }
 
   async function addExpense(e: React.FormEvent) {
     e.preventDefault();
@@ -101,25 +128,12 @@ export function MoneyVerseHub() {
     }
     setSaving(true);
     try {
-      const res = await fetch("/api/moneyverse/summary", {
+      const saved = await updateMoney("/api/moneyverse/summary", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          amount: val,
-          category,
-          method,
-          note: note.trim() || undefined,
-          spentAt: scannedSpentAt,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        if (res.status === 401) toast.error("Sign in to add expenses");
-        else toast.error(data.error || "Failed to save");
-        return;
-      }
-      setSummary(data.summary);
+        body: JSON.stringify({ amount: val, category, method, note: note.trim() || undefined, spentAt: scannedSpentAt }),
+      }, hi ? "खर्च सेव नहीं हो सका" : "Could not save expense");
+      if (!saved) return;
       setAmount("");
       setNote("");
       setScannedSpentAt(undefined);
@@ -130,171 +144,149 @@ export function MoneyVerseHub() {
   }
 
   async function deleteExpense(id: string) {
-    const res = await fetch(`/api/moneyverse/expenses/${id}`, {
-      method: "DELETE",
-      credentials: "include",
-    });
-    const data = await res.json();
-    if (res.ok) {
-      setSummary(data.summary);
-      toast.success("Removed");
-    }
+    const removed = await updateMoney(`/api/moneyverse/expenses/${id}`, { method: "DELETE" },
+      hi ? "खर्च हटाया नहीं जा सका" : "Could not remove expense");
+    if (removed) toast.success(hi ? "खर्च हटा दिया गया" : "Expense removed");
   }
 
   async function saveBudget(cat: MoneyExpenseCategory) {
     const val = parseInt(budgetEdits[cat] ?? "0", 10);
     if (!Number.isFinite(val) || val < 0) return;
-    const res = await fetch("/api/moneyverse/budgets", {
+    const saved = await updateMoney("/api/moneyverse/budgets", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      credentials: "include",
       body: JSON.stringify({ category: cat, limitAmount: val }),
-    });
-    const data = await res.json();
-    if (res.ok) {
-      setSummary(data.summary);
-      toast.success("Budget updated");
-    } else if (res.status === 401) toast.error("Sign in required");
+    }, hi ? "बजट सेव नहीं हो सका" : "Could not save budget");
+    if (saved) toast.success(hi ? "बजट अपडेट हो गया" : "Budget updated");
   }
 
   async function addReminder(e: React.FormEvent) {
     e.preventDefault();
     if (!remTitle.trim()) return;
-    const res = await fetch("/api/moneyverse/reminders", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({
-        type: remType,
-        title: remTitle.trim(),
-        dueDay: parseInt(remDay, 10) || 1,
-        amount: remAmount ? parseInt(remAmount, 10) : null,
-      }),
-    });
-    const data = await res.json();
-    if (res.ok) {
-      setSummary(data.summary);
-      setRemTitle("");
-      setRemAmount("");
-      toast.success("Reminder added");
-    } else if (res.status === 401) toast.error("Sign in required");
+    setSavingReminder(true);
+    try {
+      const saved = await updateMoney("/api/moneyverse/reminders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: remType, title: remTitle.trim(), dueDay: parseInt(remDay, 10) || 1,
+          amount: remAmount ? parseInt(remAmount, 10) : null,
+        }),
+      }, hi ? "रिमाइंडर सेव नहीं हो सका" : "Could not save reminder");
+      if (saved) {
+        setRemTitle("");
+        setRemAmount("");
+        toast.success(hi ? "रिमाइंडर जोड़ दिया गया" : "Reminder added");
+      }
+    } finally {
+      setSavingReminder(false);
+    }
   }
 
   async function deleteReminder(id: string) {
-    const res = await fetch(`/api/moneyverse/reminders/${id}`, {
-      method: "DELETE",
-      credentials: "include",
-    });
-    const data = await res.json();
-    if (res.ok) setSummary(data.summary);
+    await updateMoney(`/api/moneyverse/reminders/${id}`, { method: "DELETE" },
+      hi ? "रिमाइंडर हटाया नहीं जा सका" : "Could not remove reminder");
   }
 
-  const loggedIn = isSignedIn || (summary?.loggedIn ?? false);
+  const loading = !summary && !failed;
   const maxCategory = Math.max(...(summary?.byCategory.map((c) => c.amount) ?? [1]), 1);
 
+  const scrollTarget = "scroll-mt-[calc(var(--site-header-offset)+1rem)]";
+  const nextStep = summary && (!summary.expenseCount ? {
+    id: "add-expense", label: hi ? "पहला खर्च जोड़ें" : "Add your first expense",
+  } : !summary.totalBudget ? {
+    id: "budget-planner", label: hi ? "मासिक बजट बनाएँ" : "Set a monthly budget",
+  } : !summary.reminders.length ? {
+    id: "money-reminders", label: hi ? "पेमेंट रिमाइंडर बनाएँ" : "Set a payment reminder",
+  } : null);
+
+  if (sessionLoading || !isSignedIn) {
+    return (
+      <section id="money-workspace" className={`rounded-3xl border bg-card p-5 sm:p-7 ${scrollTarget}`} aria-busy={sessionLoading}>
+        {sessionLoading ? (
+          <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+            <Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" />
+            {hi ? "खर्च ट्रैकर खुल रहा है…" : "Loading your expense tracker…"}
+          </p>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="min-w-0">
+              <h2 className="font-display text-2xl font-semibold">{hi ? "अपना खर्च ट्रैकर खोलें" : "Your expense tracker"}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{hi ? "खर्च, बजट और रिमाइंडर सेव करने के लिए साइन इन करें।" : "Sign in to log expenses, plan a budget and save reminders."}</p>
+            </div>
+            <LocaleLink href={`/auth/sign-in?next=${encodeURIComponent(locale === "hi" ? "/hi/moneyverse" : "/moneyverse")}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">
+              {t("moneyverseUi.signInToSave")} <ArrowRight aria-hidden="true" className="size-4" />
+            </LocaleLink>
+          </div>
+        )}
+      </section>
+    );
+  }
+
   return (
-    <div className="space-y-8">
+    <div id="money-workspace" className={`space-y-6 ${scrollTarget}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-display text-2xl font-semibold">{hi ? "मासिक खर्च" : "Monthly overview"}</h2>
         <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            size="icon"
-            variant="outline"
-            className="h-8 w-8"
-            onClick={() => setMonth((m) => shiftMonth(m, -1))}
-          >
-            <ChevronLeft className="h-4 w-4" />
+          <Button type="button" size="icon" variant="outline" className="size-11"
+            aria-label={hi ? "पिछला महीना" : "Previous month"} onClick={() => selectMonth(-1)}>
+            <ChevronLeft aria-hidden="true" className="size-4" />
           </Button>
-          <span className="min-w-[140px] text-center text-sm font-semibold">
-            {formatMonthLabel(month)}
-          </span>
-          <Button
-            type="button"
-            size="icon"
-            variant="outline"
-            className="h-8 w-8"
-            onClick={() => setMonth((m) => shiftMonth(m, 1))}
-          >
-            <ChevronRight className="h-4 w-4" />
+          <span className="min-w-28 text-center text-sm font-semibold">{formatMonthLabel(month)}</span>
+          <Button type="button" size="icon" variant="outline" className="size-11"
+            aria-label={hi ? "अगला महीना" : "Next month"} onClick={() => selectMonth(1)}>
+            <ChevronRight aria-hidden="true" className="size-4" />
           </Button>
         </div>
-        {loading ? (
-          <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-        ) : null}
       </div>
-
-      {summary?.error === "schema_stale" ? (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
-          MoneyVerse tables not ready — run{" "}
-          <code className="text-xs">npm run db:push:local</code> (with{" "}
-          <code className="text-xs">npm run db:tunnel</code> running).
+      {loading && <p role="status" className="text-sm text-muted-foreground">{hi ? "मासिक विवरण लोड हो रहा है…" : "Loading monthly overview…"}</p>}
+      {failed && (
+        <div role="alert" className="rounded-2xl border bg-card p-4 text-sm">
+          <p>{hi ? "मासिक विवरण लोड नहीं हुआ।" : "The monthly overview could not be loaded."}</p>
+          <button type="button" onClick={() => { setFailedMonth(null); setRevision((current) => current + 1); }}
+            className="mt-1 min-h-11 font-semibold underline underline-offset-4">{hi ? "फिर कोशिश करें" : "Try again"}</button>
         </div>
-      ) : null}
-
-      {!sessionLoading && !loggedIn ? (
-        <div className="rounded-2xl border border-dashed border-emerald-500/30 bg-emerald-500/5 p-8 text-center">
-          <Wallet className="mx-auto h-10 w-10 text-emerald-400" />
-          <p className="mt-3 text-sm text-muted-foreground">
-            Sign in to track expenses, set budgets and save reminders. Your data stays
-            private to your account.
-          </p>
-          <Link href={`/auth/sign-in?next=/moneyverse`}>
-            <Button className="mt-4 bg-emerald-500 text-black hover:bg-emerald-400">
-              {t("moneyverseUi.signInToSave")}
-            </Button>
-          </Link>
+      )}
+      {nextStep && (
+        <a href={`#${nextStep.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-full border bg-card px-4 text-sm font-semibold hover:bg-muted">
+          {nextStep.label} <ArrowRight aria-hidden="true" className="size-4" />
+        </a>
+      )}
+      {summary && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4">
+            <p className="text-[10px] font-bold uppercase text-muted-foreground">Spent</p>
+            <p className="font-display text-2xl font-bold text-emerald-700 dark:text-emerald-300">
+              ₹{formatInr(summary?.totalSpent ?? 0)}
+            </p>
+            <p className="text-[11px] text-muted-foreground">
+              {summary?.expenseCount ?? 0} transactions
+            </p>
+          </div>
+          <div className="rounded-2xl border border-border/60 bg-card/50 p-4">
+            <p className="text-[10px] font-bold uppercase text-muted-foreground">Budget left</p>
+            <p className="font-display text-2xl font-bold">
+              ₹{formatInr(summary?.budgetRemaining ?? 0)}
+            </p>
+            <p className="text-[11px] text-muted-foreground">
+              of ₹{formatInr(summary?.totalBudget ?? 0)} planned
+            </p>
+          </div>
+          <div className="rounded-2xl border border-border/60 bg-card/50 p-4">
+            <p className="text-[10px] font-bold uppercase text-muted-foreground">Reminders</p>
+            <p className="font-display text-2xl font-bold">
+              {summary?.reminders.length ?? 0}
+            </p>
+            <p className="text-[11px] text-muted-foreground">credit card · SIP · custom</p>
+          </div>
         </div>
-      ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4">
-          <p className="text-[10px] font-bold uppercase text-muted-foreground">Spent</p>
-          <p className="font-display text-2xl font-bold text-emerald-700 dark:text-emerald-300">
-            ₹{formatInr(summary?.totalSpent ?? 0)}
-          </p>
-          <p className="text-[11px] text-muted-foreground">
-            {summary?.expenseCount ?? 0} transactions
-          </p>
-        </div>
-        <div className="rounded-2xl border border-border/60 bg-card/50 p-4">
-          <p className="text-[10px] font-bold uppercase text-muted-foreground">Budget left</p>
-          <p className="font-display text-2xl font-bold">
-            ₹{formatInr(summary?.budgetRemaining ?? 0)}
-          </p>
-          <p className="text-[11px] text-muted-foreground">
-            of ₹{formatInr(summary?.totalBudget ?? 0)} planned
-          </p>
-        </div>
-        <div className="rounded-2xl border border-border/60 bg-card/50 p-4">
-          <p className="text-[10px] font-bold uppercase text-muted-foreground">Reminders</p>
-          <p className="font-display text-2xl font-bold">
-            {summary?.reminders.length ?? 0}
-          </p>
-          <p className="text-[11px] text-muted-foreground">credit card · SIP · custom</p>
-        </div>
-      </div>
+      )}
 
-      <Link
-        href="/moneyverse/bank-statement-analyzer"
-        className="block rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/15 via-card to-card p-5 transition-colors hover:border-emerald-500/50"
-      >
-        <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-          <FileSearch className="h-3.5 w-3.5" />
-          Bank Statement Analyzer
-        </p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Upload a bank statement PDF or image — AI extracts credits, debits, categories,
-          recurring payments and cash-flow. Download CSV. 5 free analyses per user.
-        </p>
-        <span className="mt-3 inline-flex text-sm font-medium text-emerald-700 dark:text-emerald-300">
-          Open analyzer →
-        </span>
-      </Link>
-
-      {loggedIn ? (
-        <div id="screenshot-scan-ocr" className="space-y-2">
+      <div id="screenshot-scan-ocr" className="space-y-2">
           <ExpenseScreenshotScan
-            disabled={!loggedIn || saving}
+            disabled={saving}
             onScan={(data: ScreenshotScanResult) => {
               setAmount(String(data.amount));
               setCategory(data.category);
@@ -304,16 +296,15 @@ export function MoneyVerseHub() {
             }}
           />
           <p className="text-center text-[11px] text-muted-foreground">
-            <Link href="/moneyverse/screenshot-scan" className="font-medium text-violet-700 hover:underline dark:text-violet-300">
+            <LocaleLink href="/moneyverse/screenshot-scan" className="font-medium text-violet-700 hover:underline dark:text-violet-300">
               Screenshot Scan (OCR)
-            </Link>{" "}
+            </LocaleLink>{" "}
             — dedicated page with guide & FAQ
           </p>
-        </div>
-      ) : null}
+      </div>
 
-      <section className="rounded-2xl border border-emerald-500/20 bg-card/50 p-5 md:p-6">
-        <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-400">
+      <section id="add-expense" className={`rounded-2xl border bg-card p-4 sm:p-6 ${scrollTarget}`}>
+        <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
           <Plus className="h-3.5 w-3.5" />
           {t("moneyverseUi.addExpense")}
         </p>
@@ -328,7 +319,7 @@ export function MoneyVerseHub() {
               onChange={(e) => setAmount(e.target.value)}
               placeholder="500"
               className="mt-1"
-              disabled={!loggedIn || saving}
+              disabled={saving}
             />
           </div>
           <div>
@@ -338,7 +329,7 @@ export function MoneyVerseHub() {
               value={category}
               onChange={(e) => setCategory(e.target.value as MoneyExpenseCategory)}
               className="mt-1 h-10 w-full px-3 text-sm"
-              disabled={!loggedIn || saving}
+              disabled={saving}
             >
               {EXPENSE_CATEGORIES.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -354,7 +345,7 @@ export function MoneyVerseHub() {
               value={method}
               onChange={(e) => setMethod(e.target.value as MoneyPaymentMethod)}
               className="mt-1 h-10 w-full px-3 text-sm"
-              disabled={!loggedIn || saving}
+              disabled={saving}
             >
               {PAYMENT_METHODS.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -371,13 +362,13 @@ export function MoneyVerseHub() {
               onChange={(e) => setNote(e.target.value)}
               placeholder={t("moneyverseUi.merchantPlaceholder")}
               className="mt-1"
-              disabled={!loggedIn || saving}
+              disabled={saving}
             />
           </div>
           <div className="md:col-span-2 lg:col-span-4">
             <Button
               type="submit"
-              disabled={!loggedIn || saving}
+              disabled={saving}
               className="bg-emerald-500 text-black hover:bg-emerald-400"
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <IndianRupee className="h-4 w-4" />}
@@ -389,7 +380,7 @@ export function MoneyVerseHub() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="rounded-2xl border border-border/60 bg-card/50 p-5 md:p-6">
-          <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-400">
+          <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
             <TrendingDown className="h-3.5 w-3.5" />
             Monthly report
           </p>
@@ -419,11 +410,11 @@ export function MoneyVerseHub() {
           )}
         </section>
 
-        <section className="rounded-2xl border border-border/60 bg-card/50 p-5 md:p-6">
-          <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+        <section id="budget-planner" className={`rounded-2xl border bg-card p-4 sm:p-6 ${scrollTarget}`}>
+          <p className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
             Budget planner
           </p>
-          <ul className="mt-4 max-h-72 space-y-2 overflow-y-auto pr-1">
+          <ul className="mt-4 space-y-2">
             {EXPENSE_CATEGORIES.map((c) => {
               const live = summary?.budgets.find((b) => b.category === c.id);
               return (
@@ -443,14 +434,14 @@ export function MoneyVerseHub() {
                     onChange={(e) =>
                       setBudgetEdits((prev) => ({ ...prev, [c.id]: e.target.value }))
                     }
-                    disabled={!loggedIn}
+                    disabled={loading || failed}
                   />
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
                     className="h-8"
-                    disabled={!loggedIn}
+                    disabled={loading || failed}
                     onClick={() => saveBudget(c.id)}
                   >
                     Set
@@ -473,8 +464,8 @@ export function MoneyVerseHub() {
         </section>
       </div>
 
-      <section className="rounded-2xl border border-border/60 bg-card/50 p-5 md:p-6">
-        <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-400">
+      <section id="money-reminders" className={`rounded-2xl border bg-card p-4 sm:p-6 ${scrollTarget}`}>
+        <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
           <Bell className="h-3.5 w-3.5" />
           Reminders
         </p>
@@ -483,7 +474,7 @@ export function MoneyVerseHub() {
             value={remType}
             onChange={(e) => setRemType(e.target.value as typeof remType)}
             className="h-10 px-3 text-sm"
-            disabled={!loggedIn}
+            disabled={loading || failed}
           >
             {REMINDER_TYPES.map((t) => (
               <option key={t.id} value={t.id}>
@@ -495,7 +486,7 @@ export function MoneyVerseHub() {
             placeholder="Title e.g. HDFC card"
             value={remTitle}
             onChange={(e) => setRemTitle(e.target.value)}
-            disabled={!loggedIn}
+            disabled={loading || failed}
           />
           <Input
             type="number"
@@ -504,16 +495,16 @@ export function MoneyVerseHub() {
             placeholder="Due day"
             value={remDay}
             onChange={(e) => setRemDay(e.target.value)}
-            disabled={!loggedIn}
+            disabled={loading || failed}
           />
           <Input
             type="number"
             placeholder="Amount ₹ (opt)"
             value={remAmount}
             onChange={(e) => setRemAmount(e.target.value)}
-            disabled={!loggedIn}
+            disabled={loading || failed}
           />
-          <Button type="submit" disabled={!loggedIn} variant="outline" className="border-emerald-500/30">
+          <Button type="submit" disabled={loading || failed || savingReminder} variant="outline" className="border-emerald-500/30">
             Add reminder
           </Button>
         </form>
@@ -547,15 +538,15 @@ export function MoneyVerseHub() {
         </ul>
       </section>
 
-      {loggedIn && summary?.expenses.length ? (
-        <section className="rounded-2xl border border-border/60 bg-card/50 p-5 md:p-6">
-          <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+      {summary?.expenses.length ? (
+        <section className={`rounded-2xl border bg-card p-4 sm:p-6 ${scrollTarget}`}>
+          <p className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
             Recent expenses
           </p>
           <ul className="mt-4 divide-y divide-border/40">
             {summary.expenses.map((ex) => (
               <li key={ex.id} className="flex items-center justify-between gap-2 py-3 first:pt-0">
-                <div>
+                <div className="min-w-0 break-words">
                   <p className="text-sm font-medium">
                     {categoryEmoji(ex.category)} ₹{formatInr(ex.amount)}
                     {ex.note ? (
@@ -571,6 +562,8 @@ export function MoneyVerseHub() {
                   type="button"
                   size="icon"
                   variant="ghost"
+                  className="size-11 shrink-0"
+                  aria-label={hi ? "खर्च हटाएँ" : "Remove expense"}
                   onClick={() => deleteExpense(ex.id)}
                 >
                   <Trash2 className="h-4 w-4 text-muted-foreground" />

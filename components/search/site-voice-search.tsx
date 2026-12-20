@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { VoiceSearchButton } from "@/components/search/voice-search-button";
 import { SearchSuggestionList, useSiteSearchSuggestions } from "@/components/search/search-suggestions";
-import { useLocale } from "@/components/i18n/use-dictionary";
+import { useDictionary, useLocale } from "@/components/i18n/use-dictionary";
 import { withLocalePrefix } from "@/lib/i18n/config";
 import { useVoiceSearch } from "@/lib/hooks/use-voice-search";
 import { cn } from "@/lib/utils";
@@ -43,31 +43,33 @@ export function SiteVoiceSearch({
 }: SiteVoiceSearchProps) {
   const router = useRouter();
   const locale = useLocale();
+  const { t } = useDictionary();
   const [query, setQuery] = React.useState(value ?? initialQuery);
   const rootRef = React.useRef<HTMLDivElement>(null);
-  const suggestionsEnabled = (searchPath.split("?")[0] || "/search") === "/search";
+  const searchBase = searchPath.split("?")[0] || "/search";
+  const suggestionsEnabled = searchBase === "/search";
   const suggestions = useSiteSearchSuggestions(query, suggestionsEnabled);
+  const { setOpen } = suggestions;
 
   React.useEffect(() => {
-    if (value !== undefined) setQuery(value);
-  }, [value]);
+    setQuery(value ?? initialQuery);
+  }, [value, initialQuery]);
 
   React.useEffect(() => {
     function onPointerDown(event: MouseEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) suggestions.setOpen(false);
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     }
-    document.addEventListener("mousedown", onPointerDown);
-    return () => document.removeEventListener("mousedown", onPointerDown);
-  }, [suggestions.setOpen]);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [setOpen]);
 
   const navigateTo = React.useCallback(
     (raw: string) => {
       const q = raw.trim();
-      const base = searchPath.split("?")[0] || "/search";
-      const path = q ? `${base}?q=${encodeURIComponent(q)}` : base;
+      const path = q ? `${searchBase}?q=${encodeURIComponent(q)}` : searchBase;
       router.push(withLocalePrefix(path, locale));
     },
-    [router, searchPath, locale]
+    [router, searchBase, locale]
   );
 
   const voice = useVoiceSearch({
@@ -76,6 +78,7 @@ export function SiteVoiceSearch({
       const q = transcript.trim();
       setQuery(q);
       onQueryChange?.(q);
+      if (suggestionsEnabled) suggestions.remember(q);
       if (navigateOnVoice) navigateTo(q);
     },
   });
@@ -88,22 +91,29 @@ export function SiteVoiceSearch({
   function openActiveSuggestion() {
     const hit = suggestions.hits[suggestions.active];
     if (!hit) return false;
-    suggestions.setOpen(false);
-    router.push(withLocalePrefix(hit.href, locale));
+    suggestions.remember(query);
+    setOpen(false);
+    router.push(withLocalePrefix(hit.href, hit.locale ?? locale));
     return true;
   }
 
   return (
-    <div ref={rootRef} className={cn("relative w-full", className)}>
+    <div ref={rootRef} onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    }} className={cn("relative w-full", suggestions.open && "z-20", className)}>
       <form
         role="search"
+        action={navigateOnSubmit ? withLocalePrefix(searchBase, locale) : undefined}
         onSubmit={(e) => {
           e.preventDefault();
           if (suggestions.open && suggestions.active >= 0 && openActiveSuggestion()) return;
           const q = query.trim();
           onQueryChange?.(q);
-          suggestions.setOpen(false);
-          if (navigateOnSubmit) navigateTo(q);
+          setOpen(false);
+          if (navigateOnSubmit) {
+            if (suggestionsEnabled) suggestions.remember(q);
+            navigateTo(q);
+          }
         }}
         className={cn("relative group w-full", isHero && "mx-auto")}
       >
@@ -123,30 +133,19 @@ export function SiteVoiceSearch({
             onChange={(e) => {
               const v = e.target.value;
               setQuery(v);
+              if (suggestionsEnabled) suggestions.show();
               onQueryChange?.(v.trim());
             }}
-            onKeyDown={(event) => {
-              if (!suggestionsEnabled || !suggestions.open) return;
-              if (event.key === "ArrowDown") {
-                event.preventDefault();
-                suggestions.setActive((current) => (current + 1) % suggestions.hits.length);
-              } else if (event.key === "ArrowUp") {
-                event.preventDefault();
-                suggestions.setActive((current) => (current <= 0 ? suggestions.hits.length - 1 : current - 1));
-              } else if (event.key === "Escape") {
-                suggestions.setOpen(false);
-              }
-            }}
-            onFocus={() => {
-              if (suggestions.hits.length) suggestions.setOpen(true);
-            }}
+            onKeyDown={suggestions.onKeyDown}
+            onFocus={suggestionsEnabled ? suggestions.show : undefined}
+            data-site-search-input={suggestionsEnabled ? "" : undefined}
+            maxLength={suggestionsEnabled ? 80 : undefined}
             placeholder={
               voice.listening ? "Listening… speak now" : placeholder
             }
             autoComplete="off"
-            aria-label="Search"
-            aria-autocomplete="list"
-            aria-expanded={suggestions.open}
+            aria-label={t("common.search")}
+            {...suggestions.combobox}
             className={cn(
               voice.listening && "ring-2 ring-primary/25 border-primary/35",
               isHero
@@ -158,7 +157,7 @@ export function SiteVoiceSearch({
           <div
             className={cn(
               "absolute top-1/2 flex -translate-y-1/2 items-center gap-0.5",
-              isHero ? "right-1.5" : "right-1.5"
+              "right-1.5"
             )}
           >
             <VoiceSearchButton
@@ -177,7 +176,7 @@ export function SiteVoiceSearch({
                 variant="default"
                 className="h-8 rounded-full bg-foreground px-3.5 text-xs font-medium text-background transition-transform hover:bg-foreground/90 active:scale-[0.98]"
               >
-                Search
+                {t("common.search")}
                 <ArrowRight className="h-3.5 w-3.5" />
               </Button>
             ) : (
@@ -187,18 +186,13 @@ export function SiteVoiceSearch({
                 variant="gradient"
                 className="h-8 rounded-full px-3 text-xs"
               >
-                Search
+                {t("common.search")}
               </Button>
             )}
           </div>
         </div>
         {suggestionsEnabled && suggestions.open ? (
-          <SearchSuggestionList
-            hits={suggestions.hits}
-            active={suggestions.active}
-            query={query}
-            onPick={() => suggestions.setOpen(false)}
-          />
+          <SearchSuggestionList suggestions={suggestions} query={query} />
         ) : null}
       </form>
       {voice.error ? (

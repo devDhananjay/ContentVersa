@@ -29,9 +29,8 @@ export function MobileNav() {
         {MOBILE_TABS.map((tab) => {
           const active =
             tab.href === "/dashboard/settings"
-              ? Boolean(pathname?.startsWith("/dashboard"))
+              ? isNavActive(pathname, "/dashboard")
               : isNavActive(pathname, tab.href);
-          const featured = tab.href === "/guides";
           return (
             <LocaleLink
               key={tab.href}
@@ -41,18 +40,15 @@ export function MobileNav() {
               className={cn(
                 "flex min-h-[3.125rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 text-center text-[11px] font-semibold leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                 // Explicit readable colors on glass — never inherit light-on-light.
-                active ? "bg-primary/10 text-foreground" : "text-foreground/70",
-                featured && !active && "text-foreground"
+                active ? "bg-primary/10 text-foreground" : "text-foreground/70"
               )}
             >
               <span
                 className={cn(
                   "relative flex h-7 w-10 items-center justify-center rounded-full",
-                  featured
-                    ? "bg-primary text-white dark:text-primary-foreground"
-                    : active
-                      ? "bg-primary/15 text-primary"
-                      : "bg-muted/60 text-foreground"
+                  active
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted/60 text-foreground"
                 )}
               >
                 <tab.icon aria-hidden="true" className="size-[1.125rem]" />
@@ -60,7 +56,7 @@ export function MobileNav() {
               <span
                 className={cn(
                   "max-w-full break-words",
-                  active || featured ? "text-foreground" : "text-foreground/75"
+                  active ? "text-foreground" : "text-foreground/75"
                 )}
               >
                 {t(tab.labelKey)}

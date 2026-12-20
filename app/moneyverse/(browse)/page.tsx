@@ -52,6 +52,7 @@ export default async function MoneyVersePage() {
   return (
     <div className="space-y-8">
       <HubJsonLd blocks={hubSeoJsonLdBlocks(MONEYVERSE_HUB_SEO)} />
+      <MoneyVerseHub />
       <HubEditorialIntro title={t(dict, "hubs.moneyEditorialTitle")}>
         <p>{t(dict, "hubs.moneyEditorialBody")}</p>
         <p>
@@ -88,7 +89,6 @@ export default async function MoneyVersePage() {
       </HubEditorialIntro>
       <ToolVisitorCount name="MoneyVerse" path="/moneyverse" />
       <ToolSearchPerformance path={withLocalePrefix("/moneyverse", locale)} />
-      <MoneyVerseHub />
       <MoneyTopicsGrid title={t(dict, "hubs.moneyStrengthenTitle")} />
       <div className="flex justify-center py-4">
         <VidyoraPartnerAd slotId="moneyverse-after-guides" variant="card" />

@@ -52,7 +52,6 @@ export function AccessibilityHub() {
   return (
     <DialogTrigger isOpen={open} onOpenChange={setOpen}>
       <A11yFab
-        variant="color-vision"
         isActive={anyActive}
         aria-label="Open accessibility tools"
         aria-expanded={open}

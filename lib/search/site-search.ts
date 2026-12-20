@@ -2,7 +2,7 @@
  * Site-wide search across tools, guides, schemes, jobs, hubs, and published articles.
  */
 
-import { BlogStatus, type Prisma } from "@prisma/client";
+import { BlogStatus, TranslationStatus, type Prisma } from "@prisma/client";
 import { prisma, isDatabaseConfigured, safeDbQuery } from "@/lib/prisma";
 import {
   GUIDE_ARTICLES,
@@ -13,20 +13,27 @@ import {
 import { GOVT_CATEGORIES } from "@/lib/jobs/constants";
 import { readSarkariCache } from "@/lib/jobs/sarkari-disk-cache";
 import { getUnifiedToolCatalog, searchToolCatalog } from "@/lib/tools/catalog";
+import { SPORTS_CACHE } from "@/lib/sports/cache-keys";
+import { parseMatchesResponse, parseNewsIndex, parseSeriesList, parseTeamsList, parseTrendingPlayers } from "@/lib/sports/transformers";
+import { searchTmdbFilmAndCast } from "@/lib/cineverse/tmdb-hub";
+import { searchFinanceStocks } from "@/lib/finance/stock-search";
+import type { AppLocale } from "@/lib/i18n/config";
 import { getSiteSearchIndex } from "@/lib/search/site-index";
 import {
   alternateCatalogQueries,
   expandSearchTerms,
+  normalizeSearchText,
   scoreSearchHaystack,
   tokenizeSearch,
 } from "@/lib/search/smart-match";
 
 export type SiteSearchHit = {
-  type: "blog" | "guide" | "tool" | "hub" | "scheme" | "job" | "page";
+  type: "blog" | "guide" | "tool" | "hub" | "scheme" | "job" | "page" | "movie" | "stock" | "sport" | "reel";
   title: string;
   description: string;
   href: string;
   badge?: string;
+  locale?: AppLocale;
 };
 
 type ScoredHit = SiteSearchHit & { score: number };
@@ -38,82 +45,112 @@ function publicHit(hit: SiteSearchHit): SiteSearchHit {
     description: hit.description,
     href: hit.href,
     badge: hit.badge,
+    locale: hit.locale,
   };
 }
 
-function hitScore(hit: SiteSearchHit, query: string, haystack?: string): number {
-  return scoreSearchHaystack(haystack ?? `${hit.title} ${hit.description} ${hit.badge ?? ""}`, query);
-}
-
-async function searchBlogsDb(q: string, limit: number): Promise<ScoredHit[]> {
+async function searchBlogsDb(q: string, limit: number, locale: AppLocale, includeBody: boolean): Promise<ScoredHit[]> {
   if (!isDatabaseConfigured()) return [];
-  const terms = expandSearchTerms(tokenizeSearch(q)).slice(0, 8);
-  if (!terms.length) return [];
+  const termGroups = [...new Set(tokenizeSearch(q))].slice(0, 8).map((term) => expandSearchTerms([term]).slice(0, 5));
+  const contains = (term: string) => ({ contains: term, mode: "insensitive" as const });
+  const isPublicTranslation = { locale: "hi" as const, status: TranslationStatus.PUBLISHED };
 
-  return (
-    (await safeDbQuery([], async () => {
-      const or: Prisma.BlogWhereInput[] = terms.flatMap((term) => [
-        { title: { contains: term, mode: "insensitive" } },
-        { excerpt: { contains: term, mode: "insensitive" } },
-        { slug: { contains: term, mode: "insensitive" } },
-        { metaKeywords: { contains: term, mode: "insensitive" } },
-        { metaTitle: { contains: term, mode: "insensitive" } },
-        { metaDescription: { contains: term, mode: "insensitive" } },
-        { tags: { some: { tag: { name: { contains: term, mode: "insensitive" } } } } },
-      ]);
+  return safeDbQuery([], async () => {
+    const english = termGroups.map((terms): Prisma.BlogWhereInput => ({
+      OR: terms.flatMap((term): Prisma.BlogWhereInput[] => {
+        const match = contains(term);
+        return [
+          { title: match }, { slug: match }, { excerpt: match },
+          { metaTitle: match }, { metaDescription: match }, { metaKeywords: match },
+          { tags: { some: { tag: { name: match } } } },
+          ...(includeBody ? [{ isPremium: false, isPaid: false, content: match }] : []),
+        ];
+      }),
+    }));
+    const hindi = termGroups.map((terms): Prisma.BlogTranslationWhereInput => ({
+      OR: terms.flatMap((term) => {
+        const match = contains(term);
+        return [{ title: match }, { excerpt: match }, { metaTitle: match }, { metaDescription: match }];
+      }),
+    }));
+    const hindiMatch: Prisma.BlogWhereInput = {
+      OR: [
+        { translations: { some: { ...isPublicTranslation, AND: hindi } } },
+        ...(includeBody ? [{
+          isPremium: false,
+          isPaid: false,
+          translations: { some: {
+            ...isPublicTranslation,
+            AND: termGroups.map((terms, index) => ({ OR: [
+              hindi[index],
+              ...terms.map((term) => ({ content: contains(term) })),
+            ] })),
+          } },
+        }] : []),
+      ],
+    };
+    const where = { status: BlogStatus.PUBLISHED, slug: { not: { startsWith: "discover-" } } };
+    const select = {
+      title: true, slug: true, excerpt: true, metaKeywords: true, metaTitle: true, metaDescription: true,
+      tags: { select: { tag: { select: { name: true } } } },
+      translations: {
+        where: isPublicTranslation,
+        select: { title: true, excerpt: true, metaTitle: true, metaDescription: true },
+      },
+    } satisfies Prisma.BlogSelect;
+    const [originals, translations] = await Promise.all([
+      prisma.blog.findMany({ where: { ...where, AND: english }, select, orderBy: { publishedAt: "desc" }, take: limit * 5 }),
+      prisma.blog.findMany({ where: { ...where, ...hindiMatch }, select, orderBy: { publishedAt: "desc" }, take: limit * 5 }),
+    ]);
+    const translationSlugs = new Set(translations.map(({ slug }) => slug));
+    const originalSlugs = new Set(originals.map(({ slug }) => slug));
 
-      const rows = await prisma.blog.findMany({
-        where: {
-          status: BlogStatus.PUBLISHED,
-          slug: { not: { startsWith: "discover-" } },
-          OR: or,
-        },
-        select: {
-          title: true,
-          slug: true,
-          excerpt: true,
-          metaKeywords: true,
-        },
-        orderBy: { publishedAt: "desc" },
-        take: Math.max(limit * 4, 40),
-      });
-
-      return rows
-        .map((row) => {
-          const hay = `${row.title} ${row.excerpt || ""} ${row.slug} ${row.metaKeywords || ""}`;
-          return {
-            hit: {
-              type: "blog" as const,
-              title: row.title,
-              description: (row.excerpt || "").slice(0, 160),
-              href: `/blog/${row.slug}`,
-              badge: "Article",
-            },
-            score: scoreSearchHaystack(hay, q),
-          };
-        })
-        .filter((row) => row.score > 0)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, limit)
-        .map((row) => ({ ...row.hit, score: row.score }));
-    }, "site-search-blogs")) ?? []
-  );
+    return [...new Map([...originals, ...translations].map((row) => [row.slug, row])).values()]
+      .map((row): ScoredHit => {
+        const originalScore = scoreSearchHaystack(
+          [row.title, row.excerpt, row.slug, row.metaTitle, row.metaDescription, row.metaKeywords, ...row.tags.map(({ tag }) => tag.name)].join(" "), q,
+        );
+        const hi = row.translations[0];
+        const translatedScore = hi ? scoreSearchHaystack([hi.title, hi.excerpt, hi.metaTitle, hi.metaDescription].join(" "), q) : 0;
+        const enScore = originalScore || (originalSlugs.has(row.slug) ? 10 : 0);
+        const hiScore = translatedScore || (translationSlugs.has(row.slug) ? 10 : 0);
+        const localized = hi && (hiScore > enScore || (locale === "hi" && enScore > 0)) ? hi : null;
+        return {
+          type: "blog",
+          title: localized?.title ?? row.title,
+          description: (localized ? localized.excerpt || localized.metaDescription || "" : row.excerpt || row.metaDescription || "").slice(0, 160),
+          href: `/blog/${row.slug}`,
+          locale: localized ? "hi" : "en",
+          badge: row.metaKeywords?.includes("toi-rewrite") ? "News" : "Article",
+          score: Math.max(enScore, hiScore),
+        };
+      })
+      .filter((hit) => hit.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, limit);
+  }, "site-search-blogs");
 }
 
-function searchGuides(q: string, limit: number): ScoredHit[] {
-  const articleHits = GUIDE_ARTICLES.map((article) => ({
-    hit: {
-      type: "guide" as const,
+function searchGuides(q: string, limit: number, includeBody: boolean): ScoredHit[] {
+  const terms = tokenizeSearch(q);
+  const articleHits = GUIDE_ARTICLES.flatMap((article): ScoredHit[] => {
+    const metadata = `${article.title} ${article.shortTitle} ${article.description} ${article.keywords.join(" ")} ${article.slug}`;
+    let score = scoreSearchHaystack(metadata, q);
+    if (!score && includeBody) {
+      const body = normalizeSearchText(article.blocks.flatMap((block) => [
+        block.heading, ...block.paragraphs, ...(block.bullets ?? []),
+      ]).join(" "));
+      if (terms.every((term) => body.includes(term))) score = 12;
+    }
+    return score ? [{
+      type: "guide",
       title: article.title,
       description: article.description.slice(0, 160),
       href: guideArticlePath(article),
       badge: "Guide",
-    },
-    score: scoreSearchHaystack(
-      `${article.title} ${article.shortTitle} ${article.description} ${article.keywords.join(" ")} ${article.slug}`,
-      q,
-    ),
-  })).filter((row) => row.score > 0);
+      score,
+    }] : [];
+  });
 
   const sectionHits = GUIDE_SECTIONS.map((section) => ({
     hit: {
@@ -129,10 +166,9 @@ function searchGuides(q: string, limit: number): ScoredHit[] {
     ),
   })).filter((row) => row.score > 0);
 
-  return [...articleHits, ...sectionHits]
+  return [...articleHits, ...sectionHits.map((row) => ({ ...row.hit, score: row.score }))]
     .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map((row) => ({ ...row.hit, score: row.score }));
+    .slice(0, limit);
 }
 
 function searchTools(query: string, limit: number): ScoredHit[] {
@@ -141,36 +177,20 @@ function searchTools(query: string, limit: number): ScoredHit[] {
   const expanded = direct.length >= Math.min(4, limit)
     ? []
     : alternateCatalogQueries(query).flatMap((variant) => searchToolCatalog(variant, limit, catalog));
-  const fuzzy = catalog
-    .map((tool) => ({
-      tool,
-      score: scoreSearchHaystack(
-        `${tool.name} ${tool.shortName} ${tool.description} ${tool.keywords.join(" ")} ${(tool.hindiAliases ?? []).join(" ")} ${tool.path}`,
-        query,
-      ),
-    }))
-    .filter((row) => row.score >= 18)
-    .sort((a, b) => b.score - a.score)
-    .map((row) => row.tool);
+  const directPaths = new Set(direct.map((tool) => tool.path));
+  const expandedPaths = new Set(expanded.map((tool) => tool.path));
 
-  const seen = new Set<string>();
-  const merged = [];
-  for (const tool of [...direct, ...expanded, ...fuzzy]) {
-    if (seen.has(tool.path)) continue;
-    const hay = `${tool.name} ${tool.shortName} ${tool.description} ${tool.keywords.join(" ")} ${(tool.hindiAliases ?? []).join(" ")}`;
-    const score = hitScore(
-      { type: "tool", title: tool.shortName || tool.name, description: tool.description, href: tool.path, badge: "Tool" },
-      query,
-      hay,
-    );
-    if (score <= 0 && !direct.includes(tool)) continue;
-    seen.add(tool.path);
-    merged.push({ tool, score: score || 12 });
-    if (merged.length >= limit) break;
-  }
+  const merged = catalog.flatMap((tool) => {
+    const haystack = `${tool.name} ${tool.shortName} ${tool.description} ${tool.keywords.join(" ")} ${(tool.hindiAliases ?? []).join(" ")} ${tool.path}`;
+    const score = scoreSearchHaystack(haystack, query);
+    if (!score && !directPaths.has(tool.path) && !expandedPaths.has(tool.path)) return [];
+    const titleMatch = scoreSearchHaystack(tool.name, query) > 0;
+    return [{ tool, score: (score || 12) + (titleMatch ? 20 : 0) }];
+  });
 
   return merged
     .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
     .map(({ tool, score }) => ({
       type: "tool" as const,
       title: tool.shortName || tool.name,
@@ -182,9 +202,15 @@ function searchTools(query: string, limit: number): ScoredHit[] {
 }
 
 function searchIndexed(q: string, types: SiteSearchHit["type"][], limit: number): ScoredHit[] {
+  const normalized = normalizeSearchText(q);
   return getSiteSearchIndex()
     .filter((item) => types.includes(item.type))
-    .map((item) => ({ item, score: scoreSearchHaystack(item.haystack, q) }))
+    .map((item) => ({
+      item,
+      score: item.exactTerms?.some((term) => normalizeSearchText(term) === normalized)
+        ? 150
+        : scoreSearchHaystack(item.haystack, q),
+    }))
     .filter((row) => row.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, limit)
@@ -210,15 +236,93 @@ function searchCachedGovtListings(q: string, limit: number): ScoredHit[] {
   }
   return hits
     .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    ;
+    .slice(0, limit);
+}
+
+async function searchSports(q: string): Promise<ScoredHit[]> {
+  if (!isDatabaseConfigured()) return [];
+  const { live, recent, upcoming, news, teams, trendingPlayers, series } = SPORTS_CACHE;
+  return safeDbQuery([], async () => {
+    const rows = await prisma.sportsApiCache.findMany({
+      where: { cacheKey: { in: [live.key, recent.key, upcoming.key, news.key, teams.key, trendingPlayers.key, series.key] } },
+      select: { cacheKey: true, payload: true },
+    });
+    const cached = new Map(rows.map(({ cacheKey, payload }) => [cacheKey, payload]));
+    const candidates = [
+      ...[live, upcoming, recent].flatMap(({ key }) => parseMatchesResponse(cached.get(key)).map((match) => ({
+        title: `${match.team1.name} vs ${match.team2.name}`,
+        description: `${match.matchDesc} · ${match.seriesName}`,
+        href: `/sports/match/${match.id}`, badge: "Match",
+      }))),
+      ...parseNewsIndex(cached.get(news.key)).map((story) => ({
+        title: story.headline, description: story.intro, href: `/sports/news/${story.id}`, badge: "Sports news",
+      })),
+      ...parseTeamsList(cached.get(teams.key)).map((team) => ({
+        title: team.name, description: team.shortName, href: `/sports/team/${team.id}`, badge: "Team",
+      })),
+      ...parseTrendingPlayers(cached.get(trendingPlayers.key)).map((player) => ({
+        title: player.name, description: player.teamName, href: `/sports/player/${player.id}`, badge: "Player",
+      })),
+      ...parseSeriesList(cached.get(series.key)).map((item) => ({
+        title: item.name, description: "Fixtures and results", href: `/sports/series/${item.id}`, badge: "Series",
+      })),
+    ];
+    return uniqueHits(candidates.flatMap((item): ScoredHit[] => {
+      const score = scoreSearchHaystack(`${item.title} ${item.description}`, q);
+      return score ? [{ ...item, type: "sport", description: item.description.slice(0, 160), score }] : [];
+    })).sort((a, b) => b.score - a.score).slice(0, 12);
+  }, "site-search-sports");
+}
+
+async function searchReels(q: string): Promise<ScoredHit[]> {
+  if (!isDatabaseConfigured()) return [];
+  const terms = tokenizeSearch(q).slice(0, 8);
+  return safeDbQuery([], async () => {
+    const rows = await prisma.reel.findMany({
+      where: { status: "PUBLISHED", AND: terms.map((term) => ({ caption: { contains: term, mode: "insensitive" } })) },
+      select: { id: true, caption: true, author: { select: { name: true } } },
+      orderBy: { publishedAt: "desc" },
+      take: 24,
+    });
+    return rows.map(({ id, caption, author }): ScoredHit => ({
+      type: "reel", href: `/reels/${id}`, title: caption.trim().slice(0, 100) || author.name || "Reel",
+      description: author.name ?? "", badge: "Reel", score: scoreSearchHaystack(caption, q) || 10,
+    })).sort((a, b) => b.score - a.score).slice(0, 8);
+  }, "site-search-reels");
+}
+
+async function searchAuthors(q: string): Promise<ScoredHit[]> {
+  if (!isDatabaseConfigured()) return [];
+  const terms = tokenizeSearch(q).slice(0, 5);
+  return safeDbQuery([], async () => {
+    const rows = await prisma.user.findMany({
+      where: {
+        banned: false,
+        blogs: { some: { status: BlogStatus.PUBLISHED } },
+        AND: terms.map((term) => ({
+          OR: [{ name: { contains: term, mode: "insensitive" } }, { username: { contains: term, mode: "insensitive" } }],
+        })),
+      },
+      select: { name: true, username: true },
+      orderBy: { username: "asc" },
+      take: 12,
+    });
+    return rows.flatMap(({ name, username }): ScoredHit[] => {
+      const title = name || username;
+      const score = scoreSearchHaystack(`${title} ${username}`, q);
+      return score ? [{
+        type: "page", title, href: `/profile/${encodeURIComponent(username)}`,
+        description: `@${username}`, badge: "Author", score,
+      }] : [];
+    });
+  }, "site-search-authors");
 }
 
 function uniqueHits<T extends SiteSearchHit>(hits: T[]): T[] {
   const seen = new Set<string>();
   const out: T[] = [];
   for (const hit of hits) {
-    const key = `${hit.type}:${hit.href}:${hit.title}`;
+    const key = hit.href;
     if (seen.has(key)) continue;
     seen.add(key);
     out.push(hit);
@@ -229,75 +333,81 @@ function uniqueHits<T extends SiteSearchHit>(hits: T[]): T[] {
 export type SiteSearchResult = {
   query: string;
   best: SiteSearchHit | null;
-  blogs: SiteSearchHit[];
-  guides: SiteSearchHit[];
-  tools: SiteSearchHit[];
-  hubs: SiteSearchHit[];
-  schemes: SiteSearchHit[];
-  jobs: SiteSearchHit[];
-  pages: SiteSearchHit[];
   ranked: SiteSearchHit[];
   total: number;
 };
 
-export async function searchSite(query: string): Promise<SiteSearchResult> {
-  const q = query.trim();
-  const empty: SiteSearchResult = {
-    query: q,
-    best: null,
-    blogs: [],
-    guides: [],
-    tools: [],
-    hubs: [],
-    schemes: [],
-    jobs: [],
-    pages: [],
-    ranked: [],
-    total: 0,
-  };
-  if (!q || q.length < 2) return empty;
-  if (!tokenizeSearch(q).length) return empty;
+export const MAX_SITE_QUERY_LENGTH = 80;
 
-  const [blogs, guides, tools, hubs, schemes, jobs, pages] = await Promise.all([
-    searchBlogsDb(q, 12),
-    Promise.resolve(searchGuides(q, 10)),
-    Promise.resolve(searchTools(q, 16)),
-    Promise.resolve(searchIndexed(q, ["hub"], 8)),
-    Promise.resolve(searchIndexed(q, ["scheme"], 6)),
-    Promise.resolve(uniqueHits([...searchCachedGovtListings(q, 6), ...searchIndexed(q, ["job"], 6)]).slice(0, 8)),
-    Promise.resolve(searchIndexed(q, ["page"], 6)),
+function withSearchBudget<T>(work: Promise<T[]>, ms: number): Promise<T[]> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => resolve([]), ms);
+    work.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+}
+
+export async function searchMovieMatches(query: string): Promise<SiteSearchHit[]> {
+  const q = query.trim().slice(0, MAX_SITE_QUERY_LENGTH);
+  const normalized = normalizeSearchText(q);
+  if (normalized.length < 4) return [];
+  const matches = await searchTmdbFilmAndCast(q, AbortSignal.timeout(1050));
+  const exactCast = matches.filter(({ castName }) => normalizeSearchText(castName) === normalized);
+  const candidates = exactCast.length ? exactCast : matches;
+  const ranked = candidates.flatMap(({ movie, castName }): ScoredHit[] => {
+    const score = scoreSearchHaystack(castName || movie.title, q);
+    if (score <= 0) return [];
+    return [{
+      type: "movie", title: movie.title, href: movie.href, badge: "Movie",
+      description: castName ? `Featuring ${castName}${movie.releaseDate ? ` · ${movie.releaseDate.slice(0, 4)}` : ""}` : movie.overview.slice(0, 160),
+      score,
+    }];
+  });
+  return uniqueHits(ranked.sort((a, b) => b.score - a.score)).slice(0, 8).map(publicHit);
+}
+
+export async function searchSite(query: string, { locale = "en", suggestions = false }: { locale?: AppLocale; suggestions?: boolean } = {}): Promise<SiteSearchResult> {
+  const q = query.trim().slice(0, MAX_SITE_QUERY_LENGTH);
+  if (q.length < 2 || !tokenizeSearch(q).length) {
+    return { query: q, best: null, ranked: [], total: 0 };
+  }
+  const blogResults = searchBlogsDb(q, suggestions ? 8 : 24, locale, !suggestions);
+  const tools = searchTools(q, 24);
+  const indexedMovies = searchIndexed(q, ["movie"], 8);
+  const hasStrongMatch = Math.max(tools[0]?.score ?? 0, indexedMovies[0]?.score ?? 0) >= 80;
+  const sources = Promise.all([
+    suggestions ? withSearchBudget(blogResults, hasStrongMatch ? 75 : 275) : blogResults,
+    suggestions || (tools[0]?.score ?? 0) >= 80 ? [] : searchMovieMatches(q).catch(() => []),
+    suggestions ? [] : searchSports(q),
+    suggestions ? [] : searchReels(q),
+    suggestions ? [] : searchAuthors(q),
   ]);
-
-  const occupied = new Set([...tools, ...guides, ...schemes, ...jobs, ...pages, ...blogs].map((hit) => hit.href));
-  const uniqueHubs = hubs.filter((hit) => !occupied.has(hit.href));
-  const rankedScored = uniqueHits([...tools, ...guides, ...schemes, ...jobs, ...uniqueHubs, ...pages, ...blogs])
+  const guides = [...searchGuides(q, 16, !suggestions), ...searchIndexed(q, ["guide"], 8)]
     .sort((a, b) => b.score - a.score);
-  const strip = (hits: ScoredHit[]) => hits.map(publicHit);
+  const schemes = searchIndexed(q, ["scheme"], 16);
+  const jobs = uniqueHits([...searchCachedGovtListings(q, 12), ...searchIndexed(q, ["job"], 12)]
+    .sort((a, b) => b.score - a.score)).slice(0, 16);
+  const stocks = searchFinanceStocks(q, 6).flatMap((stock): ScoredHit[] => {
+    const score = scoreSearchHaystack(`${stock.label} ${stock.hint ?? ""}`, q);
+    return score > 0 ? [{
+      type: "stock", title: stock.label, description: stock.hint ?? "Market chart and stock quote",
+      href: `/finance/stock/${encodeURIComponent(stock.label)}`, badge: "Stock", score,
+    }] : [];
+  });
+  const [blogs, movies, sports, reels, authors] = await sources;
+  const pages = [...searchIndexed(q, ["page"], 14), ...authors];
+  const occupied = new Set([...tools, ...guides, ...schemes, ...jobs, ...pages, ...blogs].map((hit) => hit.href));
+  const hubs = searchIndexed(q, ["hub"], 12).filter((hit) => !occupied.has(hit.href));
+  const movieHits = [
+    ...indexedMovies,
+    ...movies.map((movie) => ({ ...movie, score: scoreSearchHaystack(movie.title, q) || 55 })),
+  ];
+  const rankedScored = uniqueHits([...tools, ...guides, ...schemes, ...jobs, ...hubs, ...pages, ...blogs, ...movieHits, ...stocks, ...sports, ...reels]
+    .sort((a, b) => b.score - a.score));
+  const ranked = rankedScored.map(publicHit);
 
-  return {
-    query: q,
-    best: rankedScored[0] ? publicHit(rankedScored[0]) : null,
-    blogs: strip(blogs),
-    guides: strip(guides),
-    tools: strip(tools),
-    hubs: strip(uniqueHubs),
-    schemes: strip(schemes),
-    jobs: strip(jobs),
-    pages: strip(pages),
-    ranked: strip(rankedScored),
-    total: blogs.length + guides.length + tools.length + uniqueHubs.length + schemes.length + jobs.length + pages.length,
-  };
+  return { query: q, best: ranked[0] ?? null, ranked, total: ranked.length };
 }
 
 export function flattenSearchHits(result: SiteSearchResult, limit = 8): SiteSearchHit[] {
-  return uniqueHits(result.ranked.length ? result.ranked : [
-    ...(result.best ? [result.best] : []),
-    ...result.tools,
-    ...result.guides,
-    ...result.schemes,
-    ...result.jobs,
-    ...result.hubs,
-    ...result.pages,
-    ...result.blogs,
-  ]).slice(0, limit);
+  return result.ranked.slice(0, limit);
 }

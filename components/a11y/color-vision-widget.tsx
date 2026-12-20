@@ -42,7 +42,6 @@ export function ColorVisionWidget() {
   return (
     <DialogTrigger>
       <A11yFab
-        variant="color-vision"
         isActive={isActive}
         aria-label="Open color vision accessibility tools"
       >

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowUpRight, BookOpen, Calculator, FileArchive, GraduationCap, ImageDown, Megaphone, Sparkles, TrendingUp } from "lucide-react";
+import { ArrowRight, BookOpen, Calculator, FileArchive, GraduationCap, ImageDown, Megaphone, Sparkles, TrendingUp } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { StickyRailAd } from "@/components/ads/sticky-rail-ad";
 import { SiteVoiceSearch } from "@/components/search/site-voice-search";
@@ -154,7 +154,7 @@ export function Hero({ categories, trendingContent }: Props) {
   ] as const;
 
   return (
-    <section className="relative overflow-hidden">
+    <section className="relative">
       <div className="relative mx-auto flex min-h-[calc(100svh-var(--site-header-offset))] w-full max-w-[96rem] flex-col px-2 py-4 sm:px-3 md:py-6">
         {/* Ads sit at the outer corners; hero content stays centered */}
         <div className="flex w-full flex-1 items-stretch">
@@ -228,10 +228,10 @@ export function Hero({ categories, trendingContent }: Props) {
                     "group-hover:bg-primary group-hover:text-primary-foreground"
                   )}
                 >
-                  <ArrowUpRight
+                  <ArrowRight
                     className={cn(
                       "h-3 w-3 transition-transform duration-300",
-                      "group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      "group-hover:translate-x-0.5"
                     )}
                   />
                 </span>
@@ -336,7 +336,7 @@ export function Hero({ categories, trendingContent }: Props) {
                 >
                   <BookOpen className="h-3.5 w-3.5 opacity-80" />
                   {t("home.ctaGuides")}
-                  <ArrowUpRight className="h-3.5 w-3.5 opacity-55 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <ArrowRight className="h-3.5 w-3.5 opacity-55 transition-transform group-hover:translate-x-0.5" />
                 </LocaleLink>
               </div>
               <div className="transition-transform hover:-translate-y-0.5 active:scale-[0.98]">
@@ -350,7 +350,7 @@ export function Hero({ categories, trendingContent }: Props) {
                   )}
                 >
                   {t("home.ctaArticles")}
-                  <ArrowUpRight className="h-3.5 w-3.5 opacity-45 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <ArrowRight className="h-3.5 w-3.5 opacity-45 transition-transform group-hover:translate-x-0.5" />
                 </LocaleLink>
               </div>
             </div>

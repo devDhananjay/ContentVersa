@@ -4,6 +4,8 @@ import { nextContentRedirects } from "./lib/seo/content-redirects";
 
 const nextConfig: NextConfig = {
   distDir: process.env.NODE_ENV === "development" ? ".next-dev" : ".next",
+  // The development toolbar sits over the mobile tab dock.
+  devIndicators: false,
   output: "standalone",
   // The production host shares 1 GB of RAM with the database and other apps.
   cacheMaxMemorySize: 12 * 1024 * 1024,
@@ -118,7 +120,8 @@ const nextConfig: NextConfig = {
       "object-src 'none'",
       "frame-ancestors 'none'",
       "form-action 'self'",
-      "upgrade-insecure-requests",
+      // Safari upgrades even loopback assets when this header is sent over dev HTTP.
+      ...(process.env.NODE_ENV === "production" ? ["upgrade-insecure-requests"] : []),
       "img-src 'self' data: blob: https:",
       "font-src 'self' data: https://fonts.gstatic.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",

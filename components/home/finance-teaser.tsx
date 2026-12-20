@@ -1,167 +1,126 @@
-import { ArrowRight, TrendingUp, Wallet, Wrench } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { ArrowDown, ArrowRight, ArrowUp, TrendingUp, Wallet, Wrench } from "lucide-react";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { getDictionary, t } from "@/lib/i18n/get-dictionary";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
-import type { FinanceTickerData } from "@/lib/finance/types";
-import { TOOL_REGISTRY } from "@/lib/tools/registry";
+import type { FinanceTickerData, IndexQuote } from "@/lib/finance/types";
+import { displaySymbol } from "@/lib/finance/transformers";
+import { cn } from "@/lib/utils";
 
-interface FinanceTeaserProps {
-  data: FinanceTickerData | null;
-}
-
-function formatSignedPercent(value: number) {
-  const sign = value > 0 ? "+" : "";
-  return `${sign}${value.toFixed(2)}%`;
-}
-
-function IndexTile({
-  name,
-  price,
-  changePercent,
-}: {
-  name: string;
-  price: number;
-  changePercent: number;
-}) {
-  const up = changePercent >= 0;
+function QuoteChange({ value }: { value: number }) {
+  const Icon = value < 0 ? ArrowDown : value > 0 ? ArrowUp : null;
   return (
-    <div
-      className={`v2-raised overflow-hidden rounded-3xl p-5 ${
-        up
-          ? "border-emerald-500/20 bg-gradient-to-br from-emerald-500/10 to-card"
-          : "border-red-500/20 bg-gradient-to-br from-red-500/10 to-card"
-      }`}
-    >
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{name}</p>
-      <p className="mt-2 font-display text-3xl font-bold tabular-nums tracking-tight">
-        {price.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
-      </p>
-      <p
-        className={`mt-1.5 text-sm font-semibold tabular-nums ${
-          up ? "text-[hsl(var(--positive))]" : "text-[hsl(var(--negative))]"
-        }`}
-      >
-        {formatSignedPercent(changePercent)}
-      </p>
+    <span className={cn(
+      "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums",
+      value > 0 ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+        : value < 0 ? "bg-red-500/10 text-red-700 dark:text-red-300" : "bg-muted text-muted-foreground",
+    )}>
+      {Icon && <Icon aria-hidden="true" className="size-3" />}
+      {value > 0 && "+"}{value.toFixed(2)}%
+    </span>
+  );
+}
+
+function IndexTile({ quote }: { quote: IndexQuote }) {
+  return (
+    <div className="min-w-0 rounded-2xl border bg-background/65 px-3 py-4 sm:px-5">
+      <dt className="text-xs font-semibold text-muted-foreground sm:text-sm">{quote.name}</dt>
+      <dd className="mt-2 text-[clamp(1.35rem,3.2vw,2.25rem)] font-bold leading-none tracking-tight tabular-nums">
+        {quote.price.toLocaleString("en-IN", { maximumFractionDigits: 2 })}
+      </dd>
+      <dd className="mt-2"><QuoteChange value={quote.changePercent} /></dd>
     </div>
   );
 }
 
-export async function FinanceTeaser({ data }: FinanceTeaserProps) {
-  if (!data) return null;
-
-  const gainers = data.topGainers.slice(0, 3);
-  const toolsCount = TOOL_REGISTRY.length;
+export async function FinanceTeaser({ data }: { data: FinanceTickerData | null }) {
   const locale = await getRequestLocale();
   const dict = getDictionary(locale);
+  const shortcuts = [
+    { href: "/moneyverse", icon: Wallet, title: "home.modMoneyverseName", description: "home.modMoneyverseDesc" },
+    { href: "/tools", icon: Wrench, title: "home.modToolsName", description: "home.modToolsDesc" },
+  ];
+  const gainers = data?.topGainers.slice(0, 3) ?? [];
+  const updated = data ? new Date(data.updatedAt) : null;
+  const quoteTime = updated && Number.isFinite(updated.getTime()) ? new Intl.DateTimeFormat(
+    locale === "hi" ? "hi-IN" : "en-IN",
+    { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata", timeZoneName: "short" },
+  ).format(updated) : null;
 
   return (
-    <section className="container py-12 md:py-16" id="home-finance">
-      <div className="mb-8 flex items-end justify-between">
-        <div>
-          <Badge variant="neon" className="mb-2 gap-1">
-            <TrendingUp className="h-3 w-3" /> {t(dict, "home.financeBadge")}
-          </Badge>
-          <h2 className="font-display text-3xl font-extrabold tracking-tight md:text-4xl">
-            {t(dict, "home.financeTitle")}{" "}
-            <span className="text-gradient">{t(dict, "home.financeTitleAccent")}</span>
-          </h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {t(dict, "home.financeSub")}
-          </p>
-        </div>
-        <LocaleLink href="/finance" className="hidden md:block">
-          <Button variant="outline" className="gap-2">
-            {t(dict, "home.financeCta")} <ArrowRight className="h-4 w-4" />
-          </Button>
-        </LocaleLink>
-      </div>
-
-      <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
-        <div className="min-w-0 flex-1 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <IndexTile
-              name={data.nifty.name}
-              price={data.nifty.price}
-              changePercent={data.nifty.changePercent}
-            />
-            <IndexTile
-              name={data.sensex.name}
-              price={data.sensex.price}
-              changePercent={data.sensex.changePercent}
-            />
-            {gainers.length ? (
-              <div className="rounded-2xl border border-border/60 bg-card/80 p-4 sm:col-span-2">
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  {t(dict, "home.topMovers")}
-                </p>
-                <ul className="grid gap-2 sm:grid-cols-3">
-                  {gainers.map((stock) => (
-                    <li
-                      key={stock.symbol}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-border/50 bg-background/40 px-3 py-2 text-sm"
-                    >
-                      <span className="truncate font-semibold">{stock.symbol}</span>
-                      <span
-                        className={`shrink-0 tabular-nums font-semibold ${
-                          stock.changePercent >= 0 ? "text-emerald-400" : "text-red-400"
-                        }`}
-                      >
-                        {formatSignedPercent(stock.changePercent)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
+    <section id="home-finance" aria-labelledby="home-finance-title" className="container scroll-mt-[calc(var(--site-header-offset)+1rem)] py-10 md:py-14">
+      <div className="overflow-hidden rounded-[1.75rem] border bg-card shadow-[var(--v2-shadow-md)]">
+        <div className="grid gap-4 border-b bg-emerald-500/[0.04] p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-7">
+          <div className="flex items-start gap-3.5">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 sm:size-12">
+              <TrendingUp aria-hidden="true" className="size-5" />
+            </span>
+            <div>
+              <h2 id="home-finance-title" className="font-display text-2xl font-bold tracking-tight sm:text-4xl">
+                {t(dict, "home.financeTitle")} {t(dict, "home.financeTitleAccent")}
+              </h2>
+              <p className="mt-1.5 text-sm text-muted-foreground">{t(dict, "home.financeSub")}</p>
+            </div>
           </div>
-
-          <div className="grid gap-3">
-            <LocaleLink
-              href="/moneyverse"
-              className="flex items-start gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4 transition hover:bg-emerald-500/15"
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
-                <Wallet className="h-5 w-5" />
-              </span>
-              <span>
-                <span className="block font-display font-bold">
-                  {t(dict, "home.modMoneyverseName")}
-                </span>
-                <span className="mt-0.5 block text-sm text-muted-foreground">
-                  {t(dict, "home.modMoneyverseDesc")}
-                </span>
-              </span>
-            </LocaleLink>
-            <LocaleLink
-              href="/tools"
-              className="flex items-start gap-3 rounded-2xl border border-teal-500/25 bg-teal-500/10 p-4 transition hover:bg-teal-500/15"
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/20 text-teal-700 dark:text-teal-300">
-                <Wrench className="h-5 w-5" />
-              </span>
-              <span>
-                <span className="block font-display font-bold">
-                  {t(dict, "home.modToolsName")}
-                </span>
-                <span className="mt-0.5 block text-sm text-muted-foreground">
-                  {t(dict, "home.modToolsBadge").replace("{n}", String(toolsCount))}
-                </span>
-              </span>
-            </LocaleLink>
-          </div>
+          <LocaleLink href="/finance" className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full border bg-card px-4 text-sm font-semibold transition-colors hover:border-primary/50 hover:text-primary">
+            {t(dict, "home.financeCta")} <ArrowRight aria-hidden="true" className="size-4" />
+          </LocaleLink>
         </div>
 
-      </div>
-
-      <div className="mt-6 md:hidden">
-        <LocaleLink href="/finance">
-          <Button variant="gradient" className="w-full gap-2">
-            {t(dict, "home.financeCta")} <ArrowRight className="h-4 w-4" />
-          </Button>
-        </LocaleLink>
+        <div className="grid gap-5 p-4 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(15rem,0.46fr)] lg:gap-7">
+          <div className="min-w-0">
+            {data ? (
+              <>
+                <dl className="grid grid-cols-2 gap-2 sm:gap-3">
+                  <IndexTile quote={data.nifty} />
+                  <IndexTile quote={data.sensex} />
+                </dl>
+                {quoteTime && (
+                  <p className="mt-2 text-[11px] text-muted-foreground">
+                    {t(dict, "home.financeSnapshot")} <time dateTime={data.updatedAt}>{quoteTime}</time>
+                  </p>
+                )}
+                {gainers.length > 0 && (
+                  <div className="mt-4">
+                    <h3 className="mb-1.5 text-sm font-semibold">{t(dict, "home.topMovers")}</h3>
+                    <ul className="divide-y">
+                      {gainers.map((stock) => {
+                        const symbol = displaySymbol(stock.symbol);
+                        return (
+                          <li key={stock.symbol}>
+                            <LocaleLink prefetch={false} href={`/finance/stock/${encodeURIComponent(symbol)}`} className="group flex min-h-11 min-w-0 items-center justify-between gap-2 rounded-lg px-1.5 py-1.5 hover:bg-muted/60">
+                              <span className="min-w-0">
+                                <span className="block truncate text-sm font-semibold group-hover:text-primary">{symbol}</span>
+                                {stock.shortName !== symbol && <span className="block truncate text-xs text-muted-foreground">{stock.shortName}</span>}
+                              </span>
+                              <span className="flex shrink-0 items-center gap-2">
+                                <QuoteChange value={stock.changePercent} />
+                                <ArrowRight aria-hidden="true" className="size-3.5 text-muted-foreground" />
+                              </span>
+                            </LocaleLink>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
+              </>
+            ) : <p className="rounded-2xl border bg-muted/50 p-4 text-sm text-muted-foreground">{t(dict, "home.financeUnavailable")}</p>}
+          </div>
+          <div className="grid content-start gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
+            {shortcuts.map(({ href, icon: Icon, title, description }) => (
+              <LocaleLink key={href} href={href} className="group flex min-w-0 items-center gap-3 rounded-2xl border bg-background/60 p-3.5 transition-colors hover:border-primary/40 hover:bg-muted/40">
+                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+                  <Icon aria-hidden="true" className="size-4" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold group-hover:text-primary">{t(dict, title)}</span>
+                  <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{t(dict, description)}</span>
+                </span>
+                <ArrowRight aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+              </LocaleLink>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -51,7 +51,8 @@ function mapMovie(row: TmdbRow): CineMovie {
 async function fetchTmdbList(
   path: string,
   params: Record<string, string>,
-  limit: number
+  limit: number,
+  signal?: AbortSignal,
 ): Promise<CineMovie[]> {
   const url = tmdbUrl(path, params);
   if (!url) return [];
@@ -59,6 +60,7 @@ async function fetchTmdbList(
   const headers = tmdbHeaders() ?? { Accept: "application/json" };
   const res = await fetch(url, {
     headers,
+    signal,
     next: { revalidate: 900 },
   });
   if (!res.ok) return [];
@@ -67,12 +69,12 @@ async function fetchTmdbList(
   return (data.results ?? []).slice(0, limit).map(mapMovie);
 }
 
-export async function fetchCineverseHubData(): Promise<CineverseHubData> {
+export async function fetchCineverseHubData(signal?: AbortSignal): Promise<CineverseHubData> {
   const region = "IN";
   const [trending, nowPlaying, upcoming] = await Promise.all([
-    fetchTmdbList("/trending/movie/day", {}, 12),
-    fetchTmdbList("/movie/now_playing", { region, language: "en-US" }, 10),
-    fetchTmdbList("/movie/upcoming", { region, language: "en-US" }, 10),
+    fetchTmdbList("/trending/movie/day", {}, 12, signal),
+    fetchTmdbList("/movie/now_playing", { region, language: "en-US" }, 10, signal),
+    fetchTmdbList("/movie/upcoming", { region, language: "en-US" }, 10, signal),
   ]);
 
   return {
@@ -83,9 +85,8 @@ export async function fetchCineverseHubData(): Promise<CineverseHubData> {
   };
 }
 
-/** Fetch a single movie by TMDB id (watchlist hydration). */
-/** Fetch a single movie by TMDB id (watchlist hydration). */
-export async function fetchTmdbMoviesByIds(ids: string[]): Promise<CineMovie[]> {
+/** Fetch movie details for existing TMDB IDs. */
+export async function fetchTmdbMoviesByIds(ids: string[], signal?: AbortSignal): Promise<CineMovie[]> {
   if (!ids.length) return [];
   const unique = [...new Set(ids)];
   const movies = await Promise.all(
@@ -93,10 +94,14 @@ export async function fetchTmdbMoviesByIds(ids: string[]): Promise<CineMovie[]> 
       const url = tmdbUrl(`/movie/${id}`, { language: "en-US" });
       if (!url) return null;
       const headers = tmdbHeaders() ?? { Accept: "application/json" };
-      const res = await fetch(url, { headers, next: { revalidate: 3600 } });
-      if (!res.ok) return null;
-      const row = (await res.json()) as TmdbRow;
-      return mapMovie(row);
+      try {
+        const res = await fetch(url, { headers, signal, next: { revalidate: 3600 } });
+        if (!res.ok) return null;
+        const row = (await res.json()) as TmdbRow;
+        return String(row.id) === id && row.title ? mapMovie(row) : null;
+      } catch {
+        return null;
+      }
     })
   );
   return movies.filter((m): m is CineMovie => m !== null);
@@ -105,7 +110,7 @@ export async function fetchTmdbMoviesByIds(ids: string[]): Promise<CineMovie[]> 
 /** Search movies by title via TMDB. */
 export async function searchTmdbMovies(
   query: string,
-  limit = 12
+  limit = 12,
 ): Promise<CineMovie[]> {
   const q = query.trim();
   if (q.length < 2) return [];
@@ -117,6 +122,32 @@ export async function searchTmdbMovies(
       region: "IN",
       include_adult: "false",
     },
-    limit
+    limit,
   );
+}
+
+type TmdbSearchRow =
+  | (TmdbRow & { media_type: "movie" })
+  | { media_type: "person"; name: string; known_for?: Array<TmdbRow & { media_type: string }> };
+
+export async function searchTmdbFilmAndCast(query: string, signal: AbortSignal) {
+  const url = tmdbUrl("/search/multi", { query, language: "en-US", include_adult: "false" });
+  if (!url) return [];
+
+  const response = await fetch(url, {
+    headers: tmdbHeaders() ?? { Accept: "application/json" },
+    next: { revalidate: 900 },
+    signal,
+  });
+  if (!response.ok) throw new Error("TMDB search failed");
+
+  const payload = await response.json() as { results?: TmdbSearchRow[] };
+  return (payload.results ?? []).slice(0, 12).flatMap((row) => {
+    if (row.media_type === "movie" && row.id && row.title) {
+      return [{ movie: mapMovie(row), castName: "" }];
+    }
+    if (row.media_type !== "person" || !row.name) return [];
+    return (row.known_for ?? []).filter((film) => film.media_type === "movie" && film.id && film.title)
+      .map((film) => ({ movie: mapMovie(film), castName: row.name }));
+  });
 }

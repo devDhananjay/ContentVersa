@@ -8,7 +8,7 @@ import { BlogCard } from "@/components/blog/blog-card";
 import { FollowButton } from "@/components/profile/follow-button";
 import { ProfileReelsSection } from "@/components/profile/profile-reels-section";
 import { AUTHORS, BLOGS, type Author, type Blog } from "@/lib/data/blogs";
-import { getBlogsForProfile } from "@/lib/data/blog-db";
+import { getBlogsForProfile, PROFILE_POSTS_PER_PAGE } from "@/lib/data/blog-db";
 import { getPublishedReelsForAuthor } from "@/lib/reels/data";
 import { formatNumber, getInitials } from "@/lib/utils";
 import { HubAdSense } from "@/components/ads/hub-adsense";
@@ -17,38 +17,50 @@ import { buildMetadata, canonicalPageUrl } from "@/lib/seo";
 import { isIndexableProfile } from "@/lib/seo/crawl-policy";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { getDictionary, t } from "@/lib/i18n/get-dictionary";
+import { LocaleLink } from "@/components/i18n/locale-link";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({
-  params,
-}: {
+type ProfilePageProps = {
   params: Promise<{ username: string }>;
-}): Promise<Metadata> {
-  const { username } = await params;
-  const fromDb = await getBlogsForProfile(username);
+  searchParams: Promise<{ page?: string | string[] }>;
+};
+
+function profilePageNumber(value: string | string[] | undefined) {
+  if (typeof value !== "string" || !/^\d+$/.test(value)) return 1;
+  const page = Number(value);
+  return Number.isSafeInteger(page) && page > 0 ? page : 1;
+}
+
+function profilePath(username: string, page = 1) {
+  const path = `/profile/${encodeURIComponent(username)}`;
+  return page > 1 ? `${path}?page=${page}` : path;
+}
+
+export async function generateMetadata({ params, searchParams }: ProfilePageProps): Promise<Metadata> {
+  const [{ username }, { page: rawPage }] = await Promise.all([params, searchParams]);
+  const page = profilePageNumber(rawPage);
+  const fromDb = await getBlogsForProfile(username, page);
   const user = fromDb?.user ?? AUTHORS.find((a) => a.username === username);
   const articleCount =
-    fromDb?.blogs.length ??
+    fromDb?.total ??
     BLOGS.filter((b) => b.author.username === username).length;
   return buildMetadata({
-    title: user ? `${user.name} (@${user.username}) – Author Profile` : "Profile",
+    title: user ? `${user.name} (@${user.username}) – Author Profile${page > 1 ? ` – Page ${page}` : ""}` : "Profile",
     description: user?.bio,
-    path: `/profile/${username}`,
+    path: profilePath(username, page),
     image: user?.avatar,
-    noIndex: !isIndexableProfile(articleCount),
+    noIndex: !isIndexableProfile(articleCount) || (page > 1 && !fromDb?.blogs.length),
   });
 }
 
-export default async function ProfilePage({
-  params,
-}: {
-  params: Promise<{ username: string }>;
-}) {
-  const { username } = await params;
+export default async function ProfilePage({ params, searchParams }: ProfilePageProps) {
+  const [{ username }, { page: rawPage }] = await Promise.all([params, searchParams]);
+  const page = profilePageNumber(rawPage);
   const locale = await getRequestLocale();
   const dict = getDictionary(locale);
-  const fromDb = await getBlogsForProfile(username);
+  const fromDb = await getBlogsForProfile(username, page);
+  if (page > 1 && !fromDb?.blogs.length) notFound();
 
   let user: Author;
   let blogs: Blog[];
@@ -65,8 +77,9 @@ export default async function ProfilePage({
     blogs = BLOGS.filter((b) => b.author.username === user.username);
   }
 
-  const blogCount = blogs.length;
-  const totalViews = blogs.reduce((s, b) => s + b.views, 0);
+  const blogCount = fromDb?.total ?? blogs.length;
+  const totalViews = fromDb?.totalViews ?? blogs.reduce((s, b) => s + b.views, 0);
+  const pageCount = Math.ceil(blogCount / PROFILE_POSTS_PER_PAGE);
   const profileReels = targetUserId
     ? await getPublishedReelsForAuthor(targetUserId, 24)
     : [];
@@ -177,6 +190,25 @@ export default async function ProfilePage({
               </p>
             )}
           </div>
+          {fromDb && pageCount > 1 && (
+            <nav aria-label={locale === "hi" ? "लेखों के पेज" : "Article pages"} className="mt-6 flex flex-wrap items-center justify-center gap-4">
+              {page > 1 && (
+                <Button asChild variant="outline">
+                  <LocaleLink href={profilePath(user.username, page - 1)}>
+                    {locale === "hi" ? "पिछला पेज" : "Previous page"}
+                  </LocaleLink>
+                </Button>
+              )}
+              <span className="text-sm text-muted-foreground">{page} / {pageCount}</span>
+              {page < pageCount && (
+                <Button asChild variant="outline">
+                  <LocaleLink href={profilePath(user.username, page + 1)}>
+                    {locale === "hi" ? "अगला पेज" : "Next page"}
+                  </LocaleLink>
+                </Button>
+              )}
+            </nav>
+          )}
           <HubAdSense className="!px-0" />
         </div>
       </div>

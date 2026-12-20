@@ -1,132 +1,75 @@
 "use client";
 
-import * as React from "react";
-import { BookOpen, CheckCircle2, Loader2, Mail, Sparkles } from "lucide-react";
-import { toast } from "sonner";
+import { useState, type FormEvent } from "react";
+import { ArrowRight, CheckCircle2, Loader2, Mail } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useDictionary } from "@/components/i18n/use-dictionary";
 
 export function Newsletter() {
   const { t } = useDictionary();
-  const [email, setEmail] = React.useState("");
-  const [submitted, setSubmitted] = React.useState(false);
-  const [loading, setLoading] = React.useState(false);
+  const [email, setEmail] = useState("");
+  const [confirmation, setConfirmation] = useState<string>();
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const onSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email || loading) return;
+  async function subscribe(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!email.trim() || loading) return;
+
     setLoading(true);
+    setError("");
     try {
-      const res = await fetch("/api/newsletter", {
+      const response = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email: email.trim() }),
       });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        error?: string;
-        emailSent?: boolean;
-      };
-      if (!res.ok) {
-        toast.error(data.error || "Could not subscribe. Try again.");
+      const data = await response.json() as { error?: string; emailSent?: boolean };
+      if (!response.ok) {
+        setError(data.error || t("home.newsletterError"));
         return;
       }
-      setSubmitted(true);
-      if (data.emailSent) {
-        toast.success(t("home.newsletterToastCheck"));
-      } else {
-        toast.success(t("home.newsletterToastDone"));
-      }
+      setConfirmation(t(data.emailSent ? "home.newsletterToastCheck" : "home.newsletterToastDone"));
     } catch {
-      toast.error("Network error. Please try again.");
+      setError(t("home.newsletterError"));
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   return (
-    <section id="newsletter" className="container py-12 md:py-20 scroll-mt-24 [content-visibility:auto] [contain-intrinsic-size:auto_420px]">
-      <div className="grid gap-5 md:grid-cols-2">
-        <div className="v2-surface flex flex-col justify-between p-7 md:p-8">
-          <div>
-            <p className="v2-eyebrow">{t("home.newsletterEyebrow")}</p>
-            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight md:text-3xl">
-              {t("home.newsletterTitle")}
-            </h2>
-            <ul className="mt-6 space-y-4 text-sm text-muted-foreground">
-              {[
-                "A useful India guide — SIP, schemes, jobs or gold.",
-                "What changed this week, in plain language.",
-                "No dumps, no promo blasts. Unsubscribe anytime.",
-              ].map((line) => (
-                <li key={line} className="flex gap-3">
-                  <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-                    <BookOpen className="h-3.5 w-3.5" />
-                  </span>
-                  <span className="leading-relaxed">{line}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <p className="mt-8 text-xs text-muted-foreground">
-            Weekly digest · made for Indian readers
-          </p>
+    <section id="newsletter" aria-labelledby="newsletter-heading" className="container scroll-mt-[calc(var(--site-header-offset)+1rem)] py-10 md:py-14">
+      <div className="grid items-center gap-6 rounded-[1.75rem] border border-primary/15 bg-gradient-to-br from-primary/[0.075] to-card p-5 shadow-[var(--v2-shadow-sm)] sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-10">
+        <div className="min-w-0">
+          <span className="mb-3 inline-flex min-h-8 items-center gap-2 rounded-full border border-primary/15 bg-card px-2.5 text-xs font-semibold text-primary">
+            <Mail aria-hidden="true" className="size-3.5" />{t("home.stayNewsletterTitle")}
+          </span>
+          <h2 id="newsletter-heading" className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{t("home.newsletterCta")}</h2>
+          <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">{t("home.newsletterSummary")}</p>
         </div>
 
-        <div className="v2-raised relative overflow-hidden p-7 md:p-8">
-          <div className="v2-aurora opacity-70" aria-hidden />
-          <div
-            className="v2-dots pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(70%_60%_at_80%_0%,#000,transparent)]"
-            aria-hidden
-          />
-          <div className="relative">
-            <p className="v2-eyebrow inline-flex items-center gap-1.5">
-              <Mail className="h-3.5 w-3.5" /> Newsletter
-            </p>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight md:text-4xl">
-              {t("home.newsletterCta")}
-            </h2>
-            <p className="mt-3 text-sm text-muted-foreground md:text-base">
-              {t("home.newsletterTitle")}
-            </p>
-
-            {submitted ? (
-              <div className="mt-8 flex items-center gap-2 text-[hsl(var(--positive))]">
-                <CheckCircle2 className="h-5 w-5" />
-                <span className="font-medium">{t("home.newsletterThanks")}</span>
-              </div>
-            ) : (
-              <form onSubmit={onSubmit} className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <div className="relative min-w-0 flex-1">
-                  <Sparkles className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    type="email"
-                    required
-                    placeholder={t("home.newsletterPlaceholder")}
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="h-12 rounded-xl bg-background pl-10"
-                    disabled={loading}
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="v2-btn-primary inline-flex h-12 shrink-0 items-center justify-center rounded-xl px-6 text-sm font-semibold disabled:opacity-60"
-                >
-                  {loading ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      {t("common.loading")}
-                    </>
-                  ) : (
-                    t("home.newsletterSubscribe")
-                  )}
-                </button>
-              </form>
-            )}
+        {confirmation ? (
+          <div className="flex items-start gap-2.5 rounded-2xl border bg-card p-4 text-sm text-[hsl(var(--positive))]" role="status">
+            <CheckCircle2 aria-hidden="true" className="size-5 shrink-0" />
+            {confirmation}
           </div>
-        </div>
+        ) : (
+          <form onSubmit={subscribe} className="min-w-0 rounded-2xl border bg-card p-3.5 sm:p-4" aria-busy={loading}>
+            <label htmlFor="newsletter-email" className="mb-1.5 block text-xs font-semibold">{t("home.newsletterEmailLabel")}</label>
+            <div className="flex flex-col gap-2 min-[475px]:flex-row">
+              <Input id="newsletter-email" name="email" type="email" autoComplete="email" required
+                maxLength={254} placeholder={t("home.newsletterPlaceholder")} value={email}
+                onChange={(event) => { setEmail(event.target.value); setError(""); }}
+                className="h-11 flex-1 rounded-lg bg-background" disabled={loading} />
+              <button type="submit" disabled={loading} className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60">
+                {loading ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : <ArrowRight aria-hidden="true" className="size-4" />}
+                {loading ? t("common.loading") : t("home.newsletterSubscribe")}
+              </button>
+            </div>
+            {error && <p role="alert" className="mt-2 text-xs text-destructive">{error}</p>}
+            <p className="mt-2 text-xs text-muted-foreground">{t("home.newsletterUnsubscribe")}</p>
+          </form>
+        )}
       </div>
     </section>
   );

@@ -61,7 +61,7 @@ export function SwRegister() {
             waitingWorker.postMessage({ type: "SKIP_WAITING" });
             window.location.reload();
           }}
-          className="rounded-md bg-blue-500 px-2 py-0.5 font-semibold text-white hover:bg-blue-400"
+          className="rounded-md bg-primary px-2 py-0.5 font-semibold text-primary-foreground hover:bg-primary/85"
         >
           Update ready · Refresh
         </button>

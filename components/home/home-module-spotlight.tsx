@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   ArrowRight,
-  ArrowUpRight,
   Bookmark,
   BookOpen,
   Briefcase,
@@ -25,6 +24,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LocaleLink } from "@/components/i18n/locale-link";
 import { cn } from "@/lib/utils";
 
 export type ModuleSpotlightItem = {
@@ -47,7 +47,7 @@ function resolveSpotlightCardVisual(
     return { icon: ShieldAlert, boxClass: "bg-rose-500/12 text-rose-600 dark:bg-rose-400/15 dark:text-rose-400" };
   }
   if (hay.includes("cibil") || hay.includes("credit")) {
-    return { icon: CreditCard, boxClass: "bg-blue-500/12 text-blue-600 dark:bg-blue-400/15 dark:text-blue-400" };
+    return { icon: CreditCard, boxClass: "bg-primary/10 text-primary" };
   }
   if (hay.includes("tax")) {
     return { icon: ReceiptIndianRupee, boxClass: "bg-violet-500/12 text-violet-600 dark:bg-violet-400/15 dark:text-violet-400" };
@@ -59,7 +59,7 @@ function resolveSpotlightCardVisual(
     return { icon: Calculator, boxClass: "bg-cyan-500/12 text-cyan-600 dark:bg-cyan-400/15 dark:text-cyan-400" };
   }
   if (hay.includes("term") || hay.includes("insurance")) {
-    return { icon: Shield, boxClass: "bg-indigo-500/12 text-indigo-600 dark:bg-indigo-400/15 dark:text-indigo-400" };
+    return { icon: Shield, boxClass: "bg-primary/10 text-primary" };
   }
   if (hay.includes("huid") || hay.includes("hallmark")) {
     return { icon: ShieldCheck, boxClass: "bg-emerald-500/12 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-400" };
@@ -74,10 +74,10 @@ function resolveSpotlightCardVisual(
     return { icon: Bookmark, boxClass: "bg-pink-500/12 text-pink-600 dark:bg-pink-400/15 dark:text-pink-400" };
   }
   if (hay.includes("checklist")) {
-    return { icon: Clapperboard, boxClass: "bg-indigo-500/12 text-indigo-600 dark:bg-indigo-400/15 dark:text-indigo-400" };
+    return { icon: Clapperboard, boxClass: "bg-primary/10 text-primary" };
   }
   if (hay.includes("movie") || hay.includes("cineverse")) {
-    return { icon: Film, boxClass: "bg-blue-500/12 text-blue-600 dark:bg-blue-400/15 dark:text-blue-400" };
+    return { icon: Film, boxClass: "bg-primary/10 text-primary" };
   }
   if (hay.includes("scheme") || hay.includes("loan")) {
     return { icon: Landmark, boxClass: "bg-amber-500/12 text-amber-600 dark:bg-amber-400/15 dark:text-amber-400" };
@@ -108,8 +108,8 @@ type HomeModuleSpotlightProps = {
   href: string;
   cta: string;
   icon: LucideIcon;
-  /** Kept for backwards compatibility; the editorial theme uses one accent. */
   accentClassName?: string;
+  layout?: "grid" | "feature";
   items?: ModuleSpotlightItem[];
   children?: ReactNode;
   /** Soft tinted band for rhythm between neighbouring sections. */
@@ -125,10 +125,61 @@ export function HomeModuleSpotlight({
   href,
   cta,
   icon: Icon,
+  accentClassName,
+  layout = "grid",
   items,
   children,
   tint = false,
 }: HomeModuleSpotlightProps) {
+  if (layout === "feature") {
+    return (
+      <section id={id} aria-labelledby={`${id}-title`} className="container scroll-mt-[calc(var(--site-header-offset)+1rem)] py-3 md:py-4">
+        <div className="grid overflow-hidden rounded-[1.75rem] border bg-card shadow-[var(--v2-shadow-sm)] lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]">
+          <div className={cn(
+            "flex min-w-0 flex-col justify-center border-b p-5 sm:p-7 lg:border-b-0 lg:border-r",
+            tint ? "bg-primary/[0.045]" : "bg-muted/40",
+          )}>
+            <div className={cn("mb-3 inline-flex w-fit items-center gap-2 text-sm font-semibold", accentClassName)}>
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg border bg-card">
+                <Icon aria-hidden="true" className="size-4" />
+              </span>
+              {eyebrow}
+            </div>
+            <h2 id={`${id}-title`} className="text-balance font-display text-[clamp(1.6rem,3vw,2.3rem)] font-semibold leading-tight tracking-tight">{title}</h2>
+            <p className="mt-2.5 max-w-prose text-sm leading-relaxed text-muted-foreground">{description}</p>
+            <Button asChild variant="outline" className="mt-5 min-h-11 w-fit gap-2 rounded-full bg-card">
+              <LocaleLink href={href}>{cta}<ArrowRight aria-hidden="true" className="size-4" /></LocaleLink>
+            </Button>
+          </div>
+          <div className="my-auto min-w-0 p-4 sm:p-6">
+            {children && <div className="mb-3">{children}</div>}
+            {items?.length ? (
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {items.map((item) => {
+                  const { icon: ItemIcon, boxClass } = resolveSpotlightCardVisual(item, Icon);
+                  return (
+                    <li key={item.href} className="min-w-0">
+                      <LocaleLink href={item.href} prefetch={false} className="group flex h-full min-h-[4rem] items-center gap-2.5 rounded-xl border bg-background/60 px-3 py-2.5 transition-colors hover:border-primary/40 hover:bg-muted/40">
+                        <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg", boxClass)}>
+                          <ItemIcon aria-hidden="true" className="size-4" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-semibold leading-snug group-hover:text-primary">{item.title}</span>
+                          {item.meta && <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{item.meta}</span>}
+                        </span>
+                        <ArrowRight aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+                      </LocaleLink>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section
       id={id}
@@ -196,7 +247,7 @@ export function HomeModuleSpotlight({
                     ) : (
                       <span />
                     )}
-                    <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
+                    <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary" />
                   </div>
                 </Link>
               );

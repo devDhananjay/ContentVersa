@@ -22,10 +22,7 @@ import { ContinueReadingStrip, getHomeReadingProgress } from "@/components/home/
 import { EditorPick } from "@/components/home/editor-pick";
 import { FeaturedCreators } from "@/components/home/featured-creators";
 import { StayEngagedStrip } from "@/components/home/stay-engaged-strip";
-import {
-  JobsResultsSection,
-  type JobsResultCard,
-} from "@/components/home/jobs-results-section";
+import { JobsResultsSection } from "@/components/home/jobs-results-section";
 import { ReelsStripSection } from "@/components/reels/reels-strip-section";
 import { LiveNewsSection } from "@/components/home/live-news-section";
 import { LiveNewsReturnScroll } from "@/components/home/live-news-return-scroll";
@@ -168,12 +165,12 @@ export default async function HomePage() {
   const creators = cache.wrap("home:featured-creators", 60, () => getFeaturedCreatorsHybrid(12)).catch(() => []);
   const sports = getSportsTeaserData().catch(() => null);
   const finance = getFinanceTickerDataCached().catch(() => null);
-  const modulePreviews = getHomeModulePreviews();
   const jobFeeds = Promise.all([
     getGovtJobsCached("jobs").catch(() => null),
     getGovtJobsCached("results").catch(() => null),
   ]);
   const goldRates = getGoldPriceSnapshot().catch(() => null);
+  const modulePreviews = getHomeModulePreviews({ sports, finance, gold: goldRates });
   const liveNews = getLiveNewsForHome(8).catch(() => []);
   const trends = fetchIndiaTrends().catch(() => []);
   const keywords = getNewsTrendingKeywords(5).catch(() => []);
@@ -241,7 +238,7 @@ export default async function HomePage() {
 
         <LiveNewsReturnScroll />
         <Suspense fallback={null}>
-          <HomeSection data={liveNews}>{(items) => <LiveNewsSection items={items} />}</HomeSection>
+          <HomeSection data={liveNews}>{(items) => <LiveNewsSection items={items} renderedAt={Date.now()} />}</HomeSection>
         </Suspense>
 
         <Reveal>
@@ -294,60 +291,12 @@ export default async function HomePage() {
 
         <Suspense fallback={null}>
           <HomeSection data={jobFeeds}>
-            {([jobs, results]) => {
-              const jobCards: JobsResultCard[] = [];
-              for (const job of jobs?.listings?.slice(0, 3) ?? []) {
-                jobCards.push({
-                  title: job.title,
-                  href: job.link || "/jobs",
-                  meta: job.last_date ? `Last date · ${job.last_date}` : t(dict, "home.jobsMetaLatest"),
-                  kind: "job",
-                  kicker: t(dict, "home.jobsHubSarkari"),
-                });
-              }
-              for (const row of results?.listings?.slice(0, 2) ?? []) {
-                jobCards.push({
-                  title: row.title,
-                  href: row.link || "/results",
-                  meta: row.last_date ? `Updated · ${row.last_date}` : "Official result",
-                  kind: "result",
-                  kicker: "Results",
-                });
-              }
-              const hubCards: JobsResultCard[] = [
-                {
-                  title: "Browse all Sarkari job notifications",
-                  href: "/jobs",
-                  meta: "Central & state openings",
-                  kind: "hub",
-                  kicker: "Jobs hub",
-                },
-                {
-                  title: "Exam results & scorecards",
-                  href: "/results",
-                  meta: "Official portals only",
-                  kind: "result",
-                  kicker: "Results hub",
-                },
-                {
-                  title: "Admit cards & hall tickets",
-                  href: "/jobs?category=admit-cards",
-                  meta: "Download before the exam",
-                  kind: "admit",
-                  kicker: "Admit cards",
-                },
-                {
-                  title: "How to read a Sarkari notification",
-                  href: "/guides/jobs",
-                  meta: "Eligibility, fees, last date",
-                  kind: "guide",
-                  kicker: "Jobs guide",
-                },
-              ];
-              // Prefer live listings; always keep hub cards so the grid never looks empty.
-              const jobsResultCards = [...jobCards, ...hubCards].slice(0, 6);
-              return <Reveal><JobsResultsSection cards={jobsResultCards} /></Reveal>;
-            }}
+            {([jobs, results]) => (
+              <JobsResultsSection
+                jobs={jobs ? { source: jobs.source, listings: jobs.listings.slice(0, 6) } : null}
+                results={results ? { source: results.source, listings: results.listings.slice(0, 6) } : null}
+              />
+            )}
           </HomeSection>
         </Suspense>
 
@@ -372,6 +321,7 @@ export default async function HomePage() {
         <Reveal>
           <HomeModuleSpotlight
             id="home-money"
+            layout="feature"
             eyebrow={t(dict, "home.spotlightMoneyEyebrow")}
             title={
               <>
@@ -437,6 +387,7 @@ export default async function HomePage() {
                 <Reveal>
                   <HomeModuleSpotlight
                     id="home-gold"
+                    layout="feature"
                     tint
                     eyebrow={t(dict, "home.spotlightGoldEyebrow")}
                     title={
@@ -453,11 +404,25 @@ export default async function HomePage() {
                     items={goldItems}
                   >
                     {goldCity && (
-                      <p className="rounded-xl border bg-card px-4 py-3 text-sm tabular-nums">
-                        <span className="font-semibold">{goldCity.city}</span>
-                        {" · "}22K ₹{goldCity.gold22k.toLocaleString("en-IN")} / 10g
-                        {" · "}24K ₹{goldCity.gold24k.toLocaleString("en-IN")} / 10g
-                      </p>
+                      <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.055] px-3.5 py-3">
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                          <p className="text-sm font-semibold">{goldCity.city}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {t(dict, gold?.dataReliability === "live_city" ? "home.goldCityRates" : "home.goldIndicativeRates")}
+                          </p>
+                        </div>
+                        <dl className="mt-2 grid grid-cols-2 gap-3">
+                          {[
+                            { purity: "22K", value: goldCity.gold22k },
+                            { purity: "24K", value: goldCity.gold24k },
+                          ].map(({ purity, value }) => (
+                            <div key={purity} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                              <dt className="text-xs font-semibold text-muted-foreground">{purity}</dt>
+                              <dd className="text-sm font-bold tabular-nums sm:text-base">₹{value.toLocaleString("en-IN")}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </div>
                     )}
                   </HomeModuleSpotlight>
                 </Reveal>
@@ -469,6 +434,7 @@ export default async function HomePage() {
         <Reveal>
           <HomeModuleSpotlight
             id="home-cine"
+            layout="feature"
             tint
             eyebrow={t(dict, "home.spotlightCineEyebrow")}
             title={
@@ -481,7 +447,7 @@ export default async function HomePage() {
             href="/cineverse"
             cta={t(dict, "home.spotlightCineCta")}
             icon={Clapperboard}
-            accentClassName="text-indigo-700 dark:text-indigo-300"
+            accentClassName="text-primary"
             items={[
               {
                 title: t(dict, "home.spotlightCineItem1"),

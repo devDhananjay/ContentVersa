@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BookOpen } from "lucide-react";
 import { buildMetadata } from "@/lib/seo";
-import { GUIDES_HUB_PATH } from "@/lib/guides/registry";
+import { GUIDE_ARTICLES, GUIDE_SECTIONS, GUIDES_HUB_PATH, guideArticlePath } from "@/lib/guides/registry";
+import { GuideFinder } from "@/components/guides/guide-finder";
 import { guidesHubJsonLd, top30GuidesItemListJsonLd } from "@/lib/guides/guides-seo";
 import { GuidesSectionGrid, TopThirtyGuidesGrid } from "@/components/guides/guides-ui";
 import { HubEditorialIntro } from "@/components/seo/hub-editorial-intro";
@@ -13,7 +13,6 @@ import { YmylDisclaimer } from "@/components/seo/ymyl-disclaimer";
 import { HubAdSense } from "@/components/ads/hub-adsense";
 import { VidyoraPartnerSection } from "@/components/partners/vidyora-partner-ad";
 import { PageBack } from "@/components/site/page-back";
-import { Badge } from "@/components/ui/badge";
 import {
   GUIDES_HUB_FAQS,
   hubBreadcrumbJsonLd,
@@ -50,6 +49,23 @@ export default async function GuidesHubPage() {
   const { getDictionary, t } = await import("@/lib/i18n/get-dictionary");
   const locale = await getRequestLocale();
   const dict = getDictionary(locale);
+  const summary = t(dict, "hubs.guidesSub");
+  const topics = new Map(GUIDE_SECTIONS.map((section) => [section.slug, section.shortTitle]));
+  const guides = GUIDE_ARTICLES.map((guide) => ({
+    href: guideArticlePath(guide),
+    title: guide.shortTitle,
+    keywords: [guide.title, guide.description, ...guide.keywords].join(" "),
+    minutes: guide.readingMinutes,
+    topic: topics.get(guide.section) ?? "",
+  }));
+  const featured = [
+    "sip-calculator-india-beginners-guide",
+    "pm-kisan-eligibility-how-to-apply",
+    "ssc-style-exam-notification-checklist",
+  ].flatMap((slug) => {
+    const index = GUIDE_ARTICLES.findIndex((guide) => guide.slug === slug);
+    return index < 0 ? [] : [guides[index]];
+  });
   const blocks = [
     guidesHubJsonLd(),
     top30GuidesItemListJsonLd(),
@@ -58,47 +74,37 @@ export default async function GuidesHubPage() {
   ];
 
   return (
-    <div className="container space-y-8 py-6 sm:space-y-10 sm:py-8 md:py-10">
+    <div className="container space-y-5 py-5 sm:space-y-10 sm:py-8 md:py-10">
       <HubJsonLd blocks={blocks} />
 
       <PageBack href="/" label={t(dict, "common.home")} />
 
-      <header className="max-w-3xl space-y-3">
-        <Badge variant="neon" className="gap-1.5">
-          <BookOpen className="h-3.5 w-3.5" />
+      <header className="space-y-3 rounded-3xl border bg-gradient-to-br from-card via-card to-muted/60 p-5 sm:p-9">
+        <span className="inline-flex size-11 items-center justify-center rounded-2xl border bg-card">
+          <BookOpen aria-hidden="true" className="size-5" />
+        </span>
+        <h1 className="font-display text-4xl font-extrabold tracking-tight md:text-5xl">
           {t(dict, "hubs.guidesBadge")}
-        </Badge>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl md:text-4xl">
-          {t(dict, "hubs.guidesTitle")}{" "}
-          <span className="text-gradient">{t(dict, "hubs.guidesTitleAccent")}</span>
         </h1>
-        <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-          {t(dict, "hubs.guidesSub")}
-        </p>
-        <p className="text-sm text-muted-foreground">
-          {t(dict, "common.exploreMore")}:{" "}
-          <Link href="/tools" className="text-primary underline-offset-2 hover:underline">
-            {t(dict, "nav.indiaTools")}
-          </Link>
-          ,{" "}
-          <Link href="/jobs/govt" className="text-primary underline-offset-2 hover:underline">
-            {t(dict, "hubs.jobsNavGovt")}
-          </Link>
-          ,{" "}
-          <Link href="/sports" className="text-primary underline-offset-2 hover:underline">
-            {t(dict, "nav.sports")}
-          </Link>
-          .
+        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+          {summary}
         </p>
       </header>
 
-      <GuidesSectionGrid />
+      <GuideFinder guides={guides} featured={featured} hi={locale === "hi"} />
+
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl font-semibold tracking-tight">
+          {locale === "hi" ? "विषय के अनुसार गाइड" : "Browse by topic"}
+        </h2>
+        <GuidesSectionGrid />
+      </section>
 
       <TopThirtyGuidesGrid />
 
       <TopicClustersHubStrip
         title={t(dict, "hubs.topicClusters")}
-        subtitle={t(dict, "hubs.guidesSub")}
+        subtitle={summary}
       />
 
       <YmylDisclaimer kind="schemes" />

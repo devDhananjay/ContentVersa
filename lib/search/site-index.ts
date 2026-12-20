@@ -6,12 +6,13 @@ import { VERSE_MODULES } from "@/lib/tools/catalog";
 import { VERIFIED_SCHEMES } from "@/lib/yojanaverse/schemes";
 
 export type IndexedHit = {
-  type: "blog" | "guide" | "tool" | "hub" | "scheme" | "job" | "page";
+  type: "blog" | "guide" | "tool" | "hub" | "scheme" | "job" | "page" | "movie";
   title: string;
   description: string;
   href: string;
   badge?: string;
   haystack: string;
+  exactTerms?: string[];
 };
 
 function hit(
@@ -54,7 +55,7 @@ const HUBS: IndexedHit[] = [
   hit("hub", "CyberVerse", "Everyday cyber safety checks and explainers.", "/cyberverse", "CyberVerse", "cyber safety otp fraud"),
   hit("hub", "GameVerse", "Light games and practice play.", "/gameverse", "GameVerse", "games play"),
   hit("hub", "Jobs", "Sarkari notifications and private openings.", "/jobs", "Jobs", "naukri sarkari vacancy नौकरी"),
-  hit("hub", "Government jobs", "Latest sarkari job notifications, admit cards, and results.", "/jobs/govt", "Jobs", "sarkari naukri admit card"),
+  hit("hub", "Government jobs", "Latest sarkari job notifications, admit cards, and results.", "/jobs/govt", "Jobs", "sarkari naukri admit card सरकारी नौकरी"),
   hit("hub", "Private jobs", "Company openings, internships, and remote roles.", "/jobs/private", "Jobs", "private job internship remote"),
   hit("hub", "Exam results", "Official result portals for boards and competitive exams.", "/results", "Results", "ssc result upsc board परिणाम"),
   hit("hub", "Trending", "What India is searching and reading now.", "/trending", "Trending", "trending topics"),
@@ -77,7 +78,21 @@ const HUBS: IndexedHit[] = [
   hit("page", "Editorial standards", "How ContentVerse reviews and publishes.", "/editorial-standards", "Page", "editorial standards review"),
   hit("page", "Privacy", "How ContentVerse handles personal data.", "/privacy", "Page", "privacy policy data"),
   hit("page", "Terms", "Terms of use for ContentVerse.", "/terms", "Page", "terms conditions"),
+  hit("page", "ContentVerse India", "Find practical tools, original guides, news, and articles.", "/", "Home", "contentverse home"),
+  hit("page", "Cookies", "Information about how the site uses cookies.", "/cookies", "Page", "cookies preferences"),
+  hit("page", "Content policies", "ContentVerse platform and community policies.", "/policy", "Page", "policy rules"),
+  hit("page", "Press kit", "ContentVerse brand assets and media resources.", "/press-kit", "Page", "press media logo"),
+  hit("hub", "JobPilot", "Resume tailoring, job fit analysis, and application tracking.", "/jobpilot", "Jobs", "resume cv cover letter job tracker"),
+  hit("hub", "Reels", "Short videos from ContentVerse creators.", "/reels", "Reels", "video reels"),
+  hit("hub", "Leaderboard", "Explore leading ContentVerse contributors.", "/leaderboard", "Community", "leaderboard creators writers"),
   hit("page", "Press", "Press and media information.", "/press", "Page", "press media"),
+];
+
+// Editorially selected films that can be suggested before the CineVerse provider responds.
+const CINEVERSE_FEATURED_FILMS = [
+  { id: 781732, title: "Animal", year: 2023, cast: "Ranbir Kapoor, Rashmika Mandanna, Anil Kapoor, Bobby Deol", aliases: ["रणबीर कपूर", "रणबीर कपुर", "एनिमल"] },
+  { id: 185008, title: "Yeh Jawaani Hai Deewani", year: 2013, cast: "Ranbir Kapoor, Deepika Padukone, Aditya Roy Kapur, Kalki Koechlin", aliases: ["रणबीर कपूर", "रणबीर कपुर", "दीपिका पादुकोण", "ये जवानी है दीवानी"] },
+  { id: 127501, title: "Barfi!", year: 2012, cast: "Ranbir Kapoor, Priyanka Chopra, Ileana D’Cruz", aliases: ["रणबीर कपूर", "रणबीर कपुर", "प्रियंका चोपड़ा", "बर्फी"] },
 ];
 
 let cached: IndexedHit[] | null = null;
@@ -138,6 +153,11 @@ export function getSiteSearchIndex(): IndexedHit[] {
     ),
   );
 
-  cached = [...HUBS, ...verseHubs, ...schemes, ...results, ...topics, ...categories, ...jobs];
+  const films = CINEVERSE_FEATURED_FILMS.map(({ id, title, year, cast, aliases }) => ({
+    ...hit("movie", title, `${year} · Cast: ${cast}`, `/cineverse/movie/${id}`, "Movie", aliases.join(" ")),
+    exactTerms: [title, ...cast.split(", "), ...aliases],
+  }));
+
+  cached = [...HUBS, ...films, ...verseHubs, ...schemes, ...results, ...topics, ...categories, ...jobs];
   return cached;
 }

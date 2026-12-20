@@ -35,7 +35,7 @@ const audiences = [
     id: "exam-applicants",
     title: { en: "Exams & job applications", hi: "परीक्षा और नौकरी के आवेदन" },
     icon: BriefcaseBusiness,
-    accent: "bg-indigo-100 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300",
+    accent: "bg-primary/10 text-primary",
     links: [
       { href: "/tools/docverse/exam-documents", icon: ClipboardList, en: "Prepare exam documents", hi: "परीक्षा के दस्तावेज़ तैयार करें" },
       { href: "/jobs/govt", icon: BriefcaseBusiness, en: "Find government jobs", hi: "सरकारी नौकरियाँ देखें" },

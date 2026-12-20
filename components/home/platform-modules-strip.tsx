@@ -1,542 +1,196 @@
 "use client";
 
+import { useEffect, useState, type KeyboardEvent } from "react";
 import {
-  ArrowRight,
-  Briefcase,
-  Clapperboard,
-  Compass,
-  Film,
-  Gem,
-  BookOpen,
-  Medal,
-  PenLine,
-  Sparkles,
-  TrendingUp,
-  Wallet,
-  Wrench,
-  type LucideIcon,
+  ArrowRight, BookOpen, Briefcase, Clapperboard, Compass, Film,
+  Gem, Medal, PenLine, Sparkles, TrendingUp, Wallet, Wrench, type LucideIcon,
 } from "lucide-react";
-import { Reveal } from "@/components/home/motion";
-import { MrecAd } from "@/components/ads/mrec-ad";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { useDictionary } from "@/components/i18n/use-dictionary";
 import type { HomeModulePreviews } from "@/lib/home/module-previews";
-import { TOOL_REGISTRY } from "@/lib/tools/registry";
 import { cn } from "@/lib/utils";
 
-type ModuleLink = {
-  label: string;
-  href: string;
-};
+const GROUPS = [
+  { id: "live", label: "groupLive", description: "groupLiveSub" },
+  { id: "verse", label: "groupVerse", description: "groupVerseSub" },
+  { id: "tools", label: "groupTools", description: "groupToolsSub" },
+  { id: "read", label: "groupRead", description: "groupReadSub" },
+] as const;
+type Group = (typeof GROUPS)[number]["id"];
+type Filter = Group | "all";
 
+type ModuleLink = { label: string; href: string };
 type ModuleCard = {
-  id: string;
+  group: Group;
   name: string;
-  href: string;
-  tagline: string;
   description: string;
-  group: "read" | "live" | "verse" | "tools";
+  href: string;
   icon: LucideIcon;
-  color: string;
-  glow: string;
-  badge?: string;
-  previewKey?: keyof HomeModulePreviews;
-  links?: ModuleLink[];
-  nameKey: string;
-  tagKey: string;
-  descKey: string;
-  badgeKey?: string;
+  tone: string;
+  previewKey?: "sports" | "finance" | "gold";
+  shortcuts?: ModuleLink[];
 };
-
-const TOOLS_COUNT = TOOL_REGISTRY.length;
-
-/** Theme-safe text colour: blends the module hue toward the foreground. */
-const textTone = (hex: string) =>
-  `color-mix(in srgb, ${hex} 62%, hsl(var(--foreground)))`;
 
 const MODULES: ModuleCard[] = [
-  {
-    id: "ai",
-    name: "ContentVerse India AI",
-    href: "/ai",
-    tagline: "AI product",
-    description:
-      "Ask, summarise, explain, compare, resume, finance, bank PDF & screenshot OCR.",
-    group: "tools",
-    icon: Sparkles,
-    color: "#a78bfa",
-    glow: "rgba(167,139,250,0.35)",
-    badge: "New product",
-    nameKey: "home.modAiName",
-    tagKey: "home.modAiTag",
-    descKey: "home.modAiDesc",
-    badgeKey: "home.modAiBadge",
-    links: [
-      { label: "Bank PDF", href: "/ai?mode=bank-statement" },
-      { label: "Resume", href: "/ai?mode=resume" },
-      { label: "Screenshot", href: "/ai?mode=screenshot" },
-    ],
-  },
-  {
-    id: "sports",
-    name: "Sports",
-    href: "/sports",
-    tagline: "Live cricket",
-    description: "Scores, fixtures and sports stories in one place.",
-    group: "live",
-    icon: Medal,
-    color: "#22d3ee",
-    glow: "rgba(34,211,238,0.28)",
-    badge: "Live scores",
-    previewKey: "sports",
-    nameKey: "home.modSportsName",
-    tagKey: "home.modSportsTag",
-    descKey: "home.modSportsDesc",
-    badgeKey: "home.modSportsBadge",
-  },
-  {
-    id: "finance",
-    name: "Finance",
-    href: "/finance",
-    tagline: "Markets live",
-    description: "Nifty, Sensex, movers and finance explainers.",
-    group: "live",
-    icon: TrendingUp,
-    color: "#3b82f6",
-    glow: "rgba(59,130,246,0.28)",
-    badge: "Markets open",
-    previewKey: "finance",
-    nameKey: "home.modFinanceName",
-    tagKey: "home.modFinanceTag",
-    descKey: "home.modFinanceDesc",
-    badgeKey: "home.modFinanceBadge",
-  },
-  {
-    id: "jobs",
-    name: "Jobs",
-    href: "/jobs",
-    tagline: "Careers India",
-    description: "Sarkari and private openings with career guides.",
-    group: "live",
-    icon: Briefcase,
-    color: "#f59e0b",
-    glow: "rgba(245,158,11,0.28)",
-    badge: "New openings",
-    nameKey: "home.modJobsName",
-    tagKey: "home.modJobsTag",
-    descKey: "home.modJobsDesc",
-    badgeKey: "home.modJobsBadge",
-  },
-  {
-    id: "guides",
-    name: "India Guides",
-    href: "/guides",
-    tagline: "Search formats",
-    description: "Trends, schemes, jobs, cricket, AI tools and OTT explainers.",
-    group: "read",
-    icon: BookOpen,
-    color: "#a78bfa",
-    glow: "rgba(167,139,250,0.28)",
-    badge: "New hub",
-    nameKey: "home.modGuidesName",
-    tagKey: "home.modGuidesTag",
-    descKey: "home.modGuidesDesc",
-    badgeKey: "home.modGuidesBadge",
-    links: [
-      { label: "Govt Schemes", href: "/guides/schemes" },
-      { label: "Trending", href: "/guides/trending" },
-      { label: "Jobs guides", href: "/guides/jobs" },
-    ],
-  },
-  {
-    id: "moneyverse",
-    name: "MoneyVerse",
-    href: "/moneyverse",
-    tagline: "Expenses & budgets",
-    description: "Track UPI spends, budgets and SIP reminders.",
-    group: "verse",
-    icon: Wallet,
-    color: "#34d399",
-    glow: "rgba(52,211,153,0.28)",
-    nameKey: "home.modMoneyverseName",
-    tagKey: "home.modMoneyverseTag",
-    descKey: "home.modMoneyverseDesc",
-    links: [
-      { label: "Screenshot Scan", href: "/moneyverse/screenshot-scan" },
-      { label: "Bank Statement", href: "/moneyverse/bank-statement-analyzer" },
-    ],
-  },
-  {
-    id: "goldverse",
-    name: "GoldVerse",
-    href: "/goldverse",
-    tagline: "Gold rates",
-    description: "City gold prices, hallmark guide and jewellery tools.",
-    group: "verse",
-    icon: Gem,
-    color: "#fbbf24",
-    glow: "rgba(251,191,36,0.28)",
-    previewKey: "gold",
-    nameKey: "home.modGoldverseName",
-    tagKey: "home.modGoldverseTag",
-    descKey: "home.modGoldverseDesc",
-    links: [{ label: "HUID Check", href: "/huid-verification" }],
-  },
-  {
-    id: "tools",
-    name: "India Tools",
-    href: "/tools",
-    tagline: "Free utilities",
-    description: "IFSC, pincode, weather, EMI, SIP, nearby places and more.",
-    group: "tools",
-    icon: Wrench,
-    color: "#2dd4bf",
-    glow: "rgba(45,212,191,0.28)",
-    badge: `${TOOLS_COUNT} free tools`,
-    nameKey: "home.modToolsName",
-    tagKey: "home.modToolsTag",
-    descKey: "home.modToolsDesc",
-    badgeKey: "home.modToolsBadge",
-    links: [
-      { label: "IFSC", href: "/tools/ifsc-finder" },
-      { label: "Weather", href: "/tools/weather" },
-      { label: "EMI", href: "/tools/emi-calculator" },
-      { label: "Nearby", href: "/tools/nearby-places" },
-    ],
-  },
-  {
-    id: "articles",
-    name: "Articles",
-    href: "/blogs",
-    tagline: "Long-form stories",
-    description: "Essays, explainers and ideas from Indian creators.",
-    group: "read",
-    icon: Compass,
-    color: "#8b5cf6",
-    glow: "rgba(139,92,246,0.28)",
-    nameKey: "home.modArticlesName",
-    tagKey: "home.modArticlesTag",
-    descKey: "home.modArticlesDesc",
-  },
-  {
-    id: "reels",
-    name: "Reels",
-    href: "/reels",
-    tagline: "Short video",
-    description: "Discover creators in clips, then read their full posts.",
-    group: "read",
-    icon: Film,
-    color: "#ec4899",
-    glow: "rgba(236,72,153,0.28)",
-    nameKey: "home.modReelsName",
-    tagKey: "home.modReelsTag",
-    descKey: "home.modReelsDesc",
-  },
-  {
-    id: "cineverse",
-    name: "CineVerse",
-    href: "/cineverse",
-    tagline: "Movies & OTT",
-    description: "Search films, build a watchlist and get smart picks.",
-    group: "read",
-    icon: Clapperboard,
-    color: "#818cf8",
-    glow: "rgba(129,140,248,0.28)",
-    nameKey: "home.modCineName",
-    tagKey: "home.modCineTag",
-    descKey: "home.modCineDesc",
-  },
+  { group: "live", name: "modSportsName", description: "modSportsDesc", href: "/sports", icon: Medal,
+    tone: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300", previewKey: "sports" },
+  { group: "live", name: "modFinanceName", description: "modFinanceDesc", href: "/finance", icon: TrendingUp,
+    tone: "bg-primary/10 text-primary", previewKey: "finance" },
+  { group: "live", name: "modJobsName", description: "modJobsDesc", href: "/jobs", icon: Briefcase,
+    tone: "bg-orange-500/10 text-orange-700 dark:text-orange-300",
+    shortcuts: [{ label: "moduleGovtJobs", href: "/jobs/govt" }, { label: "modulePrivateJobs", href: "/jobs/private" }] },
+  { group: "verse", name: "modMoneyverseName", description: "modMoneyverseDesc", href: "/moneyverse", icon: Wallet,
+    tone: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+    shortcuts: [{ label: "moduleScreenshot", href: "/moneyverse/screenshot-scan" }, { label: "moduleBankStatement", href: "/moneyverse/bank-statement-analyzer" }] },
+  { group: "verse", name: "modGoldverseName", description: "modGoldverseDesc", href: "/goldverse", icon: Gem,
+    tone: "bg-amber-500/15 text-amber-800 dark:text-amber-300", previewKey: "gold",
+    shortcuts: [{ label: "moduleHuid", href: "/huid-verification" }] },
+  { group: "tools", name: "modAiName", description: "modAiDesc", href: "/ai", icon: Sparkles,
+    tone: "bg-violet-500/10 text-violet-700 dark:text-violet-300",
+    shortcuts: [{ label: "moduleBankPdf", href: "/ai?mode=bank-statement" }, { label: "moduleResume", href: "/ai?mode=resume" }, { label: "moduleScreenshot", href: "/ai?mode=screenshot" }] },
+  { group: "tools", name: "modToolsName", description: "modToolsDesc", href: "/tools", icon: Wrench,
+    tone: "bg-teal-500/10 text-teal-700 dark:text-teal-300",
+    shortcuts: [{ label: "moduleIfsc", href: "/tools/ifsc-finder" }, { label: "moduleWeather", href: "/tools/weather" }, { label: "moduleEmi", href: "/tools/emi-calculator" }, { label: "moduleNearby", href: "/tools/nearby-places" }] },
+  { group: "read", name: "modGuidesName", description: "modGuidesDesc", href: "/guides", icon: BookOpen,
+    tone: "bg-primary/10 text-primary",
+    shortcuts: [{ label: "moduleSchemes", href: "/guides/schemes" }, { label: "moduleTrending", href: "/guides/trending" }, { label: "moduleJobGuides", href: "/guides/jobs" }] },
+  { group: "read", name: "modArticlesName", description: "modArticlesDesc", href: "/blogs", icon: Compass,
+    tone: "bg-violet-500/10 text-violet-700 dark:text-violet-300" },
+  { group: "read", name: "modReelsName", description: "modReelsDesc", href: "/reels", icon: Film,
+    tone: "bg-rose-500/10 text-rose-700 dark:text-rose-300" },
+  { group: "read", name: "modCineName", description: "modCineDesc", href: "/cineverse", icon: Clapperboard,
+    tone: "bg-primary/10 text-primary" },
 ];
 
-const GROUPS: Array<{
-  id: ModuleCard["group"];
-  title: string;
-  subtitle: string;
-  titleKey: string;
-  subtitleKey: string;
-}> = [
-  {
-    id: "live",
-    title: "Live India",
-    subtitle: "Scores, markets and careers",
-    titleKey: "home.groupLive",
-    subtitleKey: "home.groupLiveSub",
-  },
-  {
-    id: "verse",
-    title: "Money & gold",
-    subtitle: "Personal finance and hallmark tools",
-    titleKey: "home.groupVerse",
-    subtitleKey: "home.groupVerseSub",
-  },
-  {
-    id: "tools",
-    title: "Everyday tools",
-    subtitle: "Free India utilities — browse without signup",
-    titleKey: "home.groupTools",
-    subtitleKey: "home.groupToolsSub",
-  },
-  {
-    id: "read",
-    title: "Read & watch",
-    subtitle: "Stories, reels and movies",
-    titleKey: "home.groupRead",
-    subtitleKey: "home.groupReadSub",
-  },
-];
+const FILTERS = [...GROUPS.map(({ id, label }) => ({ id, label })), { id: "all", label: "modulesEyebrow" }] as const;
 
-function ModuleCardView({
-  module,
-  preview,
-  t,
-}: {
+function ModuleCardView({ module, previews, translate }: {
   module: ModuleCard;
-  preview?: string | null;
-  t: (key: string, fallback?: string) => string;
+  previews?: HomeModulePreviews;
+  translate: (key: string) => string;
 }) {
   const Icon = module.icon;
-  const tone = textTone(module.color);
-  const name = t(module.nameKey, module.name);
-  const tagline = t(module.tagKey, module.tagline);
-  const description = t(module.descKey, module.description);
-  const badge = module.badgeKey
-    ? t(module.badgeKey, module.badge).replace("{n}", String(TOOLS_COUNT))
-    : module.badge;
-
+  const preview = module.previewKey && previews?.[module.previewKey];
   return (
-    <article
-      className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card p-5 transition-transform duration-300 hover:-translate-y-1 md:p-6",
-        module.group === "tools" && "sm:col-span-2 lg:col-span-3"
-      )}
-      style={{
-        boxShadow: `var(--v2-shadow-md), 0 18px 40px -22px ${module.glow}`,
-      }}
-    >
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-px"
-        style={{
-          background: `linear-gradient(90deg, transparent, ${module.color}, transparent)`,
-        }}
-      />
-      <div
-        className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-20 blur-3xl transition duration-500 group-hover:opacity-45"
-        style={{ background: module.color }}
-      />
-
-      <LocaleLink href={module.href} className="relative flex flex-1 flex-col">
-        <div className="flex items-start justify-between gap-3">
-          <span
-            className="flex h-12 w-12 items-center justify-center rounded-2xl ring-1 ring-border transition duration-300 group-hover:scale-105"
-            style={{
-              color: tone,
-              background: `linear-gradient(135deg, ${module.color}33, ${module.color}0d)`,
-            }}
-          >
-            <Icon className="h-5 w-5" />
-          </span>
-          <div className="flex flex-col items-end gap-1.5">
-            {badge ? (
-              <span
-                className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide"
-                style={{
-                  color: tone,
-                  borderColor: `${module.color}55`,
-                  background: `${module.color}18`,
-                }}
-              >
-                <span
-                  className="h-1.5 w-1.5 animate-pulse rounded-full"
-                  style={{ background: module.color }}
-                />
-                {badge}
-              </span>
-            ) : (
-              <span
-                className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide"
-                style={{
-                  color: tone,
-                  borderColor: `${module.color}44`,
-                  background: `${module.color}14`,
-                }}
-              >
-                {tagline}
-              </span>
-            )}
-          </div>
-        </div>
-
-        <h3 className="mt-4 font-display text-xl font-bold tracking-tight md:text-2xl">
-          {name}
-        </h3>
-        <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground">
-          {description}
-        </p>
-
-        {preview ? (
-          <p
-            className="mt-3 rounded-lg border px-2.5 py-1.5 text-xs font-semibold tabular-nums"
-            style={{
-              color: tone,
-              borderColor: `${module.color}33`,
-              background: `${module.color}10`,
-            }}
-          >
-            {preview}
-          </p>
-        ) : null}
-
-        <span
-          className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold"
-          style={{ color: tone }}
-        >
-          {name}
-          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+    <article className="group flex min-w-0 flex-col rounded-2xl border bg-card p-4 shadow-[var(--v2-shadow-sm)] transition-colors hover:border-primary/35 sm:p-5">
+      <LocaleLink href={module.href} prefetch={false} className="grid flex-1 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3">
+        <span className={cn("grid size-10 place-items-center rounded-xl", module.tone)}>
+          <Icon aria-hidden="true" className="size-[1.125rem]" />
         </span>
-      </LocaleLink>
-
-      {module.links?.length ? (
-        <div
-          className={cn(
-            "relative mt-4 flex flex-wrap gap-2 border-t border-border/60 pt-4",
-            module.group === "tools" && "sm:flex-nowrap"
+        <div className="min-w-0">
+          <h4 className="text-base font-semibold leading-snug group-hover:text-primary">{translate(module.name)}</h4>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">{translate(module.description)}</p>
+          {preview && (
+            <p className="mt-2 w-fit rounded-md bg-muted/75 px-2 py-1 text-xs leading-snug tabular-nums">
+              {preview}
+              {module.previewKey === "gold" && previews?.goldIndicative && ` · ${translate("moduleEstimate")}`}
+            </p>
           )}
-        >
-          {module.links.map((link) => (
-            <LocaleLink
-              key={link.href}
-              href={link.href}
-              className="inline-flex items-center rounded-full border border-border bg-background/60 px-3 py-1.5 text-xs font-medium text-foreground/85 transition hover:border-primary/40 hover:bg-background hover:text-foreground"
-            >
-              {link.label}
-            </LocaleLink>
-          ))}
         </div>
+        <ArrowRight aria-hidden="true" className="mt-1 size-4 text-muted-foreground group-hover:text-primary" />
+      </LocaleLink>
+      {module.shortcuts?.length ? (
+        <ul className="mt-3 flex flex-wrap gap-1.5 border-t pt-3">
+          {module.shortcuts.map(({ label, href }) => (
+            <li key={href}>
+              <LocaleLink href={href} prefetch={false} className="inline-flex min-h-8 items-center rounded-full border bg-background/70 px-2.5 text-xs font-medium hover:border-primary/45 hover:text-primary">
+                {translate(label)}
+              </LocaleLink>
+            </li>
+          ))}
+        </ul>
       ) : null}
     </article>
   );
 }
 
-/** Clear, scannable module directory for the homepage. */
-export function PlatformModulesStrip({
-  previews,
-}: {
-  previews?: HomeModulePreviews;
-}) {
+export function PlatformModulesStrip({ previews }: { previews?: HomeModulePreviews }) {
   const { t } = useDictionary();
+  const translate = (key: string) => t(`home.${key}`);
+  const [filter, setFilter] = useState<Filter>("live");
+
+  useEffect(() => {
+    function syncHash() {
+      const match = FILTERS.find(({ id }) => window.location.hash === `#modules-${id}`);
+      if (match) setFilter(match.id);
+    }
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, []);
+
+  function select(next: Filter) {
+    setFilter(next);
+    const url = new URL(window.location.href);
+    url.hash = `modules-${next}`;
+    window.history.replaceState(window.history.state, "", url);
+  }
+
+  function navigateTabs(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const last = FILTERS.length - 1;
+    const next = { ArrowLeft: (index + last) % FILTERS.length, ArrowRight: (index + 1) % FILTERS.length, Home: 0, End: last }[
+      event.key as "ArrowLeft" | "ArrowRight" | "Home" | "End"
+    ];
+    if (next === undefined) return;
+    event.preventDefault();
+    const id = FILTERS[next].id;
+    select(id);
+    document.getElementById(`module-filter-${id}`)?.focus();
+  }
 
   return (
-    <section
-      id="explore-modules"
-      className="relative overflow-hidden border-y border-border/60 bg-muted/40"
-      aria-labelledby="platform-modules-heading"
-    >
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_45%_at_50%_0%,hsl(var(--primary)/0.12),transparent_55%)]" />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_40%_35%_at_85%_80%,hsl(var(--saffron)/0.1),transparent_50%)]" />
-      <div className="v2-dots pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,#000,transparent_70%)]" />
-
-      <div className="container relative py-14 md:py-20">
-        <Reveal>
-          <header className="mx-auto mb-8 max-w-2xl text-center md:mb-10">
-            <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground backdrop-blur">
-              {t("home.modulesEyebrow")}
-            </p>
-            <h2
-              id="platform-modules-heading"
-              className="font-display text-3xl font-bold tracking-[-0.02em] md:text-4xl lg:text-5xl"
-            >
-              {t("home.modulesTitle")}{" "}
-              <span className="text-gradient">{t("home.modulesTitleBrand")}</span>
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm text-muted-foreground md:text-base">
-              {t("home.modulesSub")}
-            </p>
-          </header>
-        </Reveal>
-
-        <Reveal delay={0.04}>
-          <nav
-            aria-label={t("home.modulesEyebrow")}
-            className="mb-10 flex justify-start gap-2 overflow-x-auto pb-1 md:justify-center [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {GROUPS.map((group) => (
-              <a
-                key={group.id}
-                href={`#modules-${group.id}`}
-                className="inline-flex shrink-0 items-center rounded-full border border-border bg-card px-3.5 py-2 text-xs font-semibold shadow-sm transition hover:border-primary/40"
-              >
-                {t(group.titleKey, group.title)}
-              </a>
-            ))}
-          </nav>
-        </Reveal>
-
-        <div className="space-y-12">
-          {GROUPS.map((group) => {
-            const cards = MODULES.filter((module) => module.group === group.id);
-            // Empty cells in the last row on desktop (tools cards are full-width)
-            const emptyCells =
-              group.id === "tools" ? 0 : (3 - (cards.length % 3)) % 3;
-            return (
-              <div key={group.id} id={`modules-${group.id}`} className="scroll-mt-24">
-                <div className="mb-4 flex items-end justify-between gap-3">
-                  <div>
-                    <h3 className="font-display text-lg font-bold md:text-xl">
-                      {t(group.titleKey, group.title)}
-                    </h3>
-                    <p className="text-sm text-muted-foreground">
-                      {t(group.subtitleKey, group.subtitle)}
-                    </p>
-                  </div>
-                  <span className="hidden h-px flex-1 bg-gradient-to-r from-border to-transparent sm:block" />
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {cards.map((module) => (
-                    <ModuleCardView
-                      key={module.href}
-                      module={module}
-                      preview={module.previewKey ? previews?.[module.previewKey] : null}
-                      t={t}
-                    />
-                  ))}
-                  {emptyCells > 0 ? (
-                    <div
-                      className={cn(
-                        "hidden items-center justify-center lg:flex",
-                        emptyCells === 2 ? "lg:col-span-2" : "lg:col-span-1"
-                      )}
-                    >
-                      <MrecAd slotKey="hub" />
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-            );
-          })}
+    <section id="explore-modules" aria-labelledby="platform-modules-heading" className="container scroll-mt-[calc(var(--site-header-offset)+1rem)] py-10 md:py-16">
+      <div className="rounded-[1.75rem] border bg-muted/35 p-4 sm:p-7 md:p-8">
+        <h2 id="platform-modules-heading" className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+          {t("home.modulesTitle")} <span className="text-primary">{t("home.modulesTitleBrand")}</span>
+        </h2>
+        <p className="mt-2 text-sm text-muted-foreground">{t("home.modulesSub")}</p>
+        <div role="tablist" aria-label={t("home.modulesEyebrow")} className="mt-5 flex flex-wrap gap-2 border-b pb-4">
+          {FILTERS.map(({ id, label }, index) => (
+            <button key={id} id={`module-filter-${id}`} type="button" role="tab" aria-selected={filter === id}
+              aria-controls={`modules-${id}`} tabIndex={filter === id ? 0 : -1}
+              onClick={() => select(id)} onKeyDown={(event) => navigateTabs(event, index)}
+              className={cn("min-h-10 rounded-full border px-3.5 text-xs font-semibold transition-colors sm:text-sm",
+                filter === id ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:border-primary/45 hover:text-foreground")}>
+              {translate(label)}
+            </button>
+          ))}
         </div>
-
-        <Reveal delay={0.1}>
-          <div className="mt-10 flex flex-col items-start justify-between gap-4 v2-raised px-6 py-5 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                <PenLine className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="font-display font-bold">{t("home.publishTitle")}</p>
-                <p className="text-sm text-muted-foreground">
-                  {t("home.publishSub")}
-                </p>
+        <div id="modules-all" role={filter === "all" ? "tabpanel" : undefined}
+          aria-labelledby={filter === "all" ? "module-filter-all" : undefined}
+          className={cn("pt-5 scroll-mt-[calc(var(--site-header-offset)+1rem)]", filter === "all" && "space-y-5")}>
+          {GROUPS.map((group) => (
+            <div key={group.id} id={`modules-${group.id}`} hidden={filter !== "all" && filter !== group.id}
+              role={filter === "all" ? undefined : "tabpanel"}
+              aria-labelledby={filter === "all" ? undefined : `module-filter-${group.id}`}
+              className="scroll-mt-[calc(var(--site-header-offset)+1rem)]">
+              <h3 className="text-sm font-semibold text-muted-foreground">
+                {translate(filter === "all" ? group.label : group.description)}
+              </h3>
+              <div className={cn(
+                "mt-2.5 grid gap-2.5 md:grid-cols-2",
+                group.id === "live" && "lg:grid-cols-3",
+                group.id === "read" && "2xl:grid-cols-4",
+              )}>
+                {MODULES.filter((module) => module.group === group.id).map((module) => (
+                  <ModuleCardView key={module.href} module={module} previews={previews} translate={translate} />
+                ))}
               </div>
             </div>
-            <LocaleLink
-              href="/dashboard/create"
-              className="inline-flex items-center gap-2 v2-btn-primary rounded-full px-5 py-2.5 text-sm font-bold transition"
-            >
-              {t("home.publishCta")}
-              <ArrowRight className="h-4 w-4" />
-            </LocaleLink>
+          ))}
+        </div>
+        <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-4 sm:p-5">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+            <PenLine aria-hidden="true" className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1 basis-48">
+            <p className="font-semibold">{t("home.publishTitle")}</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">{t("home.publishSub")}</p>
           </div>
-        </Reveal>
+          <LocaleLink href="/dashboard/create" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-foreground px-4 text-sm font-semibold text-background hover:bg-foreground/90">
+            {t("home.publishCta")} <ArrowRight aria-hidden="true" className="size-4" />
+          </LocaleLink>
+        </div>
       </div>
     </section>
   );

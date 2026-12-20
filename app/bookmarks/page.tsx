@@ -40,7 +40,7 @@ export default async function BookmarksPage() {
   return (
     <div className="container py-12 max-w-6xl">
       <div className="flex items-center gap-3 mb-8">
-        <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-neon-cyan to-neon-blue flex items-center justify-center text-white">
+        <div className="h-12 w-12 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground">
           <Bookmark className="h-6 w-6" />
         </div>
         <div>

@@ -9,13 +9,14 @@ import { Input } from "@/components/ui/input";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { useDictionary } from "@/components/i18n/use-dictionary";
 import { trackToolEvent } from "@/lib/analytics/tool-events";
+import { scoreSearchHaystack } from "@/lib/search/smart-match";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import { DIRECTORY_CATEGORIES, directoryTools, type DirectoryCategory } from "@/lib/tools/directory";
 import { CATEGORY_VISUALS, resolveHubVisual } from "@/lib/tools/verse-icons";
 import { ToolHubCardIcon } from "./tool-hub-card-icon";
 import { FAVORITE_TOOLS, RECENT_TOOLS, readToolPaths, saveToolPaths } from "./tool-directory-storage";
 
-const RESULT_BATCH_SIZE = 24;
+const RESULT_BATCH_SIZE = 12;
 
 const HINDI_USECASE_ALIASES: Record<string, string> = {
   "/tools/docverse/compress-image": "photo chota karna kam size compress photo",
@@ -46,6 +47,12 @@ const STANDALONE_HUB_CARDS: typeof directoryTools = [
 const allDirectoryItems = [...STANDALONE_HUB_CARDS, ...directoryTools];
 const alphabetical = [...allDirectoryItems].sort((a, b) => a.title.localeCompare(b.title, "en"));
 const byPath = new Map(allDirectoryItems.map((tool) => [tool.path, tool]));
+
+const suggestedTools = [
+  { path: "/tools/docverse/compress-image-20kb", query: "20 KB photo", en: "20 KB photo", hi: "20 KB फ़ोटो" },
+  { path: "/tools/compress-pdf", query: "compress PDF", en: "Compress PDF", hi: "PDF कंप्रेस" },
+  { path: "/tools/finance/ctc-salary-breakup", query: "ctc salary breakup", en: "Take-home pay", hi: "इन-हैंड सैलरी" },
+];
 
 function DirectoryShortlist({
   title,
@@ -93,23 +100,41 @@ export function ToolsHubGrid({
   popularPaths: string[];
   disabledPaths?: string[];
 }) {
-  const { t } = useDictionary();
+  const { t, locale } = useDictionary();
+  const hi = locale === "hi";
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<DirectoryCategory | "all">("all");
   const [favorites, setFavorites] = useState<string[]>([]);
   const [recent, setRecent] = useState<string[]>([]);
   const [resultLimit, setResultLimit] = useState(RESULT_BATCH_SIZE);
   const disabledSet = new Set(disabledPaths);
-  const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-  const visible = alphabetical.filter((tool) => (
+  const search = query.trim();
+  const candidates = alphabetical.filter((tool) => (
     !disabledSet.has(tool.path)
     && (category === "all" || tool.category === category)
-    && terms.every((term) => `${tool.title} ${tool.description} ${tool.terms} ${HINDI_USECASE_ALIASES[tool.path] ?? ""}`.toLocaleLowerCase().includes(term))
   ));
+  const visible = search ? candidates.map((tool) => {
+    const score = scoreSearchHaystack(`${tool.title} ${tool.description} ${tool.terms} ${HINDI_USECASE_ALIASES[tool.path] ?? ""}`, search);
+    return { tool, score: score ? score + scoreSearchHaystack(tool.title, search) : 0 };
+  }).filter(({ score }) => score > 0).sort((a, b) => b.score - a.score).map(({ tool }) => tool) : candidates;
+
+  function updateSearch(value: string) {
+    setQuery(value);
+    setResultLimit(RESULT_BATCH_SIZE);
+  }
 
   useEffect(() => {
-    setFavorites(readToolPaths(FAVORITE_TOOLS));
-    setRecent(readToolPaths(RECENT_TOOLS));
+    function syncShortlists() {
+      setFavorites(readToolPaths(FAVORITE_TOOLS));
+      setRecent(readToolPaths(RECENT_TOOLS));
+    }
+    syncShortlists();
+    window.addEventListener("cv-tool-storage", syncShortlists);
+    window.addEventListener("storage", syncShortlists);
+    return () => {
+      window.removeEventListener("cv-tool-storage", syncShortlists);
+      window.removeEventListener("storage", syncShortlists);
+    };
   }, []);
 
   function toggleFavorite(path: string) {
@@ -125,33 +150,42 @@ export function ToolsHubGrid({
 
   return (
     <div id="tool-directory" tabIndex={-1} className="scroll-mt-[calc(var(--site-header-offset)+0.75rem)] space-y-5 sm:space-y-6">
-      <div className="tools-filter-surface grid gap-4 rounded-2xl border p-4 sm:grid-cols-[2fr_1fr] sm:p-5">
+      <div className="grid gap-4 rounded-3xl border bg-card p-4 shadow-[var(--v2-shadow-md)] sm:grid-cols-[2fr_1fr] sm:p-6">
         <label className="block space-y-2 text-sm font-medium">
-          <span className="flex items-center gap-2"><Search aria-hidden="true" className="size-4 text-primary" />Search tools</span>
+          <span className="flex items-center gap-2"><Search aria-hidden="true" className="size-4" />{hi ? "टूल खोजें" : "Find a tool"}</span>
           <div className="relative">
-            <Input className="h-11 bg-card/80" value={query} maxLength={100} placeholder="For example, PDF or word counter" onChange={(event) => {
-              setQuery(event.target.value);
-              setResultLimit(RESULT_BATCH_SIZE);
-            }} />
+            <Input type="search" className="h-12 bg-muted/25" value={query} maxLength={100} placeholder={hi ? "जैसे PDF या फ़ोटो का साइज़" : "Try “PDF size kam karna”"} onChange={(event) => updateSearch(event.target.value)} />
           </div>
         </label>
         <label className="block space-y-2 text-sm font-medium">
-          <span className="flex items-center gap-2"><SlidersHorizontal aria-hidden="true" className="size-4 text-primary" />Tool category</span>
+          <span className="flex items-center gap-2"><SlidersHorizontal aria-hidden="true" className="size-4" />{hi ? "श्रेणी" : "Tool category"}</span>
           <GlassSelect
             value={category}
-            className="h-11 w-full"
+            className="h-12 w-full"
             getOptionIcon={(value) => value === "all" ? LayoutGrid : CATEGORY_VISUALS[value]?.icon}
             onChange={(event) => {
               setCategory(event.target.value as DirectoryCategory | "all");
               setResultLimit(RESULT_BATCH_SIZE);
             }}
           >
-            <option value="all">All categories</option>
+            <option value="all">{hi ? "सभी श्रेणियाँ" : "All categories"}</option>
             {DIRECTORY_CATEGORIES.map((item) => <option key={item} value={item}>{item}</option>)}
           </GlassSelect>
         </label>
+        <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
+          {suggestedTools.filter(({ path }) => !disabledSet.has(path)).map((item) => (
+            <button key={item.path} type="button" aria-pressed={search === item.query && category === "all"}
+              onClick={() => { setCategory("all"); updateSearch(item.query); }}
+              className="min-h-11 rounded-full border bg-background px-3 text-sm font-medium hover:border-foreground/40 aria-pressed:bg-primary aria-pressed:text-primary-foreground">
+              {hi ? item.hi : item.en}
+            </button>
+          ))}
+          <LocaleLink href="/tools/all" className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold hover:bg-muted">
+            {hi ? "सभी टूल" : "Full catalogue"} <ArrowRight aria-hidden="true" className="size-4" />
+          </LocaleLink>
+        </div>
       </div>
-      {!terms.length && category === "all" && (
+      {!search && category === "all" && (
         <div className="space-y-4">
           <DirectoryShortlist kind="fav" title="Favorites on this device" paths={favorites.filter((p) => !disabledSet.has(p))} />
           <DirectoryShortlist kind="recent" title="Recently opened on this device" paths={recent.filter((p) => !disabledSet.has(p))} />
@@ -159,7 +193,7 @@ export function ToolsHubGrid({
         </div>
       )}
       <p role="status" className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><LayoutGrid aria-hidden="true" className="size-4 text-primary" />{visible.length} {visible.length === 1 ? "tool" : "tools"}</p>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {visible.slice(0, resultLimit).map((tool) => {
           const favorited = favorites.includes(tool.path);
           const visual = CATEGORY_VISUALS[tool.category] ?? resolveHubVisual(tool.path);
@@ -170,8 +204,8 @@ export function ToolsHubGrid({
                 aria-label={`Favorite ${tool.title}`} aria-pressed={favorited} onClick={() => toggleFavorite(tool.path)}>
                 <Bookmark aria-hidden="true" className={favorited ? "size-4 fill-current text-primary" : "size-4"} />
               </Button>
-              <LocaleLink href={tool.path} className="flex h-full min-w-0 flex-col justify-between rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                <CardHeader className="space-y-3 pr-14 sm:pr-12">
+              <LocaleLink href={tool.path} prefetch={false} className="flex h-full min-w-0 flex-col justify-between rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <CardHeader className="space-y-2 p-4 pr-14 sm:p-6 sm:pr-12">
                   <div className="flex items-center gap-3">
                     <span aria-hidden className={`inline-flex size-11 shrink-0 items-center justify-center rounded-2xl border border-current/10 bg-primary/[0.045] ${visual.boxClass}`}>
                       {tool.legacySlug ? <ToolHubCardIcon slug={tool.legacySlug} /> : <Icon className="size-4" />}
@@ -180,8 +214,8 @@ export function ToolsHubGrid({
                   </div>
                   <CardDescription className="line-clamp-3 break-words text-sm">{tool.description}</CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/[0.07] px-3 py-1.5 text-sm font-medium text-primary transition-colors group-hover:bg-primary/[0.12]">
+                <CardContent className="px-4 pb-4 sm:px-6 sm:pb-6">
+                  <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
                     {t("common.openTool")}
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                   </span>
@@ -206,7 +240,14 @@ export function ToolsHubGrid({
           </Button>
         </div>
       )}
-      {!visible.length && <p className="text-sm text-muted-foreground">Try another search or category.</p>}
+      {!visible.length && (
+        <div className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground">
+          <p>{hi ? "इस खोज में कोई टूल नहीं मिला।" : "No tools match this search."}</p>
+          <button type="button" onClick={() => { setCategory("all"); updateSearch(""); }} className="mt-2 min-h-11 font-semibold text-foreground underline underline-offset-4">
+            {hi ? "फ़िल्टर हटाएँ" : "Clear filters"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -214,15 +255,15 @@ export function ToolsHubGrid({
 export function ToolsHubIntro() {
   const { t } = useDictionary();
   return (
-    <header className="max-w-3xl space-y-3">
+    <header className="space-y-3 rounded-3xl border bg-gradient-to-br from-card via-card to-muted/60 p-5 sm:p-9">
       <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
         <Wrench className="h-3.5 w-3.5" />
         {t("hubs.toolsBadge")}
       </p>
-      <h1 className="font-display text-3xl font-bold tracking-tight md:text-4xl">
+      <h1 className="font-display text-4xl font-bold tracking-tight md:text-5xl">
         {t("hubs.toolsTitle")}
       </h1>
-      <p className="text-sm text-muted-foreground md:text-base leading-relaxed">
+      <p className="max-w-2xl text-sm text-muted-foreground md:text-base leading-relaxed">
         {t("hubs.toolsSub")}
       </p>
       <ToolVisitorCount name={t("hubs.toolsTitle")} path="/tools" />

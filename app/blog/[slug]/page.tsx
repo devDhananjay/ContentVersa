@@ -27,7 +27,7 @@ import { getBlogBySlugForViewer } from "@/lib/data/blog-db";
 import { getBlogEngagement } from "@/lib/data/blog-engagement";
 import { getCurrentUser } from "@/lib/auth";
 import { resolveUserId } from "@/lib/auth/resolve-user-id";
-import { isDatabaseConfigured } from "@/lib/prisma";
+import { isDatabaseConfigured, safeDbQuery } from "@/lib/prisma";
 import { shouldSkipImageOptimization } from "@/lib/upload";
 import {
   formatNumber,
@@ -37,6 +37,7 @@ import {
 } from "@/lib/utils";
 import { blogCanonicalUrl, buildMetadata, articleJsonLd, SITE } from "@/lib/seo";
 import { isIndexableArticle, isToiNewsBriefing } from "@/lib/seo/crawl-policy";
+import { getReviewedArticleSearchCopy } from "@/lib/seo/article-search-copy";
 import { redirectTargetFromCanonical } from "@/lib/seo/content-redirects";
 import { CATEGORIES } from "@/lib/data/categories";
 import { resolveBlogCoverImage } from "@/lib/upload";
@@ -129,11 +130,14 @@ export async function generateMetadata({
     hasPublishedHi = hi?.status === "PUBLISHED";
   }
 
-  const title = localized.metaTitle?.trim() || localized.title;
+  const searchCopy = indexable && isCanonical && contentLocale === "en"
+    ? getReviewedArticleSearchCopy(blog.slug)
+    : undefined;
+  const title = searchCopy?.title || localized.metaTitle?.trim() || localized.title;
 
   return buildMetadata({
     title: isPublic ? title : `${title} (Preview)`,
-    description: articleDescription(localized.metaDescription, localized.excerpt, localized.content),
+    description: searchCopy?.summary || articleDescription(localized.metaDescription, localized.excerpt, localized.content),
     path: withLocalePrefix(enPath, contentLocale),
     canonicalUrl: blogCanonicalUrl(blog.slug, blog.canonicalUrl, contentLocale),
     locale: contentLocale,
@@ -195,7 +199,7 @@ export default async function BlogPage({
 
   const engagement =
     isPublic && isDatabaseConfigured() && blog.id
-      ? await getBlogEngagement(blog.id, userId)
+      ? await safeDbQuery(null, () => getBlogEngagement(blog.id, userId), "blog-engagement")
       : null;
 
   const reactionCount = engagement?.totalReactions ?? blog.likes;
@@ -210,6 +214,11 @@ export default async function BlogPage({
 
   const contentLocale = localized.usedFallback ? "en" : localized.locale;
   const canonical = blogCanonicalUrl(blog.slug, blog.canonicalUrl, contentLocale);
+  const searchCopy = isPublic && isIndexableArticle(blog) && contentLocale === "en" &&
+    canonical === blogCanonicalUrl(blog.slug)
+    ? getReviewedArticleSearchCopy(blog.slug)
+    : undefined;
+  const summary = searchCopy?.summary || localized.excerpt;
   const coverSrc = resolveBlogCoverImage(blog.coverImage || category?.banner);
   const crumbParent = isToiBriefing
     ? { href: "/news", label: t(dict, "nav.liveNews") }
@@ -233,7 +242,7 @@ export default async function BlogPage({
       ? null
       : articleJsonLd({
           title: localized.title,
-          description: articleDescription(null, localized.excerpt, bodyContent),
+          description: articleDescription(null, summary, bodyContent),
           url: canonical,
           image: coverSrc,
           datePublished: blog.publishedAt,
@@ -246,7 +255,7 @@ export default async function BlogPage({
 
   const seriesMeta =
     blog.id && isDatabaseConfigured()
-      ? await getBlogSeriesMeta(blog.id)
+      ? await safeDbQuery(null, () => getBlogSeriesMeta(blog.id), "blog-series")
       : null;
 
   return (
@@ -348,9 +357,9 @@ export default async function BlogPage({
           <h1 className="font-display text-3xl md:text-5xl font-semibold tracking-[-0.01em] leading-[1.2]">
             {localized.title}
           </h1>
-          {localized.excerpt && (
+          {summary && (
             <p className="mt-5 text-xl text-muted-foreground max-w-3xl">
-              {localized.excerpt}
+              {summary}
             </p>
           )}
 

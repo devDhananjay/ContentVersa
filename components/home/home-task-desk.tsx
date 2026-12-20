@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, Bookmark, BriefcaseBusiness, Clock, FileText, Gem, GraduationCap, RotateCcw, Wallet } from "lucide-react";
+import { ArrowRight, Bookmark, BriefcaseBusiness, Clock, FileText, Gem, GraduationCap, RotateCcw, Wallet } from "lucide-react";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import {
   FAVORITE_TOOLS, RECENT_TOOLS, isStorableToolPath, readToolPaths, recordRecentTool, saveToolPaths,
@@ -183,7 +183,7 @@ export function HomeTaskDesk({ locale, disabledPaths }: { locale: AppLocale; dis
             {isHi ? "आज आपको क्या करना है?" : "What do you need to do?"}
           </h2>
           <LocaleLink href="/tools/all" prefetch={false} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline">
-            {isHi ? "सभी टूल देखें" : "Browse all tools"} <ArrowUpRight aria-hidden="true" className="size-4" />
+            {isHi ? "सभी टूल देखें" : "Browse all tools"} <ArrowRight aria-hidden="true" className="size-4" />
           </LocaleLink>
         </header>
 
@@ -216,7 +216,7 @@ export function HomeTaskDesk({ locale, disabledPaths }: { locale: AppLocale; dis
                           )}
                           {step[locale]}
                         </span>
-                        <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-primary" />
+                        <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-primary" />
                       </LocaleLink>
                       <ToolPin path={step.path} label={step[locale]} saved={savedSet.has(step.path)} onToggle={toggleFavorite} locale={locale} />
                     </li>
@@ -243,7 +243,7 @@ export function HomeTaskDesk({ locale, disabledPaths }: { locale: AppLocale; dis
                   </div>
                   <div className="flex items-center gap-1">
                     <LocaleLink href={lastTool} onClick={() => visit(lastTool)} prefetch={false} className="flex min-h-11 flex-1 items-center justify-between gap-2 rounded-lg border border-primary/20 bg-background px-3 text-sm font-semibold text-primary hover:bg-primary/10">
-                      {toolLabel(lastTool)} <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
+                      {toolLabel(lastTool)} <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
                     </LocaleLink>
                     <ToolPin path={lastTool} label={toolLabel(lastTool)} saved={savedSet.has(lastTool)} onToggle={toggleFavorite} locale={locale} />
                   </div>

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { parseTmdbWatchProviders } from "./ott-affiliates";
 import type {
   CineCastMember,
@@ -27,9 +28,17 @@ async function tmdbFetch<T>(path: string, params?: Record<string, string>): Prom
   const url = tmdbUrl(path, params);
   if (!url) return null;
   const headers = tmdbHeaders() ?? { Accept: "application/json" };
-  const res = await fetch(url, { headers, next: { revalidate: 3600 } });
+  const res = await fetch(url, {
+    headers,
+    next: { revalidate: 3600 },
+    signal: AbortSignal.timeout(6000),
+  });
   if (!res.ok) return null;
   return (await res.json()) as T;
+}
+
+function optionalTmdbFetch<T>(path: string, params?: Record<string, string>): Promise<T | null> {
+  return tmdbFetch<T>(path, params).catch(() => null);
 }
 
 function parseTrailers(
@@ -137,7 +146,8 @@ export function trailerFingerprint(trailers: CineTrailer[]): string | null {
   return first ? `${first.key}:${first.name}` : null;
 }
 
-export async function fetchMovieDetail(tmdbId: string): Promise<CineMovieDetail | null> {
+export const fetchMovieDetail = cache(async (tmdbId: string): Promise<CineMovieDetail | null> => {
+  if (!/^\d+$/.test(tmdbId)) return null;
   const [movie, providersData, videosData, creditsData, reviewsData, releaseDates, externalIds] =
     await Promise.all([
       tmdbFetch<{
@@ -154,20 +164,20 @@ export async function fetchMovieDetail(tmdbId: string): Promise<CineMovieDetail 
         original_language?: string;
         genres?: { name: string }[];
       }>(`/movie/${tmdbId}`, { language: "en-US" }),
-      tmdbFetch<Parameters<typeof parseTmdbWatchProviders>[0]>(
+      optionalTmdbFetch<Parameters<typeof parseTmdbWatchProviders>[0]>(
         `/movie/${tmdbId}/watch/providers`
       ),
-      tmdbFetch<Parameters<typeof parseTrailers>[0]>(`/movie/${tmdbId}/videos`, {
+      optionalTmdbFetch<Parameters<typeof parseTrailers>[0]>(`/movie/${tmdbId}/videos`, {
         language: "en-US",
       }),
-      tmdbFetch<Parameters<typeof parseCast>[0]>(`/movie/${tmdbId}/credits`),
-      tmdbFetch<Parameters<typeof parseReviews>[0]>(`/movie/${tmdbId}/reviews`, {
+      optionalTmdbFetch<Parameters<typeof parseCast>[0]>(`/movie/${tmdbId}/credits`),
+      optionalTmdbFetch<Parameters<typeof parseReviews>[0]>(`/movie/${tmdbId}/reviews`, {
         language: "en-US",
       }),
-      tmdbFetch<Parameters<typeof parseIndiaReleaseDates>[0]>(
+      optionalTmdbFetch<Parameters<typeof parseIndiaReleaseDates>[0]>(
         `/movie/${tmdbId}/release_dates`
       ),
-      tmdbFetch<{ imdb_id?: string | null }>(`/movie/${tmdbId}/external_ids`),
+      optionalTmdbFetch<{ imdb_id?: string | null }>(`/movie/${tmdbId}/external_ids`),
     ]);
 
   if (!movie) return null;
@@ -204,7 +214,7 @@ export async function fetchMovieDetail(tmdbId: string): Promise<CineMovieDetail 
     reviews: parseReviews(reviewsData),
     imdbId: externalIds?.imdb_id?.trim() || undefined,
   };
-}
+});
 
 export async function fetchMovieTrailers(tmdbId: string): Promise<CineTrailer[]> {
   const data = await tmdbFetch<Parameters<typeof parseTrailers>[0]>(

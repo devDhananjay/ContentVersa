@@ -1,9 +1,11 @@
 /** Shared matching for site search: Hindi digits, synonyms, and small typos. */
 
+const QUESTION_WORDS = new Set(["how", "what", "to", "the", "for", "my", "can", "please", "kaise", "kare", "कैसे", "करें", "का", "की", "के"]);
+
 const SYNONYMS: Record<string, string[]> = {
   photo: ["image", "picture", "फोटो", "foto"],
   image: ["photo", "picture", "फोटो"],
-  compress: ["chota", "chhota", "छोटा", "reduce", "shrink", "kam"],
+  compress: ["chota", "chhota", "छोटा", "reduce", "shrink", "kam", "कंप्रेस", "कम्प्रेस"],
   chota: ["compress", "chhota", "छोटा", "reduce"],
   chhota: ["compress", "chota", "छोटा"],
   pdf: ["पीडीएफ"],
@@ -11,7 +13,8 @@ const SYNONYMS: Record<string, string[]> = {
   job: ["naukri", "नौकरी", "vacancy", "jobs"],
   jobs: ["naukri", "नौकरी", "job", "sarkari"],
   naukri: ["job", "jobs", "नौकरी", "sarkari"],
-  sarkari: ["government", "govt", "naukri", "सरकारी"],
+  sarkari: ["government", "govt", "सरकारी"],
+  calculator: ["कैलकुलेटर", "calculate", "ganana"],
   scheme: ["yojana", "योजना", "schemes"],
   yojana: ["scheme", "योजना", "schemes"],
   gold: ["सोना", "jewellery", "jewelry"],
@@ -42,19 +45,28 @@ export function normalizeSearchText(text: string): string {
 }
 
 export function tokenizeSearch(query: string): string[] {
-  return normalizeSearchText(query)
-    .split(" ")
-    .map((term) => term.trim())
-    .filter((term) => term.length >= 2);
+  const terms = normalizeSearchText(query).split(" ").filter((term) => term.length >= 2);
+  const meaningful = terms.filter((term) => !QUESTION_WORDS.has(term));
+  return meaningful.length ? meaningful : terms;
+}
+
+const normalizedAliases = new Map<string, string[]>();
+const canonicalTerms = new Map<string, string[]>();
+for (const [term, variants] of Object.entries(SYNONYMS)) {
+  const aliases = variants.map(normalizeSearchText).filter(Boolean);
+  normalizedAliases.set(term, aliases);
+  for (const alias of new Set(aliases)) {
+    const canonical = canonicalTerms.get(alias) ?? [];
+    canonical.push(term);
+    canonicalTerms.set(alias, canonical);
+  }
 }
 
 export function expandSearchTerms(terms: string[]): string[] {
   const expanded = new Set(terms);
   for (const term of terms) {
-    for (const synonym of SYNONYMS[term] ?? []) expanded.add(normalizeSearchText(synonym));
-    for (const [canonical, aliases] of Object.entries(SYNONYMS)) {
-      if (aliases.some((alias) => normalizeSearchText(alias) === term)) expanded.add(canonical);
-    }
+    for (const alias of normalizedAliases.get(term) ?? []) expanded.add(alias);
+    for (const canonical of canonicalTerms.get(term) ?? []) expanded.add(canonical);
   }
   return [...expanded].filter(Boolean);
 }

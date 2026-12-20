@@ -2,7 +2,7 @@
  * CineVerse movie URLs for sitemap — TMDB lists we already surface on the hub.
  */
 
-import { fetchCineverseHubData } from "@/lib/cineverse/tmdb-hub";
+import { fetchCineverseHubData, fetchTmdbMoviesByIds } from "@/lib/cineverse/tmdb-hub";
 import { isIndexableMovieOverview } from "@/lib/cineverse/movie-seo";
 
 type TmdbRow = {
@@ -34,7 +34,8 @@ function tmdbUrl(path: string, params?: Record<string, string>): string | null {
 async function fetchListIds(
   path: string,
   params: Record<string, string>,
-  pages: number
+  pages: number,
+  signal: AbortSignal,
 ): Promise<Map<string, Date>> {
   const out = new Map<string, Date>();
   const headers = tmdbHeaders() ?? { Accept: "application/json" };
@@ -45,6 +46,7 @@ async function fetchListIds(
     try {
       const res = await fetch(url, {
         headers,
+        signal,
         next: { revalidate: 3600 },
       });
       if (!res.ok) break;
@@ -76,9 +78,16 @@ export async function getCineverseMovieSitemapEntries(
   limit = 120
 ): Promise<CineverseSitemapMovie[]> {
   const byId = new Map<string, Date>();
+  const signal = AbortSignal.timeout(4500);
+  const region = "IN";
+  const [hub, ...lists] = await Promise.all([
+    fetchCineverseHubData(signal).catch(() => null),
+    fetchListIds("/trending/movie/week", {}, 1, signal),
+    fetchListIds("/movie/now_playing", { region, language: "en-US" }, 1, signal),
+    fetchListIds("/movie/upcoming", { region, language: "en-US" }, 1, signal),
+  ]);
 
-  try {
-    const hub = await fetchCineverseHubData();
+  if (hub) {
     for (const m of [...hub.trending, ...hub.nowPlaying, ...hub.upcoming]) {
       if (!m.id || !isIndexableMovieOverview(m.overview)) continue;
       byId.set(
@@ -86,16 +95,7 @@ export async function getCineverseMovieSitemapEntries(
         m.releaseDate ? new Date(m.releaseDate) : new Date(hub.updatedAt)
       );
     }
-  } catch {
-    // continue with list endpoints
   }
-
-  const region = "IN";
-  const lists = await Promise.all([
-    fetchListIds("/trending/movie/week", {}, 1),
-    fetchListIds("/movie/now_playing", { region, language: "en-US" }, 1),
-    fetchListIds("/movie/upcoming", { region, language: "en-US" }, 1),
-  ]);
 
   for (const map of lists) {
     for (const [id, date] of map) {
@@ -104,10 +104,17 @@ export async function getCineverseMovieSitemapEntries(
     }
   }
 
-  return [...byId.entries()]
+  const candidates = [...byId.entries()]
     .sort((a, b) => b[1].getTime() - a[1].getTime())
     .slice(0, limit)
-    .map(([id]) => ({
-      path: `/cineverse/movie/${id}`,
-    }));
+    .map(([id]) => id);
+  const entries: CineverseSitemapMovie[] = [];
+  // List descriptions can predate the detail response used by the page's robots metadata.
+  for (let offset = 0; offset < candidates.length && !signal.aborted; offset += 8) {
+    const movies = await fetchTmdbMoviesByIds(candidates.slice(offset, offset + 8), signal);
+    for (const movie of movies) {
+      if (isIndexableMovieOverview(movie.overview)) entries.push({ path: movie.href });
+    }
+  }
+  return entries;
 }

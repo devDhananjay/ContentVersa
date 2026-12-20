@@ -21,7 +21,7 @@ export async function GET(req: Request) {
   }
 
   if (!isDatabaseConfigured()) {
-    return NextResponse.json({ ...emptyMonthSummary(month), loggedIn: true });
+    return NextResponse.json({ error: "summary_unavailable" }, { status: 503 });
   }
 
   const userId = await resolveUserId(session);
@@ -37,11 +37,8 @@ export async function GET(req: Request) {
     const summary = await getMoneyMonthSummary(userId, month);
     return NextResponse.json(summary);
   } catch (err) {
-    if (isDbUnavailable(err)) {
-      return NextResponse.json({ ...emptyMonthSummary(month), loggedIn: true });
-    }
-    console.error("[api/moneyverse/summary]", err);
-    return NextResponse.json({ ...emptyMonthSummary(month), loggedIn: true });
+    if (!isDbUnavailable(err)) console.error("[api/moneyverse/summary]", err);
+    return NextResponse.json({ error: "summary_unavailable" }, { status: 503 });
   }
 }
 

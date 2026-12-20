@@ -17,7 +17,7 @@ export function HomeHeroShell({ children }: { children: React.ReactNode }) {
   return (
     <div
       className={cn(
-        "relative isolate overflow-hidden",
+        "relative isolate",
         // clip-path can hide overlays in Safari; keep it for cinematic video only
         cinematic && "[clip-path:inset(0)] dark:min-h-[100svh] dark:-mt-[var(--site-header-offset)]"
       )}

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowDown, Search } from "lucide-react";
 import { ToolsHubGrid, ToolsHubIntro } from "@/components/tools/tools-hub-grid";
 import { AudienceEntryPoints } from "@/components/tools/audience-entry-points";
 import { HubAdSense } from "@/components/ads/hub-adsense";
@@ -62,7 +61,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ToolsHubPage() {
   const { getRequestLocale } = await import("@/lib/i18n/locale-server");
   const { getDictionary, t } = await import("@/lib/i18n/get-dictionary");
-  const { withLocalePrefix } = await import("@/lib/i18n/config");
   const [locale, popularPaths, flags] = await Promise.all([
     getRequestLocale(),
     getPopularTools(),
@@ -77,24 +75,11 @@ export default async function ToolsHubPage() {
   ];
 
   return (
-    <div className="container space-y-6 py-5 sm:space-y-10 sm:py-8 md:py-10">
+    <div className="container space-y-5 py-5 sm:space-y-10 sm:py-8 md:py-10">
       <HubJsonLd blocks={blocks} />
       <PageBack href="/" label={t(dict, "common.home")} />
       <ToolsHubIntro />
-      <Link
-        href={withLocalePrefix("/tools/all", locale)}
-        className="inline-flex min-h-11 items-center rounded-full border border-primary/30 bg-primary/10 px-4 text-sm font-semibold text-primary hover:bg-primary/15"
-      >
-        {locale === "hi" ? "श्रेणी के अनुसार सभी टूल देखें" : "Browse all tools by category"}
-      </Link>
-      <a
-        href="#tool-directory"
-        className="flex min-h-11 items-center gap-2 rounded-xl border border-primary/20 bg-primary/[0.07] px-3 text-sm font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:hidden"
-      >
-        <Search aria-hidden="true" className="size-4" />
-        {t(dict, "hubs.findTool")}
-        <ArrowDown aria-hidden="true" className="ml-auto size-4" />
-      </a>
+      <ToolsHubGrid popularPaths={popularPaths} disabledPaths={disabledPaths} />
       <AudienceEntryPoints locale={locale} disabledPaths={disabledPaths} />
       <nav aria-label={locale === "hi" ? "ज़रूरी टूल" : "Quick links to tools"} className="flex flex-wrap gap-2">
         {toolShortcuts.filter(({ href }) => !disabledPaths.includes(href)).map(({ href, en, hi }) => (
@@ -195,8 +180,6 @@ export default async function ToolsHubPage() {
 
       <div className="flex flex-col gap-8 xl:flex-row xl:items-start">
         <div className="min-w-0 flex-1 space-y-10">
-          <ToolsHubGrid popularPaths={popularPaths} disabledPaths={disabledPaths} />
-
           {/* Rectangle MREC after grid */}
           <div className="flex justify-center">
             <MrecAd slotKey="hub" />

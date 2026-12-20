@@ -85,7 +85,7 @@ export function BookmarkButton({
       disabled={loading}
       className={cn(
         "flex items-center justify-center transition-colors disabled:opacity-50",
-        saved ? "text-neon-cyan" : "text-muted-foreground hover:text-foreground",
+        saved ? "text-primary" : "text-muted-foreground hover:text-foreground",
         className
       )}
       aria-label={saved ? "Remove bookmark" : "Bookmark"}

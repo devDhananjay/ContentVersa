@@ -455,7 +455,7 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
 
   let movieEntries: MetadataRoute.Sitemap = [];
   try {
-    const movies = await getCineverseMovieSitemapEntries(500);
+    const movies = await getCineverseMovieSitemapEntries();
     movieEntries = movies
       .filter((m) => !isRedirectedPath(m.path))
       .map((m) =>

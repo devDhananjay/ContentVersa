@@ -188,21 +188,6 @@ export async function getOwnerUser() {
   );
 }
 
-export async function getUserByUsername(username: string) {
-  if (!isDatabaseConfigured()) return null;
-  return prisma.user.findUnique({
-    where: { username, banned: false },
-    include: {
-      profile: true,
-      blogs: {
-        where: { status: "PUBLISHED" },
-        include: blogInclude,
-        orderBy: { publishedAt: "desc" },
-      },
-    },
-  });
-}
-
 export async function getPublishedBlogsFromDb(limit?: number) {
   if (!isDatabaseConfigured()) return null;
   return safeDbQuery(null, async () => {
@@ -243,10 +228,10 @@ export async function getBlogBySlugFromDb(slug: string) {
 }
 
 /** Published for everyone; author can also open DRAFT / PENDING / REJECTED previews. */
-export async function getBlogBySlugForViewer(
+export const getBlogBySlugForViewer = cache(async (
   slug: string,
   viewerUserId?: string | null
-): Promise<(Blog & { status: BlogStatus }) | null> {
+): Promise<(Blog & { status: BlogStatus }) | null> => {
   if (!isDatabaseConfigured()) {
     const mock = getMockBlogBySlug(slug);
     return mock ? { ...mock, status: "PUBLISHED" as BlogStatus } : null;
@@ -269,7 +254,7 @@ export async function getBlogBySlugForViewer(
     }
     return null;
   }, "blogs");
-}
+});
 
 export const getBlogBySlugHybrid = cache(async (slug: string) => {
   const fromDb = await getBlogBySlugFromDb(slug);
@@ -352,21 +337,41 @@ export async function getTrendingHybrid(limit = 6) {
   return all.slice(0, limit);
 }
 
-export async function getBlogsForProfile(username: string) {
-  const user = await getUserByUsername(username);
-  if (user) {
-    const followerCount = await prisma.follower.count({
-      where: { followingId: user.id },
-    });
-    return {
-      user: mapUserToAuthor(user, user.blogs.length, followerCount),
-      userId: user.id,
-      blogs: user.blogs.map((b) => mapDbBlogToBlog(b as BlogWithRelations)),
-      fromDb: true as const,
-    };
-  }
-  return null;
-}
+export const PROFILE_POSTS_PER_PAGE = 24;
+
+export const getBlogsForProfile = cache(async (username: string, page: number) => {
+  if (!isDatabaseConfigured()) return null;
+  const user = await prisma.user.findUnique({
+    where: { username, banned: false },
+    include: {
+      profile: true,
+      _count: { select: { followers: true } },
+    },
+  });
+  if (!user) return null;
+
+  const where = { status: "PUBLISHED", authorId: user.id } satisfies Prisma.BlogWhereInput;
+  const stats = await prisma.blog.aggregate({ where, _count: { _all: true }, _sum: { views: true } });
+  const total = stats._count._all;
+  const skip = (page - 1) * PROFILE_POSTS_PER_PAGE;
+  const rows = skip < total
+    ? await prisma.blog.findMany({
+        where,
+        select: blogLiteSelect,
+        orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+        skip,
+        take: PROFILE_POSTS_PER_PAGE,
+      })
+    : [];
+
+  return {
+    user: mapUserToAuthor(user, total, user._count.followers),
+    userId: user.id,
+    blogs: rows.map(mapLiteToBlog),
+    total,
+    totalViews: stats._sum.views ?? 0,
+  };
+});
 
 export type DashboardBlogRow = Blog & {
   status: BlogStatus;
