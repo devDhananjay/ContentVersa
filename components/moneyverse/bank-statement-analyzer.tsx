@@ -38,6 +38,20 @@ export function BankStatementAnalyzer() {
   const adminUnlimited = isAdminRole(user?.role);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [file, setFile] = React.useState<File | null>(null);
+
+  React.useEffect(() => {
+    // A file chosen before hydration stays in the input without firing the React change handler.
+    const input = inputRef.current;
+    const next = input?.files?.[0] ?? null;
+    if (!input || !next || input.disabled) return;
+    if (next.size > 10 * 1024 * 1024) {
+      toast.error("File must be under 10 MB");
+      input.value = "";
+      return;
+    }
+    setFile(next);
+    setAnalysis(null);
+  }, []);
   const [quota, setQuota] = React.useState<Quota>(EMPTY_QUOTA);
   const [quotaLoading, setQuotaLoading] = React.useState(true);
   const [analyzing, setAnalyzing] = React.useState(false);

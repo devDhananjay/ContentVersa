@@ -82,6 +82,17 @@ export function PdfFilePicker({
     const arr = Array.from(list);
     setFiles((prev) => (multiple ? [...prev, ...arr] : arr.slice(0, 1)));
   };
+  const addRef = React.useRef(add);
+  addRef.current = add;
+
+  React.useEffect(() => {
+    // A file chosen before hydration stays in the input without firing the React change handler.
+    const input = inputRef.current;
+    const selected = Array.from(input?.files ?? []);
+    if (!input || !selected.length || disabled) return;
+    input.value = "";
+    addRef.current(selected);
+  }, [disabled]);
 
   return (
     <div className="space-y-3">

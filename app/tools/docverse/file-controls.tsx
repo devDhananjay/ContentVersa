@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Upload } from "lucide-react";
 import { useLocale } from "@/components/i18n/use-dictionary";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,18 @@ export function FilePicker({ accept, hint, multiple, disabled, label, onFiles, p
   const id = useId();
   const hi = useLocale() === "hi";
   const [dragging, setDragging] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const onFilesRef = useRef(onFiles);
+  onFilesRef.current = onFiles;
+
+  useEffect(() => {
+    // A file chosen before hydration stays in the input without firing the React change handler.
+    const input = inputRef.current;
+    const files = Array.from(input?.files ?? []);
+    if (!input || !files.length || disabled) return;
+    input.value = "";
+    onFilesRef.current(files);
+  }, [disabled]);
   const prompt = label ?? (hi
     ? (multiple ? "फ़ाइलें चुनें या यहाँ छोड़ें" : "फ़ाइल चुनें या यहाँ छोड़ें")
     : (multiple ? "Choose or drop files" : "Choose or drop a file"));
@@ -47,6 +59,7 @@ export function FilePicker({ accept, hint, multiple, disabled, label, onFiles, p
         }}
       >
         <input
+          ref={inputRef}
           id={id}
           type="file"
           accept={accept}

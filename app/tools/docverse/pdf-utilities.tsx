@@ -1,7 +1,7 @@
 "use client";
 
 import { GlassSelect } from "@/components/ui/glass-select";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Download, FileCheck2, FileDiff, FileText, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -401,6 +401,16 @@ export function ComparePdfsTool() {
   const [diffLines, setDiffLines] = useState<Array<{ kind: "same" | "added" | "removed"; text: string }>>([]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const inputA = useRef<HTMLInputElement>(null);
+  const inputB = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    // Files chosen before hydration stay in the inputs without firing the React change handler.
+    const first = inputA.current?.files?.[0];
+    const second = inputB.current?.files?.[0];
+    if (first) setFileA(first);
+    if (second) setFileB(second);
+  }, []);
 
   async function extract(f: File): Promise<string> {
     const fd = new FormData();
@@ -447,14 +457,14 @@ export function ComparePdfsTool() {
           <div className="space-y-2">
             <label className="block space-y-1 text-xs font-medium">
               <span>Original PDF</span>
-              <Input type="file" accept="application/pdf,.pdf" onChange={(e) => setFileA(e.target.files?.[0] ?? null)} />
+              <Input ref={inputA} type="file" accept="application/pdf,.pdf" onChange={(e) => setFileA(e.target.files?.[0] ?? null)} />
             </label>
             {fileA && <DocumentPreview blob={fileA} />}
           </div>
           <div className="space-y-2">
             <label className="block space-y-1 text-xs font-medium">
               <span>Revised PDF</span>
-              <Input type="file" accept="application/pdf,.pdf" onChange={(e) => setFileB(e.target.files?.[0] ?? null)} />
+              <Input ref={inputB} type="file" accept="application/pdf,.pdf" onChange={(e) => setFileB(e.target.files?.[0] ?? null)} />
             </label>
             {fileB && <DocumentPreview blob={fileB} />}
           </div>
