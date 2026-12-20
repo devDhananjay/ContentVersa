@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { trackToolEvent } from "@/lib/analytics/tool-events";
+import { useLocale } from "@/components/i18n/use-dictionary";
 import { FilePicker, downloadName, formatSize, useObjectUrl } from "./file-controls";
 import { encodeImage, openImage, type ImageMime } from "./image-processing";
 import { openLocalPdf } from "./pdf-processing";
@@ -449,6 +450,7 @@ export function AadhaarMaskingHelper() {
 }
 
 export function PdfPreviewInspector() {
+  const hi = useLocale() === "hi";
   const [file, setFile] = useState<File | null>(null);
   const [info, setInfo] = useState<{ pages: number; title?: string; author?: string; firstPageMm: string } | null>(null);
   const [err, setErr] = useState("");
@@ -473,7 +475,7 @@ export function PdfPreviewInspector() {
       });
       trackToolEvent("tool_completed", { tool_slug: "pdf-preview", module_hub: "docverse", format: "pdf" });
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Could not inspect PDF.");
+      setErr(hi ? "यह PDF नहीं खुल सकी। बिना पासवर्ड वाली PDF चुनें।" : e instanceof Error ? e.message : "Could not inspect PDF.");
     }
   }
 
@@ -482,7 +484,9 @@ export function PdfPreviewInspector() {
       <CardContent className="space-y-4 p-4 sm:p-6">
         <FilePicker
           accept="application/pdf,.pdf"
-          hint="Preview an unlocked PDF locally, inspect page dimensions and metadata without uploading."
+          hint={hi
+            ? "बिना पासवर्ड वाली PDF चुनें। प्रीव्यू, पेजों की संख्या और पेज का आकार यहीं देखें। फ़ाइल अपलोड नहीं होती।"
+            : "Preview an unlocked PDF locally, inspect page dimensions and metadata without uploading."}
           disabled={false}
           onFiles={inspect}
         />
@@ -491,31 +495,31 @@ export function PdfPreviewInspector() {
           <div className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-4 text-xs">
               <div className="rounded-lg border p-3">
-                <p className="text-muted-foreground">Pages</p>
+                <p className="text-muted-foreground">{hi ? "पेज" : "Pages"}</p>
                 <p className="font-semibold text-sm">{info.pages}</p>
               </div>
               <div className="rounded-lg border p-3">
-                <p className="text-muted-foreground">File Size</p>
+                <p className="text-muted-foreground">{hi ? "फ़ाइल का आकार" : "File Size"}</p>
                 <p className="font-semibold text-sm">{formatSize(file.size)}</p>
               </div>
               <div className="rounded-lg border p-3">
-                <p className="text-muted-foreground">Page 1 Size</p>
+                <p className="text-muted-foreground">{hi ? "पहले पेज का आकार" : "Page 1 Size"}</p>
                 <p className="font-semibold text-sm">{info.firstPageMm}</p>
               </div>
               <div className="rounded-lg border p-3">
-                <p className="text-muted-foreground">Title</p>
-                <p className="font-semibold text-sm truncate">{info.title || "Untitled"}</p>
+                <p className="text-muted-foreground">{hi ? "शीर्षक" : "Title"}</p>
+                <p className="font-semibold text-sm truncate">{info.title || (hi ? "बिना शीर्षक" : "Untitled")}</p>
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button asChild size="sm" variant="outline">
                 <a href={previewUrl} target="_blank" rel="noopener noreferrer">
-                  <Eye className="mr-1.5 h-4 w-4" /> Open Full Tab Preview
+                  <Eye className="mr-1.5 h-4 w-4" /> {hi ? "नए टैब में पूरा प्रीव्यू खोलें" : "Open Full Tab Preview"}
                 </a>
               </Button>
               <Button asChild size="sm">
                 <a href={previewUrl} download={file.name}>
-                  <FileText className="mr-1.5 h-4 w-4" /> Download Copy
+                  <FileText className="mr-1.5 h-4 w-4" /> {hi ? "कॉपी डाउनलोड करें" : "Download Copy"}
                 </a>
               </Button>
             </div>

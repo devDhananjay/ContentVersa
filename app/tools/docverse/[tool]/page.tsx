@@ -133,12 +133,16 @@ export default async function DocverseToolPage({ params }: Props) {
     ? "परीक्षा आवेदन डेस्क — फोटो, हस्ताक्षर व चेकलिस्ट"
     : isHi && seo?.titleHi
       ? seo.titleHi
-      : title;
+      : tool === "pdf-preview" && seo?.titleEnBoost
+        ? seo.titleEnBoost
+        : title;
   const subhead = isExam && isHi
     ? "आधिकारिक नोटिस के अनुसार सही साइज की फोटो, हस्ताक्षर, पात्रता जांच, दस्तावेज़ चेकलिस्ट और कैलेंडर रिमाइंडर एक जगह तैयार करें।"
     : isHi && seo?.descriptionHi
       ? seo.descriptionHi
-      : description;
+      : tool === "pdf-preview" && seo?.descriptionEnBoost
+        ? seo.descriptionEnBoost
+        : description;
   const boosted = Boolean(seo);
   const usesServer = tool === "pdf-text-extract" || tool === "compare-pdfs";
   const ToolIcon = resolveHubVisual(`${DOCVERSE_PATH}/${tool}`).icon;
