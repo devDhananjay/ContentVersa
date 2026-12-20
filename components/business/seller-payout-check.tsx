@@ -342,7 +342,7 @@ export function SellerPayoutCheck() {
             </p>
           )}
           {reconciliation?.summary && (
-            <details className="space-y-3 rounded-lg border p-3 text-sm">
+            <details open className="space-y-3 rounded-lg border p-3 text-sm">
               <summary className="cursor-pointer font-semibold">{isHi ? "ऑर्डर CSV से मिलाएँ" : "Compare with an order CSV"}</summary>
               <label className="grid max-w-md gap-2">
                 <span>{isHi ? "एक ही अवधि की ऑर्डर CSV चुनें" : "Choose an order export for the same settlement period"}</span>

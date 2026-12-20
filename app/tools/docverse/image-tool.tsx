@@ -475,7 +475,7 @@ export function ImageTool({
                     </div>
                     {actions}
                   </div>
-                  <details className="rounded-xl border px-3 py-2" onInvalid={(event) => { event.currentTarget.open = true; }}>
+                  <details open className="rounded-xl border px-3 py-2" onInvalid={(event) => { event.currentTarget.open = true; }}>
                     <summary className="cursor-pointer py-1.5 text-sm font-medium text-primary">
                       {isHi ? "आकार, फ़ॉर्मेट और क्वालिटी बदलें" : "Adjust size, format and quality"}
                     </summary>
