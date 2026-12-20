@@ -1,3 +1,4 @@
+import { ToolWorkspaceActions } from "@/components/tools/tool-workspace-actions";
 import type { Metadata } from "next";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
@@ -72,7 +73,7 @@ export default async function TravelVersePage() {
       />
       <PageBack href={withLocalePrefix("/tools", locale)} label={isHi ? "सभी टूल्स" : "All Tools"} />
 
-      <header className="space-y-3 rounded-2xl border bg-gradient-to-br from-sky-500/10 via-background to-emerald-500/5 p-6 md:p-8">
+      <header className="tool-workspace-hero rounded-3xl border border-border/80 bg-card p-5 sm:p-8 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary" className="gap-1">
             <Compass className="h-3.5 w-3.5 text-primary" />
@@ -88,6 +89,7 @@ export default async function TravelVersePage() {
             ? "रोड ट्रिप पेट्रोल/डीजल/EV खर्च, टोल अनुमान, रेलवे स्टेशन कोड, मेट्रो किराया, वाहन उम्र और आधिकारिक चालान व NTES/IRCTC लिंक एक जगह देखें।"
             : "Plan road trips, compare petrol vs diesel vs EV running costs, search Indian railway station codes and coach layouts, estimate metro fares, and access official RTO/Challan/IRCTC portals."}
         </p>
+        <ToolWorkspaceActions path="/travelverse" />
       </header>
       <ToolVisitorCount name="TravelVerse" path="/travelverse" />
       <ToolSearchPerformance path={withLocalePrefix("/travelverse", locale)} />

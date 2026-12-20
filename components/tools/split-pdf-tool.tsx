@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useLocale } from "@/components/i18n/use-dictionary";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PdfFilePicker, PdfToolCard } from "@/components/tools/pdf-tool-shared";
@@ -11,6 +12,7 @@ import {
 } from "@/lib/tools/pdf-client";
 
 export function SplitPdfTool() {
+  const hi = useLocale() === "hi";
   const [files, setFiles] = React.useState<File[]>([]);
   const [from, setFrom] = React.useState("1");
   const [to, setTo] = React.useState("1");
@@ -38,7 +40,7 @@ export function SplitPdfTool() {
       } catch (e) {
         if (!cancelled) {
           setPages(null);
-          setError(e instanceof Error ? e.message : "Could not read PDF");
+          setError(hi ? "PDF पढ़ी नहीं जा सकी। बिना पासवर्ड वाली वैध PDF चुनें।" : e instanceof Error ? e.message : "Could not read PDF");
         }
       }
     }
@@ -46,7 +48,7 @@ export function SplitPdfTool() {
     return () => {
       cancelled = true;
     };
-  }, [file]);
+  }, [file, hi]);
 
   const onRun = async () => {
     if (!file) return;
@@ -56,7 +58,7 @@ export function SplitPdfTool() {
       const bytes = await splitPdf(file, Number(from), Number(to));
       downloadPdfBytes(bytes, `split-p${from}-${to}.pdf`);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Split failed");
+      setError(hi ? "पेज नहीं निकले। पहला और आखिरी पेज तथा फ़ाइल की जाँच करें।" : e instanceof Error ? e.message : "Split failed");
     } finally {
       setBusy(false);
     }
@@ -64,23 +66,24 @@ export function SplitPdfTool() {
 
   return (
     <PdfToolCard
-      title="Split PDF — extract pages"
+      title={hi ? "PDF से पेज निकालें" : "Split PDF — extract pages"}
       busy={busy}
       error={error}
       onRun={onRun}
-      runLabel="Extract & download"
+      runLabel={hi ? "पेज निकालें और डाउनलोड करें" : "Extract & download"}
       disabled={!file || !pages}
     >
       <PdfFilePicker
         accept="application/pdf,.pdf"
+        disabled={busy}
         files={files}
         setFiles={setFiles}
-        label="Choose a PDF to split"
+        label={hi ? "पेज निकालने के लिए PDF चुनें" : "Choose a PDF to split"}
       />
       {pages != null ? (
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <Label htmlFor="from-page">From page</Label>
+            <Label htmlFor="from-page">{hi ? "पहला पेज" : "From page"}</Label>
             <Input
               id="from-page"
               type="number"
@@ -91,7 +94,7 @@ export function SplitPdfTool() {
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="to-page">To page (of {pages})</Label>
+            <Label htmlFor="to-page"> {hi ? `आखिरी पेज (कुल ${pages})` : `To page (of ${pages})`}</Label>
             <Input
               id="to-page"
               type="number"

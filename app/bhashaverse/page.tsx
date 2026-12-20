@@ -1,3 +1,4 @@
+import { ToolWorkspaceActions } from "@/components/tools/tool-workspace-actions";
 import type { Metadata } from "next";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
@@ -76,7 +77,7 @@ export default async function BhashaVersePage() {
       />
       <PageBack href={withLocalePrefix("/tools", locale)} label={isHi ? "सभी टूल्स" : "All Tools"} />
 
-      <header className="space-y-3 rounded-2xl border bg-gradient-to-br from-primary/5 via-background to-muted/30 p-6 md:p-8">
+      <header className="tool-workspace-hero rounded-3xl border border-border/80 bg-card p-5 sm:p-8 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary" className="gap-1">
             <Languages className="h-3.5 w-3.5 text-primary" />
@@ -92,6 +93,7 @@ export default async function BhashaVersePage() {
             ? "अंग्रेज़ी से हिन्दी टाइपिंग, देवनागरी वर्चुअल कीबोर्ड, वॉइस टाइपिंग, कृति देव ↔ मंगल यूनिकोड कन्वर्टर, शब्द गणना और हिन्दी आवेदन-पत्र लेखन एक ही स्थान पर।"
             : "Type Hindi phonetically from English, use an on-screen Devanagari keyboard, dictate by voice, convert Kruti Dev ↔ Unicode, count Devanagari graphemes, write cheques in words, and draft Hindi letters."}
         </p>
+        <ToolWorkspaceActions path="/bhashaverse" />
       </header>
       <ToolVisitorCount name="BhashaVerse" path="/bhashaverse" />
       <ToolSearchPerformance path={withLocalePrefix("/bhashaverse", locale)} />

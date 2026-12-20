@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/i18n/use-dictionary";
 import * as React from "react";
 import { FileUp, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,10 +9,11 @@ import { cn } from "@/lib/utils";
 import { PDF_MAX_BYTES, formatBytes } from "@/lib/tools/pdf-client";
 
 export function PdfPrivacyNote() {
+  const hi = useLocale() === "hi";
   return (
     <p className="text-xs text-muted-foreground leading-relaxed">
-      Processing happens in your browser. Files are not uploaded to ContentVerse India
-      servers. Max {formatBytes(PDF_MAX_BYTES)} per file.
+      {hi ? `फ़ाइल आपके ब्राउज़र में प्रोसेस होती है। हर फ़ाइल की अधिकतम सीमा ${formatBytes(PDF_MAX_BYTES)} है।` :
+        `Processing happens in your browser. Files are not uploaded to ContentVerse India servers. Max ${formatBytes(PDF_MAX_BYTES)} per file.`}
     </p>
   );
 }
@@ -25,6 +27,7 @@ export function FileList({
   onRemove: (index: number) => void;
   disabled?: boolean;
 }) {
+  const hi = useLocale() === "hi";
   if (!files.length) return null;
   return (
     <ul className="space-y-2">
@@ -40,9 +43,9 @@ export function FileList({
           <button
             type="button"
             disabled={disabled}
-            aria-label={`Remove ${f.name}`}
+            aria-label={hi ? `${f.name} हटाएँ` : `Remove ${f.name}`}
             onClick={() => onRemove(i)}
-            className="rounded-md p-1 text-muted-foreground hover:text-destructive"
+            className="grid size-11 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-muted hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="h-4 w-4" />
           </button>
@@ -69,6 +72,7 @@ export function PdfFilePicker({
   hint?: string;
   disabled?: boolean;
 }) {
+  const hi = useLocale() === "hi";
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [drag, setDrag] = React.useState(false);
 
@@ -88,23 +92,28 @@ export function PdfFilePicker({
           e.preventDefault();
           if (!disabled) setDrag(true);
         }}
-        onDragLeave={() => setDrag(false)}
+        onDragLeave={(event) => {
+          if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
+          setDrag(false);
+        }}
         onDrop={(e) => {
           e.preventDefault();
           setDrag(false);
           add(e.dataTransfer.files);
         }}
         className={cn(
-          "flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-10 text-center transition",
-          drag
-            ? "border-neon-cyan bg-neon-cyan/5"
-            : "border-border/70 hover:border-neon-purple/50 hover:bg-muted/20"
+          "flex min-h-48 w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-foreground/20 bg-muted/30 px-4 py-6 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          !disabled && "hover:border-foreground/45 hover:bg-muted/55",
+          !disabled && drag && "border-foreground/60 bg-muted ring-2 ring-foreground/15",
+          disabled && "opacity-60"
         )}
       >
-        <FileUp className="h-8 w-8 text-muted-foreground" />
-        <span className="text-sm font-medium">{label}</span>
+        <span className="grid size-11 place-items-center rounded-xl border bg-card text-foreground shadow-sm" aria-hidden="true">
+          <FileUp className="size-5" />
+        </span>
+        <span className="text-sm font-semibold">{label}</span>
         <span className="text-xs text-muted-foreground">
-          {hint ?? `Click or drag & drop · max ${formatBytes(PDF_MAX_BYTES)}`}
+          {hint ?? (hi ? `फ़ाइल चुनें या यहाँ छोड़ें · अधिकतम ${formatBytes(PDF_MAX_BYTES)}` : `Click or drag & drop · max ${formatBytes(PDF_MAX_BYTES)}`)}
         </span>
       </button>
       <input
@@ -145,6 +154,7 @@ export function PdfToolCard({
   runLabel: string;
   disabled?: boolean;
 }) {
+  const hi = useLocale() === "hi";
   return (
     <div className="max-w-2xl space-y-6">
       <Card>
@@ -159,7 +169,7 @@ export function PdfToolCard({
             {busy ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Working…
+                {hi ? "प्रोसेस हो रहा है…" : "Working…"}
               </>
             ) : (
               runLabel

@@ -6,13 +6,36 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
+const HTML_ENTITIES: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+};
+
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"]/g, (character) => HTML_ENTITIES[character]);
+}
+
 export function MetaSerpWorkbench() {
   const [title, setTitle] = useState("How to Compress Image to 20KB Online — ContentVerse India");
   const [desc, setDesc] = useState("Reduce JPG, PNG or WebP images to 20KB or 50KB locally in your browser for SSC, UPSC and passport uploads.");
   const [url, setUrl] = useState("https://contentverse.co.in/tools/docverse/compress-image");
   const [hiUrl, setHiUrl] = useState("https://contentverse.co.in/hi/tools/docverse/compress-image");
 
-  const tags = `<title>${title}</title>\n<meta name="description" content="${desc}" />\n<link rel="canonical" href="${url}" />\n<link rel="alternate" hreflang="en" href="${url}" />\n<link rel="alternate" hreflang="hi" href="${hiUrl}" />\n<meta property="og:title" content="${title}" />\n<meta property="og:description" content="${desc}" />\n<meta property="og:url" content="${url}" />`;
+  const escapedTitle = escapeHtml(title);
+  const escapedDescription = escapeHtml(desc);
+  const escapedUrl = escapeHtml(url);
+  const tags = [
+    `<title>${escapedTitle}</title>`,
+    `<meta name="description" content="${escapedDescription}" />`,
+    `<link rel="canonical" href="${escapedUrl}" />`,
+    `<link rel="alternate" hreflang="en" href="${escapedUrl}" />`,
+    `<link rel="alternate" hreflang="hi" href="${escapeHtml(hiUrl)}" />`,
+    `<meta property="og:title" content="${escapedTitle}" />`,
+    `<meta property="og:description" content="${escapedDescription}" />`,
+    `<meta property="og:url" content="${escapedUrl}" />`,
+  ].join("\n");
 
   return (
     <Card>

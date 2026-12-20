@@ -18,9 +18,10 @@ import {
 import { TOOL_REGISTRY, TOOLS_HUB_PATH } from "@/lib/tools/registry";
 import { DOCVERSE_PATH, docverseTools } from "@/lib/tools/docverse";
 import { DOCVERSE_SEO } from "@/lib/tools/docverse-seo";
+import { HINDI_LEGACY_TOOL_SLUGS } from "@/lib/tools/hindi-legacy-tools";
 import { FINANCE_TOOLS_PATH, financeTools } from "@/lib/tools/finance-tools";
 import { allBusinessToolsMeta, BUSINESS_TOOLS_PATH } from "@/lib/tools/business-tools";
-import { allEducationToolsMeta, EDUCATION_TOOLS_PATH } from "@/lib/tools/education-tools";
+import { allEducationToolsMeta, ATTENDANCE_PATH, EDUCATION_TOOLS_PATH } from "@/lib/tools/education-tools";
 import { allIndiaToolsMeta, INDIA_TOOLS_PATH } from "@/lib/tools/india-tools";
 import { allJobToolsMeta, JOB_TOOLS_PATH } from "@/lib/tools/job-tools";
 import { developerTools, DEV_TOOLS_PATH } from "@/lib/tools/developer-tools";
@@ -224,6 +225,12 @@ const HI_STATIC_HUBS: Array<{
   { path: "/hi/site-map", changeFrequency: "monthly", priority: 0.4 },
   { path: "/hi/tools", changeFrequency: "daily", priority: 0.88 },
   { path: "/hi/tools/all", changeFrequency: "weekly", priority: 0.8 },
+  { path: `/hi${ATTENDANCE_PATH}`, changeFrequency: "weekly", priority: 0.8 },
+  ...HINDI_LEGACY_TOOL_SLUGS.map((slug) => ({
+    path: `/hi/tools/${slug}`,
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
+  })),
   ...Object.keys(docverseTools)
     .filter((slug) => DOCVERSE_SEO[slug]?.titleHi && DOCVERSE_SEO[slug]?.descriptionHi)
     .map((slug) => ({

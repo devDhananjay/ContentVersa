@@ -18,13 +18,13 @@ export async function extractAlignedPdfTable(pdf: Buffer, targetPage: number): P
     throw new Error("Choose an existing page in a PDF with at most 10 pages.");
   }
   const rows: Array<{ y: number; cells: Array<{ x: number; value: string }> }> = [];
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const pdfParse = require("pdf-parse/lib/pdf-parse.js") as (input: Buffer, options: {
+  const pdfParse = require("pdf-parse/lib/pdf-parse.js") as (input: Uint8Array, options: {
     max: number;
     pagerender: (page: PdfPage) => Promise<string>;
   }) => Promise<unknown>;
   let pageNumber = 0;
-  await pdfParse(pdf, {
+  // The bundled PDF.js parser expects a zero-offset byte array, while Buffers can be slab views.
+  await pdfParse(Uint8Array.from(pdf), {
     max: targetPage,
     async pagerender(page) {
       pageNumber++;

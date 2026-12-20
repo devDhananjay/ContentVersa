@@ -5,6 +5,7 @@ import { isToolActive } from "@/lib/tools/feature-flags";
 import { TOOL_REGISTRY, getToolBySlug, type ToolSlug } from "@/lib/tools/registry";
 import { buildLocaleHubMetadata } from "@/lib/i18n/locale-metadata";
 import { getToolMetadata } from "@/lib/tools/tools-seo";
+import { getHindiLegacyTool } from "@/lib/tools/hindi-legacy-tools";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -19,15 +20,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const tool = getToolBySlug(slug);
   if (!tool) return {};
   const meta = getToolMetadata(tool);
+  const hindi = getHindiLegacyTool(tool.slug);
   return buildLocaleHubMetadata({
     path: meta.path,
     titleEn: meta.title,
-    titleHi: meta.title,
+    titleHi: hindi?.title ?? meta.title,
     descriptionEn: meta.description,
-    descriptionHi: meta.description,
+    descriptionHi: hindi?.description ?? meta.description,
     keywords: meta.keywords,
     noIndex: meta.noIndex,
-    bilingualIndex: false,
+    bilingualIndex: Boolean(hindi),
   });
 }
 

@@ -1,3 +1,4 @@
+import { ToolWorkspaceActions } from "@/components/tools/tool-workspace-actions";
 import type { Metadata } from "next";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
@@ -76,7 +77,7 @@ export default async function DailyVersePage() {
       />
       <PageBack href={withLocalePrefix("/tools", locale)} label={isHi ? "सभी टूल्स" : "All Tools"} />
 
-      <header className="space-y-3 rounded-2xl border bg-gradient-to-br from-amber-500/10 via-background to-primary/5 p-6 md:p-8">
+      <header className="tool-workspace-hero rounded-3xl border border-border/80 bg-card p-5 sm:p-8 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary" className="gap-1">
             <CalendarDays className="h-3.5 w-3.5 text-amber-500" />
@@ -92,6 +93,7 @@ export default async function DailyVersePage() {
             ? "अपने शहर के अनुसार आज का पंचांग, तिथि, नक्षत्र, राहु काल, शुभ मुहूर्त, नमाज़ समय, बैंक/बाज़ार की छुट्टियाँ, मौसम/AQI, सोना-ईंधन भाव और दैनिक क्विज़ देखें।"
             : "Your everyday Indian morning dashboard: calculated Panchang, Tithi, Nakshatra, Rahu Kaal, Sunrise/Sunset, Namaz timings, Bank & NSE/BSE holidays, Weather/AQI, Gold/Fuel rates, and Daily GK Quiz."}
         </p>
+        <ToolWorkspaceActions path="/dailyverse" />
       </header>
       <ToolVisitorCount name="DailyVerse" path="/dailyverse" />
       <ToolSearchPerformance path={withLocalePrefix("/dailyverse", locale)} />

@@ -92,6 +92,7 @@ export function JsonDataWorkbench() {
     try {
       setOutput(fn());
     } catch (e) {
+      setOutput("");
       setError(e instanceof Error ? e.message : "Conversion failed.");
     }
   }

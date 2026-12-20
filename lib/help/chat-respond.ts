@@ -12,6 +12,8 @@ import {
   type HelpLink,
 } from "@/lib/help/chat-knowledge";
 import { SITE_MAP_NAV } from "@/lib/data/site-map-tree";
+import { recommendToolsForTask } from "@/lib/tools/task-intent";
+import { localeFromPathname } from "@/lib/i18n/config";
 
 export type HelpChatMessage = {
   role: "user" | "assistant";
@@ -190,6 +192,15 @@ export async function respondToHelpChat(opts: {
   }
 
   const locale = detectLocale(message);
+  const linkLocale = opts.pagePath && localeFromPathname(opts.pagePath) === "hi" ? "hi" : locale;
+  const toolRecommendation = recommendToolsForTask(message, linkLocale);
+  if (toolRecommendation) {
+    return {
+      reply: toolRecommendation.reply,
+      source: "local",
+      links: toolRecommendation.links,
+    };
+  }
 
   if (looksLikeContentSearch(message)) {
     const search = buildSearchReply(message, locale);

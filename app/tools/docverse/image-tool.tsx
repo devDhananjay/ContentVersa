@@ -1,7 +1,8 @@
 "use client";
 
 import { GlassSelect } from "@/components/ui/glass-select";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { ArrowRight, Check, Download, Image as ImageIcon, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,7 @@ import { IMAGE_TYPES, checkImageSize, drawImage, embedImageDpi, encodeImage, mak
 type Mode = Extract<DocverseTool, "compress-image" | "resize-image" | "passport-photo" | "resize-signature">;
 type Result = {
   file: File;
+  originalPreview: Blob;
   blob: Blob;
   width: number;
   height: number;
@@ -52,6 +54,7 @@ function ImageResult({
   onDownloaded?: () => void;
 }) {
   const url = useObjectUrl(result.blob);
+  const originalUrl = useObjectUrl(result.originalPreview);
   const extension = result.blob.type === "image/jpeg" ? "jpg" : result.blob.type.split("/")[1];
 
   const savingsPct =
@@ -60,9 +63,27 @@ function ImageResult({
       : 0;
 
   return (
-    <li className="flex flex-col items-start gap-4 rounded-lg border p-4 sm:flex-row sm:items-center">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {url && <img src={url} alt={`Processed preview of ${result.file.name}`} className="h-24 w-28 rounded border bg-white object-contain" />}
+    <li className="flex flex-col items-start gap-4 rounded-2xl border bg-card p-3 sm:flex-row sm:items-center sm:p-4">
+      <div className="flex w-full min-w-0 gap-2 sm:w-auto sm:shrink-0">
+        {originalUrl && (
+          <figure className="space-y-1 text-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={originalUrl}
+              alt={isHi ? `${result.file.name} की मूल इमेज` : `Original image of ${result.file.name}`}
+              className="h-24 w-28 max-w-full rounded border bg-white object-contain"
+            />
+            <figcaption className="text-xs text-muted-foreground">{isHi ? "पहले" : "Before"}</figcaption>
+          </figure>
+        )}
+        {url && (
+          <figure className="space-y-1 text-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={url} alt={isHi ? `${result.file.name} की प्रोसेस की गई इमेज` : `Processed preview of ${result.file.name}`} className="h-24 w-28 max-w-full rounded border bg-white object-contain" />
+            <figcaption className="text-xs text-muted-foreground">{isHi ? "बाद में" : "After"}</figcaption>
+          </figure>
+        )}
+      </div>
       <div className="min-w-0 flex-1 space-y-1 text-sm">
         <p className="break-all font-medium">{result.file.name}</p>
         <p>
@@ -149,6 +170,8 @@ export function ImageTool({
   const [listingCheck, setListingCheck] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [progress, setProgress] = useState("");
+  const [processedCount, setProcessedCount] = useState(0);
+  const operationInFlight = useRef(false);
   const [name, setName] = useState(defaultName);
   const [target, setTarget] = useState(
     examSpec ? String(examSpec.maxKb) : presetTargetKb ? String(presetTargetKb) : compress ? "100" : "",
@@ -173,16 +196,41 @@ export function ImageTool({
   const [sheetPaper, setSheetPaper] = useState<"a4" | "4x6">("a4");
   const [sheetCopies, setSheetCopies] = useState("8");
   const [sheet, setSheet] = useState<Blob | null>(null);
-  const [zipBlob, setZipBlob] = useState<Blob | null>(null);
+  const [archive, setArchive] = useState<{ results: Result[]; prefix: string; blob: Blob } | null>(null);
+  const [archiveFailed, setArchiveFailed] = useState(false);
   const sheetUrl = useObjectUrl(sheet);
-  const zipUrl = useObjectUrl(zipBlob);
+  const prefix = name.trim();
+  const zipUrl = useObjectUrl(archive?.results === results && archive.prefix === prefix ? archive.blob : null);
+  const usableCount = results.filter((result) => !examSpec || !result.outsideLimits).length;
   const busy = Boolean(progress);
+
+  useEffect(() => {
+    if (usableCount < 2) return;
+    let active = true;
+    setArchiveFailed(false);
+    const timer = window.setTimeout(() => {
+      const entries = results.flatMap((result, index) => {
+        if (examSpec && result.outsideLimits) return [];
+        const extension = result.blob.type === "image/jpeg" ? "jpg" : result.blob.type.split("/")[1];
+        const originalName = result.file.name.replace(/\.[^.]+$/, "");
+        const filename = prefix ? `${prefix}-${index + 1}.${extension}` : `${originalName}-edited.${extension}`;
+        return [{ name: filename, blob: result.blob }];
+      });
+      createZipBlob(entries).then((blob) => {
+        if (active) setArchive({ results, prefix, blob });
+      }).catch(() => {
+        if (active) setArchiveFailed(true);
+      });
+    }, 180);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [examSpec, prefix, results, usableCount]);
 
   function clearResults() {
     setResults([]);
     setErrors([]);
     setSheet(null);
-    setZipBlob(null);
+    setArchive(null);
+    setArchiveFailed(false);
   }
 
   function resetAll() {
@@ -211,7 +259,10 @@ export function ImageTool({
 
   async function processImages(event: FormEvent) {
     event.preventDefault();
-    if (busy || !files.length) return;
+    if (operationInFlight.current || !files.length) return;
+    operationInFlight.current = true;
+    setProcessedCount(0);
+    setProgress(isHi ? "फ़ाइलें तैयार हो रही हैं…" : "Preparing images…");
     clearResults();
     const bytesPerKb = compress ? 1000 : 1024;
     const maxBytes = target ? Math.floor(Number(target) * bytesPerKb) : undefined;
@@ -235,10 +286,20 @@ export function ImageTool({
         throw new Error(isHi ? "न्यूनतम आकार अधिकतम आकार से कम या बराबर होना चाहिए।" : "Minimum size must be at or below maximum size.");
       }
       for (const [index, file] of files.entries()) {
+        setProcessedCount(index);
         setProgress(isHi ? `${index + 1} / ${files.length} प्रोसेस हो रहा है` : `Processing ${index + 1} of ${files.length}`);
         try {
           const bitmap = allowExtendedInput ? await openExtendedImage(file) : await openImage(file);
           try {
+            const previewScale = Math.min(1, 240 / Math.max(bitmap.width, bitmap.height));
+            const previewCanvas = drawImage(bitmap, {
+              width: Math.max(1, Math.round(bitmap.width * previewScale)),
+              height: Math.max(1, Math.round(bitmap.height * previewScale)),
+            }, "stretch", null);
+            const originalPreview = await encodeImage(previewCanvas, "image/png", 1).finally(() => {
+              previewCanvas.width = 0;
+              previewCanvas.height = 0;
+            });
             let size = allowDownscale ? { width: bitmap.width, height: bitmap.height } : dimensions;
             const modeFit = compress ? "stretch" : passport ? "cover" : signature ? "contain" : fit;
             const background = passport ? passportBackground : mime === "image/jpeg" || signature ? "#fff" : null;
@@ -268,7 +329,7 @@ export function ImageTool({
                   ? (isHi ? "आउटपुट निर्धारित साइज सीमा के भीतर है।" : "Output meets the specified size limits.")
                   : undefined;
             const outsideLimits = (maxBytes != null && blob.size > maxBytes) || blob.size < minBytes;
-            completed.push({ file, blob, ...size, status, outsideLimits });
+            completed.push({ file, originalPreview, blob, ...size, status, outsideLimits });
           } finally {
             bitmap.close();
           }
@@ -281,15 +342,6 @@ export function ImageTool({
         }
       }
       setResults(completed);
-      if (completed.length > 1) {
-        const zipEntries = completed.map((res, idx) => {
-          const baseName = res.file.name.replace(/\.[^.]+$/, "");
-          const ext = res.blob.type === "image/jpeg" ? "jpg" : res.blob.type.split("/")[1];
-          const fname = name ? `${name}-${idx + 1}.${ext}` : `${baseName}-edited.${ext}`;
-          return { name: fname, blob: res.blob };
-        });
-        setZipBlob(await createZipBlob(zipEntries));
-      }
       if (completed.length > 0 && completed.some((item) => !item.outsideLimits)) {
         succeeded = true;
         onCompleted?.();
@@ -303,6 +355,7 @@ export function ImageTool({
       });
       setErrors(failures);
       setProgress("");
+      operationInFlight.current = false;
     }
   }
 
@@ -360,12 +413,13 @@ export function ImageTool({
   );
   const actions = (
     <div className="flex flex-wrap gap-2">
-      <Button type="submit" className={compactPreset ? "min-h-11" : undefined} disabled={busy || !files.length}>
+      <Button type="submit" className="min-h-11 gap-2 px-4" disabled={busy || !files.length}>
         {compress
           ? isHi ? "इमेज कंप्रेस करें" : "Compress images"
           : isHi ? "प्रीव्यू तैयार करें" : "Create preview"}
+        <ArrowRight className="size-4" aria-hidden="true" />
       </Button>
-      <Button type="button" variant="outline" disabled={busy} onClick={resetAll}>
+      <Button type="button" variant="outline" className={compactPreset ? "min-h-11 max-sm:hidden" : "min-h-11"} disabled={busy} onClick={resetAll}>
         {isHi ? "रीसेट करें" : "Reset"}
       </Button>
     </div>
@@ -374,94 +428,135 @@ export function ImageTool({
   return (
     <Card>
       <CardContent className="space-y-5 p-4 sm:p-6">
-        <FilePicker
-          accept={allowExtendedInput ? "image/jpeg,image/png,image/webp,image/svg+xml,image/bmp" : "image/jpeg,image/png,image/webp"}
-          hint={
-            isHi
-              ? "JPG, PNG या WebP चुनें। अधिकतम 12 MB और 16 मेगापिक्सल प्रति इमेज।"
-              : "JPG, PNG or WebP. Up to 12 MB and 16 megapixels per image."
-          }
-          multiple={allowMultiple}
-          disabled={busy}
-          label={isHi ? allowMultiple ? "इमेज चुनें या यहाँ छोड़ें" : "एक इमेज चुनें या यहाँ छोड़ें" : undefined}
-          onFiles={selectFiles}
-        />
-        {files.length > 0 && <p className="break-all text-sm text-muted-foreground">{files.map((file) => file.name).join(", ")}</p>}
-        <form className="space-y-4" onSubmit={processImages} onChange={clearResults}>
-          <fieldset className="space-y-4" disabled={busy}>
-            {compactPreset ? (
-              <>
-                <p className="text-sm font-medium">
-                  {isHi ? "अधिकतम आकार" : "Maximum size"} {target || "—"} KB · {IMAGE_TYPES[mime]}
-                </p>
-                {actions}
-                <details className="rounded-xl border px-3 py-2" onInvalid={(event) => { event.currentTarget.open = true; }}>
-                  <summary className="cursor-pointer py-1.5 text-sm font-medium text-primary">
-                    {isHi ? "आकार, फ़ॉर्मेट और क्वालिटी बदलें" : "Adjust size, format and quality"}
-                  </summary>
-                  <div className="space-y-3 py-2">
-                    {sizeOptions}
-                    {formatOptions}
-                  </div>
-                </details>
-              </>
-            ) : compress ? sizeOptions : fixedDimensions ? (
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <Field label={isHi ? "चौड़ाई (Width)" : "Width"}><Input type="number" min={unit === "px" ? 1 : 0.01} step={unit === "px" ? 1 : 0.01} value={width} readOnly={Boolean(examSpec)} required onChange={(e) => setWidth(e.target.value)} /></Field>
-                <Field label={isHi ? "ऊंचाई (Height)" : "Height"}><Input type="number" min={unit === "px" ? 1 : 0.01} step={unit === "px" ? 1 : 0.01} value={height} readOnly={Boolean(examSpec)} required onChange={(e) => setHeight(e.target.value)} /></Field>
-                {!signature && !examSpec && (
-                  <Field label={isHi ? "इकाई (Unit)" : "Dimensions unit"}>
-                    <GlassSelect aria-label="Dimensions unit" className={selectClass} value={unit} onChange={(e) => setUnit(e.target.value)}>
-                      {resize && <option value="px">Pixels (px)</option>}
-                      <option value="cm">Centimetres (cm)</option>
-                      <option value="mm">Millimetres (mm)</option>
-                      <option value="in">Inches (in)</option>
-                    </GlassSelect>
-                  </Field>
-                )}
-                {unit !== "px" && <Field label="DPI for conversion"><Input type="number" min="36" max="1200" value={dpi} required onChange={(e) => setDpi(e.target.value)} /></Field>}
-              </div>
-            ) : <p className="text-sm text-muted-foreground">{isHi ? "यह प्रीसेट इमेज का अनुपात बनाए रखता है और फ़ाइल साइज सीमा पूरी करने के लिए आवश्यकतानुसार डाइमेंशन कम करता है।" : "This preset keeps the image proportions and reduces dimensions if needed to meet the file-size limit."}</p>}
-            {resize && fixedDimensions && (
-              <Field label={isHi ? "इमेज फ़िट करने का तरीका" : "How to fit the image"}>
-                <GlassSelect aria-label="How to fit the image" className={selectClass} value={fit} onChange={(e) => setFit(e.target.value as Fit)}>
-                  <option value="contain">{isHi ? "पैडिंग के साथ फ़िट करें (Contain)" : "Fit with padding"}</option>
-                  <option value="cover">{isHi ? "फ़्रेम भरने के लिए क्रॉप करें (Cover)" : "Crop to fill"}</option>
-                  <option value="stretch">{isHi ? "साइज के अनुसार स्ट्रेच करें (Stretch)" : "Stretch to size"}</option>
-                </GlassSelect>
-              </Field>
+        <div className={compactPreset ? "grid items-start gap-4 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]" : "space-y-4"}>
+          <div className="space-y-3">
+            <FilePicker
+              accept={allowExtendedInput ? "image/jpeg,image/png,image/webp,image/svg+xml,image/bmp,.heic,.tif,.tiff" : "image/jpeg,image/png,image/webp"}
+              hint={
+                allowExtendedInput
+                  ? isHi
+                    ? "JPG, PNG, WebP, SVG या BMP चुनें। HEIC और TIFF के लिए ब्राउज़र सपोर्ट ज़रूरी है। प्रति फ़ाइल अधिकतम 12 MB।"
+                    : "Choose JPG, PNG, WebP, SVG or BMP. HEIC and TIFF require browser support. Up to 12 MB per file."
+                  : isHi
+                    ? "JPG, PNG या WebP चुनें। अधिकतम 12 MB और 16 मेगापिक्सल प्रति इमेज।"
+                    : "JPG, PNG or WebP. Up to 12 MB and 16 megapixels per image."
+              }
+              multiple={allowMultiple}
+              disabled={busy}
+              label={isHi ? allowMultiple ? "इमेज चुनें या यहाँ छोड़ें" : "एक इमेज चुनें या यहाँ छोड़ें" : undefined}
+              onFiles={selectFiles}
+            />
+            {files.length > 0 && (
+              <ul aria-label={isHi ? "चुनी गई फ़ाइलें" : "Selected files"} className="max-h-48 space-y-1.5 overflow-y-auto">
+                {files.map((file, index) => (
+                  <li key={`${file.name}-${index}`} className="flex min-w-0 items-center gap-2 rounded-xl border bg-card pl-3">
+                    <ImageIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    <span className="min-w-0 flex-1 truncate text-sm" title={file.name}>{file.name}</span>
+                    <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{formatSize(file.size)}</span>
+                    <Button type="button" variant="ghost" size="icon" disabled={busy} aria-label={isHi ? `${file.name} हटाएँ` : `Remove ${file.name}`}
+                      onClick={() => { setFiles((prev) => prev.filter((_, fileIndex) => index !== fileIndex)); clearResults(); }}>
+                      <X className="size-4" aria-hidden="true" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
             )}
-            {passport && (
-              <div className="space-y-3">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label={`Horizontal crop position (${focusX}%)`}><input className="w-full accent-primary" type="range" value={focusX} onChange={(e) => setFocusX(Number(e.target.value))} /></Field>
-                  <Field label={`Vertical crop position (${focusY}%)`}><input className="w-full accent-primary" type="range" value={focusY} onChange={(e) => setFocusY(Number(e.target.value))} /></Field>
-                  <Field label="Name on photo (optional)"><Input maxLength={60} value={passportName} onChange={(e) => setPassportName(e.target.value)} /></Field>
-                  <Field label="Date on photo (optional)"><Input type="date" value={passportDate} onChange={(e) => setPassportDate(e.target.value)} /></Field>
+          </div>
+          <form className={compactPreset ? "rounded-2xl border bg-muted/20 p-4 sm:p-5" : "space-y-4"} onSubmit={processImages} onChange={clearResults}>
+            <fieldset className="space-y-4" disabled={busy}>
+              {compactPreset ? (
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-3 sm:block sm:space-y-4">
+                    <div>
+                      <p className="text-xs font-semibold text-muted-foreground">{isHi ? "अधिकतम आकार" : "Maximum size"}</p>
+                      <p className="mt-1 flex flex-wrap items-center gap-2.5 font-display text-2xl font-bold sm:text-3xl tabular-nums tracking-tight">
+                        {target || "—"} KB <span className="rounded-full border bg-card px-2.5 py-1 font-sans text-xs font-medium tracking-normal">{IMAGE_TYPES[mime]}</span>
+                      </p>
+                    </div>
+                    {actions}
+                  </div>
+                  <details className="rounded-xl border px-3 py-2" onInvalid={(event) => { event.currentTarget.open = true; }}>
+                    <summary className="cursor-pointer py-1.5 text-sm font-medium text-primary">
+                      {isHi ? "आकार, फ़ॉर्मेट और क्वालिटी बदलें" : "Adjust size, format and quality"}
+                    </summary>
+                    <div className="space-y-3 py-2">
+                      {sizeOptions}
+                      {formatOptions}
+                      <Button type="button" variant="outline" className="min-h-11 sm:hidden" disabled={busy} onClick={resetAll}>
+                        {isHi ? "रीसेट करें" : "Reset"}
+                      </Button>
+                    </div>
+                  </details>
+                </>
+              ) : compress ? sizeOptions : fixedDimensions ? (
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <Field label={isHi ? "चौड़ाई (Width)" : "Width"}><Input type="number" min={unit === "px" ? 1 : 0.01} step={unit === "px" ? 1 : 0.01} value={width} readOnly={Boolean(examSpec)} required onChange={(e) => setWidth(e.target.value)} /></Field>
+                  <Field label={isHi ? "ऊंचाई (Height)" : "Height"}><Input type="number" min={unit === "px" ? 1 : 0.01} step={unit === "px" ? 1 : 0.01} value={height} readOnly={Boolean(examSpec)} required onChange={(e) => setHeight(e.target.value)} /></Field>
+                  {!signature && !examSpec && (
+                    <Field label={isHi ? "इकाई (Unit)" : "Dimensions unit"}>
+                      <GlassSelect aria-label="Dimensions unit" className={selectClass} value={unit} onChange={(e) => setUnit(e.target.value)}>
+                        {resize && <option value="px">Pixels (px)</option>}
+                        <option value="cm">Centimetres (cm)</option>
+                        <option value="mm">Millimetres (mm)</option>
+                        <option value="in">Inches (in)</option>
+                      </GlassSelect>
+                    </Field>
+                  )}
+                  {unit !== "px" && <Field label="DPI for conversion"><Input type="number" min="36" max="1200" value={dpi} required onChange={(e) => setDpi(e.target.value)} /></Field>}
                 </div>
-                <Field label="Fill behind a transparent portrait">
-                  <GlassSelect aria-label="Fill behind a transparent portrait" className={selectClass} value={passportBackground} onChange={(e) => setPassportBackground(e.target.value)}>
-                    <option value="#ffffff">White</option>
-                    <option value="#9ac4ec">Light blue</option>
+              ) : <p className="text-sm text-muted-foreground">{isHi ? "यह प्रीसेट इमेज का अनुपात बनाए रखता है और फ़ाइल साइज सीमा पूरी करने के लिए आवश्यकतानुसार डाइमेंशन कम करता है।" : "This preset keeps the image proportions and reduces dimensions if needed to meet the file-size limit."}</p>}
+              {resize && fixedDimensions && (
+                <Field label={isHi ? "इमेज फ़िट करने का तरीका" : "How to fit the image"}>
+                  <GlassSelect aria-label="How to fit the image" className={selectClass} value={fit} onChange={(e) => setFit(e.target.value as Fit)}>
+                    <option value="contain">{isHi ? "पैडिंग के साथ फ़िट करें (Contain)" : "Fit with padding"}</option>
+                    <option value="cover">{isHi ? "फ़्रेम भरने के लिए क्रॉप करें (Cover)" : "Crop to fill"}</option>
+                    <option value="stretch">{isHi ? "साइज के अनुसार स्ट्रेच करें (Stretch)" : "Stretch to size"}</option>
                   </GlassSelect>
                 </Field>
-                <p className="text-xs text-muted-foreground">Add a name or date only if the application requires it. The fill color shows through transparent areas.</p>
-              </div>
-            )}
-            {!compress && (
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field label={isHi ? "न्यूनतम साइज (KB, वैकल्पिक)" : "Minimum size (KB, optional)"}><Input type="number" min="0.1" max="12288" step="0.1" value={minimum} readOnly={Boolean(examSpec)} onChange={(e) => setMinimum(e.target.value)} /></Field>
-                <Field label={isHi ? "अधिकतम साइज (KB, वैकल्पिक)" : "Maximum size (KB, optional)"}><Input type="number" min="0.1" max="12288" step="0.1" value={target} readOnly={Boolean(examSpec)} onChange={(e) => setTarget(e.target.value)} /></Field>
-              </div>
-            )}
-            {!compactPreset && formatOptions}
-            {!compactPreset && actions}
-          </fieldset>
-        </form>
-        {progress && <p role="status" className="text-sm text-muted-foreground">{progress}</p>}
+              )}
+              {passport && (
+                <div className="space-y-3">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Field label={`Horizontal crop position (${focusX}%)`}><input className="w-full accent-primary" type="range" value={focusX} onChange={(e) => setFocusX(Number(e.target.value))} /></Field>
+                    <Field label={`Vertical crop position (${focusY}%)`}><input className="w-full accent-primary" type="range" value={focusY} onChange={(e) => setFocusY(Number(e.target.value))} /></Field>
+                    <Field label="Name on photo (optional)"><Input maxLength={60} value={passportName} onChange={(e) => setPassportName(e.target.value)} /></Field>
+                    <Field label="Date on photo (optional)"><Input type="date" value={passportDate} onChange={(e) => setPassportDate(e.target.value)} /></Field>
+                  </div>
+                  <Field label="Fill behind a transparent portrait">
+                    <GlassSelect aria-label="Fill behind a transparent portrait" className={selectClass} value={passportBackground} onChange={(e) => setPassportBackground(e.target.value)}>
+                      <option value="#ffffff">White</option>
+                      <option value="#9ac4ec">Light blue</option>
+                    </GlassSelect>
+                  </Field>
+                  <p className="text-xs text-muted-foreground">Add a name or date only if the application requires it. The fill color shows through transparent areas.</p>
+                </div>
+              )}
+              {!compress && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label={isHi ? "न्यूनतम साइज (KB, वैकल्पिक)" : "Minimum size (KB, optional)"}><Input type="number" min="0.1" max="12288" step="0.1" value={minimum} readOnly={Boolean(examSpec)} onChange={(e) => setMinimum(e.target.value)} /></Field>
+                  <Field label={isHi ? "अधिकतम साइज (KB, वैकल्पिक)" : "Maximum size (KB, optional)"}><Input type="number" min="0.1" max="12288" step="0.1" value={target} readOnly={Boolean(examSpec)} onChange={(e) => setTarget(e.target.value)} /></Field>
+                </div>
+              )}
+              {!compactPreset && formatOptions}
+              {!compactPreset && actions}
+            </fieldset>
+          </form>
+        </div>
+        {progress && (
+          <div className="space-y-2 rounded-xl border bg-muted/30 p-3">
+            <p role="status" className="text-sm font-medium">{progress}</p>
+            {operationInFlight.current && <progress className="block h-1.5 w-full accent-primary" value={processedCount} max={files.length} aria-label={isHi ? "प्रोसेसिंग प्रगति" : "Image processing progress"} />}
+          </div>
+        )}
         {errors.length > 0 && <ul role="alert" className="space-y-1 break-words text-sm text-destructive">{errors.map((error, index) => <li key={index}>{error}</li>)}</ul>}
         {results.length > 0 && (
-          <section aria-label="Results" className="space-y-4" aria-live="polite">
+          <section aria-label="Results" className="space-y-4 border-t pt-4" aria-live="polite">
+            <div className="flex items-center gap-2">
+              <Check className="size-5 shrink-0 text-foreground" aria-hidden="true" />
+              <h2 className="font-display text-xl font-semibold">{isHi ? "नतीजे" : "Results"}</h2>
+              <span className="text-sm text-muted-foreground">{isHi ? `${results.length} फ़ाइलें प्रोसेस हुईं` : `${results.length} of ${files.length} processed`}</span>
+            </div>
+            {archiveFailed && <p role="status" className="text-sm text-muted-foreground">{isHi ? "ZIP नहीं बना। फ़ाइलें अलग-अलग डाउनलोड करें।" : "The ZIP couldn’t be created. Individual downloads are available below."}</p>}
             <div className="flex flex-wrap items-end justify-between gap-3">
               <Field label={results.length > 1 ? (isHi ? "फ़ाइलनाम प्रीफ़िक्स (वैकल्पिक)" : "Download filename prefix (optional)") : (isHi ? "डाउनलोड फ़ाइलनाम (वैकल्पिक)" : "Download filename (optional)")}>
                 <Input value={name} maxLength={100} onChange={(e) => setName(e.target.value)} />
@@ -473,7 +568,10 @@ export function ImageTool({
                     download={downloadName(name ? `${name}-batch` : "contentverse-images", "zip")}
                     onClick={() => trackToolEvent("file_downloaded", { tool_slug: toolSlug, module_hub: "docverse", format: "zip" })}
                   >
-                    {isHi ? `सभी ${results.length} इमेज ZIP में डाउनलोड करें` : `Download all (${results.length}) as ZIP`}
+                    <Download className="size-4" aria-hidden="true" />
+                    {examSpec
+                      ? isHi ? "सीमा के अंदर वाली इमेज ZIP में डाउनलोड करें" : "Download in-range images as ZIP"
+                      : isHi ? `सभी ${results.length} इमेज ZIP में डाउनलोड करें` : `Download all (${results.length}) as ZIP`}
                   </a>
                 </Button>
               )}
@@ -481,7 +579,7 @@ export function ImageTool({
             <ul className="space-y-3">
               {results.map((result, index) => {
                 const baseName = result.file.name.replace(/\.[^.]+$/, "");
-                const output = name ? (results.length > 1 ? `${name}-${index + 1}` : name) : `${baseName}-edited`;
+                const output = prefix ? (results.length > 1 ? `${prefix}-${index + 1}` : prefix) : `${baseName}-edited`;
                 return <ImageResult key={index} result={result} name={output} enforceLimits={Boolean(examSpec)} isHi={isHi} analyticsSlug={toolSlug} listingCheck={bulkResize && listingCheck} />;
               })}
             </ul>

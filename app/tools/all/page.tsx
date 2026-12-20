@@ -50,7 +50,7 @@ export default async function AllToolsPage() {
   return (
     <div className="container max-w-6xl space-y-6 py-6 md:py-10">
       <PageBack href="/tools" label={isHi ? "टूल खोज" : "Tool search"} />
-      <section aria-labelledby="all-tools-title" className="space-y-5 rounded-3xl border border-border/70 bg-card/85 p-5 shadow-sm md:p-8">
+      <section aria-labelledby="all-tools-title" className="tool-workspace-hero space-y-5 rounded-3xl border border-border/80 bg-card p-5 md:p-8">
         <header className="space-y-2">
           <h1 id="all-tools-title" className="font-display text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>
           <p className="text-sm text-muted-foreground md:text-base">

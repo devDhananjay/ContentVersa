@@ -1,3 +1,4 @@
+import { ToolNextSteps } from "@/components/tools/tool-next-steps";
 import { ToolJsonLd } from "@/components/seo/tool-json-ld";
 import { ToolPageShell } from "@/components/tools/tool-page-shell";
 import { ToolRenderer } from "@/components/tools/tool-renderer";
@@ -10,7 +11,7 @@ export function ToolPageView({ slug }: { slug: ToolSlug }) {
   return (
     <>
       <ToolJsonLd tool={tool} />
-      <ToolPageShell slug={slug} performance={<ToolSearchPerformance path={`/tools/${slug}`} />}>
+      <ToolPageShell slug={slug} performance={<ToolSearchPerformance path={`/tools/${slug}`} />} nextSteps={<ToolNextSteps path={`/tools/${slug}`} />}>
         <ToolRenderer slug={slug} />
       </ToolPageShell>
     </>

@@ -419,32 +419,48 @@ export function getUnifiedToolCatalog(): ToolCatalogEntry[] {
   });
 }
 
+const TASK_FILLERS = new Set([
+  "karni", "karna", "karo", "krna", "krdo", "kar",
+  "hai", "hain", "chahiye", "mujhe", "please", "batao", "dikhao",
+  "करनी", "करना", "करो", "है", "हैं", "चाहिए", "मुझे",
+]);
+
 function normalizeSearchText(text: string): string {
   return text.normalize("NFC").toLowerCase()
     .replace(/\u093c/g, "")
     .replace(/[०-९]/g, (digit) => String(digit.charCodeAt(0) - 0x0966))
     .replace(/\b(?:jpeg|jpe)\b/g, "jpg")
+    .replace(/\bcalculate\b/g, "calculator")
     .replace(/\bpdff\b/g, "pdf")
     .replace(/\bpdfs\b/g, "pdf")
     .replace(/(\d)(kb|mb|केबी|एमबी)/g, "$1 $2");
 }
 
 export function searchToolCatalog(query: string, limit = 12, all = getUnifiedToolCatalog()): ToolCatalogEntry[] {
-  const normalized = normalizeSearchText(query).trim().replace(/\s+/g, " ")
-    .replace(/\b(jpg|png|webp|heic|svg|pdf)\s*(?:->|→|\binto\b)\s*(jpg|png|webp|pdf)\b/g, "$1 to $2");
+  const normalized = normalizeSearchText(query)
+    .replace(/\b(jpg|png|webp|heic|svg|pdf)\s*(?:->|→|\binto\b)\s*(jpg|png|webp|pdf)\b/g, "$1 to $2")
+    .replace(/[,!?।:;]+/g, " ")
+    .trim().replace(/\s+/g, " ");
   if (!normalized) return all.slice(0, limit);
-  const terms = normalized
+  const rawTerms = normalized
     .replace(/\b(?:a|an|the|how|two|three|files?)\b/g, " ")
     .split(/\s+/)
     .filter(Boolean);
+  const contentTerms = rawTerms.filter((term) => !TASK_FILLERS.has(term));
+  const terms = contentTerms.length ? contentTerms : rawTerms;
   if (!terms.length) return [];
   const conversion = normalized.match(/\b(jpg|png|webp|heic|svg|pdf) to (jpg|png|webp|pdf)\b/);
-  const pdfTarget = /^(?:compress )?pdf (?:under|below|within|to) \d+(?:\.\d+)? (?:kb|mb)$/.test(normalized);
+  const pdfTarget = /^(?:how to )?(?:(?:compress|reduce) (?:a |the )?)?pdf (?:under|below|within|to) \d+(?:\.\d+)? (?:kb|mb)$/.test(normalized);
   const matches = terms.map((term) => {
     if (!/^\d+$/.test(term)) return (text: string) => text.includes(term);
     const number = new RegExp(`(?:^|\\D)${term}(?:\\D|$)`);
     return (text: string) => number.test(text);
   });
+
+  const salaryCalculation =
+    /(^|[^\p{L}])(salary|सैलरी|वेतन)(?![\p{L}])/u.test(normalized) &&
+    /(^|[^\p{L}])(calculate|calculator|calculation|कैलकुलेटर)(?![\p{L}])/u.test(normalized) &&
+    !/(^|[^\p{L}])(hike|increment|tax|offer|comparison|slip|बढ़ोतरी|टैक्स)(?![\p{L}])/u.test(normalized);
 
   return all
     .map((entry) => {
@@ -460,6 +476,7 @@ export function searchToolCatalog(query: string, limit = 12, all = getUnifiedToo
         if (nameL.startsWith(t)) score += 5;
         else if (nameL.includes(t)) score += 3;
       }
+      if (salaryCalculation && entry.path === "/tools/finance/ctc-salary-breakup") score += 80;
       return { entry, score };
     })
     .filter((item): item is { entry: ToolCatalogEntry; score: number } => Boolean(item))

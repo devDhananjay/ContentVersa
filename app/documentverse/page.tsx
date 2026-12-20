@@ -1,3 +1,4 @@
+import { ToolWorkspaceActions } from "@/components/tools/tool-workspace-actions";
 import type { Metadata } from "next";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
@@ -178,7 +179,7 @@ export default async function DocumentVerseHubPage() {
       />
       <PageBack href={withLocalePrefix("/tools", locale)} label={isHi ? "सभी टूल्स" : "All Tools"} />
 
-      <header className="space-y-4 rounded-2xl border bg-gradient-to-br from-primary/5 via-background to-muted/30 p-6 md:p-8">
+      <header className="tool-workspace-hero rounded-3xl border border-border/80 bg-card p-5 sm:p-8 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary" className="gap-1">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
@@ -210,6 +211,7 @@ export default async function DocumentVerseHubPage() {
             <FileText className="mr-1 inline h-3.5 w-3.5 text-primary" /> PDF Suite
           </a>
         </div>
+        <ToolWorkspaceActions path="/documentverse" />
       </header>
       <ToolVisitorCount name="DocumentVerse" path="/documentverse" />
       <ToolSearchPerformance path={withLocalePrefix("/documentverse", locale)} />

@@ -1,6 +1,7 @@
-import Link from "next/link";
+import { ToolNextSteps } from "@/components/tools/tool-next-steps";
 import { notFound } from "next/navigation";
 import { Server, ShieldCheck } from "lucide-react";
+import { ToolWorkspaceHeader } from "./tool-workspace-header";
 import { BandAd } from "@/components/ads/band-ad";
 import { HubAdSense } from "@/components/ads/hub-adsense";
 import { PageBack } from "@/components/site/page-back";
@@ -8,10 +9,12 @@ import { RelatedToolsNav } from "@/components/tools/related-tools-nav";
 import { TopicClusterLinks } from "@/components/seo/topic-cluster-links";
 import { getTopicClusterForTool } from "@/lib/seo/topic-clusters";
 import { ToolFeedback } from "@/components/tools/tool-feedback";
+import { ToolShareActions } from "@/components/tools/tool-share-actions";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import { YmylDisclaimer } from "@/components/seo/ymyl-disclaimer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { withLocalePrefix, type AppLocale } from "@/lib/i18n/config";
 import { SITE } from "@/lib/seo";
 import { getToolFlags, isToolActiveInFlags } from "@/lib/tools/feature-flags";
 import { resolveHubVisual } from "@/lib/tools/verse-icons";
@@ -23,12 +26,14 @@ export async function VerseToolShell({
   hubPath,
   related,
   children,
+  locale = "en",
 }: {
   tool: VerseToolMeta;
   hubTitle: string;
   hubPath: string;
   related: Array<{ slug: string; title: string }>;
   children: React.ReactNode;
+  locale?: AppLocale;
 }) {
   const flags = await getToolFlags();
   if (!isToolActiveInFlags(flags, tool.hub, tool.slug)) {
@@ -37,7 +42,12 @@ export async function VerseToolShell({
   const activeRelated = related
     .filter((r) => isToolActiveInFlags(flags, tool.hub, r.slug))
     .map((r) => ({ slug: r.slug, title: r.title }));
-  const canonicalUrl = `${SITE.url}${hubPath}/${tool.slug}`;
+  const hi = locale === "hi";
+  const toolsLabel = hi ? "टूल्स" : "Tools";
+  const toolsPath = withLocalePrefix("/tools", locale);
+  const localizedHub = withLocalePrefix(hubPath, locale);
+  const canonicalPath = withLocalePrefix(`${hubPath}/${tool.slug}`, locale);
+  const canonicalUrl = `${SITE.url}${canonicalPath}`;
   const visual = resolveHubVisual(`${hubPath}/${tool.slug}`);
   const ToolHeaderIcon = visual.icon;
   const jsonLd = [
@@ -47,6 +57,7 @@ export async function VerseToolShell({
       name: tool.title,
       description: tool.description,
       url: canonicalUrl,
+      inLanguage: locale,
       applicationCategory: "UtilityApplication",
       operatingSystem: "Any",
       offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
@@ -55,9 +66,9 @@ export async function VerseToolShell({
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: SITE.url },
-        { "@type": "ListItem", position: 2, name: "Tools", item: `${SITE.url}/tools` },
-        { "@type": "ListItem", position: 3, name: hubTitle, item: `${SITE.url}${hubPath}` },
+        { "@type": "ListItem", position: 1, name: hi ? "होम" : "Home", item: hi ? `${SITE.url}/hi` : SITE.url },
+        { "@type": "ListItem", position: 2, name: toolsLabel, item: `${SITE.url}${toolsPath}` },
+        { "@type": "ListItem", position: 3, name: hubTitle, item: `${SITE.url}${localizedHub}` },
         { "@type": "ListItem", position: 4, name: tool.title, item: canonicalUrl },
       ],
     },
@@ -77,53 +88,34 @@ export async function VerseToolShell({
   ];
 
   return (
-    <div className="container max-w-4xl space-y-8 py-8 md:py-10">
+    <div className="container max-w-5xl space-y-5 py-5 sm:space-y-7 sm:py-7">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <PageBack href={hubPath} label={hubTitle} />
 
-      <header className="space-y-2.5">
-        <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground">
-          <Link href="/tools" className="hover:underline">Tools</Link>
-          {" / "}
-          <Link href={hubPath} className="hover:underline">{hubTitle}</Link>
-          {" / "}
-          <span className="text-foreground">{tool.title}</span>
-        </nav>
-        <div className="flex items-start gap-3">
-          <span
-            aria-hidden="true"
-            className={`mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${visual.boxClass}`}
-          >
-            <ToolHeaderIcon className="h-5 w-5" />
-          </span>
-          <div className="space-y-1">
-            <h1 className="font-display text-3xl font-bold tracking-tight md:text-4xl">
-              {tool.title}
-            </h1>
-            <p className="text-muted-foreground">{tool.description}</p>
-          </div>
-        </div>
-        <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-          {tool.processing === "server" ? (
-            <Server className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-          ) : (
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-          )}
-          <span>
-            {tool.processing === "server"
-              ? "Processed securely on request without storing your inputs."
-              : "Processed locally in your browser — no login required."}
-            {" · "}Last reviewed <time dateTime={tool.lastUpdated}>{tool.lastUpdated}</time>
-          </span>
-        </p>
-        <ToolVisitorCount name={tool.title} path={`${hubPath}/${tool.slug}`} />
-      </header>
-
+      <ToolWorkspaceHeader
+        title={tool.title}
+        description={tool.description}
+        path={canonicalPath}
+        category={hubTitle}
+        icon={<ToolHeaderIcon />}
+        detail={(
+          <p className="inline-flex items-start gap-1.5">
+            {tool.processing === "server" ? <Server className="mt-0.5 size-4 shrink-0" aria-hidden="true" /> : <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />}
+            <span>
+              {tool.processing === "server"
+                ? hi ? "इस काम के लिए सर्वर की ज़रूरत है।" : "Uses the server to complete this action."
+                : hi ? "गणना आपके ब्राउज़र में होती है। लॉगिन की ज़रूरत नहीं है।" : "Processed locally in your browser."}
+              {" · "}{hi ? "आख़िरी समीक्षा" : "Last reviewed"} <time dateTime={tool.lastUpdated}>{tool.lastUpdated}</time>
+            </span>
+          </p>
+        )}
+      />
+      <div className="tool-workspace-body space-y-5">{children}</div>
+      <ToolNextSteps path={`${hubPath}/${tool.slug}`} />
       <ToolSearchPerformance path={`${hubPath}/${tool.slug}`} />
-      {children}
 
       {tool.adEligible !== false && <BandAd slotKey="horizontal" />}
 
@@ -137,7 +129,7 @@ export async function VerseToolShell({
 
       {(tool.formula || tool.assumptions?.length) && (
         <section className="space-y-3">
-          <h2 className="text-xl font-semibold">How this calculation works</h2>
+          <h2 className="text-xl font-semibold">{hi ? "गणना कैसे होती है" : "How this calculation works"}</h2>
           {tool.formula && (
             <p className="rounded-lg border bg-muted/30 px-4 py-3 font-mono text-xs sm:text-sm">
               {tool.formula}
@@ -211,6 +203,8 @@ export async function VerseToolShell({
         const cluster = getTopicClusterForTool(tool.slug);
         return cluster ? <TopicClusterLinks cluster={cluster} currentHref={`${hubPath}/${tool.slug}`} /> : null;
       })()}
+      <ToolVisitorCount name={tool.title} path={`${hubPath}/${tool.slug}`} />
+      <ToolShareActions title={tool.title} path={canonicalPath} />
       <ToolFeedback toolSlug={tool.slug} moduleHub={tool.hub} />
     </div>
   );

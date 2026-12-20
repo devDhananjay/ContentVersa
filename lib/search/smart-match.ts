@@ -1,6 +1,10 @@
 /** Shared matching for site search: Hindi digits, synonyms, and small typos. */
 
-const QUESTION_WORDS = new Set(["how", "what", "to", "the", "for", "my", "can", "please", "kaise", "kare", "कैसे", "करें", "का", "की", "के"]);
+const QUESTION_WORDS = new Set([
+  "how", "what", "to", "the", "for", "my", "can", "please", "kaise", "kare", "कैसे", "करें", "का", "की", "के",
+  "karni", "karna", "karo", "krna", "krdo", "kar", "hai", "hain", "chahiye", "mujhe", "batao", "dikhao",
+  "करनी", "करना", "करो", "है", "हैं", "चाहिए", "मुझे",
+]);
 
 const SYNONYMS: Record<string, string[]> = {
   photo: ["image", "picture", "फोटो", "foto"],
@@ -29,6 +33,9 @@ const SYNONYMS: Record<string, string[]> = {
   aadhaar: ["aadhar", "आधार"],
   aadhar: ["aadhaar", "आधार"],
   pnr: ["train", "railway"],
+  payment: ["payout", "settlement"],
+  payout: ["payment", "settlement"],
+  calculate: ["calculator", "calculation"],
 };
 
 export function normalizeSearchText(text: string): string {

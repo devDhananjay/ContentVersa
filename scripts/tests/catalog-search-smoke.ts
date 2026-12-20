@@ -35,6 +35,16 @@ const cases = [
   ["hindi typing test", "/jobs/tools/typing-speed-test"],
   ["JSON Tools", "/tools/developer/json-tools"],
   ["salary tax", "/tools/salary-tax-calculator"],
+  ["Photo 20 KB karni hai", "/tools/docverse/compress-image-20kb"],
+  ["फोटो 20 केबी करनी है", "/tools/docverse/compress-image-20kb"],
+  ["PDF ka size kam karo", "/tools/compress-pdf"],
+  ["pdf compress karo", "/tools/compress-pdf"],
+  ["Meesho payment check karna hai", "/tools/business/marketplace-seller-payout"],
+  ["Meesho payment check karna hai,", "/tools/business/marketplace-seller-payout"],
+  ["How to compress a PDF to 200 KB?", "/tools/compress-pdf"],
+  ["Salary calculate karo", "/tools/finance/ctc-salary-breakup"],
+  ["salary tax calculate", "/tools/salary-tax-calculator"],
+  ["salary hike calculate", "/tools/finance/salary-hike"],
 ] as const;
 
 const catalog = getUnifiedToolCatalog();

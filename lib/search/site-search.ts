@@ -185,7 +185,13 @@ function searchTools(query: string, limit: number): ScoredHit[] {
     const score = scoreSearchHaystack(haystack, query);
     if (!score && !directPaths.has(tool.path) && !expandedPaths.has(tool.path)) return [];
     const titleMatch = scoreSearchHaystack(tool.name, query) > 0;
-    return [{ tool, score: (score || 12) + (titleMatch ? 20 : 0) }];
+    const normalizedQuery = query.toLowerCase();
+    const salaryCalculation =
+      /(^|[^\p{L}])(salary|सैलरी|वेतन)(?![\p{L}])/u.test(normalizedQuery) &&
+      /(^|[^\p{L}])(calculate|calculator|calculation|कैलकुलेटर)(?![\p{L}])/u.test(normalizedQuery) &&
+      !/(^|[^\p{L}])(hike|increment|tax|offer|comparison|slip|बढ़ोतरी|टैक्स)(?![\p{L}])/u.test(normalizedQuery);
+    const intentBoost = salaryCalculation && tool.path === "/tools/finance/ctc-salary-breakup" ? 100 : 0;
+    return [{ tool, score: (score || 12) + (titleMatch ? 20 : 0) + intentBoost }];
   });
 
   return merged

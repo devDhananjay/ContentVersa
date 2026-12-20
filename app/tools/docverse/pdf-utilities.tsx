@@ -1,7 +1,7 @@
 "use client";
 
 import { GlassSelect } from "@/components/ui/glass-select";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Download, FileCheck2, FileDiff, FileText, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -480,58 +480,70 @@ export function DocumentValidatorTool() {
   const [maxKb, setMaxKb] = useState("200");
   const [reqW, setReqW] = useState("");
   const [reqH, setReqH] = useState("");
-  const [report, setReport] = useState<{
+  const [inspection, setInspection] = useState<{
     name: string;
-    sizeKb: number;
+    sizeBytes: number;
     mime: string;
     width?: number;
     height?: number;
     pages?: number;
-    issues: string[];
+    error?: string;
   } | null>(null);
+  const selection = useRef(0);
 
   async function validateFile(files: File[]) {
     const file = files[0];
     if (!file) return;
-    const sizeKb = Math.round((file.size / 1024) * 10) / 10;
-    const issues: string[] = [];
-    const minN = Number(minKb);
-    const maxN = Number(maxKb);
-    if (Number.isFinite(minN) && minN > 0 && sizeKb < minN) {
-      issues.push(`File size (${sizeKb} KB) is below minimum ${minN} KB.`);
-    }
-    if (Number.isFinite(maxN) && maxN > 0 && sizeKb > maxN) {
-      issues.push(`File size (${sizeKb} KB) exceeds maximum ${maxN} KB.`);
-    }
-
+    const selected = ++selection.current;
+    setInspection(null);
     let width: number | undefined;
     let height: number | undefined;
     let pages: number | undefined;
+    let error: string | undefined;
     let mime = file.type || "unknown";
 
-    if (file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf") {
-      try {
+    try {
+      if (file.name.toLowerCase().endsWith(".pdf") || file.type === "application/pdf") {
         const doc = await openLocalPdf(file);
         pages = doc.getPageCount();
         mime = "application/pdf";
-      } catch (e) {
-        issues.push(e instanceof Error ? e.message : "Invalid or locked PDF.");
+      } else {
+        const header = await inspectImage(file);
+        width = header.width;
+        height = header.height;
+        mime = header.mime;
       }
-    } else {
-      try {
-        const hdr = await inspectImage(file);
-        width = hdr.width;
-        height = hdr.height;
-        mime = hdr.mime;
-        if (reqW && Number(reqW) !== width) issues.push(`Width is ${width} px (expected ${reqW} px).`);
-        if (reqH && Number(reqH) !== height) issues.push(`Height is ${height} px (expected ${reqH} px).`);
-      } catch (e) {
-        issues.push(e instanceof Error ? e.message : "Invalid image file.");
-      }
+    } catch (cause) {
+      error = cause instanceof Error ? cause.message : "Invalid file.";
     }
 
-    setReport({ name: file.name, sizeKb, mime, width, height, pages, issues });
+    if (selected !== selection.current) return;
+    setInspection({ name: file.name, sizeBytes: file.size, mime, width, height, pages, error });
     trackToolEvent("tool_completed", { tool_slug: "document-validator", module_hub: "docverse" });
+  }
+
+  const issues: string[] = [];
+  if (inspection) {
+    const { sizeBytes, width, height, error } = inspection;
+    const minimum = Number(minKb);
+    const maximum = Number(maxKb);
+    if (minimum > 0 && maximum > 0 && minimum > maximum) {
+      issues.push("Minimum file size cannot exceed the maximum.");
+    } else {
+      if (minimum > 0 && sizeBytes < Math.ceil(minimum * 1024)) {
+        issues.push(`File size (${sizeBytes} bytes) is below minimum ${minimum} KB.`);
+      }
+      if (maximum > 0 && sizeBytes > Math.floor(maximum * 1024)) {
+        issues.push(`File size (${sizeBytes} bytes) exceeds maximum ${maximum} KB.`);
+      }
+    }
+    if (width !== undefined && reqW && Number(reqW) !== width) {
+      issues.push(`Width is ${width} px (expected ${reqW} px).`);
+    }
+    if (height !== undefined && reqH && Number(reqH) !== height) {
+      issues.push(`Height is ${height} px (expected ${reqH} px).`);
+    }
+    if (error) issues.push(error);
   }
 
   return (
@@ -563,20 +575,20 @@ export function DocumentValidatorTool() {
           onFiles={validateFile}
         />
 
-        {report && (
-          <div className={`rounded-xl border p-4 text-sm space-y-2 ${report.issues.length ? "border-amber-500/40 bg-amber-500/10" : "border-emerald-500/40 bg-emerald-500/10"}`}>
+        {inspection && (
+          <div className={`rounded-xl border p-4 text-sm space-y-2 ${issues.length ? "border-amber-500/40 bg-amber-500/10" : "border-emerald-500/40 bg-emerald-500/10"}`}>
             <p className="inline-flex items-center gap-1.5 font-semibold">
-              {report.issues.length ? <FileText className="h-4 w-4 text-amber-500" /> : <FileCheck2 className="h-4 w-4 text-emerald-500" />}
-              {report.issues.length ? "Check failed — adjustment needed" : "Passes all configured limits"}
+              {issues.length ? <FileText className="h-4 w-4 text-amber-500" /> : <FileCheck2 className="h-4 w-4 text-emerald-500" />}
+              {issues.length ? "Check failed — adjustment needed" : "Passes all configured limits"}
             </p>
             <p className="text-xs text-muted-foreground">
-              {report.name} · {report.sizeKb} KB · {report.mime}
-              {report.width && report.height ? ` · ${report.width} × ${report.height} px` : ""}
-              {report.pages ? ` · ${report.pages} page(s)` : ""}
+              {inspection.name} · {inspection.sizeBytes} bytes · {inspection.mime}
+              {inspection.width && inspection.height ? ` · ${inspection.width} × ${inspection.height} px` : ""}
+              {inspection.pages ? ` · ${inspection.pages} page(s)` : ""}
             </p>
-            {report.issues.length > 0 && (
+            {issues.length > 0 && (
               <ul className="list-disc pl-5 text-xs text-destructive space-y-1">
-                {report.issues.map((iss, i) => <li key={i}>{iss}</li>)}
+                {issues.map((iss, i) => <li key={i}>{iss}</li>)}
               </ul>
             )}
           </div>

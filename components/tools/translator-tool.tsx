@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/i18n/use-dictionary";
 import * as React from "react";
 import { ArrowLeftRight, Copy, Check, Loader2 } from "lucide-react";
 import { Label } from "@/components/ui/label";
@@ -56,6 +57,9 @@ async function translateClientSide(
 }
 
 export function TranslatorTool() {
+  const hi = useLocale() === "hi";
+  const englishLabel = hi ? "अंग्रेज़ी" : "English";
+  const hindiLabel = hi ? "हिंदी" : "Hindi";
   const [direction, setDirection] = React.useState<Direction>("en|hi");
   const [text, setText] = React.useState("");
   const [out, setOut] = React.useState("");
@@ -65,8 +69,8 @@ export function TranslatorTool() {
   const abortRef = React.useRef<AbortController | null>(null);
   const debounceRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const fromLabel = direction === "en|hi" ? "English" : "Hindi";
-  const toLabel = direction === "en|hi" ? "Hindi" : "English";
+  const fromLabel = direction === "en|hi" ? englishLabel : hindiLabel;
+  const toLabel = direction === "en|hi" ? hindiLabel : englishLabel;
 
   const runTranslate = React.useCallback(async (value: string, pair: Direction) => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -91,15 +95,15 @@ export function TranslatorTool() {
     } catch (e) {
       if (abortRef.current !== ac) return;
       if (ac.signal.aborted) {
-        setError("Translation timed out. Try a shorter sentence.");
+        setError(hi ? "अनुवाद में समय लग रहा है। छोटा वाक्य आज़माएँ।" : "Translation timed out. Try a shorter sentence.");
       } else {
-        setError(e instanceof Error ? e.message : "Translation failed");
+        setError(hi ? "अनुवाद उपलब्ध नहीं है। थोड़ी देर बाद फिर कोशिश करें।" : e instanceof Error ? e.message : "Translation failed");
       }
     } finally {
       clearTimeout(timer);
       if (abortRef.current === ac) setLoading(false);
     }
-  }, []);
+  }, [hi]);
 
   function onTextChange(next: string) {
     setText(next);
@@ -161,7 +165,7 @@ export function TranslatorTool() {
               className="gap-1.5"
             >
               <ArrowLeftRight className="h-3.5 w-3.5" />
-              Swap
+              {hi ? "दिशा बदलें" : "Swap"}
             </Button>
           </CardTitle>
         </CardHeader>
@@ -182,7 +186,7 @@ export function TranslatorTool() {
               }}
               placeholder={
                 direction === "en|hi"
-                  ? "Type English — translation appears below…"
+                  ? (hi ? "अंग्रेज़ी लिखें — अनुवाद नीचे दिखेगा…" : "Type English — translation appears below…")
                   : "हिंदी लिखें — अनुवाद नीचे दिखेगा…"
               }
               maxLength={1500}
@@ -198,10 +202,10 @@ export function TranslatorTool() {
               className="gap-2"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-              Translate
+              {hi ? "अनुवाद करें" : "Translate"}
             </Button>
             {loading ? (
-              <span className="text-xs text-muted-foreground">Translating…</span>
+              <span className="text-xs text-muted-foreground">{hi ? "अनुवाद हो रहा है…" : "Translating…"}</span>
             ) : null}
           </div>
 
@@ -219,7 +223,7 @@ export function TranslatorTool() {
                 className="h-8 gap-1.5"
               >
                 {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                {copied ? "Copied" : "Copy"}
+                {copied ? (hi ? "कॉपी हो गया" : "Copied") : (hi ? "कॉपी करें" : "Copy")}
               </Button>
             </div>
             <div
@@ -230,15 +234,14 @@ export function TranslatorTool() {
             >
               {out || (
                 <span className="text-muted-foreground">
-                  Translation appears here
+                  {hi ? "अनुवाद यहाँ दिखेगा" : "Translation appears here"}
                 </span>
               )}
             </div>
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Auto-translates as you type. For legal or medical text, use a human
-            translator.
+            {hi ? "लिखते ही अनुवाद शुरू होता है। टेक्स्ट अनुवाद सेवा को भेजा जाता है, इसलिए निजी जानकारी दर्ज न करें।" : "Auto-translates as you type. Text is sent to a translation service. Avoid entering private information."}
           </p>
         </CardContent>
       </Card>

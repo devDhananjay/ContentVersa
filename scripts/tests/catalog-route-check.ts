@@ -14,6 +14,12 @@ type Result = typeof destinations[number] & {
   status: number;
   finalPath?: string;
   canonical?: string;
+  alternates?: string[];
+  title?: boolean;
+  description?: boolean;
+  structuredData?: boolean;
+  controls?: number;
+  durationMs?: number;
   noIndex?: boolean;
   heading?: boolean;
   error?: string;
@@ -24,6 +30,7 @@ let next = 0;
 async function worker() {
   for (let index = next++; index < destinations.length; index = next++) {
     const item = destinations[index];
+    const start = performance.now();
     try {
       const response = await fetch(new URL(item.path, origin), {
         signal: AbortSignal.timeout(22_000),
@@ -33,11 +40,18 @@ async function worker() {
       const linkTags = Array.from(html.matchAll(/<link\b[^>]*>/gi), ([tag]) => tag);
       const canonical = linkTags.find((tag) => /\brel="canonical"/i.test(tag))?.match(/\bhref="([^"]+)"/i)?.[1];
       const robots = html.match(/<meta\b[^>]*\bname="robots"[^>]*>/i)?.[0] ?? "";
+      const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? "";
       results[index] = {
         ...item,
         status: response.status,
         finalPath: new URL(response.url).pathname,
         canonical,
+        alternates: linkTags.flatMap((tag) => tag.match(/\bhreflang="([^"]+)"/i)?.slice(1) ?? []),
+        title: /<title>[^<]+<\/title>/i.test(html),
+        description: /<meta\b[^>]*\bname="description"[^>]*\bcontent="[^"]+"/i.test(html),
+        structuredData: /type="application\/ld\+json"/i.test(main),
+        controls: [...main.matchAll(/<(?:form|input|select|textarea|button)(?:\s|>)/gi)].length,
+        durationMs: Math.round(performance.now() - start),
         noIndex: /\bnoindex\b/i.test(`${robots} ${response.headers.get("x-robots-tag") ?? ""}`),
         heading: /<h1(?:\s|>)/i.test(html),
       };

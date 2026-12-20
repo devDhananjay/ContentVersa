@@ -1,3 +1,4 @@
+import { ToolWorkspaceActions } from "@/components/tools/tool-workspace-actions";
 import type { Metadata } from "next";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
@@ -72,7 +73,7 @@ export default async function BusinessVersePage() {
       />
       <PageBack href={withLocalePrefix("/tools", locale)} label={isHi ? "सभी टूल्स" : "All Tools"} />
 
-      <header className="space-y-3 rounded-2xl border bg-gradient-to-br from-sky-500/10 via-background to-primary/5 p-6 md:p-8">
+      <header className="tool-workspace-hero rounded-3xl border border-border/80 bg-card p-5 sm:p-8 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary" className="gap-1">
             <Store className="h-3.5 w-3.5 text-primary" />
@@ -88,6 +89,7 @@ export default async function BusinessVersePage() {
             ? "दुकानदारों, MSME और फ्रीलांसरों के लिए GST/Non-GST इनवॉइस, UPI QR, उधार खाता, कैश नोट काउंटिंग, शॉप पोस्टर और मार्जिन कैलकुलेटर।"
             : "Manage daily shop sales, Udhaar Khata, cash denomination totals, price lists, UPI QR codes with amount, and launch full GST/Proforma/Quotation/PO/Challan documents."}
         </p>
+        <ToolWorkspaceActions path="/businessverse" />
       </header>
       <section className="space-y-2 rounded-2xl border border-border/70 bg-card p-5">
         <h2 className="font-display text-xl font-bold">{isHi ? "मार्केटप्लेस पेआउट जाँचें" : "Check your marketplace payout"}</h2>

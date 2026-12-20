@@ -1,4 +1,4 @@
-import type { CalcToolDef, VerseToolMeta } from "./verse-types";
+import type { CalcField, CalcOutput, CalcToolDef, VerseToolMeta } from "./verse-types";
 
 export const EDUCATION_TOOLS_PATH = "/tools/education";
 const UPDATED = "2026-12-10";
@@ -6,6 +6,64 @@ const UPDATED = "2026-12-10";
 function num(v: unknown, fallback = 0) {
   const n = Number(v);
   return Number.isFinite(n) ? n : fallback;
+}
+
+export const ATTENDANCE_PATH = `${EDUCATION_TOOLS_PATH}/attendance-calculator`;
+export const ATTENDANCE_HI = {
+  title: "उपस्थिति कैलकुलेटर — 75% के लिए कितनी कक्षाएँ चाहिए?",
+  description: "कुल और उपस्थित कक्षाएँ डालें। वर्तमान उपस्थिति और लक्ष्य तक पहुँचने के लिए लगातार कितनी कक्षाएँ लेनी हैं, यह जानें।",
+  formula: "उपस्थिति (%) = (उपस्थित कक्षाएँ ÷ कुल कक्षाएँ) × 100",
+};
+
+const attendanceFields: CalcField[] = [
+  { id: "attended", label: "Classes Attended", type: "number", defaultValue: 42, min: 0, step: 1 },
+  { id: "total", label: "Total Classes Conducted", type: "number", defaultValue: 60, min: 1, step: 1 },
+  { id: "target", label: "Target Attendance (%)", type: "number", defaultValue: 75, min: 1, max: 99, step: 1 },
+];
+
+export const hindiAttendanceFields = attendanceFields.map((field, index) => ({
+  ...field,
+  label: ["उपस्थित कक्षाएँ", "अब तक हुई कुल कक्षाएँ", "उपस्थिति का लक्ष्य (%)"][index],
+}));
+
+function attendanceResult(v: Record<string, string | number | boolean>, hi: boolean): CalcOutput {
+  const att = v.attended === "" ? NaN : num(v.attended, NaN);
+  const tot = num(v.total, NaN);
+  const targetPct = num(v.target, NaN);
+  if (!Number.isSafeInteger(att) || !Number.isSafeInteger(tot) || att < 0 || tot < 1) {
+    return { metrics: [], error: hi ? "कक्षाओं की गिनती पूर्णांक में डालें। कुल कक्षाएँ कम से कम एक होनी चाहिए।" : "Enter whole class counts. Total classes must be at least one." };
+  }
+  if (!Number.isInteger(targetPct) || targetPct < 1 || targetPct > 99) {
+    return { metrics: [], error: hi ? "1% से 99% के बीच पूरा लक्ष्य प्रतिशत डालें।" : "Enter a whole target percentage between 1% and 99%." };
+  }
+  if (att > tot) return { metrics: [], error: hi ? "उपस्थित कक्षाएँ कुल कक्षाओं से ज़्यादा नहीं हो सकतीं।" : "Attended classes cannot exceed total conducted classes." };
+  const cur = (att / tot) * 100;
+  const pointsAboveTarget = BigInt(att) * 100n - BigInt(tot) * BigInt(targetPct);
+  if (pointsAboveTarget >= 0n) {
+    const canMiss = pointsAboveTarget / BigInt(targetPct);
+    return {
+      metrics: [
+        { label: hi ? "वर्तमान उपस्थिति" : "Current Attendance", value: `${cur.toFixed(2)}%`, highlight: true },
+        { label: hi ? "छोड़ सकने वाली कक्षाएँ" : "Buffer Available", value: hi ? `अधिकतम ${canMiss} कक्षाएँ छोड़ सकते हैं` : `You can miss up to ${canMiss} class(es)` },
+      ],
+    };
+  }
+  const pointsPerClass = BigInt(100 - targetPct);
+  const need = (-pointsAboveTarget + pointsPerClass - 1n) / pointsPerClass;
+  return {
+    metrics: [
+      { label: hi ? "वर्तमान उपस्थिति" : "Current Attendance", value: `${cur.toFixed(2)}%`, highlight: true },
+      { label: hi ? `${targetPct}% के लिए ज़रूरी कक्षाएँ` : `Classes Needed for ${targetPct}%`, value: hi ? `अगली ${need} कक्षाओं में लगातार उपस्थित रहें` : `Attend next ${need} consecutive class(es)`, highlight: true },
+    ],
+  };
+}
+
+export function calculateAttendance(v: Record<string, string | number | boolean>): CalcOutput {
+  return attendanceResult(v, false);
+}
+
+export function calculateAttendanceHindi(v: Record<string, string | number | boolean>): CalcOutput {
+  return attendanceResult(v, true);
 }
 
 export const educationCalcTools: CalcToolDef[] = [
@@ -82,42 +140,8 @@ export const educationCalcTools: CalcToolDef[] = [
     keywords: ["attendance calculator", "75% attendance calculator", "bunk calculator"],
     adEligible: false,
     lastUpdated: UPDATED,
-    fields: [
-      { id: "attended", label: "Classes Attended", type: "number", defaultValue: 42, min: 0, step: 1 },
-      { id: "total", label: "Total Classes Conducted", type: "number", defaultValue: 60, min: 1, step: 1 },
-      { id: "target", label: "Target Attendance (%)", type: "number", defaultValue: 75, min: 50, max: 99, step: 1 },
-    ],
-    compute(v) {
-      const att = v.attended === "" ? NaN : num(v.attended, NaN);
-      const tot = num(v.total, NaN);
-      const targetPct = num(v.target, NaN);
-      if (!Number.isSafeInteger(att) || !Number.isSafeInteger(tot) || att < 0 || tot < 1) {
-        return { metrics: [], error: "Enter whole class counts. Total classes must be at least one." };
-      }
-      if (!Number.isInteger(targetPct) || targetPct < 1 || targetPct > 99) {
-        return { metrics: [], error: "Enter a whole target percentage between 1% and 99%." };
-      }
-      if (att > tot) return { metrics: [], error: "Attended classes cannot exceed total conducted classes." };
-      const cur = (att / tot) * 100;
-      const pointsAboveTarget = BigInt(att) * 100n - BigInt(tot) * BigInt(targetPct);
-      if (pointsAboveTarget >= 0n) {
-        const canMiss = pointsAboveTarget / BigInt(targetPct);
-        return {
-          metrics: [
-            { label: "Current Attendance", value: `${cur.toFixed(2)}%`, highlight: true },
-            { label: "Buffer Available", value: `You can miss up to ${canMiss} class(es)` },
-          ],
-        };
-      }
-      const pointsPerClass = BigInt(100 - targetPct);
-      const need = (-pointsAboveTarget + pointsPerClass - 1n) / pointsPerClass;
-      return {
-        metrics: [
-          { label: "Current Attendance", value: `${cur.toFixed(2)}%`, highlight: true },
-          { label: `Classes Needed for ${targetPct}%`, value: `Attend next ${need} consecutive class(es)`, highlight: true },
-        ],
-      };
-    },
+    fields: attendanceFields,
+    compute: calculateAttendance,
   },
   {
     slug: "fraction-average-ratio",

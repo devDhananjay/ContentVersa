@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { trackToolEvent } from "@/lib/analytics/tool-events";
+import type { AppLocale } from "@/lib/i18n/config";
 import type { FinanceRuleVersion } from "@/lib/tools/finance-rules";
 import type { CalcField, CalcOutput } from "@/lib/tools/verse-types";
 
@@ -43,14 +44,19 @@ export function CalculatorWorkbench({
   compute,
   rules,
   initialOverrides,
+  locale = "en",
+  resultTitle = title,
 }: {
   toolSlug: string;
   title: string;
   fields: CalcField[];
   compute: (values: Record<string, string | number | boolean>, rules?: FinanceRuleVersion) => CalcOutput;
   rules?: FinanceRuleVersion;
+  locale?: AppLocale;
+  resultTitle?: string;
   initialOverrides?: Record<string, string | number | boolean>;
 }) {
+  const hi = locale === "hi";
   const initialValues = useMemo(() => {
     const out: Record<string, string | number | boolean> = {};
     for (const f of fields) out[f.id] = initialOverrides?.[f.id] ?? f.defaultValue;
@@ -59,6 +65,7 @@ export function CalculatorWorkbench({
 
   const [values, setValues] = useState<Record<string, string | number | boolean>>(initialValues);
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
   const [history, setHistory] = useState<Array<{ at: string; summary: string }>>([]);
   const completedSent = useRef(false);
   const started = useRef(false);
@@ -108,7 +115,7 @@ export function CalculatorWorkbench({
     if (result.error || !result.metrics.length) return;
     markCompletedIfValid();
     const summary = result.metrics.map((m) => `${m.label}: ${m.value}`).join(" | ");
-    const entry = { at: new Date().toLocaleString("en-IN"), summary };
+    const entry = { at: new Date().toLocaleString(hi ? "hi-IN" : "en-IN"), summary };
     const next = [entry, ...history].slice(0, 5);
     setHistory(next);
     try {
@@ -120,6 +127,7 @@ export function CalculatorWorkbench({
 
   function update(id: string, val: string | number | boolean) {
     setCopied(false);
+    setCopyError(false);
     edited.current = true;
     if (!started.current) {
       started.current = true;
@@ -130,6 +138,7 @@ export function CalculatorWorkbench({
 
   function reset() {
     setCopied(false);
+    setCopyError(false);
     edited.current = false;
     previousError.current = null;
     setValues(initialValues);
@@ -137,10 +146,10 @@ export function CalculatorWorkbench({
 
   function downloadCsv() {
     const lines = [
-      ["Field", "Value"],
+      hi ? ["फ़ील्ड", "मान"] : ["Field", "Value"],
       ...fields.map((f) => [f.label, String(values[f.id] ?? "")]),
       [],
-      ["Metric", "Result"],
+      hi ? ["माप", "नतीजा"] : ["Metric", "Result"],
       ...result.metrics.map((m) => [m.label, m.value]),
       ...(result.breakdown?.map((b) => [b.label, b.value]) ?? []),
     ];
@@ -150,7 +159,7 @@ export function CalculatorWorkbench({
     const csv = lines
       .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
       .join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const blob = new Blob([hi ? "\uFEFF" : "", csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -163,14 +172,19 @@ export function CalculatorWorkbench({
 
   async function copySummary() {
     const summary = [
-      title,
+      resultTitle,
       ...result.metrics.map((m) => `${m.label}: ${m.value}`),
       ...(result.breakdown?.map((b) => `${b.label}: ${b.value}`) ?? []),
     ].join("\n");
-    await navigator.clipboard.writeText(summary);
-    setCopied(true);
-    markCompletedIfValid();
-    trackToolEvent("result_copied", { tool_slug: toolSlug });
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopyError(false);
+      setCopied(true);
+      markCompletedIfValid();
+      trackToolEvent("result_copied", { tool_slug: toolSlug });
+    } catch {
+      setCopyError(true);
+    }
   }
 
   const maxChart = result.chart?.reduce((acc, c) => Math.max(acc, Math.abs(c.value)), 0) || 1;
@@ -178,7 +192,7 @@ export function CalculatorWorkbench({
   return (
     <Card>
       <CardContent className="space-y-6 p-4 sm:p-6">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 rounded-2xl border border-border/80 bg-muted/25 p-4 sm:grid-cols-2 sm:p-5">
           {fields.map((field) => {
             const val = values[field.id];
             if (field.type === "checkbox") {
@@ -255,51 +269,25 @@ export function CalculatorWorkbench({
           })}
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" onClick={reset} className="gap-1.5">
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Reset</span>
-          </Button>
-          {!result.error && result.metrics.length > 0 && (
-            <>
-              <Button type="button" variant="outline" onClick={copySummary} className="gap-1.5">
-                {copied ? (
-                  <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                <span>{copied ? "Copied summary" : "Copy summary"}</span>
-              </Button>
-              <Button type="button" variant="outline" onClick={downloadCsv} className="gap-1.5">
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Download CSV report</span>
-              </Button>
-              <Button type="button" variant="outline" onClick={saveSnapshot} className="gap-1.5">
-                <History className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Save to local history</span>
-              </Button>
-            </>
-          )}
-        </div>
-
         {result.error ? (
           <p role="alert" className="text-sm text-destructive">
             {result.error}
           </p>
         ) : (
           <div className="space-y-5 border-t pt-5">
+            <h2 className="font-display text-xl font-semibold tracking-tight">{hi ? "गणना का नतीजा" : "Your result"}</h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {result.metrics.map((m) => (
                 <div
                   key={m.label}
                   className={
                     m.highlight
-                      ? "rounded-xl border border-primary/40 bg-primary/5 p-3.5"
-                      : "rounded-xl border bg-muted/20 p-3.5"
+                      ? "rounded-2xl border border-primary bg-primary p-4 text-primary-foreground [&>p:first-child]:text-primary-foreground/75"
+                      : "rounded-2xl border border-border/80 bg-card p-4"
                   }
                 >
                   <p className="text-xs text-muted-foreground">{m.label}</p>
-                  <p className="mt-1 text-lg font-bold tracking-tight">{m.value}</p>
+                  <p className="mt-1 font-display text-xl font-bold tabular-nums tracking-tight [overflow-wrap:anywhere]">{m.value}</p>
                 </div>
               ))}
             </div>
@@ -308,7 +296,7 @@ export function CalculatorWorkbench({
               <div className="space-y-2 rounded-xl border p-4">
                 <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   <BarChart3 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                  <span>Visual breakdown</span>
+                  <span>{hi ? "चार्ट में देखें" : "Visual breakdown"}</span>
                 </p>
                 <div className="space-y-2.5">
                   {result.chart.map((bar) => {
@@ -373,7 +361,7 @@ export function CalculatorWorkbench({
               <div className="rounded-lg border bg-muted/20 p-3 text-xs space-y-1">
                 <p className="inline-flex items-center gap-1.5 font-semibold">
                   <History className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                  <span>Recent saved calculations (on this device)</span>
+                  <span>{hi ? "इस डिवाइस पर सहेजी गई हाल की गणनाएँ" : "Recent saved calculations (on this device)"}</span>
                 </p>
                 {history.map((h, i) => (
                   <p key={i} className="text-muted-foreground">{h.at} — {h.summary}</p>
@@ -381,6 +369,37 @@ export function CalculatorWorkbench({
               </div>
             )}
           </div>
+        )}
+        <div className="flex flex-wrap gap-2 border-t pt-4">
+          <Button type="button" variant="outline" onClick={reset} className="min-h-11 gap-1.5">
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{hi ? "फिर से भरें" : "Reset"}</span>
+          </Button>
+          {!result.error && result.metrics.length > 0 && (
+            <>
+              <Button type="button" variant="outline" onClick={copySummary} className="min-h-11 gap-1.5">
+                {copied ? (
+                  <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span>{copied ? (hi ? "सारांश कॉपी हुआ" : "Copied summary") : (hi ? "सारांश कॉपी करें" : "Copy summary")}</span>
+              </Button>
+              <Button type="button" variant="outline" onClick={downloadCsv} className="min-h-11 gap-1.5">
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{hi ? "CSV रिपोर्ट डाउनलोड करें" : "Download CSV report"}</span>
+              </Button>
+              <Button type="button" variant="outline" onClick={saveSnapshot} className="min-h-11 gap-1.5">
+                <History className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{hi ? "इस डिवाइस पर सहेजें" : "Save to local history"}</span>
+              </Button>
+            </>
+          )}
+        </div>
+        {copyError && (
+          <p role="status" className="text-sm text-muted-foreground">
+            {hi ? "सारांश कॉपी नहीं हुआ। CSV डाउनलोड करें या स्क्रीन से नतीजा चुनें।" : "Couldn’t copy the summary. You can download the CSV or select the result on screen."}
+          </p>
         )}
       </CardContent>
     </Card>

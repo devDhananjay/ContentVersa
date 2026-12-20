@@ -51,7 +51,7 @@ export default async function TextVerseDirectory() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(hubJsonLd) }}
       />
       <PageBack href="/tools" label="India Tools" />
-      <header className="space-y-2">
+      <header className="tool-workspace-hero space-y-2 rounded-3xl border border-border/80 bg-card p-5 sm:p-8">
         <h1 className="text-3xl font-bold tracking-tight md:text-4xl">TextVerse</h1>
         <p className="text-muted-foreground">{description}</p>
       </header>

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { VerseToolShell } from "@/components/tools/verse-tool-shell";
+import { buildLocaleHubMetadata } from "@/lib/i18n/locale-metadata";
 import { buildMetadata } from "@/lib/seo";
-import { allEducationToolsMeta, EDUCATION_TOOLS_PATH } from "@/lib/tools/education-tools";
+import { allEducationToolsMeta, ATTENDANCE_HI, ATTENDANCE_PATH, EDUCATION_TOOLS_PATH } from "@/lib/tools/education-tools";
 import { EducationToolClient } from "../education-tool-client";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 
@@ -19,6 +20,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { tool: slug } = await params;
   const tool = bySlug.get(slug);
   if (!tool) notFound();
+  if (slug === "attendance-calculator") {
+    return buildLocaleHubMetadata({
+      path: ATTENDANCE_PATH,
+      titleEn: tool.title,
+      titleHi: ATTENDANCE_HI.title,
+      descriptionEn: tool.description,
+      descriptionHi: ATTENDANCE_HI.description,
+      keywords: tool.keywords,
+    });
+  }
   return buildMetadata({
     title: tool.title,
     description: tool.description,
@@ -36,7 +47,8 @@ export default async function EducationToolPage({ params }: Props) {
   const attendanceLocale = slug === "attendance-calculator" ? await getRequestLocale() : null;
   return (
     <VerseToolShell
-      tool={tool}
+      tool={attendanceLocale === "hi" ? { ...tool, ...ATTENDANCE_HI } : tool}
+      locale={attendanceLocale ?? "en"}
       hubTitle="EduVerse"
       hubPath={EDUCATION_TOOLS_PATH}
       related={allEducationToolsMeta.filter((t) => t.slug !== slug)}

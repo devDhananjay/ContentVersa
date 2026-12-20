@@ -1,3 +1,4 @@
+import { ToolWorkspaceActions } from "@/components/tools/tool-workspace-actions";
 import type { Metadata } from "next";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
@@ -69,7 +70,7 @@ export default async function GameVersePage() {
       />
       <PageBack href={withLocalePrefix("/tools", locale)} label={isHi ? "सभी टूल्स" : "All Tools"} />
 
-      <header className="space-y-3 rounded-2xl border bg-gradient-to-br from-fuchsia-500/10 via-background to-primary/5 p-6 md:p-8">
+      <header className="tool-workspace-hero rounded-3xl border border-border/80 bg-card p-5 sm:p-8 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary" className="gap-1">
             <Gamepad2 className="h-3.5 w-3.5 text-primary" />
@@ -85,6 +86,7 @@ export default async function GameVersePage() {
             ? "बिना लॉगिन के मुफ़्त में दैनिक भारत क्विज़, हिन्दी व अंग्रेज़ी शब्द पहेली, सुडोकू, 2048, मेमोरी गेम और गणित चुनौती खेलें व अपना स्कोर साझा करें।"
             : "Lightweight, family-friendly daily games built to run smoothly in your browser with streaks, achievement badges, and WhatsApp scorecards."}
         </p>
+        <ToolWorkspaceActions path="/gameverse" />
       </header>
       <ToolVisitorCount name="GameVerse" path="/gameverse" />
       <ToolSearchPerformance path={withLocalePrefix("/gameverse", locale)} />

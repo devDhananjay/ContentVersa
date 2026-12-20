@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { LocaleLink } from "@/components/i18n/locale-link";
+import { ToolWorkspaceHeader } from "./tool-workspace-header";
 import { notFound } from "next/navigation";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { BandAd } from "@/components/ads/band-ad";
@@ -51,36 +52,25 @@ export async function VerseHubPage({
   });
 
   return (
-    <div className="container max-w-5xl space-y-8 py-8 md:py-10">
+    <div className="container max-w-5xl space-y-5 py-5 sm:space-y-7 sm:py-7">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(hubJsonLd) }}
       />
       <PageBack href="/tools" label="India Tools" />
-      <header className="flex items-start gap-3.5">
-        <span
-          aria-hidden="true"
-          className={`mt-1 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${hubVisual.boxClass}`}
-        >
-          <HubIcon className="h-6 w-6" />
-        </span>
-        <div className="space-y-1.5">
-          <h1 className="font-display text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>
-          <p className="max-w-2xl text-muted-foreground">{description}</p>
-        </div>
-      </header>
-
+      <ToolWorkspaceHeader title={title} description={description} category="India Tools" icon={<HubIcon />} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {activeTools.map((tool) => {
           const itemVisual = resolveHubVisual(`${basePath}/${tool.slug}`);
           const ItemIcon = itemVisual.icon;
           return (
-            <Link
+            <LocaleLink
               key={tool.slug}
               href={`${basePath}/${tool.slug}`}
+              prefetch={false}
               className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Card className="h-full transition-colors group-hover:border-primary">
+              <Card className="h-full rounded-2xl transition-[border-color,box-shadow] group-hover:border-foreground/35 group-hover:shadow-md">
                 <CardHeader className="space-y-2">
                   <div className="flex items-center gap-3">
                     <span
@@ -97,7 +87,7 @@ export async function VerseHubPage({
                   <CardDescription>{tool.description}</CardDescription>
                 </CardHeader>
               </Card>
-            </Link>
+            </LocaleLink>
           );
         })}
       </div>
@@ -113,9 +103,10 @@ export async function VerseHubPage({
               const relVisual = resolveHubVisual(item.path);
               const RelIcon = relVisual.icon;
               return (
-                <Link
+                <LocaleLink
                   key={item.path}
                   href={item.path}
+                  prefetch={false}
                   className="group flex items-start gap-3 rounded-xl border p-4 transition-colors hover:border-primary"
                 >
                   <span
@@ -128,7 +119,7 @@ export async function VerseHubPage({
                     <p className="font-medium text-primary group-hover:underline">{item.title}</p>
                     {item.description && <p className="mt-1 text-xs text-muted-foreground">{item.description}</p>}
                   </div>
-                </Link>
+                </LocaleLink>
               );
             })}
           </div>

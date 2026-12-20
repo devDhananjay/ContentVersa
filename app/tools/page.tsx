@@ -19,7 +19,7 @@ import {
 } from "@/lib/seo/hub-seo";
 import { buildMetadata } from "@/lib/seo";
 import { getPopularTools } from "@/lib/tools/directory-usage";
-import { directoryTools } from "@/lib/tools/directory";
+import { getUnifiedToolCatalog } from "@/lib/tools/catalog";
 import { getDisabledToolPaths, getToolFlags, isToolActiveInFlags } from "@/lib/tools/feature-flags";
 import { TEXTVERSE_PATH } from "@/lib/tools/textverse";
 import { DOCVERSE_PATH } from "@/lib/tools/docverse";
@@ -66,7 +66,7 @@ export default async function ToolsHubPage() {
     getPopularTools(),
     getToolFlags(),
   ]);
-  const disabledPaths = getDisabledToolPaths(flags, directoryTools);
+  const disabledPaths = getDisabledToolPaths(flags, getUnifiedToolCatalog());
   const dict = getDictionary(locale);
   const blocks = [
     toolsHubJsonLd(),

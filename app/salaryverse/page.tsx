@@ -1,3 +1,4 @@
+import { ToolWorkspaceActions } from "@/components/tools/tool-workspace-actions";
 import type { Metadata } from "next";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
@@ -74,7 +75,7 @@ export default async function SalaryVersePage() {
       />
       <PageBack href={withLocalePrefix("/tools", locale)} label={isHi ? "सभी टूल्स" : "All Tools"} />
 
-      <header className="space-y-3 rounded-2xl border bg-gradient-to-br from-emerald-500/10 via-background to-primary/5 p-6 md:p-8">
+      <header className="tool-workspace-hero rounded-3xl border border-border/80 bg-card p-5 sm:p-8 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary" className="gap-1">
             <Wallet className="h-3.5 w-3.5 text-emerald-500" />
@@ -90,6 +91,7 @@ export default async function SalaryVersePage() {
             ? "वित्तीय वर्ष के अनुसार नया बनाम पुराना इनकम टैक्स, EPF/EPS, राज्य-वार प्रोफेशनल टैक्स, फुल एंड फाइनल सेटलमेंट, सैलरी स्लिप और दो जॉब ऑफर्स की स्पष्ट तुलना करें।"
             : "Versioned Indian statutory rules for CTC breakup, Old vs New tax regime, state-wise Professional Tax, EPF/EPS, Full & Final settlement, printable salary slips, and visual Job Offer comparisons."}
         </p>
+        <ToolWorkspaceActions path="/salaryverse" />
       </header>
       <ToolVisitorCount name="SalaryVerse" path="/salaryverse" />
       <ToolSearchPerformance path={withLocalePrefix("/salaryverse", locale)} />

@@ -1,3 +1,6 @@
+import { ToolNextSteps } from "@/components/tools/tool-next-steps";
+import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
+import { resolveHubVisual } from "@/lib/tools/verse-icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -37,6 +40,7 @@ import {
 } from "../docverse-phase1-tools";
 import { WordCounter } from "../word-counter";
 import { ToolFeedback } from "@/components/tools/tool-feedback";
+import { ToolShareActions } from "@/components/tools/tool-share-actions";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 
@@ -127,6 +131,8 @@ export default async function DocverseToolPage({ params }: Props) {
       ? seo.descriptionHi
       : description;
   const boosted = Boolean(seo);
+  const usesServer = tool === "pdf-text-extract" || tool === "compare-pdfs";
+  const ToolIcon = resolveHubVisual(`${DOCVERSE_PATH}/${tool}`).icon;
   const toolJsonLd = utilityToolJsonLd({
     name: meta.title,
     description: meta.description,
@@ -138,96 +144,101 @@ export default async function DocverseToolPage({ params }: Props) {
   });
 
   return (
-    <div className="container max-w-4xl space-y-8 py-8 md:py-10">
+    <div className="container max-w-5xl space-y-5 py-5 sm:space-y-7 sm:py-7">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(toolJsonLd) }}
       />
       <PageBack href={withLocalePrefix(DOCVERSE_PATH, locale)} label="DocVerse" />
-      <header className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{heading}</h1>
-        <p className="text-muted-foreground">{subhead}</p>
-        {!isExam && tool !== "pdf-text-extract" && (
-          <p className="text-sm text-muted-foreground">
-            {isHi ? "आपकी फ़ाइलें और टेक्स्ट केवल इसी डिवाइस पर प्रोसेस होते हैं।" : "Your files and text are processed on this device."}
-          </p>
+      <ToolWorkspaceHeader
+        title={heading}
+        description={subhead}
+        path={`${DOCVERSE_PATH}/${tool}`}
+        category="DocVerse"
+        icon={<ToolIcon />}
+        detail={(
+          <p>{usesServer
+            ? isHi ? "PDF में लिखे टेक्स्ट की प्रोसेसिंग सर्वर पर होती है।" : "Selectable PDF text is processed on the server."
+            : isHi ? "फ़ाइल की प्रोसेसिंग इसी डिवाइस पर होती है।" : "File processing stays on this device."}</p>
         )}
-        <ToolVisitorCount name={heading} path={`${DOCVERSE_PATH}/${tool}`} />
-      </header>
+      />
+      <div className="tool-workspace-body space-y-6">
+        {isExam ? (
+          <>
+            <ExamPreparation presets={presets} />
+            <section className="space-y-4 rounded-xl border p-5">
+              <h2 className="text-xl font-semibold">
+                {isHi ? "अपना आधिकारिक परीक्षा नोटिस खोजें" : "Find your official exam notice"}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {isHi
+                  ? "अपनी परीक्षा के आधिकारिक नोटिस में फोटो, हस्ताक्षर और लाइव फोटो निर्देश अवश्य जांचें।"
+                  : guide}
+              </p>
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {examDocumentSources.map(([label, url, note]) => (
+                  <li key={url} className="rounded-lg border p-3 text-sm">
+                    <a className="font-medium text-primary hover:underline" target="_blank" rel="noopener noreferrer" href={url}>{label}</a>
+                    {note && <p className="mt-0.5 text-xs text-muted-foreground">{note}</p>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </>
+        ) : (
+          <>
+            {tool === "organize-pdf" || tool === "rotate-pdf" || tool === "remove-pdf-pages" || tool === "extract-pdf-pages" ? <PdfOrganizer />
+              : tool === "edit-pdf" || tool === "pdf-page-numbers" || tool === "pdf-watermark" ? <PdfStamper />
+              : tool === "pdf-preview" ? <PdfPreviewInspector />
+              : tool === "scan-to-pdf" ? <DocumentScanner />
+              : tool === "pdf-text-extract" ? <PdfTextExtractor />
+              : tool === "photo-signature-merge" ? <PhotoSignature />
+              : tool === "word-counter" ? <WordCounter />
+              : tool === "edit-image" ? <ImageEditor />
+              : tool === "crop-image" || tool === "signature-cropper" ? <ImageCropper />
+              : tool === "remove-background" ? <BackgroundRemover />
+              : tool === "redact-image" ? <ImageRedactor />
+              : tool === "aadhaar-masking" ? <AadhaarMaskingHelper />
+              : tool === "signature-background-cleaner" ? <SignatureBackgroundCleaner />
+              : tool === "id-card-print-layout" ? <IdCardPrintLayout />
+              : tool === "image-collage" ? <ImageCollage />
+              : tool === "image-base64" ? <ImageBase64 />
+              : tool === "image-exif-metadata" ? <ImageExifTool />
+              : tool === "image-color-palette" ? <ImageColorPaletteTool />
+              : tool === "pixelate-image" ? <ImageFilterDpiTool defaultMode="pixelate" />
+              : tool === "grayscale-dpi-aspect" ? <ImageFilterDpiTool defaultMode="grayscale" />
+              : tool === "compress-image-10kb" ? <ImageTool mode="compress-image" presetTargetKb={10} analyticsSlug={tool} />
+              : tool === "compress-image-20kb" ? <ImageTool mode="compress-image" presetTargetKb={20} analyticsSlug={tool} />
+              : tool === "compress-image-30kb" ? <ImageTool mode="compress-image" presetTargetKb={30} analyticsSlug={tool} />
+              : tool === "compress-image-50kb" ? <ImageTool mode="compress-image" presetTargetKb={50} analyticsSlug={tool} />
+              : tool === "compress-image-100kb" ? <ImageTool mode="compress-image" presetTargetKb={100} analyticsSlug={tool} />
+              : tool === "compress-image-200kb" ? <ImageTool mode="compress-image" presetTargetKb={200} analyticsSlug={tool} />
+              : tool === "compress-image-500kb" ? <ImageTool mode="compress-image" presetTargetKb={500} analyticsSlug={tool} />
+              : tool === "jpg-to-png" ? <ImageTool mode="compress-image" presetTargetKb={12288} presetMime="image/png" analyticsSlug={tool} />
+              : tool === "png-to-jpg" ? <ImageTool mode="compress-image" presetTargetKb={12288} presetMime="image/jpeg" analyticsSlug={tool} />
+              : tool === "jpg-to-webp" ? <ImageTool mode="compress-image" presetTargetKb={12288} presetMime="image/webp" analyticsSlug={tool} />
+              : tool === "webp-to-jpg" ? <ImageTool mode="compress-image" presetTargetKb={12288} presetMime="image/jpeg" analyticsSlug={tool} />
+              : tool === "svg-to-png" ? <ImageTool mode="compress-image" presetTargetKb={12288} presetMime="image/png" allowExtendedInput analyticsSlug={tool} />
+              : tool === "heic-to-jpg" ? <ImageTool mode="compress-image" presetTargetKb={12288} presetMime="image/jpeg" allowExtendedInput analyticsSlug={tool} />
+              : tool === "bulk-image-resizer" ? <ImageTool mode="resize-image" bulkResize analyticsSlug={tool} />
+              : tool === "stamp-size-photo" ? <ImageTool mode="passport-photo" stampPreset analyticsSlug={tool} />
+              : tool === "text-to-pdf" ? <TextToPdfTool />
+              : tool === "pdf-metadata-size" ? <PdfMetadataPageSizeTool />
+              : tool === "pdf-form-filler" ? <PdfFormFillerTool />
+              : tool === "compare-pdfs" ? <ComparePdfsTool />
+              : tool === "document-validator" ? <DocumentValidatorTool />
+              : tool === "handwritten-declaration-resizer" ? <ImageTool mode="resize-image" examSpec={{ width: 800, height: 400, minKb: 50, maxKb: 100, format: "image/jpeg", instructions: "Default 800×400 px JPG (50–100 KB). Always verify against your specific notification." }} analyticsSlug={tool} />
+              : tool === "thumb-impression-resizer" ? <ImageTool mode="resize-image" examSpec={{ width: 240, height: 240, minKb: 20, maxKb: 50, format: "image/jpeg", instructions: "Default 240×240 px JPG (20–50 KB). Always verify against your specific notification." }} analyticsSlug={tool} />
+              : <ImageTool mode={tool} />}
+            <section className="space-y-2">
+              <h2 className="text-xl font-semibold">How to use it</h2>
+              <p className="text-sm text-muted-foreground">{guide}</p>
+            </section>
+          </>
+        )}
+      </div>
+      <ToolNextSteps path={`${DOCVERSE_PATH}/${tool}`} />
       <ToolSearchPerformance path={boosted ? withLocalePrefix(`${DOCVERSE_PATH}/${tool}`, locale) : `${DOCVERSE_PATH}/${tool}`} />
-      {isExam ? (
-        <>
-          <ExamPreparation presets={presets} />
-          <section className="space-y-4 rounded-xl border p-5">
-            <h2 className="text-xl font-semibold">
-              {isHi ? "अपना आधिकारिक परीक्षा नोटिस खोजें" : "Find your official exam notice"}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {isHi
-                ? "अपनी परीक्षा के आधिकारिक नोटिस में फोटो, हस्ताक्षर और लाइव फोटो निर्देश अवश्य जांचें।"
-                : guide}
-            </p>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {examDocumentSources.map(([label, url, note]) => (
-                <li key={url} className="rounded-lg border p-3 text-sm">
-                  <a className="font-medium text-primary hover:underline" target="_blank" rel="noopener noreferrer" href={url}>{label}</a>
-                  {note && <p className="mt-0.5 text-xs text-muted-foreground">{note}</p>}
-                </li>
-              ))}
-            </ul>
-          </section>
-        </>
-      ) : (
-        <>
-          {tool === "organize-pdf" || tool === "rotate-pdf" || tool === "remove-pdf-pages" || tool === "extract-pdf-pages" ? <PdfOrganizer />
-            : tool === "edit-pdf" || tool === "pdf-page-numbers" || tool === "pdf-watermark" ? <PdfStamper />
-            : tool === "pdf-preview" ? <PdfPreviewInspector />
-            : tool === "scan-to-pdf" ? <DocumentScanner />
-            : tool === "pdf-text-extract" ? <PdfTextExtractor />
-            : tool === "photo-signature-merge" ? <PhotoSignature />
-            : tool === "word-counter" ? <WordCounter />
-            : tool === "edit-image" ? <ImageEditor />
-            : tool === "crop-image" || tool === "signature-cropper" ? <ImageCropper />
-            : tool === "remove-background" ? <BackgroundRemover />
-            : tool === "redact-image" ? <ImageRedactor />
-            : tool === "aadhaar-masking" ? <AadhaarMaskingHelper />
-            : tool === "signature-background-cleaner" ? <SignatureBackgroundCleaner />
-            : tool === "id-card-print-layout" ? <IdCardPrintLayout />
-            : tool === "image-collage" ? <ImageCollage />
-            : tool === "image-base64" ? <ImageBase64 />
-            : tool === "image-exif-metadata" ? <ImageExifTool />
-            : tool === "image-color-palette" ? <ImageColorPaletteTool />
-            : tool === "pixelate-image" ? <ImageFilterDpiTool defaultMode="pixelate" />
-            : tool === "grayscale-dpi-aspect" ? <ImageFilterDpiTool defaultMode="grayscale" />
-            : tool === "compress-image-10kb" ? <ImageTool mode="compress-image" presetTargetKb={10} analyticsSlug={tool} />
-            : tool === "compress-image-20kb" ? <ImageTool mode="compress-image" presetTargetKb={20} analyticsSlug={tool} />
-            : tool === "compress-image-30kb" ? <ImageTool mode="compress-image" presetTargetKb={30} analyticsSlug={tool} />
-            : tool === "compress-image-50kb" ? <ImageTool mode="compress-image" presetTargetKb={50} analyticsSlug={tool} />
-            : tool === "compress-image-100kb" ? <ImageTool mode="compress-image" presetTargetKb={100} analyticsSlug={tool} />
-            : tool === "compress-image-200kb" ? <ImageTool mode="compress-image" presetTargetKb={200} analyticsSlug={tool} />
-            : tool === "compress-image-500kb" ? <ImageTool mode="compress-image" presetTargetKb={500} analyticsSlug={tool} />
-            : tool === "jpg-to-png" ? <ImageTool mode="compress-image" presetTargetKb={12288} presetMime="image/png" analyticsSlug={tool} />
-            : tool === "png-to-jpg" ? <ImageTool mode="compress-image" presetTargetKb={12288} presetMime="image/jpeg" analyticsSlug={tool} />
-            : tool === "jpg-to-webp" ? <ImageTool mode="compress-image" presetTargetKb={12288} presetMime="image/webp" analyticsSlug={tool} />
-            : tool === "webp-to-jpg" ? <ImageTool mode="compress-image" presetTargetKb={12288} presetMime="image/jpeg" analyticsSlug={tool} />
-            : tool === "svg-to-png" ? <ImageTool mode="compress-image" presetTargetKb={12288} presetMime="image/png" allowExtendedInput analyticsSlug={tool} />
-            : tool === "heic-to-jpg" ? <ImageTool mode="compress-image" presetTargetKb={12288} presetMime="image/jpeg" allowExtendedInput analyticsSlug={tool} />
-            : tool === "bulk-image-resizer" ? <ImageTool mode="resize-image" bulkResize analyticsSlug={tool} />
-            : tool === "stamp-size-photo" ? <ImageTool mode="passport-photo" stampPreset analyticsSlug={tool} />
-            : tool === "text-to-pdf" ? <TextToPdfTool />
-            : tool === "pdf-metadata-size" ? <PdfMetadataPageSizeTool />
-            : tool === "pdf-form-filler" ? <PdfFormFillerTool />
-            : tool === "compare-pdfs" ? <ComparePdfsTool />
-            : tool === "document-validator" ? <DocumentValidatorTool />
-            : tool === "handwritten-declaration-resizer" ? <ImageTool mode="resize-image" examSpec={{ width: 800, height: 400, minKb: 50, maxKb: 100, format: "image/jpeg", instructions: "Default 800×400 px JPG (50–100 KB). Always verify against your specific notification." }} analyticsSlug={tool} />
-            : tool === "thumb-impression-resizer" ? <ImageTool mode="resize-image" examSpec={{ width: 240, height: 240, minKb: 20, maxKb: 50, format: "image/jpeg", instructions: "Default 240×240 px JPG (20–50 KB). Always verify against your specific notification." }} analyticsSlug={tool} />
-            : <ImageTool mode={tool} />}
-          <section className="space-y-2">
-            <h2 className="text-xl font-semibold">How to use it</h2>
-            <p className="text-sm text-muted-foreground">{guide}</p>
-          </section>
-        </>
-      )}
       {depthGuide ? (
         <ToolSeoContent
           guide={depthGuide}
@@ -249,6 +260,8 @@ export default async function DocverseToolPage({ params }: Props) {
           </dl>
         </section>
       ) : null}
+      <ToolVisitorCount name={heading} path={`${DOCVERSE_PATH}/${tool}`} />
+      <ToolShareActions title={heading} path={withLocalePrefix(`${DOCVERSE_PATH}/${tool}`, locale)} />
       <ToolFeedback toolSlug={tool} moduleHub="docverse" />
       <nav className="flex flex-wrap gap-x-5 gap-y-2 border-t pt-4" aria-label="Related DocVerse tools">
         {(depth?.relatedLinks?.length

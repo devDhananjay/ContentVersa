@@ -1,3 +1,4 @@
+import { ToolWorkspaceActions } from "@/components/tools/tool-workspace-actions";
 import type { Metadata } from "next";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
@@ -76,7 +77,7 @@ export default async function YojanaVersePage({
       />
       <PageBack href={withLocalePrefix("/tools", locale)} label={isHi ? "सभी टूल्स" : "All Tools"} />
 
-      <header className="space-y-3 rounded-2xl border bg-gradient-to-br from-emerald-500/10 via-background to-primary/5 p-6 md:p-8">
+      <header className="tool-workspace-hero rounded-3xl border border-border/80 bg-card p-5 sm:p-8 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary" className="gap-1">
             <Landmark className="h-3.5 w-3.5 text-emerald-500" />
@@ -95,6 +96,7 @@ export default async function YojanaVersePage({
         <Link href={withLocalePrefix("/guides/schemes", locale)} className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
           Read Detailed India Scheme Explainers <ArrowRight className="h-4 w-4" />
         </Link>
+        <ToolWorkspaceActions path="/yojanaverse" />
       </header>
       <ToolVisitorCount name="YojanaVerse" path="/yojanaverse" />
       <ToolSearchPerformance path={withLocalePrefix("/yojanaverse", locale)} />

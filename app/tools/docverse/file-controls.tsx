@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Input } from "@/components/ui/input";
+import { useEffect, useId, useState } from "react";
+import { Upload } from "lucide-react";
+import { useLocale } from "@/components/i18n/use-dictionary";
+import { cn } from "@/lib/utils";
 
 export function FilePicker({ accept, hint, multiple, disabled, label, onFiles }: {
   accept: string;
@@ -11,36 +13,57 @@ export function FilePicker({ accept, hint, multiple, disabled, label, onFiles }:
   label?: string;
   onFiles: (files: File[]) => void;
 }) {
+  const id = useId();
+  const hi = useLocale() === "hi";
   const [dragging, setDragging] = useState(false);
+  const prompt = label ?? (hi
+    ? (multiple ? "फ़ाइलें चुनें या यहाँ छोड़ें" : "फ़ाइल चुनें या यहाँ छोड़ें")
+    : (multiple ? "Choose or drop files" : "Choose or drop a file"));
 
   return (
     <div
-      className={`space-y-2 rounded-lg border border-dashed p-4 ${dragging ? "border-primary bg-primary/5" : "border-border"}`}
+      className={cn(
+        "relative flex min-h-36 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-foreground/20 bg-muted/30 px-4 py-4 text-center transition-colors sm:min-h-48 sm:py-6 focus-within:ring-2 focus-within:ring-ring",
+        !disabled && "hover:border-foreground/45 hover:bg-muted/55",
+        !disabled && dragging && "border-foreground/60 bg-muted ring-2 ring-foreground/15",
+        disabled && "opacity-60",
+      )}
       onDragOver={(event) => {
         event.preventDefault();
+        event.dataTransfer.dropEffect = disabled ? "none" : "copy";
         if (!disabled) setDragging(true);
       }}
-      onDragLeave={() => setDragging(false)}
+      onDragLeave={(event) => {
+        if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
+        setDragging(false);
+      }}
       onDrop={(event) => {
         event.preventDefault();
         setDragging(false);
         if (!disabled) onFiles(Array.from(event.dataTransfer.files));
       }}
     >
-      <label className="block space-y-2 text-sm font-medium">
-        <span>{label ?? (multiple ? "Choose or drop files" : "Choose or drop a file")}</span>
-        <Input
-          type="file"
-          accept={accept}
-          multiple={multiple}
-          disabled={disabled}
-          onChange={(event) => {
-            onFiles(Array.from(event.currentTarget.files ?? []));
-            event.currentTarget.value = "";
-          }}
-        />
+      <input
+        id={id}
+        type="file"
+        accept={accept}
+        multiple={multiple}
+        disabled={disabled}
+        aria-label={prompt}
+        aria-describedby={`${id}-hint`}
+        className="sr-only"
+        onChange={(event) => {
+          onFiles(Array.from(event.currentTarget.files ?? []));
+          event.currentTarget.value = "";
+        }}
+      />
+      <span className="grid size-11 place-items-center rounded-xl border bg-card text-foreground shadow-sm" aria-hidden="true">
+        <Upload className="size-5" />
+      </span>
+      <label htmlFor={id} className={cn("font-semibold after:absolute after:inset-0 after:rounded-2xl", !disabled && "cursor-pointer")}>
+        {prompt}
       </label>
-      <p className="text-sm text-muted-foreground">{hint}</p>
+      <p id={`${id}-hint`} className="max-w-sm text-xs leading-relaxed text-muted-foreground sm:text-sm">{hint}</p>
     </div>
   );
 }

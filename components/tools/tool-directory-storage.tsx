@@ -6,8 +6,18 @@ import { usePathname } from "next/navigation";
 export const RECENT_TOOLS = "cv.recent-tools.v1";
 export const FAVORITE_TOOLS = "cv.favorite-tools.v1";
 
+const standaloneToolPaths = new Set([
+  "/ai", "/goldverse", "/huid-verification", "/moneyverse", "/bhashaverse", "/businessverse",
+  "/cyberverse", "/dailyverse", "/documentverse", "/examverse", "/gameverse", "/salaryverse",
+  "/travelverse", "/yojanaverse",
+]);
+
+export function isStandaloneToolPath(path: string) {
+  return standaloneToolPaths.has(path);
+}
+
 export function isStorableToolPath(path: unknown): path is string {
-  return typeof path === "string" && /^\/(?:tools|jobs\/tools|goldverse\/calculators)\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(path);
+  return typeof path === "string" && (isStandaloneToolPath(path) || /^\/(?:tools|jobs\/tools|goldverse\/calculators)\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(path));
 }
 
 export function readToolPaths(key: string): string[] {
@@ -23,8 +33,9 @@ export function saveToolPaths(key: string, paths: string[]) {
   try {
     localStorage.setItem(key, JSON.stringify(paths));
     window.dispatchEvent(new Event("cv-tool-storage"));
+    return true;
   } catch {
-    // The directory can still be used when browser storage is unavailable.
+    return false;
   }
 }
 

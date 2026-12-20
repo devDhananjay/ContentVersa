@@ -11,6 +11,7 @@ import { useDictionary } from "@/components/i18n/use-dictionary";
 import { trackToolEvent } from "@/lib/analytics/tool-events";
 import { scoreSearchHaystack } from "@/lib/search/smart-match";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
+import { getUnifiedToolCatalog, searchToolCatalog } from "@/lib/tools/catalog";
 import { DIRECTORY_CATEGORIES, directoryTools, type DirectoryCategory } from "@/lib/tools/directory";
 import { CATEGORY_VISUALS, resolveHubVisual } from "@/lib/tools/verse-icons";
 import { ToolHubCardIcon } from "./tool-hub-card-icon";
@@ -44,7 +45,16 @@ const STANDALONE_HUB_CARDS: typeof directoryTools = [
   { path: "/cyberverse", title: "CyberVerse Safety Tools", description: "Local password checker, suspicious URL/SMS/fake job analyzer, QR preview, email header & 1930 guide.", category: "Developer" as const, terms: "cyberverse password strength scam sms phishing url check upi format 1930" },
 ];
 
-const allDirectoryItems = [...STANDALONE_HUB_CARDS, ...directoryTools];
+const catalog = getUnifiedToolCatalog();
+const covered = new Set([...STANDALONE_HUB_CARDS, ...directoryTools].map(({ path }) => path));
+const supplementalItems = catalog.filter(({ path }) => !covered.has(path)).map((tool) => ({
+  path: tool.path,
+  title: tool.name,
+  description: tool.description,
+  category: tool.category,
+  terms: tool.keywords.join(" "),
+}));
+const allDirectoryItems: typeof directoryTools = [...STANDALONE_HUB_CARDS, ...directoryTools, ...supplementalItems];
 const alphabetical = [...allDirectoryItems].sort((a, b) => a.title.localeCompare(b.title, "en"));
 const byPath = new Map(allDirectoryItems.map((tool) => [tool.path, tool]));
 
@@ -113,10 +123,19 @@ export function ToolsHubGrid({
     !disabledSet.has(tool.path)
     && (category === "all" || tool.category === category)
   ));
-  const visible = search ? candidates.map((tool) => {
-    const score = scoreSearchHaystack(`${tool.title} ${tool.description} ${tool.terms} ${HINDI_USECASE_ALIASES[tool.path] ?? ""}`, search);
-    return { tool, score: score ? score + scoreSearchHaystack(tool.title, search) : 0 };
-  }).filter(({ score }) => score > 0).sort((a, b) => b.score - a.score).map(({ tool }) => tool) : candidates;
+  const candidatePaths = new Set(candidates.map(({ path }) => path));
+  const matches = search
+    ? searchToolCatalog(search, candidates.length, catalog.filter(({ path }) => candidatePaths.has(path)))
+    : [];
+  const matchedPaths = new Set(matches.map(({ path }) => path));
+  const visible = search
+    ? [
+        ...matches.flatMap(({ path }) => byPath.get(path) ?? []),
+        ...candidates.filter((tool) => !matchedPaths.has(tool.path) && scoreSearchHaystack(
+          `${tool.title} ${tool.description} ${tool.terms} ${HINDI_USECASE_ALIASES[tool.path] ?? ""}`, search,
+        ) > 0),
+      ]
+    : candidates;
 
   function updateSearch(value: string) {
     setQuery(value);
@@ -186,10 +205,10 @@ export function ToolsHubGrid({
         </div>
       </div>
       {!search && category === "all" && (
-        <div className="space-y-4">
-          <DirectoryShortlist kind="fav" title="Favorites on this device" paths={favorites.filter((p) => !disabledSet.has(p))} />
-          <DirectoryShortlist kind="recent" title="Recently opened on this device" paths={recent.filter((p) => !disabledSet.has(p))} />
-          <DirectoryShortlist kind="popular" title="Popular in the last 30 days among signed-in visitors" paths={popularPaths.filter((p) => !disabledSet.has(p))} />
+        <div id="tool-shortlists" className="scroll-mt-[calc(var(--site-header-offset)+1rem)] space-y-4">
+          <DirectoryShortlist kind="fav" title={hi ? "इस डिवाइस पर सहेजे गए टूल" : "Saved on this device"} paths={favorites.filter((p) => !disabledSet.has(p))} />
+          <DirectoryShortlist kind="recent" title={hi ? "हाल में खोले गए टूल" : "Recently opened on this device"} paths={recent.filter((p) => !disabledSet.has(p))} />
+          <DirectoryShortlist kind="popular" title={hi ? "पिछले 30 दिनों में लोकप्रिय टूल" : "Popular in the last 30 days among signed-in visitors"} paths={popularPaths.filter((p) => !disabledSet.has(p))} />
         </div>
       )}
       <p role="status" className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><LayoutGrid aria-hidden="true" className="size-4 text-primary" />{visible.length} {visible.length === 1 ? "tool" : "tools"}</p>
@@ -255,7 +274,7 @@ export function ToolsHubGrid({
 export function ToolsHubIntro() {
   const { t } = useDictionary();
   return (
-    <header className="space-y-3 rounded-3xl border bg-gradient-to-br from-card via-card to-muted/60 p-5 sm:p-9">
+    <header className="tool-workspace-hero space-y-3 rounded-3xl border bg-card p-5 sm:p-8">
       <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
         <Wrench className="h-3.5 w-3.5" />
         {t("hubs.toolsBadge")}

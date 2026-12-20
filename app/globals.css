@@ -1238,3 +1238,25 @@ html.sr-read-aloud-focus :focus-visible {
     }
   }
 }
+
+/* Shared tool workspace surfaces */
+.tool-workspace-hero {
+  background-image: linear-gradient(126deg, hsl(var(--card)), hsl(var(--card)) 55%, hsl(var(--foreground) / 0.045));
+  box-shadow: 0 18px 46px -38px hsl(var(--foreground) / 0.5);
+}
+
+.tool-workspace-art {
+  background-image: radial-gradient(hsl(var(--foreground) / 0.16) 1px, transparent 1px);
+  background-size: 16px 16px;
+  mask-image: linear-gradient(90deg, transparent, black 36%, black 92%, transparent);
+}
+
+.tool-workspace-body {
+  min-width: 0;
+  scroll-margin-top: calc(var(--site-header-offset) + 0.75rem);
+}
+
+.tool-workspace-body > .site-premium-card {
+  border-radius: 1.5rem;
+  box-shadow: 0 16px 44px -34px hsl(var(--foreground) / 0.45);
+}

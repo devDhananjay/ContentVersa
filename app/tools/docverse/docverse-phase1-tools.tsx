@@ -289,6 +289,7 @@ export function AadhaarMaskingHelper() {
   const [outBlob, setOutBlob] = useState<Blob | null>(null);
   const [err, setErr] = useState("");
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const revision = useRef(0);
   const outUrl = useObjectUrl(outBlob);
 
   useEffect(() => {
@@ -330,11 +331,40 @@ export function AadhaarMaskingHelper() {
     };
   }
 
+  function invalidateExport() {
+    revision.current += 1;
+    setOutBlob(null);
+  }
+
   async function exportMasked() {
-    if (!canvasRef.current || !file) return;
-    const blob = await encodeImage(canvasRef.current, "image/png", 1);
-    setOutBlob(blob);
-    trackToolEvent("tool_completed", { tool_slug: "aadhaar-masking", module_hub: "docverse", format: "png" });
+    if (!file || !boxes.length) return;
+    const current = revision.current;
+    setErr("");
+    try {
+      const bitmap = await openImage(file);
+      const output = document.createElement("canvas");
+      output.width = bitmap.width;
+      output.height = bitmap.height;
+      try {
+        const context = output.getContext("2d");
+        if (!context) throw new Error("Could not create an export canvas.");
+        context.drawImage(bitmap, 0, 0);
+        context.fillStyle = "#09090b";
+        for (const box of boxes) context.fillRect(box.x, box.y, box.w, box.h);
+        const blob = await encodeImage(output, "image/png", 1);
+        if (current !== revision.current) return;
+        setOutBlob(blob);
+        trackToolEvent("tool_completed", { tool_slug: "aadhaar-masking", module_hub: "docverse", format: "png" });
+      } finally {
+        bitmap.close();
+        output.width = 0;
+        output.height = 0;
+      }
+    } catch (cause) {
+      if (current === revision.current) {
+        setErr(cause instanceof Error ? cause.message : "Could not export masked image.");
+      }
+    }
   }
 
   return (
@@ -356,7 +386,7 @@ export function AadhaarMaskingHelper() {
           onFiles={(f) => {
             setFile(f[0] ?? null);
             setBoxes([]);
-            setOutBlob(null);
+            invalidateExport();
             setErr("");
           }}
         />
@@ -364,10 +394,10 @@ export function AadhaarMaskingHelper() {
         {file && (
           <div className="space-y-3">
             <div className="flex flex-wrap gap-2">
-              <Button type="button" size="sm" variant="outline" onClick={() => setBoxes((b) => b.slice(0, -1))} disabled={!boxes.length}>
+              <Button type="button" size="sm" variant="outline" onClick={() => { setBoxes((b) => b.slice(0, -1)); invalidateExport(); }} disabled={!boxes.length}>
                 <Undo2 className="mr-1.5 h-3.5 w-3.5" /> Undo Mask ({boxes.length})
               </Button>
-              <Button type="button" size="sm" variant="outline" onClick={() => setBoxes([])} disabled={!boxes.length}>
+              <Button type="button" size="sm" variant="outline" onClick={() => { setBoxes([]); invalidateExport(); }} disabled={!boxes.length}>
                 Clear Masks
               </Button>
               <Button type="button" size="sm" onClick={exportMasked} disabled={!boxes.length}>
@@ -402,12 +432,12 @@ export function AadhaarMaskingHelper() {
               onPointerUp={() => {
                 if (previewBox && previewBox.w > 4 && previewBox.h > 4) {
                   setBoxes((b) => [...b, previewBox]);
-                  setOutBlob(null);
+                  invalidateExport();
                 }
                 setDragStart(null);
                 setPreviewBox(null);
               }}
-              className="max-h-[460px] w-full cursor-crosshair rounded-lg border object-contain touch-none bg-muted/20"
+              className="h-auto max-h-[460px] w-auto max-w-full cursor-crosshair rounded-lg border touch-none bg-muted/20"
             />
           </div>
         )}

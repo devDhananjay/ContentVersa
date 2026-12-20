@@ -5,6 +5,8 @@ import {
   getCvAiMode,
   type CvAiModeId,
 } from "@/lib/ai/cv-ai-modes";
+import { recommendToolsForTask } from "@/lib/tools/task-intent";
+import { detectLocale } from "@/lib/help/chat-knowledge";
 
 export type CvAiMessage = { role: "user" | "assistant"; content: string };
 
@@ -145,6 +147,17 @@ export async function respondToCvAiChat(input: {
       source: "local",
       links,
     };
+  }
+
+  if (mode.id === "ask" || mode.id === "pdf" || mode.id === "finance") {
+    const recommendation = recommendToolsForTask(message, detectLocale(message));
+    if (recommendation) {
+      return {
+        reply: recommendation.reply,
+        source: "local",
+        links: recommendation.links,
+      };
+    }
   }
 
   if (isGeminiConfigured()) {
