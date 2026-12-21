@@ -1,14 +1,13 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import Link from "next/link";
-import { Bell, BellRing, CheckCircle2, Loader2, Mail, Tag } from "lucide-react";
+import { Bell, BellRing, CheckCircle2, Mail, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { trackToolEvent } from "@/lib/analytics/tool-events";
 import { useLocale } from "@/components/i18n/use-dictionary";
 
-type AlertTopic = "job_alerts" | "exam_alerts" | "gold_price_alerts";
+import type { AlertTopic } from "@/lib/tools/alert-topics";
 
 export function InlineAlertOptIn({
   topic,
@@ -39,7 +38,6 @@ export function InlineAlertOptIn({
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
-  const [unsubUrl, setUnsubUrl] = useState("");
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -47,7 +45,6 @@ export function InlineAlertOptIn({
     setBusy(true);
     setStatus("");
     setError("");
-    setUnsubUrl("");
 
     try {
       const res = await fetch("/api/tools/alert-subscribe", {
@@ -59,6 +56,7 @@ export function InlineAlertOptIn({
           frequency: defaultFrequency,
           preference,
           consent: true,
+          locale,
         }),
       });
       const data = await res.json();
@@ -72,17 +70,11 @@ export function InlineAlertOptIn({
         format: topic,
       });
 
-      setStatus(
-        data.duplicate
-          ? isHi
-            ? "आप इस विषय के लिए पहले से सब्सक्राइब हैं।"
-            : "You are already subscribed to this digest."
-          : isHi
-            ? "अलर्ट प्राथमिकता सेव हो गई। हर ईमेल में अनसब्सक्राइब लिंक रहेगा।"
-            : "Saved! Every digest includes an official source link and 1-click unsubscribe.",
-      );
-      if (data.unsubscribePath) setUnsubUrl(data.unsubscribePath);
+      setStatus(isHi
+        ? "नए अलर्ट या पसंद में बदलाव की पुष्टि के लिए अपना ईमेल देखें। पहले से सक्रिय अलर्ट जारी रहेंगे।"
+        : "Check your inbox to confirm a new alert or preference change. Existing confirmed alerts stay active.");
       setEmail("");
+      setConsent(false);
     } catch (err) {
       setError(
         err instanceof Error
@@ -120,6 +112,8 @@ export function InlineAlertOptIn({
             <Input
               type="email"
               required
+              maxLength={120}
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={isHi ? "आपका ईमेल (you@example.com)" : "you@example.com"}
@@ -130,6 +124,7 @@ export function InlineAlertOptIn({
           <div className="relative">
             <Tag className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <Input
+              maxLength={120}
               value={preference}
               onChange={(e) => setPreference(e.target.value)}
               placeholder={isHi ? "पसंद (जैसे CDS I, Mumbai)" : "Preference (optional)"}
@@ -137,12 +132,8 @@ export function InlineAlertOptIn({
               className="pl-9"
             />
           </div>
-          <Button type="submit" disabled={busy || !consent} className="gap-1.5">
-            {busy ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <BellRing className="h-4 w-4" aria-hidden="true" />
-            )}
+          <Button type="submit" loading={busy} disabled={!consent} className="gap-1.5">
+            {!busy && <BellRing className="h-4 w-4" aria-hidden="true" />}
             <span>
               {busy
                 ? isHi
@@ -180,11 +171,6 @@ export function InlineAlertOptIn({
         <div role="status" className="flex flex-wrap items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400">
           <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
           <span>{status}</span>
-          {unsubUrl && (
-            <Link href={unsubUrl} className="underline text-muted-foreground">
-              {isHi ? "अनसब्सक्राइब लिंक" : "Unsubscribe link"}
-            </Link>
-          )}
         </div>
       )}
     </section>

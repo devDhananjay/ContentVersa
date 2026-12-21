@@ -29,6 +29,7 @@ export function CricketAlertSubscribe() {
   }, []);
 
   const toggle = async () => {
+    if (busy || loading) return;
     if (!signedIn) {
       router.push("/auth/sign-in?next=/sports");
       return;
@@ -56,6 +57,8 @@ export function CricketAlertSubscribe() {
           ? "Subscribed — you'll get alerts 30 min before matches."
           : "Unsubscribed — no more cricket match alerts."
       );
+    } catch {
+      toast.error("Could not update subscription. Try again.");
     } finally {
       setBusy(false);
     }

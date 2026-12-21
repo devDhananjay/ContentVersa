@@ -393,17 +393,6 @@ export function ExamPreparation({ presets }: { presets: Array<ExamPreset & { id:
               </li>
             </ol>
           </div>
-
-          <InlineAlertOptIn
-            topic="exam_alerts"
-            defaultPreference={preset.exam}
-            toolSlug={analyticsSlug}
-            moduleHub="docverse"
-            titleEn="Get weekly UPSC / SSC exam deadline alerts"
-            titleHi="साप्ताहिक परीक्षा और आवेदन तिथि अलर्ट पाएं"
-            descriptionEn="Free weekly digest with official notice links and photo/signature reminders. Basic tools stay 100% free."
-            descriptionHi="आधिकारिक नोटिस लिंक और फोटो/हस्ताक्षर रिमाइंडर के साथ साप्ताहिक ईमेल पाएं। सभी बेसिक टूल हमेशा मुफ्त रहेंगे।"
-          />
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">
@@ -419,6 +408,16 @@ export function ExamPreparation({ presets }: { presets: Array<ExamPreset & { id:
           </Button>
         </div>
       )}
+      <InlineAlertOptIn
+        topic="exam_alerts"
+        defaultPreference={preset?.exam ?? "UPSC / SSC"}
+        toolSlug={analyticsSlug}
+        moduleHub="docverse"
+        titleEn="Get weekly UPSC / SSC exam deadline alerts"
+        titleHi="साप्ताहिक परीक्षा और आवेदन तिथि अलर्ट पाएं"
+        descriptionEn="Free weekly digest with official notice links and photo/signature reminders. Basic tools stay 100% free."
+        descriptionHi="आधिकारिक नोटिस लिंक और फोटो/हस्ताक्षर रिमाइंडर के साथ साप्ताहिक ईमेल पाएं। सभी बेसिक टूल हमेशा मुफ्त रहेंगे।"
+      />
     </section>
   );
 }

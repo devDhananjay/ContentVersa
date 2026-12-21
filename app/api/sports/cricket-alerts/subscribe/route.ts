@@ -26,13 +26,10 @@ export async function GET() {
 }
 
 export async function POST() {
+  if (!isDatabaseConfigured()) return NextResponse.json({ error: "Alerts are temporarily unavailable." }, { status: 503 });
   try {
     const session = await requireUser();
     const userId = await requireUserId(session);
-
-    if (!isDatabaseConfigured()) {
-      return NextResponse.json({ ok: true, subscribed: true, demo: true });
-    }
 
     await prisma.cricketAlertSubscription.upsert({
       where: { userId },
@@ -50,13 +47,10 @@ export async function POST() {
 }
 
 export async function DELETE() {
+  if (!isDatabaseConfigured()) return NextResponse.json({ error: "Alerts are temporarily unavailable." }, { status: 503 });
   try {
     const session = await requireUser();
     const userId = await requireUserId(session);
-
-    if (!isDatabaseConfigured()) {
-      return NextResponse.json({ ok: true, subscribed: false });
-    }
 
     await prisma.cricketAlertSubscription.deleteMany({ where: { userId } });
 

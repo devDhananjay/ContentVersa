@@ -19,7 +19,7 @@ export default function GoldCalculatorsHubPage() {
       extraLinks={[
         { title: "BIS HUID Verification", path: "/huid-verification", description: "Check BIS hallmark HUID guidance" },
         { title: "Silver Rate Checker", path: "/tools/silver-rate", description: "Check India silver rate tool" },
-        { title: "Gold Price Digest Alerts", path: "/tools/alerts", description: "Optional explicit-consent gold price reminders" },
+        { title: "Gold Price Digest Alerts", path: "/tools/alerts?topic=gold_price_alerts", description: "Optional gold and silver rate reminders" },
       ]}
     />
   );

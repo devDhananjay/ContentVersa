@@ -8,12 +8,12 @@ import { goldCalcMap } from "../../lib/tools/gold-tools";
 import { extractSelectablePdfText } from "../../lib/tools/pdf-extract-engine";
 import { POST as pdfExtractPost } from "../../app/api/tools/pdf-extract/route";
 import { POST as alertSubscribePost } from "../../app/api/tools/alert-subscribe/route";
-import { GET as alertUnsubscribeGet } from "../../app/api/tools/alert-unsubscribe/route";
+import { POST as alertUnsubscribePost } from "../../app/api/tools/alert-unsubscribe/route";
 import { POST as enquiryPost } from "../../app/api/tools/business-enquiry/route";
 import { runToiNewsIngest } from "../../lib/seo/toi-news-ingest";
 import { prisma } from "../../lib/prisma";
 import { getFeaturedCreatorsHybrid } from "../../lib/data/blog-db";
-import { updateBusinessEnquiry } from "../../lib/tools/alerts-store";
+import { confirmAlertSubscription, listAlertSubscriptions, requestAlertConfirmation, updateBusinessEnquiry } from "../../lib/tools/alerts-store";
 
 async function main() {
   // 1. XIRR Tests
@@ -141,27 +141,27 @@ async function main() {
   assert.ok(featured.some((u) => u.username === activeUser.username), "Active creator missing from Featured Creators");
   assert.ok(!featured.some((u) => u.username === bannedUser.username), "Banned creator leaked into Featured Creators");
 
-  // 6. Alert Subscribe -> Duplicate -> Unsubscribe -> DB Persistence
+  // 6. Alert consent, confirmation, duplicate request and unsubscribe.
   const subEmail = `qa-${randomUUID().slice(0, 6)}@example.invalid`;
-  const s1 = await alertSubscribePost(new Request("http://127.0.0.1/api/tools/alert-subscribe", {
+  const input = { topic: "job_alerts", email: subEmail, frequency: "weekly", preference: "SSC" } as const;
+  const invalid = await alertSubscribePost(new Request("http://127.0.0.1/api/tools/alert-subscribe", {
     method: "POST",
-    headers: { "Content-Type": "application/json", "x-forwarded-for": "10.1.0.1" },
-    body: JSON.stringify({ topic: "job_alerts", email: subEmail, frequency: "weekly", preference: "SSC", consent: true }),
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...input, consent: false }),
   }));
-  assert.equal(s1.status, 200);
-  const s1Json = await s1.json();
-  assert.equal(s1Json.duplicate, false);
-
-  const s2 = await alertSubscribePost(new Request("http://127.0.0.1/api/tools/alert-subscribe", {
+  assert.equal(invalid.status, 400);
+  const pending = await requestAlertConfirmation(input);
+  assert.ok(pending);
+  assert.equal((await listAlertSubscriptions()).some((entry) => entry.email === subEmail), false);
+  assert.equal(await confirmAlertSubscription(pending.token), true);
+  assert.equal(await confirmAlertSubscription(pending.token), false);
+  assert.equal(await requestAlertConfirmation(input), null);
+  const active = (await listAlertSubscriptions()).find((entry) => entry.email === subEmail);
+  assert.ok(active?.active);
+  const unsubRes = await alertUnsubscribePost(new Request("http://127.0.0.1/api/tools/alert-unsubscribe", {
     method: "POST",
-    headers: { "Content-Type": "application/json", "x-forwarded-for": "10.1.0.2" },
-    body: JSON.stringify({ topic: "job_alerts", email: subEmail, frequency: "weekly", preference: "SSC", consent: true }),
+    body: JSON.stringify({ token: active.unsubscribeToken }),
   }));
-  const s2Json = await s2.json();
-  assert.equal(s2Json.duplicate, true);
-
-  const unsubToken = String(s1Json.unsubscribePath).split("unsubscribe=")[1];
-  const unsubRes = await alertUnsubscribeGet(new Request(`http://127.0.0.1/api/tools/alert-unsubscribe?token=${unsubToken}`));
   assert.equal(unsubRes.status, 200);
 
   // 7. Business Enquiry Persistence & Admin Follow-up Update

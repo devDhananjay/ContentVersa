@@ -12,7 +12,7 @@ CRON_SECRET=${CRON_SECRET%$'\r'}
 CRON_SECRET=${CRON_SECRET#\"}
 CRON_SECRET=${CRON_SECRET%\"}
 LOCAL_URL="${NOTIFICATION_CRON_URL:-http://127.0.0.1:3000}"
-JOB="${1:?Usage: cron-notifications.sh inactive|trending|weekly|onboarding|creator|briefing}"
+JOB="${1:?Usage: cron-notifications.sh inactive|trending|weekly|onboarding|creator|briefing|tool-alerts}"
 if [[ -z "$CRON_SECRET" ]]; then
   echo "CRON_SECRET not set in .env" >&2
   exit 1

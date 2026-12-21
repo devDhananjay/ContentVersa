@@ -1,0 +1,3 @@
+# Email alerts use India-local delivery windows and a database dispatch key per period.
+# The lock keeps overlapping cron invocations from competing for SMTP connections.
+*/15 * * * * /usr/bin/flock -n /home/ec2-user/ContentVersa/.tool-alerts-cron.lock /bin/bash /home/ec2-user/ContentVersa/scripts/cron-notifications.sh tool-alerts >> /home/ec2-user/logs/tool-alerts.log 2>&1

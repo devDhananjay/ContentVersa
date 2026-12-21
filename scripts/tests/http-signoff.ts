@@ -301,28 +301,33 @@ async function main() {
     await prisma.siteSetting.delete({ where: { key: "platform.adsense.config" } });
   }
 
-  // Test Alert subscribe -> duplicate -> unsubscribe & Business enquiry over HTTP
+  // Verify consent and opt-out endpoints over HTTP without sending external mail.
   const alertEmail = `http-qa-${suffix}@example.invalid`;
-  const a1 = await fetch(`${BASE}/api/tools/alert-subscribe`, {
+  const invalid = await fetch(`${BASE}/api/tools/alert-subscribe`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-forwarded-for": "10.2.0.1" },
-    body: JSON.stringify({ topic: "job_alerts", email: alertEmail, frequency: "weekly", preference: "UPSC", consent: true }),
+    body: JSON.stringify({ topic: "job_alerts", email: alertEmail, frequency: "weekly", consent: false }),
   });
-  assert.equal(a1.status, 200);
-  const a1Json = await a1.json();
-  assert.equal(a1Json.duplicate, false);
-
-  const a2 = await fetch(`${BASE}/api/tools/alert-subscribe`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-forwarded-for": "10.2.0.2" },
-    body: JSON.stringify({ topic: "job_alerts", email: alertEmail, frequency: "weekly", preference: "UPSC", consent: true }),
+  assert.equal(invalid.status, 400);
+  const token = randomUUID().replaceAll("-", "");
+  const alertKey = `alerts.sub.job_alerts.http-qa-${suffix}`;
+  await prisma.siteSetting.create({ data: { key: alertKey, valueJson: {
+    topic: "job_alerts", email: alertEmail, frequency: "weekly", preference: "",
+    active: true, consent: true, unsubscribeToken: token,
+    subscribedAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+  } } });
+  const scanner = await fetch(`${BASE}/api/tools/alert-unsubscribe?token=${token}`, { redirect: "manual" });
+  assert.equal(scanner.status, 307);
+  assert.ok(scanner.headers.get("location")?.includes("/tools/alerts?unsubscribe="));
+  const before = await prisma.siteSetting.findUniqueOrThrow({ where: { key: alertKey } });
+  assert.equal((before.valueJson as { active: boolean }).active, true);
+  const unsub = await fetch(`${BASE}/api/tools/alert-unsubscribe`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }),
   });
-  const a2Json = await a2.json();
-  assert.equal(a2Json.duplicate, true);
-
-  const token = String(a1Json.unsubscribePath).split("unsubscribe=")[1];
-  const unsub = await fetch(`${BASE}/api/tools/alert-unsubscribe?token=${token}`);
   assert.equal(unsub.status, 200);
+  const after = await prisma.siteSetting.findUniqueOrThrow({ where: { key: alertKey } });
+  assert.equal((after.valueJson as { active: boolean }).active, false);
+  await prisma.siteSetting.delete({ where: { key: alertKey } });
 
   const enq = await fetch(`${BASE}/api/tools/business-enquiry`, {
     method: "POST",

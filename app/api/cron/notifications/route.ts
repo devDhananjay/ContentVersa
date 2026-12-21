@@ -6,6 +6,7 @@ import {
   sendCreatorWeeklyDigest,
   sendMorningBriefing,
 } from "@/lib/notifications/cron";
+import { sendToolAlertDigests } from "@/lib/tools/alert-digests";
 import { sendNewUserOnboardingNudges } from "@/lib/notifications/new-user-nudge";
 
 const JOBS = [
@@ -15,6 +16,7 @@ const JOBS = [
   "onboarding",
   "creator",
   "briefing",
+  "tool-alerts",
 ] as const;
 
 function authorize(req: Request) {
@@ -36,13 +38,17 @@ export async function GET(req: Request) {
     return NextResponse.json(
       {
         error:
-          "Invalid job. Use ?job=inactive|trending|weekly|onboarding|creator|briefing",
+          "Invalid job. Use ?job=inactive|trending|weekly|onboarding|creator|briefing|tool-alerts",
       },
       { status: 400 }
     );
   }
 
   try {
+    if (job === "tool-alerts") {
+      const result = await sendToolAlertDigests({ dryRun: new URL(req.url).searchParams.get("dryRun") === "1" });
+      return NextResponse.json({ ok: true, job, ...result });
+    }
     if (job === "inactive") {
       const result = await sendInactiveReaderReminders();
       return NextResponse.json({ ok: true, job, ...result });

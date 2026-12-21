@@ -3,13 +3,15 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { PARTNERSHIP_OFFERS, type PartnershipOffer } from "@/lib/site/partnership-offers";
 import { isDatabaseConfigured, prisma, safeDbQuery } from "@/lib/prisma";
 
-export type AlertTopic = "job_alerts" | "exam_alerts" | "gold_price_alerts";
+import type { AlertTopic } from "./alert-topics";
+export type { AlertTopic } from "./alert-topics";
 
 export interface AlertSubscriptionRecord {
   topic: AlertTopic;
   email: string;
   frequency: "daily" | "weekly";
   preference: string;
+  locale?: "en" | "hi";
   consent: true;
   active: boolean;
   unsubscribeToken: string;
@@ -50,74 +52,118 @@ function subKey(topic: AlertTopic, email: string) {
   return `alerts.sub.${topic}.${hash}`;
 }
 
-export async function upsertAlertSubscription(input: {
+type AlertRequest = {
   topic: AlertTopic;
   email: string;
   frequency: "daily" | "weekly";
   preference?: string;
-}) {
-  assertDb();
-  const normalizedEmail = input.email.trim().toLowerCase();
-  const key = subKey(input.topic, normalizedEmail);
-  const now = new Date().toISOString();
+  locale?: "en" | "hi";
+};
 
-  const existing = await prisma.siteSetting.findUnique({ where: { key }, select: { valueJson: true } });
-  const prev = existing?.valueJson as Partial<AlertSubscriptionRecord> | undefined;
-  const wasActive = Boolean(prev?.active);
-  const samePrefs =
-    wasActive &&
-    prev?.frequency === input.frequency &&
-    (prev?.preference || "") === (input.preference?.trim() || "");
+type PendingAlert = AlertRequest & { tokenHash: string; expiresAt: string };
 
-  const record: AlertSubscriptionRecord = {
-    topic: input.topic,
-    email: normalizedEmail,
-    frequency: input.frequency,
-    preference: input.preference?.trim() || "",
-    consent: true,
-    active: true,
-    unsubscribeToken: prev?.unsubscribeToken || randomBytes(16).toString("hex"),
-    subscribedAt: prev?.subscribedAt || now,
-    updatedAt: now,
-  };
+const pendingPrefix = "alerts.pending.";
+const subscriptionPrefix = "alerts.sub.";
+const confirmationCooldown = 5 * 60_000;
 
-  await prisma.siteSetting.upsert({
-    where: { key },
-    create: { key, valueJson: record as unknown as object },
-    update: { valueJson: record as unknown as object },
-  });
-
-  return {
-    duplicate: samePrefs,
-    reactivated: Boolean(prev && !wasActive),
-    unsubscribeToken: record.unsubscribeToken,
-  };
+function hashToken(token: string) {
+  return createHash("sha256").update(token).digest("hex");
 }
 
-export async function unsubscribeAlertByToken(token: string): Promise<{ found: boolean; topic?: string; email?: string }> {
+export async function requestAlertConfirmation(input: AlertRequest) {
   assertDb();
-  const clean = token.trim();
-  if (!/^[a-f0-9]{16,64}$/i.test(clean)) return { found: false };
+  const email = input.email.trim().toLowerCase();
+  const preference = input.preference?.trim() || "";
+  const key = subKey(input.topic, email);
+  const existing = await prisma.siteSetting.findUnique({ where: { key }, select: { valueJson: true } });
+  const previous = existing?.valueJson as Partial<AlertSubscriptionRecord> | undefined;
+  if (previous?.active && previous.consent && previous.frequency === input.frequency &&
+      (previous.preference || "") === preference && (previous.locale || "en") === (input.locale || "en")) {
+    return null;
+  }
 
-  const rows = await prisma.siteSetting.findMany({
-    where: { key: { startsWith: "alerts.sub." } },
-    select: { key: true, valueJson: true },
-  });
-  const match = rows.find((r) => (r.valueJson as Partial<AlertSubscriptionRecord>)?.unsubscribeToken === clean);
-  if (!match) return { found: false };
-
-  const prev = match.valueJson as unknown as AlertSubscriptionRecord;
-  const updated: AlertSubscriptionRecord = {
-    ...prev,
-    active: false,
-    unsubscribedAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+  const pendingKey = key.replace(subscriptionPrefix, pendingPrefix);
+  const token = randomBytes(24).toString("hex");
+  const valueJson = {
+    ...input,
+    email,
+    preference,
+    tokenHash: hashToken(token),
+    expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
   };
-  await prisma.siteSetting.update({
-    where: { key: match.key },
-    data: { valueJson: updated as unknown as object },
+
+  const created = await prisma.siteSetting.createMany({ data: { key: pendingKey, valueJson }, skipDuplicates: true });
+  if (!created.count) {
+    const updated = await prisma.siteSetting.updateMany({
+      where: { key: pendingKey, updatedAt: { lte: new Date(Date.now() - confirmationCooldown) } },
+      data: { valueJson },
+    });
+    if (!updated.count) return null;
+  }
+  return { pendingKey, token };
+}
+
+export async function discardAlertConfirmation(pendingKey: string, token: string) {
+  await prisma.siteSetting.deleteMany({
+    where: { key: pendingKey, valueJson: { path: ["tokenHash"], equals: hashToken(token) } },
   });
-  return { found: true, topic: prev.topic, email: prev.email };
+}
+
+export async function confirmAlertSubscription(token: string): Promise<boolean> {
+  assertDb();
+  if (!/^[a-f0-9]{48}$/.test(token)) return false;
+  const tokenHash = hashToken(token);
+  const where = { key: { startsWith: pendingPrefix }, valueJson: { path: ["tokenHash"], equals: tokenHash } };
+  return prisma.$transaction(async (tx) => {
+    const row = await tx.siteSetting.findFirst({ where, select: { key: true, valueJson: true } });
+    if (!row) return false;
+    const pending = row.valueJson as unknown as PendingAlert;
+    if (!(Date.parse(pending.expiresAt) > Date.now())) return false;
+
+    const consumed = await tx.siteSetting.deleteMany({ where: { ...where, key: row.key } });
+    if (!consumed.count) return false;
+    const key = subKey(pending.topic, pending.email);
+    const existing = await tx.siteSetting.findUnique({ where: { key }, select: { valueJson: true } });
+    const previous = existing?.valueJson as unknown as AlertSubscriptionRecord | undefined;
+    const now = new Date().toISOString();
+    const valueJson = {
+      topic: pending.topic,
+      email: pending.email,
+      frequency: pending.frequency,
+      preference: pending.preference || "",
+      locale: pending.locale || "en",
+      consent: true,
+      active: true,
+      unsubscribeToken: previous?.unsubscribeToken || randomBytes(16).toString("hex"),
+      subscribedAt: previous?.subscribedAt || now,
+      updatedAt: now,
+    };
+    await tx.siteSetting.upsert({
+      where: { key },
+      create: { key, valueJson },
+      update: { valueJson },
+    });
+    return true;
+  });
+}
+
+export async function unsubscribeAlertByToken(token: string): Promise<{ found: boolean }> {
+  assertDb();
+  if (!/^[a-f0-9]{16,64}$/i.test(token)) return { found: false };
+  const where = { key: { startsWith: subscriptionPrefix }, valueJson: { path: ["unsubscribeToken"], equals: token } };
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const match = await prisma.siteSetting.findFirst({ where, select: { key: true, valueJson: true, updatedAt: true } });
+    if (!match) return { found: false };
+    const record = match.valueJson as unknown as AlertSubscriptionRecord;
+    if (!record.active) return { found: true };
+    const now = new Date().toISOString();
+    const updated = await prisma.siteSetting.updateMany({
+      where: { key: match.key, updatedAt: match.updatedAt },
+      data: { valueJson: { ...record, active: false, unsubscribedAt: now, updatedAt: now } },
+    });
+    if (updated.count) return { found: true };
+  }
+  throw new Error("Could not update the alert subscription.");
 }
 
 export async function listAlertSubscriptions() {

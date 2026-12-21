@@ -60,9 +60,10 @@ export async function dispatchAlertDigestAction(form: FormData) {
   const testEmail = String(form.get("testEmail") || "").trim();
   if (!subject || !body) return { ok: false, message: "Subject and message body are required." };
 
-  const subs = (await listAlertSubscriptions()).filter((s) => s.active && s.topic === topic);
+  if (!isEmailConfigured()) return { ok: false, message: "SMTP is unavailable. No digest was sent." };
+  const subs = (await listAlertSubscriptions()).filter((s) => s.active && s.consent && s.topic === topic);
   const recipients = testEmail
-    ? [{ email: testEmail, unsubscribeToken: "test-preview" }]
+    ? [{ email: testEmail, unsubscribeToken: null }]
     : subs.map((s) => ({ email: s.email, unsubscribeToken: s.unsubscribeToken }));
 
   if (!recipients.length) return { ok: false, message: "No active subscribers for this topic." };
@@ -70,12 +71,13 @@ export async function dispatchAlertDigestAction(form: FormData) {
   let sent = 0;
   let failed = 0;
   for (const r of recipients) {
-    const unsubLink = `${SITE.url}/tools/alerts?unsubscribe=${r.unsubscribeToken}`;
+    const unsubLink = r.unsubscribeToken ? `${SITE.url}/tools/alerts?unsubscribe=${encodeURIComponent(r.unsubscribeToken)}` : null;
+    const htmlFooter = unsubLink ? `You opted in on ContentVerse India. <a href="${unsubLink}">Unsubscribe</a>` : "This is a test preview.";
     const ok = await sendEmail({
       to: r.email,
       subject,
-      html: `<p>${body.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br/>")}</p><hr/><p style="font-size:12px;color:#666">You opted in on ContentVerse India. <a href="${unsubLink}">Unsubscribe</a></p>`,
-      text: `${body}\n\nUnsubscribe: ${unsubLink}`,
+      html: `<p>${body.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br/>")}</p><hr/><p style="font-size:12px;color:#666">${htmlFooter}</p>`,
+      text: `${body}\n\n${unsubLink ? `Unsubscribe: ${unsubLink}` : "This is a test preview."}`,
     });
     if (ok) sent++;
     else failed++;
@@ -90,8 +92,6 @@ export async function dispatchAlertDigestAction(form: FormData) {
   revalidatePath("/admin/enquiries");
   return {
     ok: sent > 0,
-    message: isEmailConfigured()
-      ? `Digest dispatch finished: ${sent} sent, ${failed} failed.`
-      : `SMTP is not configured in this environment (${recipients.length} recipient(s) queued; 0 emailed).`,
+    message: `Digest dispatch finished: ${sent} sent, ${failed} failed.`,
   };
 }

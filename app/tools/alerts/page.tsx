@@ -2,27 +2,33 @@ import { Bell } from "lucide-react";
 import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import { PageBack } from "@/components/site/page-back";
 import { buildMetadata } from "@/lib/seo";
+import { getRequestLocale } from "@/lib/i18n/locale-server";
+import { ALERT_TOPICS } from "@/lib/tools/alert-topics";
 import { AlertsClient } from "./alerts-client";
 
-export const metadata = buildMetadata({
+export const metadata = { ...buildMetadata({
   title: "Optional Job, Exam & Gold Alerts | ContentVerse India",
   description: "Opt in with explicit consent to receive ContentVerse India job notifications, exam deadline reminders and gold rate digests.",
   path: "/tools/alerts",
   keywords: ["job alerts India", "exam deadline reminders", "gold price alerts"],
   noIndex: true,
-});
+}), referrer: "no-referrer" as const };
 
 export default async function ToolAlertsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ unsubscribe?: string }>;
+  searchParams: Promise<{ unsubscribe?: string; confirm?: string; topic?: string }>;
 }) {
-  const { unsubscribe } = await searchParams;
+  const [{ unsubscribe, confirm, topic }, locale] = await Promise.all([searchParams, getRequestLocale()]);
+  const hi = locale === "hi";
+  const link = typeof unsubscribe === "string" ? { action: "unsubscribe" as const, token: unsubscribe }
+    : typeof confirm === "string" ? { action: "confirm" as const, token: confirm } : undefined;
+  const initialTopic = ALERT_TOPICS.find((item) => item === topic) ?? "job_alerts";
   return (
     <div className="container max-w-3xl space-y-8 py-8 md:py-10">
-      <PageBack href="/tools" label="India Tools" />
-      <ToolWorkspaceHeader title="Optional Alerts & Reminders" description="Subscribe to job digests, exam deadline reminders or gold price summaries." category="India Tools" icon={<Bell />} />
-      <AlertsClient unsubscribeToken={unsubscribe} />
+      <PageBack href="/tools" label={hi ? "इंडिया टूल्स" : "India Tools"} />
+      <ToolWorkspaceHeader title={hi ? "ईमेल अलर्ट और रिमाइंडर" : "Email alerts and reminders"} description={hi ? "नौकरी, परीक्षा की अंतिम तारीख और सोने-चांदी के भाव के ईमेल पाएं।" : "Get job digests, exam deadline reminders or gold and silver rate summaries."} category="India Tools" icon={<Bell />} />
+      <AlertsClient link={link} initialTopic={initialTopic} />
     </div>
   );
 }

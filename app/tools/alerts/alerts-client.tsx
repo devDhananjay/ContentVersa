@@ -1,131 +1,125 @@
 "use client";
 
-import { GlassSelect } from "@/components/ui/glass-select";
-import { useEffect, useState, type FormEvent } from "react";
-import { BellRing, Loader2, Mail, Tag } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { BellRing } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { GlassSelect } from "@/components/ui/glass-select";
 import { Input } from "@/components/ui/input";
+import { LocaleLink } from "@/components/i18n/locale-link";
+import { useLocale } from "@/components/i18n/use-dictionary";
 import { trackToolEvent } from "@/lib/analytics/tool-events";
+import { ALERT_LABELS, ALERT_TOPICS, type AlertTopic } from "@/lib/tools/alert-topics";
 
-export function AlertsClient({ unsubscribeToken }: { unsubscribeToken?: string }) {
-  const [topic, setTopic] = useState<"job_alerts" | "exam_alerts" | "gold_price_alerts">("job_alerts");
+type AlertLink = { action: "confirm" | "unsubscribe"; token: string };
+
+export function AlertsClient({ link, initialTopic }: { link?: AlertLink; initialTopic: AlertTopic }) {
+  const locale = useLocale();
+  const hi = locale === "hi";
+  const [topic, setTopic] = useState<AlertTopic>(initialTopic);
   const [email, setEmail] = useState("");
-  const [frequency, setFrequency] = useState<"daily" | "weekly">("weekly");
+  const [frequency, setFrequency] = useState("weekly");
   const [preference, setPreference] = useState("");
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
-  const [unsubUrl, setUnsubUrl] = useState("");
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (!unsubscribeToken) return;
-    fetch(`/api/tools/alert-unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`)
-      .then(async (res) => {
-        const data = await res.json();
-        if (!res.ok) setError(data.error || "Could not process unsubscribe link.");
-        else setStatus(`You have been unsubscribed from ${data.topic?.replaceAll("_", " ") || "these"} alerts.`);
-      })
-      .catch(() => setError("Could not process unsubscribe request."));
-  }, [unsubscribeToken]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!consent || busy) return;
+    if (busy || (!link && !consent)) return;
     setBusy(true);
     setStatus("");
     setError("");
-    setUnsubUrl("");
     try {
-      const res = await fetch("/api/tools/alert-subscribe", {
+      const res = await fetch(`/api/tools/alert-${link?.action ?? "subscribe"}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic, email, frequency, preference, consent }),
+        body: JSON.stringify(link
+          ? { token: link.token }
+          : { topic, email, frequency, preference, consent, locale }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Could not subscribe.");
-      trackToolEvent("alert_signup_submitted", {
-        tool_slug: "alerts",
-        module_hub: "tools",
-        format: topic,
-      });
-      setStatus(
-        data.duplicate
-          ? "You are already subscribed to this alert with these settings."
-          : data.reactivated
-            ? "Your alert subscription has been reactivated."
-            : "Alert preference saved with explicit consent.",
-      );
-      if (data.unsubscribePath) setUnsubUrl(data.unsubscribePath);
-      setEmail("");
-      setPreference("");
+      if (!res.ok) {
+        if (link && res.status === 404) {
+          throw new Error(hi ? "यह लिंक अब मान्य नहीं है।" : "This link is no longer valid.");
+        }
+        throw new Error(data.error || (hi ? "कृपया फिर कोशिश करें।" : "Please try again."));
+      }
+      if (link) {
+        setStatus(link.action === "confirm"
+          ? hi ? "आपके अलर्ट सक्रिय हो गए हैं।" : "Your alerts are active."
+          : hi ? "इस अलर्ट से अनसब्सक्राइब हो गया है।" : "You have unsubscribed from this alert.");
+      } else {
+        trackToolEvent("alert_signup_submitted", { tool_slug: "alerts", module_hub: "tools", format: topic });
+        setStatus(hi
+          ? "नए अलर्ट या पसंद में बदलाव की पुष्टि के लिए अपना ईमेल देखें।"
+          : "Check your inbox to confirm the new alert or preference change.");
+        setEmail("");
+        setConsent(false);
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save preference.");
+      setError(err instanceof Error ? err.message : hi ? "कृपया फिर कोशिश करें।" : "Please try again.");
     } finally {
       setBusy(false);
     }
   }
 
+  const confirmationLabel = link?.action === "confirm"
+    ? hi ? "अलर्ट की पुष्टि करें" : "Confirm alerts"
+    : hi ? "अनसब्सक्राइब करें" : "Unsubscribe";
+
   return (
     <Card>
-      <CardContent className="p-4 sm:p-6 space-y-4">
+      <CardContent className="space-y-4 p-4 sm:p-6">
         <form onSubmit={submit} className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="space-y-1 text-sm font-medium">
-              <span>Alert Category</span>
-              <div className="relative">
-                <GlassSelect value={topic} onChange={(e) => setTopic(e.target.value as typeof topic)} className="h-10 w-full text-sm">
-                  <option value="job_alerts">Government &amp; Private Job Alerts</option>
-                  <option value="exam_alerts">Examination &amp; Application Deadline Reminders</option>
-                  <option value="gold_price_alerts">Gold &amp; Silver Rate Digest</option>
-                </GlassSelect>
+          {link ? (
+            <p className="text-sm text-muted-foreground">
+              {link.action === "confirm"
+                ? hi ? "ईमेल अलर्ट शुरू करने के लिए पुष्टि करें।" : "Confirm to start receiving this email alert."
+                : hi ? "इस अलर्ट को बंद करने के लिए पुष्टि करें।" : "Confirm to stop receiving this email alert."}
+            </p>
+          ) : (
+            <>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="space-y-1 text-sm font-medium">
+                  <span>{hi ? "अलर्ट का विषय" : "Alert category"}</span>
+                  <GlassSelect value={topic} onChange={(e) => setTopic(e.target.value as AlertTopic)} className="h-10 w-full">
+                    {ALERT_TOPICS.map((item) => <option key={item} value={item}>{ALERT_LABELS[item][locale]}</option>)}
+                  </GlassSelect>
+                </label>
+                <label className="space-y-1 text-sm font-medium">
+                  <span>{hi ? "कितनी बार" : "Frequency"}</span>
+                  <GlassSelect value={frequency} onChange={(e) => setFrequency(e.target.value)} className="h-10 w-full">
+                    <option value="weekly">{hi ? "साप्ताहिक डाइजेस्ट" : "Weekly digest"}</option>
+                    <option value="daily">{hi ? "दैनिक सारांश" : "Daily summary"}</option>
+                  </GlassSelect>
+                </label>
+                <label className="space-y-1 text-sm font-medium">
+                  <span>{hi ? "ईमेल पता" : "Email address"}</span>
+                  <Input type="email" autoComplete="email" maxLength={120} required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+                </label>
+                <label className="space-y-1 text-sm font-medium">
+                  <span>{hi ? "शहर, राज्य या परीक्षा (वैकल्पिक)" : "State, exam or city (optional)"}</span>
+                  <Input maxLength={120} value={preference} onChange={(e) => setPreference(e.target.value)} placeholder={hi ? "जैसे SSC CGL या मुंबई" : "e.g. SSC CGL or Mumbai"} />
+                </label>
               </div>
-            </label>
-            <label className="space-y-1 text-sm font-medium">
-              <span>Frequency</span>
-              <div className="relative">
-                <GlassSelect value={frequency} onChange={(e) => setFrequency(e.target.value as typeof frequency)} className="h-10 w-full text-sm">
-                  <option value="weekly">Weekly digest</option>
-                  <option value="daily">Daily summary</option>
-                </GlassSelect>
-              </div>
-            </label>
-            <label className="space-y-1 text-sm font-medium">
-              <span>Email Address</span>
-              <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                <Input className="pl-9" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
-              </div>
-            </label>
-            <label className="space-y-1 text-sm font-medium">
-              <span>Preference (State / Exam / City, optional)</span>
-              <div className="relative">
-                <Tag className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                <Input className="pl-9" value={preference} onChange={(e) => setPreference(e.target.value)} placeholder="e.g. SSC CGL, Mumbai 22K" />
-              </div>
-            </label>
-          </div>
-          <label className="flex items-center gap-2 text-xs text-muted-foreground">
-            <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-            I explicitly consent to receive alerts for the selected topic and understand I can unsubscribe at any time.
-          </label>
-          <Button type="submit" disabled={busy || !consent} className="gap-1.5">
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <BellRing className="h-4 w-4" aria-hidden="true" />}
-            <span>{busy ? "Saving..." : "Save alert preference"}</span>
-          </Button>
+              <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+                {hi ? "मैं ईमेल अलर्ट पाने की सहमति देता/देती हूँ। मैं कभी भी अनसब्सक्राइब कर सकता/सकती हूँ।" : "I consent to receive email alerts for this topic and can unsubscribe at any time."}
+              </label>
+            </>
+          )}
+          {(!link || !status) && (
+            <Button type="submit" loading={busy} disabled={!link && !consent}>
+              {!busy && <BellRing className="size-4" aria-hidden="true" />}
+              {link ? confirmationLabel : hi ? "अलर्ट के लिए साइन अप करें" : "Sign up for alerts"}
+            </Button>
+          )}
         </form>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        {status && (
-          <div role="status" className="space-y-1 text-sm text-primary">
-            <p>{status}</p>
-            {unsubUrl && (
-              <p className="text-xs text-muted-foreground">
-                Unsubscribe link: <a href={unsubUrl} className="underline">{unsubUrl}</a>
-              </p>
-            )}
-          </div>
-        )}
+        {status && <p role="status" className="text-sm text-primary">{status}</p>}
+        {link && <LocaleLink href="/tools/alerts" className="text-sm underline">{hi ? "सभी अलर्ट" : "All alerts"}</LocaleLink>}
       </CardContent>
     </Card>
   );
