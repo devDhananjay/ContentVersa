@@ -4,9 +4,11 @@ import type { Metadata } from "next";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowRight, Landmark } from "lucide-react";
 import { PageBack } from "@/components/site/page-back";
 import { VerseHubContinue } from "@/components/seo/verse-hub-continue";
+import { VERIFIED_SCHEMES } from "@/lib/yojanaverse/schemes";
 import { YojanaVerseFinder } from "@/components/yojanaverse/yojanaverse-finder";
 import { buildMetadata, SITE, toolHubCollectionJsonLd } from "@/lib/seo";
 import { buildHreflangAlternates } from "@/lib/i18n/hreflang";
@@ -48,11 +50,15 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function YojanaVersePage({
   searchParams,
 }: {
-  searchParams: Promise<{ scheme?: string }>;
+  searchParams: Promise<{ scheme?: string | string[] }>;
 }) {
   const locale = await getRequestLocale();
   const isHi = locale === "hi";
-  const { scheme } = await searchParams;
+  const { scheme: schemeId } = await searchParams;
+  const hubPath = withLocalePrefix("/yojanaverse", locale);
+  const scheme = VERIFIED_SCHEMES.find((entry) => entry.id === schemeId);
+  if (scheme) redirect(`${hubPath}/${scheme.id}`);
+
   const hubJsonLd = toolHubCollectionJsonLd({
     name: "YojanaVerse — Government Scheme Finder",
     description: PAGE_DESC,
@@ -94,7 +100,7 @@ export default async function YojanaVersePage({
       <ToolVisitorCount name="YojanaVerse" path="/yojanaverse" />
       <ToolSearchPerformance path={withLocalePrefix("/yojanaverse", locale)} />
 
-      <YojanaVerseFinder initialSchemeId={scheme} />
+      <YojanaVerseFinder hubPath={hubPath} />
 
       <ToolSeoContent
         guide={HUB_SEO_GUIDES.yojanaverse}

@@ -2,25 +2,24 @@
 
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useState } from "react";
-import { Bookmark, CheckCircle2, ExternalLink, FileCheck2, Landmark, Search, ShieldAlert } from "lucide-react";
+import { ArrowRight, Bookmark, Landmark, Search, ShieldAlert } from "lucide-react";
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { trackToolEvent } from "@/lib/analytics/tool-events";
-import { VERIFIED_SCHEMES, type GovtScheme, type SchemeCategory } from "@/lib/yojanaverse/schemes";
+import { VERIFIED_SCHEMES, type SchemeCategory } from "@/lib/yojanaverse/schemes";
 
 const SAVED_KEY = "cv_yojanaverse_saved_v1";
 
-export function YojanaVerseFinder({ initialSchemeId }: { initialSchemeId?: string }) {
-  const initialScheme = VERIFIED_SCHEMES.find((scheme) => scheme.id === initialSchemeId) ?? null;
+export function YojanaVerseFinder({ hubPath }: { hubPath: string }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<SchemeCategory | "ALL">("ALL");
-  const [age, setAge] = useState<string>(initialScheme ? "" : "28");
+  const [age, setAge] = useState("");
   const [group, setGroup] = useState<"all" | "farmer" | "women" | "student" | "senior" | "msme" | "worker">("all");
   const [showSavedOnly, setShowSavedOnly] = useState(false);
   const [savedIds, setSavedIds] = useState<string[]>([]);
-  const [selected, setSelected] = useState<GovtScheme | null>(initialScheme ?? VERIFIED_SCHEMES[0]);
 
   useEffect(() => {
     try {
@@ -70,7 +69,7 @@ export function YojanaVerseFinder({ initialSchemeId }: { initialSchemeId?: strin
       </div>
 
       {/* Preliminary Eligibility Questionnaire & Filter */}
-      <Card>
+      <Card id="scheme-finder" className="scroll-mt-36">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <Landmark className="h-5 w-5 text-primary" />
@@ -119,86 +118,38 @@ export function YojanaVerseFinder({ initialSchemeId }: { initialSchemeId?: strin
         </CardContent>
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-3 lg:col-span-1">
-          {filtered.map((s) => {
-            const active = selected?.id === s.id;
-            const saved = savedIds.includes(s.id);
-            return (
-              <div
-                key={s.id}
-                className={`rounded-xl border p-4 cursor-pointer transition ${active ? "border-primary bg-primary/5" : "hover:border-primary/40"}`}
-                onClick={() => setSelected(s)}
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {filtered.map((scheme) => {
+          const saved = savedIds.includes(scheme.id);
+          return (
+            <li key={scheme.id} className="relative flex rounded-xl border bg-card hover:border-primary/50 focus-within:border-primary">
+              <Link
+                href={`${hubPath}/${scheme.id}`}
+                className="flex flex-1 flex-col items-start gap-1 rounded-xl p-4 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="space-y-1">
-                    <Badge variant="outline" className="text-[10px]">{s.category}</Badge>
-                    <p className="font-semibold text-sm">{s.name}</p>
-                    <p className="text-xs text-muted-foreground">{s.department}</p>
-                  </div>
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    aria-label={`Save ${s.name}`}
-                    onClick={(e) => { e.stopPropagation(); toggleSave(s.id); }}
-                  >
-                    <Bookmark className={`h-4 w-4 ${saved ? "fill-current text-primary" : ""}`} />
-                  </Button>
-                </div>
-              </div>
-            );
-          })}
-          {filtered.length === 0 && <p className="text-sm text-muted-foreground">No schemes match the selected filters.</p>}
-        </div>
-
-        <div className="lg:col-span-2">
-          {selected && (
-            <Card>
-              <CardHeader>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Badge>{selected.category}</Badge>
-                  <Badge variant="secondary">Status: {selected.status} · Verified {selected.verifiedOn}</Badge>
-                </div>
-                <CardTitle className="text-xl pt-1">{selected.name}</CardTitle>
-                <p className="text-xs text-muted-foreground">{selected.department} · {selected.state}</p>
-              </CardHeader>
-              <CardContent className="space-y-4 text-sm">
-                <div className="rounded-lg border p-3.5 space-y-1">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Key Benefits</p>
-                  <p>{selected.benefits}</p>
-                </div>
-                <div className="rounded-lg border p-3.5 space-y-1">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Preliminary Eligibility Criteria</p>
-                  <p className="text-muted-foreground">{selected.eligibilityCriteria}</p>
-                </div>
-                <div className="rounded-lg border p-3.5 space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground flex items-center gap-1.5">
-                    <FileCheck2 className="h-4 w-4 text-primary" /> Required Documents Checklist
-                  </p>
-                  <ul className="space-y-1 text-xs">
-                    {selected.requiredDocuments.map((d) => (
-                      <li key={d} className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /> {d}</li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="rounded-lg border p-3.5 space-y-1">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">How to Apply</p>
-                  <p className="text-muted-foreground">{selected.applicationProcess}</p>
-                </div>
-                <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <Button asChild>
-                    <a href={selected.officialWebsite} target="_blank" rel="noopener noreferrer">
-                      Open Official Portal <ExternalLink className="ml-1.5 h-4 w-4" />
-                    </a>
-                  </Button>
-                  <span className="text-xs text-muted-foreground">Source: {selected.officialSource}</span>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-        </div>
-      </div>
+                <Badge variant="outline" className="text-[10px]">{scheme.category}</Badge>
+                <span className="font-semibold">{scheme.name}</span>
+                <span className="text-xs text-muted-foreground">{scheme.department}</span>
+                <span className="mt-auto inline-flex items-center gap-1 pt-2 text-xs font-medium text-primary">
+                  View details <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </Link>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                className="mr-2 mt-2 shrink-0"
+                aria-label={`Save ${scheme.name}`}
+                aria-pressed={saved}
+                onClick={() => toggleSave(scheme.id)}
+              >
+                <Bookmark className={`h-4 w-4 ${saved ? "fill-current text-primary" : ""}`} />
+              </Button>
+            </li>
+          );
+        })}
+      </ul>
+      {filtered.length === 0 && <p className="text-sm text-muted-foreground">No schemes match the selected filters.</p>}
     </div>
   );
 }

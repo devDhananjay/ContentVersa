@@ -105,7 +105,7 @@ export function getSiteSearchIndex(): IndexedHit[] {
       "scheme",
       scheme.name,
       scheme.benefits,
-      `/yojanaverse?scheme=${encodeURIComponent(scheme.id)}`,
+      `/yojanaverse/${encodeURIComponent(scheme.id)}`,
       "Scheme",
       `${scheme.department} ${scheme.category} ${scheme.state} ${scheme.eligibilityCriteria} योजना`,
     ),
