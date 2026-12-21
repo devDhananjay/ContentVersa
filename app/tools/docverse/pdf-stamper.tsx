@@ -85,7 +85,7 @@ export function PdfStamper() {
   return (
     <Card>
       <CardContent className="space-y-4 p-4 sm:p-6">
-        <FilePicker accept=".pdf,application/pdf" hint="One unlocked PDF, up to 25 MB and 250 pages." disabled={Boolean(progress)} preview={source} onFiles={load} />
+        <FilePicker accept=".pdf,application/pdf" hint="One unlocked PDF, up to 25 MB and 250 pages." disabled={Boolean(progress)} loading={progress === "Reading PDF"} preview={source} onFiles={load} />
         {document && (
           <form className="space-y-4" onChange={clearResult} onSubmit={(event) => { event.preventDefault(); void create(); }}>
             <fieldset className="space-y-4" disabled={Boolean(progress)}>
@@ -105,7 +105,7 @@ export function PdfStamper() {
                 </div>
               )}
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={clearProperties} onChange={(event) => setClearProperties(event.target.checked)} /> Remove document properties</label>
-              <Button type="submit" disabled={!watermark.trim() && !pageNumbers && !signature && !clearProperties}>Create PDF</Button>
+              <Button type="submit" loading={Boolean(progress)} disabled={!watermark.trim() && !pageNumbers && !signature && !clearProperties}>Create PDF</Button>
             </fieldset>
           </form>
         )}

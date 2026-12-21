@@ -59,7 +59,7 @@ export function SchoolErpEnquiry() {
             <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             I explicitly consent to ContentVerse contacting our institution regarding School ERP / CRM demos.
           </label>
-          <Button type="submit" disabled={busy || !consent}>{busy ? "Submitting..." : "Request institutional demo"}</Button>
+          <Button loading={busy} type="submit" disabled={busy || !consent}>{busy ? "Submitting..." : "Request institutional demo"}</Button>
           {status && <p role="status" className="text-sm text-primary">{status}</p>}
         </form>
       </CardContent>

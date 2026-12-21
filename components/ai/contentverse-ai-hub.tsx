@@ -297,10 +297,11 @@ export function ContentVerseAiHub() {
               <Button
                 type="submit"
                 variant="gradient"
-                disabled={busy || !input.trim()}
+                loading={busy}
+                disabled={!input.trim()}
                 className="h-auto self-end gap-1.5 px-4"
               >
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                {!busy && <Send className="h-4 w-4" aria-hidden="true" />}
                 {t("aiModes.send")}
               </Button>
             </form>

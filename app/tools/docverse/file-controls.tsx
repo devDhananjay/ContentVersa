@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Upload } from "lucide-react";
+import { LoaderCircle, Upload } from "lucide-react";
 import { useLocale } from "@/components/i18n/use-dictionary";
 import { cn } from "@/lib/utils";
 import { DocumentPreviews } from "@/components/tools/document-preview";
 
-export function FilePicker({ accept, hint, multiple, disabled, label, onFiles, preview }: {
+export function FilePicker({ accept, hint, multiple, disabled, label, onFiles, preview, loading = false }: {
   accept: string;
   hint: string;
   multiple?: boolean;
@@ -14,6 +14,7 @@ export function FilePicker({ accept, hint, multiple, disabled, label, onFiles, p
   label?: string;
   onFiles: (files: File[]) => void;
   preview?: File | readonly File[] | null;
+  loading?: boolean;
 }) {
   const id = useId();
   const hi = useLocale() === "hi";
@@ -74,12 +75,13 @@ export function FilePicker({ accept, hint, multiple, disabled, label, onFiles, p
           }}
         />
         <span className="grid size-11 place-items-center rounded-xl border bg-card text-foreground shadow-sm" aria-hidden="true">
-          <Upload className="size-5" />
+          {loading ? <LoaderCircle className="size-5 motion-safe:animate-spin" /> : <Upload className="size-5" />}
         </span>
         <label htmlFor={id} className={cn("font-semibold after:absolute after:inset-0 after:rounded-2xl", !disabled && "cursor-pointer")}>
           {prompt}
         </label>
         <p id={`${id}-hint`} className="max-w-sm text-xs leading-relaxed text-muted-foreground sm:text-sm">{hint}</p>
+        {loading && <p role="status" className="text-sm font-medium">{hi ? "फ़ाइल पढ़ी जा रही है…" : "Reading file…"}</p>}
       </div>
       {preview && <DocumentPreviews files={preview instanceof File ? [preview] : preview} />}
     </div>

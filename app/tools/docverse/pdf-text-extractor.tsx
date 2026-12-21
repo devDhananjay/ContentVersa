@@ -63,7 +63,7 @@ export function PdfTextExtractor() {
           }}
         />
         <form onSubmit={extract}>
-          <Button type="submit" disabled={!file || busy}>{busy ? "Extracting text..." : "Extract text"}</Button>
+          <Button type="submit" loading={busy} disabled={!file || busy}>{busy ? "Extracting text..." : "Extract text"}</Button>
         </form>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         {text && (

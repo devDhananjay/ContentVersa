@@ -1,5 +1,7 @@
 "use client";
 
+import { waitForToolPaint } from "@/lib/tools/use-tool-action";
+
 import * as React from "react";
 import { useLocale } from "@/components/i18n/use-dictionary";
 import { Input } from "@/components/ui/input";
@@ -57,6 +59,7 @@ export function SplitPdfTool() {
     setBusy(true);
     setError(null);
     try {
+      await waitForToolPaint();
       const bytes = await splitPdf(file, Number(from), Number(to));
       setResult(new Blob([new Uint8Array(bytes)], { type: "application/pdf" }));
       downloadPdfBytes(bytes, `split-p${from}-${to}.pdf`);

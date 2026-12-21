@@ -1,5 +1,7 @@
 "use client";
 
+import { waitForToolPaint } from "@/lib/tools/use-tool-action";
+
 import * as React from "react";
 import { PdfFilePicker, PdfToolCard } from "@/components/tools/pdf-tool-shared";
 import { Input } from "@/components/ui/input";
@@ -48,6 +50,7 @@ export function CompressPdfTool() {
     setResult(null);
     trackToolEvent("tool_start", analytics);
     try {
+      await waitForToolPaint();
       const { bytes, before, after } = await compressPdf(file);
       const smaller = after < before;
       const meetsTarget = targetBytes === undefined || after <= targetBytes;

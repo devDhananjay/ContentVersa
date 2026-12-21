@@ -143,7 +143,7 @@ export function ImageEditor() {
                 </label>
               )}
             </div>
-            <Button type="submit" disabled={!file || busy}>Create preview</Button>
+            <Button type="submit" loading={busy} disabled={!file || busy}>Create preview</Button>
           </fieldset>
         </form>
         {busy && <p role="status" className="text-sm text-muted-foreground">Processing image</p>}

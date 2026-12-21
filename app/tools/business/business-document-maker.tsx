@@ -1,5 +1,7 @@
 "use client";
 
+import { waitForToolPaint } from "@/lib/tools/use-tool-action";
+
 import { DocumentPreview } from "@/components/tools/document-preview";
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -49,7 +51,7 @@ export function BusinessDocumentMaker() {
     { description: "Product / Service Item 1", hsn: "998314", qty: 1, rate: 10000, discountPct: 0, taxPct: 18 },
   ]);
   const [draftMsg, setDraftMsg] = useState("");
-  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfAction, setPdfAction] = useState<"preview" | "download" | null>(null);
   const [pdfPreview, setPdfPreview] = useState<Blob | null>(null);
   const [pdfError, setPdfError] = useState("");
   const [csvStatus, setCsvStatus] = useState("");
@@ -127,10 +129,11 @@ export function BusinessDocumentMaker() {
   }
 
   async function generatePdf(download: boolean) {
-    setPdfBusy(true);
+    setPdfAction(download ? "download" : "preview");
     setPdfPreview(null);
     setPdfError("");
     try {
+      await waitForToolPaint();
       const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
       const pdf = await PDFDocument.create();
       let page = pdf.addPage([595.28, 841.89]);
@@ -240,7 +243,7 @@ export function BusinessDocumentMaker() {
     } catch {
       setPdfError("Could not create the PDF. Check the document details and try again.");
     } finally {
-      setPdfBusy(false);
+      setPdfAction(null);
     }
   }
 
@@ -395,8 +398,8 @@ export function BusinessDocumentMaker() {
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" onClick={saveDraft}>Save profile locally</Button>
             <Button type="button" variant="outline" onClick={() => window.print()}>Print view</Button>
-            <Button type="button" variant="outline" onClick={() => void generatePdf(false)} disabled={pdfBusy}>Preview PDF</Button>
-            <Button type="button" onClick={() => void generatePdf(true)} disabled={pdfBusy}>{pdfBusy ? "Building PDF..." : "Download PDF"}</Button>
+            <Button type="button" variant="outline" onClick={() => void generatePdf(false)} disabled={pdfAction !== null} loading={pdfAction === "preview"}>Preview PDF</Button>
+            <Button type="button" onClick={() => void generatePdf(true)} disabled={pdfAction !== null} loading={pdfAction === "download"}>{pdfAction === "download" ? "Building PDF..." : "Download PDF"}</Button>
           </div>
         </div>
         {pdfPreview && <DocumentPreview blob={pdfPreview} result />}

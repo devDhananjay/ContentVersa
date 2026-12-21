@@ -1,5 +1,7 @@
 "use client";
 
+import { useToolAction } from "@/lib/tools/use-tool-action";
+
 import { PdfPagePreview } from "@/components/tools/pdf-page-preview";
 
 import { GlassSelect } from "@/components/ui/glass-select";
@@ -15,6 +17,7 @@ import { encodeImage, openImage, type ImageMime } from "./image-processing";
 import { openLocalPdf } from "./pdf-processing";
 
 export function SignatureBackgroundCleaner() {
+  const action = useToolAction();
   const [file, setFile] = useState<File | null>(null);
   const [threshold, setThreshold] = useState(175);
   const [darknessBoost, setDarknessBoost] = useState(35);
@@ -84,7 +87,7 @@ export function SignatureBackgroundCleaner() {
         <FilePicker
           accept="image/jpeg,image/png,image/webp"
           hint="Upload a photo of your signature on white or lined paper. Runs 100% locally in your browser."
-          disabled={false}
+          disabled={action.loading}
           onFiles={(files) => {
             setFile(files[0] ?? null);
             setOutBlob(null);
@@ -125,7 +128,7 @@ export function SignatureBackgroundCleaner() {
               </label>
             )}
             <div className="flex flex-wrap gap-2">
-              <Button type="button" onClick={processSignature}>
+              <Button type="button" loading={action.loading} onClick={() => void action.run(processSignature)}>
                 <Sparkles className="mr-1.5 h-4 w-4" /> Clean Signature Background
               </Button>
               {outUrl && outBlob && (
@@ -165,6 +168,7 @@ export function SignatureBackgroundCleaner() {
 }
 
 export function IdCardPrintLayout() {
+  const action = useToolAction();
   const [frontFile, setFrontFile] = useState<File | null>(null);
   const [backFile, setBackFile] = useState<File | null>(null);
   const [paper, setPaper] = useState<"a4" | "4x6">("a4");
@@ -240,11 +244,11 @@ export function IdCardPrintLayout() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <p className="text-xs font-medium">Front Side Image (Required)</p>
-            <FilePicker accept="image/jpeg,image/png,image/webp" hint="Front of ID card (cropped)" disabled={false} preview={frontFile} onFiles={(f) => { setFrontFile(f[0] ?? null); setSheetBlob(null); }} />
+            <FilePicker accept="image/jpeg,image/png,image/webp" hint="Front of ID card (cropped)" disabled={action.loading} preview={frontFile} onFiles={(f) => { setFrontFile(f[0] ?? null); setSheetBlob(null); }} />
           </div>
           <div className="space-y-1.5">
             <p className="text-xs font-medium">Back Side Image (Optional)</p>
-            <FilePicker accept="image/jpeg,image/png,image/webp" hint="Back of ID card (optional)" disabled={false} preview={backFile} onFiles={(f) => { setBackFile(f[0] ?? null); setSheetBlob(null); }} />
+            <FilePicker accept="image/jpeg,image/png,image/webp" hint="Back of ID card (optional)" disabled={action.loading} preview={backFile} onFiles={(f) => { setBackFile(f[0] ?? null); setSheetBlob(null); }} />
           </div>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -265,7 +269,7 @@ export function IdCardPrintLayout() {
         </div>
         {err && <p role="alert" className="text-xs text-destructive">{err}</p>}
         <div className="flex flex-wrap gap-2">
-          <Button type="button" onClick={buildSheet} disabled={!frontFile}>
+          <Button type="button" loading={action.loading} onClick={() => void action.run(buildSheet)} disabled={!frontFile}>
             <Printer className="mr-1.5 h-4 w-4" /> Create Print-Ready PDF
           </Button>
           {sheetUrl && sheetBlob && (
@@ -284,6 +288,7 @@ export function IdCardPrintLayout() {
 type Rect = { x: number; y: number; w: number; h: number };
 
 export function AadhaarMaskingHelper() {
+  const action = useToolAction();
   const [file, setFile] = useState<File | null>(null);
   const [boxes, setBoxes] = useState<Rect[]>([]);
   const [dragStart, setDragStart] = useState<{ x: number; y: number } | null>(null);
@@ -403,7 +408,7 @@ export function AadhaarMaskingHelper() {
               <Button type="button" size="sm" variant="outline" onClick={() => { setBoxes([]); invalidateExport(); }} disabled={!boxes.length}>
                 Clear Masks
               </Button>
-              <Button type="button" size="sm" onClick={exportMasked} disabled={!boxes.length}>
+              <Button type="button" size="sm" loading={action.loading} onClick={() => void action.run(exportMasked)} disabled={!boxes.length}>
                 <ShieldCheck className="mr-1.5 h-3.5 w-3.5" /> Permanently Mask & Flatten PNG
               </Button>
               {outUrl && outBlob && (
@@ -450,6 +455,7 @@ export function AadhaarMaskingHelper() {
 }
 
 export function PdfPreviewInspector() {
+  const action = useToolAction();
   const hi = useLocale() === "hi";
   const [file, setFile] = useState<File | null>(null);
   const [info, setInfo] = useState<{ pages: number; title?: string; author?: string; firstPageMm: string } | null>(null);
@@ -487,8 +493,9 @@ export function PdfPreviewInspector() {
           hint={hi
             ? "बिना पासवर्ड वाली PDF चुनें। प्रीव्यू, पेजों की संख्या और पेज का आकार यहीं देखें। फ़ाइल अपलोड नहीं होती।"
             : "Preview an unlocked PDF locally, inspect page dimensions and metadata without uploading."}
-          disabled={false}
-          onFiles={inspect}
+          disabled={action.loading}
+          loading={action.loading}
+          onFiles={(files) => void action.run(() => inspect(files))}
         />
         {err && <p role="alert" className="text-xs text-destructive">{err}</p>}
         {file && info && previewUrl && (

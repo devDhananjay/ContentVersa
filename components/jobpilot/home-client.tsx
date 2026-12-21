@@ -23,7 +23,7 @@ export function JobPilotHomeClient() {
     coverLetterLimit: number;
   } | null>(null);
   const [text, setText] = React.useState("");
-  const [saving, setSaving] = React.useState(false);
+  const [saveAction, setSaveAction] = React.useState<"text" | "upload" | null>(null);
   const fileRef = React.useRef<HTMLInputElement>(null);
 
   const load = React.useCallback(async () => {
@@ -53,7 +53,7 @@ export function JobPilotHomeClient() {
   }, [load]);
 
   const saveText = async () => {
-    setSaving(true);
+    setSaveAction("text");
     try {
       const res = await fetch("/api/jobpilot/resume", {
         method: "POST",
@@ -69,12 +69,12 @@ export function JobPilotHomeClient() {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Save failed");
     } finally {
-      setSaving(false);
+      setSaveAction(null);
     }
   };
 
   const uploadFile = async (file: File) => {
-    setSaving(true);
+    setSaveAction("upload");
     try {
       const form = new FormData();
       form.append("file", file);
@@ -90,7 +90,7 @@ export function JobPilotHomeClient() {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Upload failed");
     } finally {
-      setSaving(false);
+      setSaveAction(null);
     }
   };
 
@@ -165,10 +165,10 @@ export function JobPilotHomeClient() {
           />
           <Button
             onClick={() => void saveText()}
-            disabled={saving || text.trim().length < 40}
+            disabled={saveAction !== null || text.trim().length < 40}
+            loading={saveAction === "text"}
           >
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            Save text
+            {saveAction === "text" ? "Saving text…" : "Save text"}
           </Button>
         </div>
 
@@ -187,9 +187,10 @@ export function JobPilotHomeClient() {
             variant="outline"
             className="gap-2"
             onClick={() => fileRef.current?.click()}
-            disabled={saving}
+            disabled={saveAction !== null}
+            loading={saveAction === "upload"}
           >
-            <Upload className="h-4 w-4" /> Upload PDF / TXT
+            {saveAction === "upload" ? "Uploading…" : <><Upload className="h-4 w-4" aria-hidden="true" /> Upload PDF / TXT</>}
           </Button>
         </div>
       </section>

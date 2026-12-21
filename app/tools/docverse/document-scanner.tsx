@@ -113,7 +113,7 @@ export function DocumentScanner() {
               <option value="original">Original photo color</option>
             </GlassSelect>
           </label>
-          <Button type="submit" disabled={!files.length || busy}>{busy ? "Creating PDF..." : "Create scanned PDF"}</Button>
+          <Button type="submit" loading={busy} disabled={!files.length || busy}>{busy ? "Creating PDF..." : "Create scanned PDF"}</Button>
         </form>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         {url && output && (

@@ -2,7 +2,7 @@
 
 import { useLocale } from "@/components/i18n/use-dictionary";
 import * as React from "react";
-import { FileUp, Loader2, X } from "lucide-react";
+import { FileUp, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -180,15 +180,8 @@ export function PdfToolCard({
           <PdfPrivacyNote />
           {children}
           {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
-          <Button onClick={onRun} disabled={busy || disabled}>
-            {busy ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                {hi ? "प्रोसेस हो रहा है…" : "Working…"}
-              </>
-            ) : (
-              runLabel
-            )}
+          <Button onClick={onRun} loading={busy} disabled={disabled}>
+            {busy ? hi ? "प्रोसेस हो रहा है…" : "Working…" : runLabel}
           </Button>
           {result && <DocumentPreview blob={result} result />}
         </CardContent>

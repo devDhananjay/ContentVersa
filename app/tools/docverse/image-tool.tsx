@@ -12,6 +12,7 @@ import type { DocverseTool } from "@/lib/tools/docverse";
 import type { ExamImageSpec } from "@/lib/tools/exam-preset";
 import { createZipBlob } from "@/lib/tools/zip-store";
 import { FilePicker, downloadName, formatSize, useObjectUrl } from "./file-controls";
+import { waitForToolPaint } from "@/lib/tools/use-tool-action";
 import { IMAGE_TYPES, checkImageSize, drawImage, embedImageDpi, encodeImage, makePhotoSheet, openExtendedImage, openImage, type Fit, type ImageMime } from "./image-processing";
 
 type Mode = Extract<DocverseTool, "compress-image" | "resize-image" | "passport-photo" | "resize-signature">;
@@ -285,6 +286,7 @@ export function ImageTool({
       if (maxBytes != null && minBytes > maxBytes) {
         throw new Error(isHi ? "न्यूनतम आकार अधिकतम आकार से कम या बराबर होना चाहिए।" : "Minimum size must be at or below maximum size.");
       }
+      await waitForToolPaint();
       for (const [index, file] of files.entries()) {
         setProcessedCount(index);
         setProgress(isHi ? `${index + 1} / ${files.length} प्रोसेस हो रहा है` : `Processing ${index + 1} of ${files.length}`);
@@ -365,6 +367,7 @@ export function ImageTool({
     setProgress(`Creating ${sheetPaper.toUpperCase()} sheet`);
     setErrors([]);
     try {
+      await waitForToolPaint();
       setSheet(
         await makePhotoSheet(
           results[0].blob,
@@ -411,13 +414,18 @@ export function ImageTool({
       )}
     </div>
   );
+  const processingImages = busy && operationInFlight.current;
   const actions = (
     <div className="flex flex-wrap gap-2">
-      <Button type="submit" className="min-h-11 gap-2 px-4" disabled={busy || !files.length}>
-        {compress
+      <Button type="submit" className="min-h-11 gap-2 px-4" disabled={busy || !files.length} loading={processingImages}>
+        {processingImages
+          ? compress
+            ? isHi ? "इमेज कंप्रेस हो रही हैं…" : "Compressing images…"
+            : isHi ? "प्रीव्यू तैयार हो रहा है…" : "Creating preview…"
+          : compress
           ? isHi ? "इमेज कंप्रेस करें" : "Compress images"
           : isHi ? "प्रीव्यू तैयार करें" : "Create preview"}
-        <ArrowRight className="size-4" aria-hidden="true" />
+        {!processingImages && <ArrowRight className="size-4" aria-hidden="true" />}
       </Button>
       <Button type="button" variant="outline" className={compactPreset ? "min-h-11 max-sm:hidden" : "min-h-11"} disabled={busy} onClick={resetAll}>
         {isHi ? "रीसेट करें" : "Reset"}
@@ -614,7 +622,7 @@ export function ImageTool({
                   </Field>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Button type="button" variant="outline" disabled={busy} onClick={generateSheet}>
+                  <Button type="button" variant="outline" disabled={busy} loading={busy && !processingImages} onClick={generateSheet}>
                     Create {sheetPaper.toUpperCase()} photo sheet
                   </Button>
                   {sheetUrl && (

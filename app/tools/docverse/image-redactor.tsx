@@ -127,7 +127,7 @@ export function ImageRedactor() {
               ))}
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button type="button" onClick={applyRedaction} disabled={!boxes.length || busy}>
+              <Button type="button" onClick={applyRedaction} loading={busy} disabled={!boxes.length || busy}>
                 {busy ? "Redacting..." : "Permanently redact image"}
               </Button>
               <Button type="button" variant="outline" onClick={() => setBoxes((b) => b.slice(0, -1))} disabled={!boxes.length}>

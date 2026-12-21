@@ -78,7 +78,7 @@ export function PhotoSignature() {
             <FilePicker accept="image/jpeg,image/png,image/webp" hint={signature?.name ?? "Use a tightly cropped signature."} disabled={busy} preview={signature} onFiles={(files) => choose(files, setSignature)} />
           </section>
         </div>
-        <Button type="button" onClick={combine} disabled={busy || !photo || !signature}>Combine files</Button>
+        <Button type="button" loading={busy} onClick={combine} disabled={busy || !photo || !signature}>Combine files</Button>
         {busy && <p role="status" className="text-sm text-muted-foreground">Creating image</p>}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         {url && result && (

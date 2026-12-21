@@ -125,7 +125,7 @@ export function SunriseAqiTool() {
                 <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-500">
                   <Wind className="h-4 w-4" /> Air Quality (AQI)
                 </p>
-                <Button type="button" size="sm" variant="outline" onClick={() => loadAqi(cityId)} disabled={loading} className="h-7 px-2 text-xs">
+                <Button type="button" size="sm" variant="outline" onClick={() => loadAqi(cityId)} loading={loading} className="h-7 px-2 text-xs">
                   {loading ? "Loading…" : "Refresh"}
                 </Button>
               </div>

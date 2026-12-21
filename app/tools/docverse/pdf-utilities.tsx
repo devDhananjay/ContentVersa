@@ -1,5 +1,7 @@
 "use client";
 
+import { useToolAction } from "@/lib/tools/use-tool-action";
+
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useRef, useState } from "react";
 import { Download, FileCheck2, FileDiff, FileText, Settings2 } from "lucide-react";
@@ -14,6 +16,7 @@ import { inspectImage } from "./image-processing";
 import { openLocalPdf } from "./pdf-processing";
 
 export function TextToPdfTool() {
+  const action = useToolAction();
   const [title, setTitle] = useState("Document");
   const [body, setBody] = useState("");
   const [pageSize, setPageSize] = useState<"a4" | "letter">("a4");
@@ -124,7 +127,7 @@ export function TextToPdfTool() {
         <Textarea rows={10} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Paste or type your document text…" />
         {err && <p role="alert" className="text-xs text-destructive">{err}</p>}
         <div className="flex flex-wrap gap-2">
-          <Button type="button" onClick={generatePdf}>Create PDF</Button>
+          <Button type="button" loading={action.loading} onClick={() => void action.run(generatePdf)}>Create PDF</Button>
           {url && pdfBlob && (
             <Button asChild variant="secondary">
               <a
@@ -144,6 +147,8 @@ export function TextToPdfTool() {
 }
 
 export function PdfMetadataPageSizeTool() {
+  const read = useToolAction();
+  const exportAction = useToolAction();
   const [file, setFile] = useState<File | null>(null);
   const [pages, setPages] = useState(0);
   const [title, setTitle] = useState("");
@@ -220,9 +225,10 @@ export function PdfMetadataPageSizeTool() {
         <FilePicker
           accept="application/pdf,.pdf"
           hint="Inspect or edit PDF Title/Author/Subject metadata, or convert page size to A4 / Letter / Legal locally."
-          disabled={false}
+          disabled={read.loading || exportAction.loading}
+          loading={read.loading}
           preview={file}
-          onFiles={onFiles}
+          onFiles={(files) => void read.run(() => onFiles(files))}
         />
         {err && <p role="alert" className="text-xs text-destructive">{err}</p>}
         {file && (
@@ -258,7 +264,7 @@ export function PdfMetadataPageSizeTool() {
               Strip Title / Author / Subject metadata on export
             </label>
             <div className="flex flex-wrap gap-2">
-              <Button type="button" onClick={savePdf}>Export Updated PDF</Button>
+              <Button type="button" disabled={read.loading} loading={exportAction.loading} onClick={() => void exportAction.run(savePdf)}>Export Updated PDF</Button>
               {url && outBlob && (
                 <Button asChild variant="secondary">
                   <a href={url} download={downloadName(file.name.replace(/\.pdf$/i, "") + "-updated", "pdf")}>
@@ -278,6 +284,8 @@ export function PdfMetadataPageSizeTool() {
 type FormFieldEntry = { name: string; kind: "text" | "checkbox"; value: string | boolean };
 
 export function PdfFormFillerTool() {
+  const read = useToolAction();
+  const exportAction = useToolAction();
   const [file, setFile] = useState<File | null>(null);
   const [fields, setFields] = useState<FormFieldEntry[]>([]);
   const [flatten, setFlatten] = useState(false);
@@ -344,9 +352,10 @@ export function PdfFormFillerTool() {
         <FilePicker
           accept="application/pdf,.pdf"
           hint="Open a fillable AcroForm PDF locally, fill text & checkbox fields, and export or flatten."
-          disabled={false}
+          disabled={read.loading || exportAction.loading}
+          loading={read.loading}
           preview={file}
-          onFiles={onFiles}
+          onFiles={(files) => void read.run(() => onFiles(files))}
         />
         {err && <p role="alert" className="text-xs text-destructive">{err}</p>}
         {fields.length > 0 && (
@@ -378,7 +387,7 @@ export function PdfFormFillerTool() {
               Flatten form fields (make values permanent / non-editable)
             </label>
             <div className="flex flex-wrap gap-2">
-              <Button type="button" onClick={exportFilled}>Save Filled PDF</Button>
+              <Button type="button" disabled={read.loading} loading={exportAction.loading} onClick={() => void exportAction.run(exportFilled)}>Save Filled PDF</Button>
               {url && outBlob && (
                 <Button asChild variant="secondary">
                   <a href={url} download={downloadName(file?.name.replace(/\.pdf$/i, "") + "-filled", "pdf")}>
@@ -469,8 +478,8 @@ export function ComparePdfsTool() {
             {fileB && <DocumentPreview blob={fileB} />}
           </div>
         </div>
-        <Button type="button" onClick={compare} disabled={busy || !fileA || !fileB} className="gap-1.5">
-          <FileDiff className="h-4 w-4" /> {busy ? "Comparing…" : "Compare Two PDFs"}
+        <Button type="button" onClick={compare} loading={busy} disabled={!fileA || !fileB} className="gap-1.5">
+          {!busy && <FileDiff className="h-4 w-4" aria-hidden="true" />} {busy ? "Comparing…" : "Compare Two PDFs"}
         </Button>
         {err && <p role="alert" className="text-xs text-destructive">{err}</p>}
         {diffLines.length > 0 && (
@@ -498,6 +507,7 @@ export function ComparePdfsTool() {
 }
 
 export function DocumentValidatorTool() {
+  const action = useToolAction();
   const [minKb, setMinKb] = useState("20");
   const [maxKb, setMaxKb] = useState("200");
   const [reqW, setReqW] = useState("");
@@ -595,9 +605,10 @@ export function DocumentValidatorTool() {
         <FilePicker
           accept="image/jpeg,image/png,image/webp,application/pdf,.pdf"
           hint="Check exact KB size, image dimensions (px), or PDF page count against exam portal upload rules locally."
-          disabled={false}
+          disabled={action.loading}
+          loading={action.loading}
           preview={source}
-          onFiles={validateFile}
+          onFiles={(files) => void action.run(() => validateFile(files))}
         />
 
         {inspection && (

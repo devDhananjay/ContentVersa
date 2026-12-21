@@ -109,7 +109,7 @@ export function ImageCollage() {
               <input type="color" value={background} onChange={(e) => setBackground(e.target.value)} className="block h-10 w-16 rounded border p-1" />
             </label>
           </div>
-          <Button type="submit" disabled={files.length < 2 || busy}>{busy ? "Building..." : "Create collage"}</Button>
+          <Button type="submit" loading={busy} disabled={files.length < 2 || busy}>{busy ? "Building..." : "Create collage"}</Button>
         </form>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         {resultUrl && output && (

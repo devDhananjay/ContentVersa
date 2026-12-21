@@ -113,8 +113,8 @@ export function ImageBase64() {
               }} />
             )}
             <div className="flex gap-2">
-              <Button type="submit" disabled={decode ? !input.trim() : !source}>Convert</Button>
-              <Button type="button" variant="outline" onClick={() => { setInput(""); setSource(undefined); clearResult(); }}>Reset</Button>
+              <Button type="submit" loading={busy} disabled={decode ? !input.trim() : !source}>Convert</Button>
+              <Button type="button" variant="outline" disabled={busy} onClick={() => { setInput(""); setSource(undefined); clearResult(); }}>Reset</Button>
             </div>
           </fieldset>
         </form>

@@ -1,5 +1,7 @@
 "use client";
 
+import { ToolProgress } from "@/components/tools/tool-progress";
+import { useToolAction } from "@/lib/tools/use-tool-action";
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useState } from "react";
 import { Check, Copy, FileKey2, GitCompare, Play } from "lucide-react";
@@ -41,9 +43,11 @@ function diffObjects(a: unknown, b: unknown, prefix = "$"): string[] {
 }
 
 export function DevExtraToolsWorkbench() {
+  const checksum = useToolAction();
   // File checksum
   const [algo, setAlgo] = useState<"SHA-256" | "SHA-384" | "SHA-512">("SHA-256");
   const [fileHash, setFileHash] = useState<{ name: string; size: number; hex: string } | null>(null);
+  const [fileError, setFileError] = useState("");
   const [copiedHash, setCopiedHash] = useState(false);
 
   // JSON Diff
@@ -97,11 +101,19 @@ export function DevExtraToolsWorkbench() {
           </div>
           <Input
             type="file"
+            disabled={checksum.loading}
             onChange={(e) => {
-              void hashFile(e.target.files?.[0]);
+              const file = e.target.files?.[0];
+              if (file) {
+                setFileHash(null);
+                setFileError("");
+                void checksum.run(() => hashFile(file)).catch(() => setFileError("Could not read this file."));
+              }
               e.currentTarget.value = "";
             }}
           />
+          {checksum.loading && <ToolProgress>Calculating checksum…</ToolProgress>}
+          {fileError && <p role="alert" className="text-sm text-destructive">{fileError}</p>}
           {fileHash && (
             <div className="rounded-lg border bg-muted/20 p-3 text-xs space-y-2">
               <p className="font-medium">{fileHash.name} ({(fileHash.size / 1024).toFixed(1)} KB) · {algo}</p>

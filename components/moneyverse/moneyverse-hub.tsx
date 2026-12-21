@@ -504,7 +504,7 @@ export function MoneyVerseHub() {
             onChange={(e) => setRemAmount(e.target.value)}
             disabled={loading || failed}
           />
-          <Button type="submit" disabled={loading || failed || savingReminder} variant="outline" className="border-emerald-500/30">
+          <Button type="submit" loading={savingReminder} disabled={loading || failed} variant="outline" className="border-emerald-500/30">
             Add reminder
           </Button>
         </form>

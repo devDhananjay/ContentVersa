@@ -94,7 +94,7 @@ export function PdfOrganizer() {
   return (
     <Card>
       <CardContent className="space-y-4 p-4 sm:p-6">
-        <FilePicker accept=".pdf,application/pdf" hint="One unlocked PDF, up to 25 MB and 250 pages." disabled={busy} preview={loaded?.file} onFiles={readPdf} />
+        <FilePicker accept=".pdf,application/pdf" hint="One unlocked PDF, up to 25 MB and 250 pages." disabled={busy} loading={progress === "Reading PDF"} preview={loaded?.file} onFiles={readPdf} />
         {loaded && (
           <form className="space-y-4" onSubmit={generatePdf}>
             <fieldset className="space-y-4" disabled={busy}>
@@ -142,7 +142,7 @@ export function PdfOrganizer() {
                 <span>Download filename</span>
                 <Input value={name} maxLength={100} onChange={(e) => setName(e.target.value)} />
               </label>
-              <Button type="submit" disabled={!kept}>Create PDF</Button>
+              <Button type="submit" loading={progress === "Creating PDF"} disabled={!kept}>Create PDF</Button>
             </fieldset>
           </form>
         )}

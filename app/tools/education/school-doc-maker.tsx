@@ -1,5 +1,7 @@
 "use client";
 
+import { waitForToolPaint } from "@/lib/tools/use-tool-action";
+
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -37,6 +39,7 @@ export function SchoolDocMaker() {
   async function exportPdf() {
     setBusy(true);
     try {
+      await waitForToolPaint();
       const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
       const pdf = await PDFDocument.create();
       let page = pdf.addPage([595.28, 841.89]);
@@ -102,7 +105,7 @@ export function SchoolDocMaker() {
         </label>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" onClick={() => window.print()}>Print template</Button>
-          <Button type="button" onClick={exportPdf} disabled={busy}>{busy ? "Exporting..." : "Download PDF"}</Button>
+          <Button type="button" loading={busy} onClick={exportPdf} disabled={busy}>{busy ? "Exporting..." : "Download PDF"}</Button>
         </div>
       </CardContent>
     </Card>

@@ -1,5 +1,7 @@
 "use client";
 
+import { waitForToolPaint } from "@/lib/tools/use-tool-action";
+
 import * as React from "react";
 import { useLocale } from "@/components/i18n/use-dictionary";
 import { PdfFilePicker, PdfToolCard } from "@/components/tools/pdf-tool-shared";
@@ -17,6 +19,7 @@ export function MergePdfTool() {
     setBusy(true);
     setError(null);
     try {
+      await waitForToolPaint();
       const bytes = await mergePdfs(files);
       setResult(new Blob([new Uint8Array(bytes)], { type: "application/pdf" }));
       downloadPdfBytes(bytes, "merged.pdf");

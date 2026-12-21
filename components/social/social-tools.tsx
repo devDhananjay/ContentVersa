@@ -1,5 +1,7 @@
 "use client";
 
+import { ToolProgress } from "@/components/tools/tool-progress";
+import { useToolAction } from "@/lib/tools/use-tool-action";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
@@ -275,6 +277,7 @@ export function CreatorSocialToolsWidget() {
 }
 
 export function UrlShortenerQrWidget() {
+  const scan = useToolAction();
   const [urlInput, setUrlInput] = useState("");
   const [shortResult, setShortResult] = useState("");
   const [shortErr, setShortErr] = useState("");
@@ -350,7 +353,7 @@ export function UrlShortenerQrWidget() {
               onChange={(e) => setUrlInput(e.target.value)}
               placeholder="https://example.com/your-long-page"
             />
-            <Button type="submit" disabled={busy}>{busy ? "Creating…" : "Shorten URL"}</Button>
+            <Button type="submit" loading={busy}>{busy ? "Creating…" : "Shorten URL"}</Button>
           </form>
           {shortErr && <p role="alert" className="text-xs text-destructive">{shortErr}</p>}
           {shortResult && (
@@ -374,11 +377,14 @@ export function UrlShortenerQrWidget() {
           <Input
             type="file"
             accept="image/png,image/jpeg,image/webp"
+            disabled={scan.loading}
             onChange={(e) => {
-              void scanQrImage(e.target.files?.[0]);
+              const file = e.target.files?.[0];
+              if (file) void scan.run(() => scanQrImage(file));
               e.currentTarget.value = "";
             }}
           />
+          {scan.loading && <ToolProgress>Scanning QR code…</ToolProgress>}
           {scanErr && <p role="alert" className="text-xs text-destructive">{scanErr}</p>}
           {scanResult && (
             <div className="rounded-lg border bg-muted/20 p-3 text-xs space-y-1">

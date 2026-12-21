@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { trackToolEvent } from "@/lib/analytics/tool-events";
 import { FilePicker, downloadName, formatSize, useObjectUrl } from "./file-controls";
 import { DocumentPreview } from "@/components/tools/document-preview";
+import { useToolAction } from "@/lib/tools/use-tool-action";
+import { ToolProgress } from "@/components/tools/tool-progress";
 import {
   embedImageDpi,
   encodeImage,
@@ -45,6 +47,7 @@ function rgbToHsl(r: number, g: number, b: number) {
 }
 
 export function ImageExifTool() {
+  const action = useToolAction();
   const [meta, setMeta] = useState<ParsedImageMetadata | null>(null);
   const [source, setSource] = useState<File>();
   const [cleanBlob, setCleanBlob] = useState<Blob | null>(null);
@@ -93,9 +96,10 @@ export function ImageExifTool() {
         <FilePicker
           accept="image/jpeg,image/png,image/webp"
           hint="Inspect EXIF, camera, GPS, and XMP tags locally and export a privacy-clean image with all metadata stripped."
-          disabled={false}
+          disabled={action.loading}
+          loading={action.loading}
           preview={source}
-          onFiles={onFiles}
+          onFiles={(files) => void action.run(() => onFiles(files))}
         />
         {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
         {meta && (
@@ -158,6 +162,7 @@ export function ImageExifTool() {
 }
 
 export function ImageColorPaletteTool() {
+  const action = useToolAction();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [palette, setPalette] = useState<string[]>([]);
   const [picked, setPicked] = useState<{ hex: string; rgb: string; hsl: string } | null>(null);
@@ -236,8 +241,9 @@ export function ImageColorPaletteTool() {
         <FilePicker
           accept="image/jpeg,image/png,image/webp,image/svg+xml"
           hint="Upload an image, click anywhere on the preview to pick exact pixel color, and copy dominant palette swatches."
-          disabled={false}
-          onFiles={onFiles}
+          disabled={action.loading}
+          loading={action.loading}
+          onFiles={(files) => void action.run(() => onFiles(files))}
         />
         {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
         <canvas
@@ -291,6 +297,8 @@ export function ImageFilterDpiTool({ defaultMode = "pixelate" }: { defaultMode?:
   const [mime, setMime] = useState<ImageMime>("image/jpeg");
   const [outBlob, setOutBlob] = useState<Blob | null>(null);
   const [dims, setDims] = useState<{ width: number; height: number } | null>(null);
+  const [processing, setProcessing] = useState(false);
+  const previewRequest = useRef(0);
   const [err, setErr] = useState("");
   const outUrl = useObjectUrl(outBlob);
 
@@ -307,6 +315,9 @@ export function ImageFilterDpiTool({ defaultMode = "pixelate" }: { defaultMode?:
 
   async function process() {
     if (!file) return;
+    const request = ++previewRequest.current;
+    setProcessing(true);
+    setOutBlob(null);
     setErr("");
     try {
       const bmp = await openExtendedImage(file);
@@ -341,6 +352,7 @@ export function ImageFilterDpiTool({ defaultMode = "pixelate" }: { defaultMode?:
         if (dpi > 0) blob = await embedImageDpi(blob, dpi);
         canvas.width = 0;
         canvas.height = 0;
+        if (request !== previewRequest.current) return;
         setDims({ width: bmp.width, height: bmp.height });
         setOutBlob(blob);
         trackToolEvent("tool_completed", {
@@ -351,12 +363,15 @@ export function ImageFilterDpiTool({ defaultMode = "pixelate" }: { defaultMode?:
         bmp.close();
       }
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Processing failed.");
+      if (request === previewRequest.current) setErr(e instanceof Error ? e.message : "Processing failed.");
+    } finally {
+      if (request === previewRequest.current) setProcessing(false);
     }
   }
 
   useEffect(() => {
     if (file) void process();
+    return () => { previewRequest.current += 1; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [file, mode, blockSize, dpi, mime]);
 
@@ -417,6 +432,7 @@ export function ImageFilterDpiTool({ defaultMode = "pixelate" }: { defaultMode?:
             </label>
           </div>
 
+          {processing && <ToolProgress>Updating image preview…</ToolProgress>}
           {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
 
           {outUrl && outBlob && dims && (

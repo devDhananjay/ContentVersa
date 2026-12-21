@@ -97,7 +97,7 @@ export function BackgroundRemover() {
             <input type="checkbox" checked={edgeOnly} onChange={(e) => setEdgeOnly(e.target.checked)} />
             Remove only edge-connected background (protects inner white areas like eyes or shirts)
           </label>
-          <Button type="submit" disabled={!file || busy}>{busy ? "Processing..." : "Remove / change background"}</Button>
+          <Button type="submit" loading={busy} disabled={!file || busy}>{busy ? "Processing..." : "Remove / change background"}</Button>
         </form>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         {resultUrl && output && (

@@ -131,7 +131,7 @@ export function ImageCropper() {
                 </GlassSelect>
               </label>
             </div>
-            <Button type="button" onClick={applyCrop} disabled={busy || !croppedArea}>
+            <Button type="button" onClick={applyCrop} loading={busy} disabled={busy || !croppedArea}>
               {busy ? "Cropping..." : "Crop image"}
             </Button>
           </div>
