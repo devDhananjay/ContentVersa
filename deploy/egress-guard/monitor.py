@@ -136,9 +136,18 @@ def scan_log(now: float) -> tuple[dict[str, int], dict[str, int]]:
             raw_bytes = m.group("bytes")
             nbytes = 0 if raw_bytes == "-" else int(raw_bytes)
             bytes_by_ip[ip] += nbytes
-            reqs_by_ip[ip] += 1
-            # Extra signal: nested product from= loops still worth counting hard
             req = m.group("req")
+            request_parts = req.split()
+            is_static_asset = (
+                len(request_parts) == 3
+                and request_parts[0] in ("GET", "HEAD")
+                and request_parts[1].startswith("/_next/static/")
+            )
+            # These files still count toward the bandwidth limit. A browser
+            # loading bundled assets should not also trigger the request limit.
+            if not is_static_asset and m.group("status") not in ("403", "429"):
+                reqs_by_ip[ip] += 1
+            # Extra signal: nested product from= loops still worth counting hard
             if "from=" in req and "%2Fproducts%2F" in unquote(req):
                 bytes_by_ip[ip] += nbytes  # double-weight loop traffic
     return bytes_by_ip, reqs_by_ip
