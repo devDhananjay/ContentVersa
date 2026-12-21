@@ -21,7 +21,7 @@ export function ToolWorkspaceHeader({
         </div>
       </div>
       <div className="relative max-w-2xl space-y-3 sm:max-w-[68%]">
-        <div className={cn("flex min-h-9 items-center gap-2.5 text-sm font-semibold text-muted-foreground", path && "max-sm:pr-32")}>
+        <div className={cn("flex min-h-11 items-center gap-2.5 text-sm font-semibold text-muted-foreground", path && "max-sm:pr-44")}>
           <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground [&>svg]:size-[18px]" aria-hidden="true">{icon}</span>
           {category}
         </div>

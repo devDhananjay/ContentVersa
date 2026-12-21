@@ -1,3 +1,4 @@
+import { BandAd } from "@/components/ads/band-ad";
 import { ToolNextSteps } from "@/components/tools/tool-next-steps";
 import { ToolRelatedLinks } from "@/components/tools/tool-related-links";
 import { ToolShareActions } from "@/components/tools/tool-share-actions";
@@ -18,7 +19,8 @@ import { TEXTVERSE_PATH, isTextverseTool, textverseTools, YOUTUBE_TITLE_SOURCE }
 import { TEXTVERSE_DEPTH } from "@/lib/tools/textverse-depth";
 import { TEXTVERSE_SEO } from "@/lib/tools/textverse-seo";
 import { CharacterCounter } from "../character-counter";
-import { HindiVoiceAndTtsTool, KrutiDevUnicodeTool, LetterApplicationMakerTool } from "../hindi-tools";
+import { KrutiDevUnicodeTool, LetterApplicationMakerTool } from "../hindi-tools";
+import { VoiceWorkspace } from "../voice-workspace";
 import { HtmlConverter, TextCleanup, TextCompare } from "../text-editors";
 import { PasswordGenerator, PlaceholderText } from "../text-generators";
 
@@ -30,7 +32,7 @@ const components = {
   "password-generator": PasswordGenerator,
   "character-limits": CharacterCounter,
   "kruti-dev-unicode": KrutiDevUnicodeTool,
-  "hindi-voice-typing": HindiVoiceAndTtsTool,
+  "hindi-voice-typing": VoiceWorkspace,
   "letter-application-maker": LetterApplicationMakerTool,
 };
 
@@ -128,6 +130,7 @@ export default async function TextToolPage({ params }: Props) {
         links={relatedLinks}
         hrefFor={hrefFor}
       />
+      <BandAd />
     </div>
   );
 }

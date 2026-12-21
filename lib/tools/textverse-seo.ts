@@ -47,7 +47,7 @@ export const TEXTVERSE_SEO: Partial<Record<string, TextverseSeoBoost>> = {
     faqs: [
       {
         q: "How does Hindi voice typing work?",
-        a: "Click start and allow the microphone in Chrome or Edge. Speak Hindi or English, then copy the transcript. Recognition uses your browser’s speech engine and needs a working mic.",
+        a: "Choose Hindi or another language, start dictation and allow the microphone. Edit, copy or download the transcript. Language availability depends on the browser’s speech engine.",
       },
       {
         q: "हिंदी वॉइस टाइपिंग कैसे करें?",

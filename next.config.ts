@@ -173,6 +173,13 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: contentSecurityPolicy },
         ],
       },
+      {
+        source: "/firebase-messaging-sw.js",
+        headers: [{
+          key: "Content-Security-Policy",
+          value: "default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com",
+        }],
+      },
     ];
   },
 };

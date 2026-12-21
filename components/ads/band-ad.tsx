@@ -5,15 +5,14 @@ import { useAdOverride } from "@/components/ads/ad-config-context";
 import { GoogleAdSense } from "@/components/ads/google-adsense";
 import { cn } from "@/lib/utils";
 
-type Size = { w: number; h: number };
+type Size = { w?: number; h: number };
 
-/** Pick an IAB banner size by viewport (TOI-style). */
-function pickSize(): Size {
-  if (typeof window === "undefined") return { w: 728, h: 90 };
-  const vw = window.innerWidth;
-  if (vw >= 1024) return { w: 728, h: 90 };
-  if (vw >= 640) return { w: 468, h: 60 };
-  return { w: 320, h: 100 };
+function pickSize(width: number): Size {
+  if (width >= 728) return { w: 728, h: 90 };
+  if (width >= 468) return { w: 468, h: 60 };
+  if (width >= 320) return { w: 320, h: 100 };
+  if (width >= 300) return { w: 300, h: 50 };
+  return { h: 90 };
 }
 
 /**
@@ -28,11 +27,12 @@ export function BandAd({
   className?: string;
 }) {
   const override = useAdOverride();
+  const container = React.useRef<HTMLElement>(null);
   const [size, setSize] = React.useState<Size | null>(null);
 
   React.useEffect(() => {
-    setSize(pickSize());
-  }, []);
+    if (!override.hidden && container.current) setSize(pickSize(container.current.clientWidth));
+  }, [override.hidden]);
 
   if (override.hidden) return null;
 
@@ -41,6 +41,7 @@ export function BandAd({
 
   return (
     <aside
+      ref={container}
       aria-label="Advertisement"
       data-cv-ad-zone="band"
       className={cn("my-6 flex w-full flex-col items-center", className)}
@@ -49,14 +50,15 @@ export function BandAd({
         Advertisement
       </p>
       <div
-        className="max-w-full"
+        className="w-full max-w-full"
         style={{ minHeight: reserveH, width: size?.w }}
       >
         {size ? (
           <GoogleAdSense
             slotKey={slotKey}
             width={size.w}
-            height={size.h}
+            height={size.w ? size.h : undefined}
+            format="horizontal"
           />
         ) : null}
       </div>

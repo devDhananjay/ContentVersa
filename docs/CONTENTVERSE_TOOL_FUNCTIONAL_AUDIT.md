@@ -1,0 +1,68 @@
+# ContentVerse tool audit and implementation backlog
+
+The [tool-by-tool matrix](CONTENTVERSE_TOOL_AUDIT.csv) has one row for each of the 227 unified catalog entries. It includes 213 tool destinations and 14 hubs. Each row identifies the task, implementation, access and processing model, English and Hindi route and SEO checks, functional evidence, priority, and a concrete acceptance check. This audit supplements the [initial implementation report](CONTENTVERSE_TOOL_IMPROVEMENT_REPORT.md).
+
+## How to interpret the evidence
+
+- **Expected result matched** means the named fixture passed. A formula example validates that input and convention. It does not establish compliance for every tax year, exam cycle, bank, or provider.
+- **Engine smoke passed** means the deployed workbench's calculator definition returned finite default metrics and the sampled limits or alternate choices returned finite output or an explicit error. This does not certify every formula, the result layout, exported files, or invalid-input behavior.
+- **Primary outcome unverified** identifies routes whose HTML and search discovery were checked but whose primary action still needs a suitable fixture. HTTP 200 and a canonical are transport and metadata evidence. They cannot establish that a file works, a provider returns accurate data, or a URL is indexed.
+- **P0** is a release blocker such as a broken public destination. **P1** is important correctness, workflow, or discovery work. **P2** covers the remaining usability and quality improvements. Effort estimates are relative, with S for a focused change, M for a workflow or multi-browser fixture, and L for a larger implementation. Priority uses task stakes and observable product evidence. Keyword demand, repeat usage, and money values were unavailable.
+
+## Changes made in this phase
+
+- Image compression, resize, passport and signature flows generate a small original-image preview from the decoded bitmap. This avoids depending on the selected browser file to render the preview. Output encoding still uses the selected dimensions, image type, quality and byte constraints. Exam ZIP export excludes results outside the configured limits, consistent with the individual download controls.
+- Catalog search now handles terminal punctuation in Hinglish phrases and natural queries such as `How to compress a PDF to 200 KB?`. The assistant provides an accurate sign-in instruction for tools whose catalog entry requires authentication, including HUID verification.
+- The local aligned PDF table pilot copies input to a zero-offset byte array for the parser. The previously failing test now verifies the table rows, preserves existing PDF compression and form checks, and confirms rejection of a PDF without a consistent table.
+- The route crawl records canonical, hreflang, robots, title, description, JSON-LD presence and counts of server-rendered controls. The matrix generator runs calculator fixtures and flags paths that require browser, provider or authenticated coverage.
+
+## Verification results
+
+- The local production build generated 557 static pages. The crawl used a database-disabled production-mode server. All **454 English and Hindi catalog URLs** returned HTTP 200 without redirects and rendered a heading, title, description and JSON-LD. This run found no P0 route failures.
+- **227 of 227 entries** have at least one passing functional check. All 120 previously pending entries now have a recorded result. The matrix lists the evidence, priority and next check for each tool. The final Chromium suite passed 113 workflows on the local production build. HEIC-to-JPG produced a valid 192×192 JPEG from a real HEIC in WebKit on the local development server. The local production-mode WebKit interaction timed out before file selection, so the HEIC test does not cover that environment.
+- The matrix gives each entry the functional evidence that applies to it. Calculator checks include formula fixtures and engine smoke checks. Browser checks include real downloads, local persistence and selected provider failure states. Mock results validate the workflow and error handling. They leave live provider accuracy and database persistence open.
+- Chromium verified downloadable JPEG files under all seven previous preset byte caps. The 20 KB preset produced **18,671 bytes in Chromium** and **19,756 bytes in WebKit**. Both browsers showed the two previews and exported ZIPs with the two JPEGs. The eight-page PDF remained eight pages after compression, with a separate confirmation for the intentionally missed 1 KB target.
+- The document validator checks exact bytes, updates results when limits change and ignores stale inspections when a newer file is selected. The SEO tag builder now escapes HTML characters in exported tags. The Aadhaar masking tool now builds downloads from the actual image and committed mask boxes, and invalidates downloads when the masks change. The JSON formatter clears the previous output after invalid input. DocVerse’s extended image picker exposes HEIC and TIFF to the system file chooser.
+- Six Hindi tools now have Hindi workflow copy and self-canonicals. The route-pair checks verified reciprocal `en-IN` and `hi-IN` alternates, `x-default`, index eligibility and sitemap entries for PDF compression, PDF merging, PDF splitting, images-to-PDF, English/Hindi translation and attendance.
+- **180 Hindi URLs** retain English canonicals, down from 186. The count includes the School ERP enquiry, which follows its existing `noindex` policy. The other URLs need individual language review and localization before publishing independent Hindi versions. [Google localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions)
+
+## Findings and release order
+
+| Order | Workstream | Acceptance criteria |
+| --- | --- | --- |
+| 1 | Exam photos, signatures and PDF uploads | Verify actual bytes, format, dimensions and readability at each file target. Test mixed batches, a 320px viewport, mobile WebKit, keyboard and drag/drop. Verify active exam presets against the exact dated notice, including whether the exam expects an uploaded file or a live capture. The SSC Phase XIII notice is an example of a cycle-specific signature size and live photo requirement. [SSC notice](https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_RHQ_2025_phase_xiii.pdf#page=30) |
+| 2 | Seller profit and settlement reconciliation | Confirm signed debits/credits, missing orders, repeated IDs, returns/RTO and fee disagreements against anonymized Amazon, Flipkart, Meesho and Shopify examples. Report the fee source and date, reconcile totals, then link profit, payout, SKU and invoice steps. Review merchant demand before investing in .xlsx and monthly report templates. SKU- and order-level profit drill-downs are a useful benchmark. [Shopify profit reports](https://help.shopify.com/en/manual/reports-and-analytics/shopify-reports/report-types/default-reports/profit-reports) |
+| 3 | Finance, salary and gold | Cross-check instalments, maturity values, tax thresholds, fees and conversions against independent results. Confirm displayed assumptions, time period, rounding and official rule dates. Verify loan extra payments and amortization schedules with the same stated timing and balance. [Calculator.net amortization](https://www.calculator.net/amortization-calculator.html) · [Groww calculators](https://groww.in/calculators) · [Income Tax Department salaried individuals guidance](https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-1?mobile-app=1) |
+| 4 | Education and exam practice | Test attendance thresholds, invalid marks, cut-off and relaxation dates, Hindi IME typing, timers and study planner state recovery. Add explanations and a review pass to question sets where a verified content bank exists. [IndiaBIX timed aptitude tests](https://www.indiabix.com/online-test/aptitude-test/) |
+| 5 | PDF and image breadth | Add reliable preview, per-item results, quality choices and file organization where the matrix shows a gap. Reuse existing document flows. Compare page ordering, ranges and download behavior against the reference workflows. Benchmark low-memory devices and a throttled connection while checking actual output. [iLovePDF documentation](https://www.ilovepdf.com/help/documentation) · [Smallpdf compression](https://smallpdf.com/compress-pdf) |
+| 6 | Hindi and English organic discovery | Localize a complete task and its validation copy, then add self-canonicals, reciprocal hreflang and sitemap entries for those versions. Keep intended noindex pages and consolidate only genuinely duplicate intent. Audit titles, examples and structured data against rendered pages. [Google localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions) · [Google software application structured data](https://developers.google.com/search/docs/appearance/structured-data/software-app) |
+| 7 | Small utilities and provider-backed flows | Use each matrix row to test valid, empty, invalid and boundary cases. For external services, separate invalid input from provider failure and verify retry, fallback attribution and timestamped data. Test accessibility, stale state and copy/download outputs. |
+| 8 | Distribution and returning users | Use existing audience entry points, PWA, recent tools, favorites, and deadline opt-ins. Run small Hindi/Hinglish exam demos with coaching centres, cyber cafés and colleges. Use synthetic seller examples for small businesses and accountants, and sample payslips for salary demos. Use tagged partner links and count finished tasks per group. Pilot calculator embeds on named widget routes with a deliberate framing policy. |
+| 9 | Analytics and monetization | Consolidate equivalent start/success/failure events. Measure starts, usable outputs, download, tool-to-tool transition, and repeat task completion. Join aggregate Search Console clicks/impressions and AdSense revenue when access is available. Run a no-charge assisted seller pilot before proposing paid batch tools, business subscriptions or templates. Owner approval is required before activating paid subscriptions. |
+
+## Search and measurement constraints
+
+The available Search Console snapshot covers **10–16 December 2026** and reports **1,113 impressions and 5 clicks across 90 tool URLs**. Of those URLs, 78 match catalog entries and contribute 1,078 impressions and 5 clicks. Their dated counts are in the matrix. Empty cells indicate no corresponding row in the snapshot. The English/Hindi translator page recorded **283 impressions and 0 clicks**, and Indian Number Words recorded **108 impressions and 0 clicks**. The export contains page totals only. Query demand, average ranking position, conversion counts, revenue and field performance are unavailable. A Search Console export with page, query, clicks, impressions, device, country and average position is needed for a query-level ranking audit. [Search Console performance metrics](https://support.google.com/webmasters/answer/7576553)
+
+The public tools sitemap omits MoneyVerse, GoldVerse and HUID Verification. All three appear in the main sitemap. AI and School ERP Enquiry follow the existing `noindex` policy and are absent from both. A Hindi URL that points to English in its canonical should go through content review before indexing independently. [Main sitemap](https://contentverse.co.in/sitemap.xml) · [Tools sitemap](https://contentverse.co.in/tools-sitemap.xml)
+
+The gold-loan estimate currently limits its LTV input to 75%. The RBI direction describes different maximum ratios for eligible consumption loans by amount, so the tool should present its current number as a calculation assumption and use lender-specific valuation in any eligibility workflow. [RBI lending directions](https://www.rbi.org.in/scripts/FS_Notification.aspx?Id=12859)
+
+Verification and fixes in this follow-up are local.
+
+## Reproduce
+
+```sh
+node --import tsx scripts/tests/catalog-route-check.ts http://127.0.0.1:3099 --both-locales > /tmp/cv-tool-routes.json
+curl -fsS http://127.0.0.1:3099/tools-sitemap.xml > /tmp/cv-tool-sitemap.xml
+node scripts/tests/tool-workflow-audit.cjs http://127.0.0.1:3099 > /tmp/cv-tool-workflows.json
+node --import tsx scripts/tests/localized-tool-seo.ts http://127.0.0.1:3099
+node --import tsx scripts/tests/tool-audit.ts /tmp/cv-tool-routes.json /tmp/cv-tool-sitemap.xml /tmp/cv-tool-workflows.json secrets/gsc-tools-snapshot.json > /tmp/cv-tool-audit.csv
+node --import tsx scripts/tests/catalog-search-smoke.ts
+node --import tsx scripts/tests/growth-phase-suite.ts
+node --import tsx scripts/tests/expansion-phase-suite.ts
+node scripts/tests/expansion-all-verify.cjs
+node scripts/tests/tool-file-output-smoke.cjs http://localhost:3001
+```
+
+Run the workflow audit with Playwright Chromium. The legacy file-output smoke test also uses Playwright WebKit and `unzip`. To rerun selected workflows, pass comma-separated path fragments after the local origin. On macOS, create the synthetic HEIC fixture with `sips -s format heic public/icon-192.png --out /tmp/cv-audit.heic` and run `DOCVERSE_HEIC_FIXTURE=/tmp/cv-audit.heic node scripts/tests/tool-workflow-audit.cjs http://127.0.0.1:3099 heic-to-jpg` with Playwright WebKit installed. Set `DOCVERSE_PLAYWRIGHT_MODULE` to the module path if Playwright is installed outside the project. The third argument to the matrix generator accepts browser results keyed by tool path. The fourth argument accepts the optional page-level Search Console snapshot. The published matrix also includes the original manual image and PDF verification evidence.

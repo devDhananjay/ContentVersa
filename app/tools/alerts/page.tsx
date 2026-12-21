@@ -1,4 +1,5 @@
 import { Bell } from "lucide-react";
+import { EnablePushButton } from "@/components/notifications/enable-push-button";
 import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import { PageBack } from "@/components/site/page-back";
 import { buildMetadata } from "@/lib/seo";
@@ -27,7 +28,8 @@ export default async function ToolAlertsPage({
   return (
     <div className="container max-w-3xl space-y-8 py-8 md:py-10">
       <PageBack href="/tools" label={hi ? "इंडिया टूल्स" : "India Tools"} />
-      <ToolWorkspaceHeader title={hi ? "ईमेल अलर्ट और रिमाइंडर" : "Email alerts and reminders"} description={hi ? "नौकरी, परीक्षा की अंतिम तारीख और सोने-चांदी के भाव के ईमेल पाएं।" : "Get job digests, exam deadline reminders or gold and silver rate summaries."} category="India Tools" icon={<Bell />} />
+      <ToolWorkspaceHeader title={hi ? "ईमेल और ब्राउज़र अलर्ट" : "Email and browser alerts"} description={hi ? "नौकरी, परीक्षा की अंतिम तारीख और सोने-चांदी के भाव के अपडेट पाएं।" : "Get job digests, exam deadline reminders or gold and silver rate summaries."} category="India Tools" icon={<Bell />} />
+      {!link && <EnablePushButton returnPath={`${hi ? "/hi" : ""}/tools/alerts?topic=${initialTopic}#browser-alerts`} />}
       <AlertsClient link={link} initialTopic={initialTopic} />
     </div>
   );

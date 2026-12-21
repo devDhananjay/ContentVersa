@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     const session = await requireUser();
     const userId = await requireUserId(session);
     if (!isDatabaseConfigured()) {
-      return NextResponse.json({ ok: true, demo: true });
+      return NextResponse.json({ error: "Push registration is unavailable" }, { status: 503 });
     }
 
     const { token } = Schema.parse(await req.json());
@@ -47,13 +47,8 @@ export async function DELETE(req: Request) {
 
     const body = await req.json().catch(() => ({}));
     const parsed = Schema.safeParse(body);
-    if (parsed.success) {
-      await prisma.pushToken.deleteMany({
-        where: { userId, token: parsed.data.token },
-      });
-    } else {
-      await prisma.pushToken.deleteMany({ where: { userId } });
-    }
+    if (!parsed.success) return NextResponse.json({ error: "Invalid token" }, { status: 400 });
+    await prisma.pushToken.deleteMany({ where: { userId, token: parsed.data.token } });
 
     return NextResponse.json({ ok: true });
   } catch (err) {

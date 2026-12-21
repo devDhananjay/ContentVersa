@@ -23,8 +23,8 @@ export const docverseTools = {
   },
   "remove-background": {
     title: "Image Background Remover and Color Changer",
-    description: "Remove uniform studio or paper backgrounds and replace them with transparency, white, blue or a custom color.",
-    guide: "Works reliably for portraits, products and signatures shot against a uniform solid background. Complex outdoor scenes may retain background pixels around hair or edges.",
+    description: "Remove textured or solid backgrounds from product photos, portraits and signatures. Download a transparent PNG or choose a replacement color.",
+    guide: "Use Detect subject for photos with a textured background. Choose Solid color for uniform backdrops and adjust tolerance. Check the preview around fine edges before downloading.",
   },
   "redact-image": {
     title: "Permanent Image & Document Redactor",

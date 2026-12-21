@@ -6,6 +6,7 @@ const origin = new URL(process.argv[2] ?? "http://127.0.0.1:3001").origin;
 const locales = process.argv.includes("--both-locales") ? ["", "/hi"] : [""];
 const catalog = getUnifiedToolCatalog();
 const checkWorkspace = process.argv.includes("--workspaces");
+const checkAdZones = process.argv.includes("--ad-zones");
 const extraWorkspaces = [
   "/tools", "/tools/all", "/tools/alerts", "/tools/docverse", "/tools/text",
   "/tools/pdf", "/tools/image", "/tools/developer", "/tools/business", "/tools/education",
@@ -37,6 +38,7 @@ type Result = typeof destinations[number] & {
   noIndex?: boolean;
   heading?: boolean;
   workspace?: boolean;
+  adZones?: number;
   error?: string;
 };
 const results: Result[] = [];
@@ -72,6 +74,7 @@ async function worker() {
         durationMs: Math.round(performance.now() - start),
         noIndex: /\bnoindex\b/i.test(`${robots} ${response.headers.get("x-robots-tag") ?? ""}`),
         heading: /<h1(?:\s|>)/i.test(html),
+        ...(checkAdZones ? { adZones: [...main.matchAll(/\bdata-cv-ad-zone="/gi)].length } : {}),
         ...(checkWorkspace ? {
           workspace: workspaceHeaders.length === 1 &&
             /\btool-workspace-art\b/.test(workspaceHeaders[0]) &&
@@ -94,7 +97,10 @@ async function main() {
   const workspaceReview = checkWorkspace
     ? results.filter(({ workspace }) => !workspace).map(({ path, status }) => ({ path, status }))
     : undefined;
-  console.log(JSON.stringify({ origin, checked: results.length, passed: results.length - failed.length, failed, review, workspaceReview, results }, null, 2));
+  const adZoneReview = checkAdZones
+    ? results.filter(({ status, adZones }) => status === 200 && !adZones).map(({ path }) => path)
+    : undefined;
+  console.log(JSON.stringify({ origin, checked: results.length, passed: results.length - failed.length, failed, review, workspaceReview, adZoneReview, results }, null, 2));
   if (failed.length || workspaceReview?.length) process.exitCode = 1;
 }
 

@@ -1,3 +1,4 @@
+import { BandAd } from "@/components/ads/band-ad";
 import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -75,6 +76,7 @@ export default async function TextVerseDirectory() {
           );
         })}
       </section>
+      <BandAd />
     </div>
   );
 }

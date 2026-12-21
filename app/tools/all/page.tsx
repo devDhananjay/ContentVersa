@@ -1,3 +1,4 @@
+import { BandAd } from "@/components/ads/band-ad";
 import { LayoutGrid } from "lucide-react";
 import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import type { Metadata } from "next";
@@ -96,6 +97,7 @@ export default async function AllToolsPage() {
           ))}
         </ul>
       </section>
+      <BandAd />
     </div>
   );
 }

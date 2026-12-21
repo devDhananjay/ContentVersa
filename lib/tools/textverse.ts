@@ -52,10 +52,10 @@ export const textverseTools = {
     keywords: "kruti dev to unicode unicode to kruti dev mangal hindi font converter कृति देव यूनिकोड कृति देव से यूनिकोड मंगल फॉन्ट कन्वर्टर हिंदी कन्वर्टर",
   },
   "hindi-voice-typing": {
-    title: "Hindi & English Voice Typing + Text to Speech",
-    description: "Dictate Hindi or English text using your microphone and listen to pasted text via browser Text-to-Speech.",
-    guide: "Click Start Voice Typing only when ready to grant microphone access. Supported best in Chrome and Edge.",
-    example: "Dictate Hindi notes hands-free and copy into your document.",
+    title: "Voice to Text Online — Multilingual Dictation & Text to Speech",
+    description: "Convert live speech to editable text. Choose Hindi, English, Spanish, Arabic, Japanese and more, then copy, download TXT or read it aloud.",
+    guide: "Choose the spoken language, click Start dictation, and allow the microphone. Stop, edit and export the transcript. Dictation languages depend on your browser.",
+    example: "Dictate meeting notes, a Hindi draft or a voice message, then correct names and download the transcript.",
     keywords: "hindi voice typing english speech to text hindi text to speech हिंदी वॉइस टाइपिंग बोलना लिखना हिंदी स्पीच टू टेक्स्ट",
   },
   "letter-application-maker": {

@@ -358,9 +358,14 @@ export const lifestyleInteractiveTools: LifestyleInteractiveTool[] = [
     hub: "lifestyle",
     kind: "clock-timer-timezone",
     title: "Online Clock, Countdown Timer, Stopwatch, Alarm & Time Zone Converter",
-    description: "Live IST & world clocks, timestamp-accurate countdown timer, stopwatch, browser alarm and timezone converter.",
+    description: "Run a stopwatch with lap times, set a countdown in minutes and seconds, or set a browser alarm. Check live IST and convert between time zones.",
     keywords: ["online clock IST", "stopwatch", "countdown timer", "time zone converter", "online alarm"],
-    lastUpdated: UPDATED,
+    lastUpdated: "2026-12-21",
+    faqs: [
+      { q: "How do I record stopwatch lap times?", a: "Start the stopwatch and select Record lap at the end of each segment. The list shows the duration of each lap. Reset clears both the elapsed time and the laps." },
+      { q: "Can the countdown timer play an alarm?", a: "Set the minutes and seconds and start the countdown. At zero, the timer shows a completion alert and plays a chime if sound is enabled." },
+      { q: "Does the online alarm work when the tab is closed?", a: "Keep the tab open for alarms. A sleeping device or suspended tab can delay the alert. Browser notifications require permission." },
+    ],
   },
   {
     slug: "wellness-trackers",

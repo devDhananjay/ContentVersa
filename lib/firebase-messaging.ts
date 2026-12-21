@@ -1,108 +1,92 @@
 "use client";
 
-import {
-  getFirebaseMessagingApp,
-  loadFirebasePublicConfig,
-} from "@/lib/firebase-config-client";
+import { getFirebaseMessagingApp, loadFirebasePublicConfig } from "@/lib/firebase-config-client";
 
+const workerPath = "/firebase-messaging-sw.js";
+const workerScope = "/firebase-push/";
+const tokenKey = "cv.push.registration.v2";
 type PushResult = { token: string | null; error?: string };
 let messagingInit: Promise<PushResult> | null = null;
 
-export function resetPushRegistration() {
-  messagingInit = null;
+export function getPushRegistration(userId: string): string | null {
+  try {
+    const value = JSON.parse(localStorage.getItem(tokenKey) ?? "null");
+    return value?.userId === userId && typeof value.token === "string" ? value.token : null;
+  } catch { return null; }
 }
 
-/**
- * Register FCM push token.
- * - permission already "granted": no browser prompt, silent register
- * - permission "default": shows native allow/deny (call on site open)
- * - permission "denied": returns without prompting
- */
-export async function registerFirebasePushToken(options?: {
-  askPermission?: boolean;
-}): Promise<PushResult> {
-  if (typeof window === "undefined") {
-    return { token: null, error: "Not in browser." };
-  }
-  if (!("Notification" in window) || !("serviceWorker" in navigator)) {
-    return { token: null, error: "Push not supported in this browser." };
-  }
-
-  const config = await loadFirebasePublicConfig();
-  if (!config?.vapidKey) {
-    return { token: null, error: "Firebase push is not configured on the server." };
-  }
-
-  const askPermission = options?.askPermission !== false;
-  let permission = Notification.permission;
-
-  if (permission === "denied") {
-    return { token: null, error: "denied" };
-  }
-
-  if (permission === "default" && askPermission) {
-    permission = await Notification.requestPermission();
-  }
-
-  if (permission !== "granted") {
-    return {
-      token: null,
-      error: permission === "denied" ? "denied" : "not-granted",
+async function waitForWorker(registration: ServiceWorkerRegistration) {
+  if (registration.active?.state === "activated") return;
+  const worker = registration.installing ?? registration.waiting ?? registration.active;
+  if (!worker) throw new Error("Push service worker is unavailable.");
+  await new Promise<void>((resolve, reject) => {
+    const finish = (error?: Error) => {
+      worker.removeEventListener("statechange", check);
+      window.clearTimeout(timeout);
+      if (error) reject(error);
+      else resolve();
     };
+    const check = () => {
+      if (worker.state === "activated") finish();
+      if (worker.state === "redundant") finish(new Error("Push setup failed. Reload and try again."));
+    };
+    const timeout = window.setTimeout(() => finish(new Error("Push setup timed out. Try again.")), 10000);
+    worker.addEventListener("statechange", check);
+    check();
+  });
+}
+
+export async function registerFirebasePushToken(userId: string): Promise<PushResult> {
+  if (!window.isSecureContext || !("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+    return { token: null, error: "Push is unavailable in this browser." };
   }
-
   if (messagingInit) return messagingInit;
-
   messagingInit = (async () => {
     try {
-      const registration = await navigator.serviceWorker.register(
-        "/firebase-messaging-sw.js",
-        { scope: "/" }
-      );
-      await navigator.serviceWorker.ready;
-
-      const app = await getFirebaseMessagingApp();
-      if (!app) {
-        return { token: null, error: "Firebase app failed to initialize." };
+      // Safari requires permission to be requested directly from the button gesture.
+      const permission = Notification.permission === "default"
+        ? await Notification.requestPermission() : Notification.permission;
+      if (permission !== "granted") {
+        return { token: null, error: "Allow notifications in your browser’s site settings and try again." };
       }
 
-      const { getMessaging, getToken, isSupported } = await import(
-        "firebase/messaging"
-      );
-      if (!(await isSupported())) {
-        return { token: null, error: "Firebase Messaging not supported here." };
-      }
+      const config = await loadFirebasePublicConfig();
+      const app = config?.vapidKey ? await getFirebaseMessagingApp() : null;
+      if (!config?.vapidKey || !app) return { token: null, error: "Push is unavailable on this site." };
+      const { getMessaging, getToken, isSupported } = await import("firebase/messaging");
+      if (!(await isSupported())) return { token: null, error: "Push is unavailable in this browser." };
 
-      const messaging = getMessaging(app);
-      const token = await getToken(messaging, {
-        vapidKey: config.vapidKey,
-        serviceWorkerRegistration: registration,
-      });
-      if (!token) {
-        return { token: null, error: "Could not obtain FCM token." };
-      }
-
-      const res = await fetch("/api/notifications/push-token", {
+      const registration = await navigator.serviceWorker.register(workerPath, { scope: workerScope });
+      await waitForWorker(registration);
+      const token = await getToken(getMessaging(app), { vapidKey: config.vapidKey, serviceWorkerRegistration: registration });
+      if (!token) throw new Error("Could not register this browser.");
+      const response = await fetch("/api/notifications/push-token", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify({ token }),
       });
-      if (!res.ok) {
-        return { token: null, error: "Failed to save token." };
-      }
-
+      if (!response.ok) throw new Error("Could not save this browser. Sign in again and retry.");
+      try { localStorage.setItem(tokenKey, JSON.stringify({ userId, token })); } catch { /* The server still retains the registration. */ }
+      window.dispatchEvent(new Event("cv-push-change"));
       return { token };
-    } catch (err) {
-      console.warn("[fcm]", err);
-      return {
-        token: null,
-        error: err instanceof Error ? err.message : "Registration failed.",
-      };
+    } catch (error) {
+      return { token: null, error: error instanceof Error ? error.message : "Push registration failed." };
     } finally {
       messagingInit = null;
     }
   })();
-
   return messagingInit;
+}
+
+export async function disableFirebasePush(userId: string, token: string) {
+  const response = await fetch("/api/notifications/push-token", {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
+  });
+  if (!response.ok) throw new Error("Could not stop push on this device. Try again.");
+  if (getPushRegistration(userId) === token) {
+    try { localStorage.removeItem(tokenKey); } catch { /* Server delivery has stopped. */ }
+  }
+  window.dispatchEvent(new Event("cv-push-change"));
 }

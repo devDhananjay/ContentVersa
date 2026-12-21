@@ -911,15 +911,20 @@ async function run() {
       await page.evaluate(() => {
         window.SpeechRecognition = class {
           start() {
-            queueMicrotask(() => this.onresult({ results: [{ 0: { transcript: "नमस्ते भारत" }, isFinal: true }] }));
+            queueMicrotask(() => {
+              this.onstart?.();
+              this.onresult({ resultIndex: 0, results: [{ 0: { transcript: "नमस्ते भारत" }, isFinal: true }] });
+            });
           }
           stop() { this.onend?.(); }
+          abort() { this.stop(); }
         };
       });
-      await button(page, "Start Voice Typing").click();
+      await page.getByLabel("Spoken language").selectOption("hi-IN");
+      await button(page, "Start dictation").click();
       await page.waitForFunction(() => document.querySelector("main textarea")?.value === "नमस्ते भारत");
-      await button(page, "Stop Microphone").click();
-      await button(page, "Start Voice Typing").waitFor();
+      await button(page, "Stop microphone").click();
+      await button(page, "Start dictation").waitFor();
     });
     await test("/tools/developer/security-diff-sandbox", "Compared two benign JSON inputs and checked that the changed property appeared in the diff.", async () => {
       const inputs = page.locator("main textarea");
@@ -1002,6 +1007,7 @@ async function run() {
     });
     await test(`${docs}/remove-background`, "Removed a solid edge background while retaining the opaque foreground in the exported PNG.", async () => {
       await file(page, images.png);
+      await button(page, "Solid color").click();
       const bytes = await download(page, button(page, "Remove / change background"), link(page, "Download image"));
       assert.equal((await decodedImage(page, bytes, "image/png", [10, 10])).pixel[3], 0);
       assert.equal((await decodedImage(page, bytes, "image/png", [100, 150])).pixel[3], 255);

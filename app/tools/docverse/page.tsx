@@ -1,3 +1,4 @@
+import { BandAd } from "@/components/ads/band-ad";
 import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -87,6 +88,7 @@ export default async function DocversePage() {
         </ul>
       </section>
       <Link className="inline-block text-primary hover:underline" href={TEXTVERSE_PATH}>Browse all TextVerse tools</Link>
+      <BandAd />
     </div>
   );
 }

@@ -48,8 +48,8 @@ export const DEFAULT_ADSENSE_CONFIG: AdsenseConfig = {
   horizontalSlot: "",
   inArticleSlot: "",
   sidebarSlot: "",
-  disabledHubs: ["docverse"],
-  excludedPaths: ["/tools/docverse", "/auth", "/dashboard", "/admin"],
+  disabledHubs: [],
+  excludedPaths: ["/auth", "/dashboard", "/admin"],
 };
 
 export const kpiTargetSchema = z.object({

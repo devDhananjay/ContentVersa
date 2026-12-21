@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { ToolCompletionControls, useToolCompletionAlert } from "@/components/tools/tool-completion-alert";
+import { formatTimer, useCountdownTimer } from "@/lib/tools/use-countdown-timer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
 export function StudyPlanner() {
-  const [secondsLeft, setSecondsLeft] = useState(25 * 60);
-  const [running, setRunning] = useState(false);
+  const alert = useToolCompletionAlert();
+  const timer = useCountdownTimer(25 * 60, () => alert.notify("Study timer complete"), alert.prepareAudio);
   const [examName, setExamName] = useState("Board / Competitive Exam");
   const [examDate, setExamDate] = useState("2027-03-01");
   const [subject, setSubject] = useState("");
@@ -23,16 +25,6 @@ export function StudyPlanner() {
   ]);
   const [flipped, setFlipped] = useState<number | null>(null);
 
-  useEffect(() => {
-    if (!running) return;
-    const id = setInterval(() => {
-      setSecondsLeft((s) => (s > 0 ? s - 1 : 0));
-    }, 1000);
-    return () => clearInterval(id);
-  }, [running]);
-
-  const mins = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
-  const secs = String(secondsLeft % 60).padStart(2, "0");
   const daysLeft = Math.ceil((Date.parse(examDate) - Date.now()) / 86_400_000);
 
   return (
@@ -41,12 +33,15 @@ export function StudyPlanner() {
         <Card>
           <CardContent className="space-y-3 p-4">
             <h2 className="font-semibold">Pomodoro Focus Timer</h2>
-            <p className="font-mono text-4xl font-bold tabular-nums">{mins}:{secs}</p>
+            <p className="font-mono text-4xl font-bold tabular-nums">{formatTimer(timer.seconds)}</p>
             <div className="flex flex-wrap gap-2">
-              <Button type="button" onClick={() => setRunning((r) => !r)}>{running ? "Pause" : "Start"}</Button>
-              <Button type="button" variant="outline" onClick={() => { setRunning(false); setSecondsLeft(25 * 60); }}>25m Focus</Button>
-              <Button type="button" variant="outline" onClick={() => { setRunning(false); setSecondsLeft(5 * 60); }}>5m Break</Button>
+              <Button type="button" onClick={timer.toggle}>{timer.running ? "Pause" : timer.done ? "Start again" : "Start"}</Button>
+              <Button type="button" variant="outline" onClick={() => timer.reset(25 * 60)}>25m Focus</Button>
+              <Button type="button" variant="outline" onClick={() => timer.reset(5 * 60)}>5m Break</Button>
+              <Button type="button" variant="outline" onClick={() => timer.reset()}>Reset</Button>
             </div>
+            {timer.done && <p role="status" className="text-sm font-medium text-primary">{timer.setting === 300 ? "Break complete." : "Focus session complete."}</p>}
+            <ToolCompletionControls alert={alert} />
           </CardContent>
         </Card>
         <Card>

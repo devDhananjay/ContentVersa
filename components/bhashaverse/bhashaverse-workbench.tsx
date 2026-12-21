@@ -19,7 +19,8 @@ import {
   transliterateEnglishToHindi,
   type HindiDocKind,
 } from "@/lib/tools/bhashaverse";
-import { HindiVoiceAndTtsTool, KrutiDevUnicodeTool } from "@/app/tools/text/hindi-tools";
+import { KrutiDevUnicodeTool } from "@/app/tools/text/hindi-tools";
+import { VoiceWorkspace } from "@/app/tools/text/voice-workspace";
 
 type TabId =
   | "transliterate"
@@ -399,7 +400,7 @@ export function BhashaVerseWorkbench() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <HindiVoiceAndTtsTool />
+            <VoiceWorkspace defaultLanguage="hi-IN" />
           </CardContent>
         </Card>
       )}

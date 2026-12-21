@@ -131,8 +131,8 @@ export const jobInteractiveTools: JobInteractiveTool[] = [
     slug: "typing-speed-test",
     hub: "education",
     kind: "typing-test",
-    title: "Typing Speed & Accuracy Test (WPM Practice)",
-    description: "Measure live net words-per-minute (WPM), keystrokes and accuracy for SSC, court and clerical typing skill tests.",
+    title: "English & Hindi Typing Speed Test — WPM and Accuracy",
+    description: "Practice English or Hindi Unicode typing with a timed test, time-up alerts, WPM, accuracy and personal scores saved in your browser.",
     keywords: [
       "typing speed test WPM",
       "SSC typing test practice",
@@ -145,7 +145,7 @@ export const jobInteractiveTools: JobInteractiveTool[] = [
     faqs: [
       {
         q: "How is typing speed (WPM) calculated?",
-        a: "Net WPM is based on correct words typed in the elapsed time, after mistakes. A common word length is 5 characters. This practice test shows live speed and accuracy on your device; it is not the SSC exam software.",
+        a: "Net WPM counts five correct characters as one standard word and divides by the time you actually typed. Accuracy compares your typed characters with the passage. Try the same language and duration to compare scores.",
       },
       {
         q: "SSC टाइपिंग टेस्ट की स्पीड कितनी होनी चाहिए?",
@@ -156,11 +156,15 @@ export const jobInteractiveTools: JobInteractiveTool[] = [
         a: "Yes. Extra speed with many errors lowers net WPM. SSC, court, and CPCT-style tests usually cap mistakes. Slow down until accuracy stays high, then build speed.",
       },
       {
+        q: "Does the typing timer play a sound when time is up?",
+        a: "The test shows a time-up alert and plays a short chime when sound is enabled. Browser notifications are optional. The timer starts when you begin typing.",
+      },
+      {
         q: "Can I practice Hindi and English typing here?",
         a: "Use the passage shown on the page and type in the script it asks for. The test runs locally in the browser and does not submit a score to a recruitment board.",
       },
     ],
-    lastUpdated: UPDATED,
+    lastUpdated: "2026-12-21",
   },
   {
     slug: "practice-quiz-interview",

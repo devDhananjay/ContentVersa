@@ -1,7 +1,7 @@
 "use client";
 
 import { GlassSelect } from "@/components/ui/glass-select";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Award,
@@ -18,6 +18,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { ToolCompletionControls, useToolCompletionAlert } from "@/components/tools/tool-completion-alert";
+import { useTypingRound } from "@/lib/tools/use-typing-round";
 import { trackToolEvent } from "@/lib/analytics/tool-events";
 import {
   EXAM_QUESTION_BANK,
@@ -87,10 +89,9 @@ export function ExamVerseWorkbench() {
   const [durationSec, setDurationSec] = useState(60);
   const [customMinutes, setCustomMinutes] = useState("3");
   const [passageIdx, setPassageIdx] = useState(0);
-  const [typed, setTyped] = useState("");
-  const [startMs, setStartMs] = useState<number | null>(null);
-  const [nowMs, setNowMs] = useState(0);
-  const [finished, setFinished] = useState(false);
+  const typingAlert = useToolCompletionAlert();
+  const savedTyping = useRef<number | undefined>(undefined);
+  const composing = useRef(false);
   const [typingHistory, setTypingHistory] = useState<
     Array<{ at: string; mode: string; durationSec: number; netWpm: number; cpm: number; accuracy: number }>
   >([]);
@@ -110,31 +111,14 @@ export function ExamVerseWorkbench() {
     }
   }, []);
 
-  useEffect(() => {
-    if (!startMs || finished) return;
-    const id = setInterval(() => {
-      const now = Date.now();
-      setNowMs(now);
-      if ((now - startMs) / 1000 >= durationSec) setFinished(true);
-    }, 200);
-    return () => clearInterval(id);
-  }, [startMs, finished, durationSec]);
-
-  const elapsedSec = startMs
-    ? Math.min(durationSec, Math.max(0.5, ((finished ? startMs + durationSec * 1000 : nowMs || Date.now()) - startMs) / 1000))
-    : 0;
-  const remainingSec = startMs ? Math.max(0, Math.ceil(durationSec - elapsedSec)) : durationSec;
-  let typedCorrect = 0;
-  for (let i = 0; i < typed.length; i++) {
-    if (typed[i] === targetText[i]) typedCorrect++;
-  }
-  const typingAccuracy = typed.length ? (typedCorrect / typed.length) * 100 : 100;
-  const cpm = elapsedSec > 0 ? Math.round(typedCorrect / (elapsedSec / 60)) : 0;
-  const netWpm = elapsedSec > 0 ? Math.max(0, Math.round((typedCorrect / 5) / (elapsedSec / 60))) : 0;
+  const typing = useTypingRound(targetText, durationSec, typingMode === "en" ? "en" : "hi", typingAlert.prepareAudio,
+    () => typingAlert.notify("ExamVerse typing time is up"));
+  const { remainingSec, cpm, netWpm, accuracy: typingAccuracy, completedAt } = typing;
   const bestWpm = typingHistory.reduce((m, x) => Math.max(m, x.netWpm), 0);
 
   useEffect(() => {
-    if (!finished || !typed.length) return;
+    if (completedAt === undefined || !typing.actual.length || completedAt === savedTyping.current) return;
+    savedTyping.current = completedAt;
     const rec = {
       at: new Date().toLocaleTimeString("en-IN"),
       mode: typingMode,
@@ -161,16 +145,12 @@ export function ExamVerseWorkbench() {
       return next;
     });
     trackToolEvent("tool_completed", { tool_slug: "examverse-typing", module_hub: "examverse", format: typingMode });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [finished]);
+  }, [completedAt, typing.actual.length, typingMode, durationSec, netWpm, cpm, typingAccuracy]);
 
   function resetTyping(nextMode = typingMode, nextDuration = durationSec) {
     setTypingMode(nextMode);
     setDurationSec(nextDuration);
-    setTyped("");
-    setStartMs(null);
-    setNowMs(0);
-    setFinished(false);
+    typing.reset();
   }
 
   // 3. Mock Test, Subject Quiz, Bookmarks & Incorrect Revision
@@ -403,7 +383,7 @@ export function ExamVerseWorkbench() {
                     className="h-8 w-16 text-xs"
                     aria-label="Custom minutes"
                   />
-                  <Button type="button" size="sm" variant="outline" onClick={() => resetTyping(typingMode, Math.max(15, (Number(customMinutes) || 1) * 60))}>
+                  <Button type="button" size="sm" variant="outline" onClick={() => resetTyping(typingMode, Math.max(60, Math.min(1800, Math.round((Number(customMinutes) || 1) * 60))))}>
                     Set
                   </Button>
                 </div>
@@ -411,11 +391,11 @@ export function ExamVerseWorkbench() {
             </div>
 
             <div className="rounded-xl border bg-muted/20 p-4 font-mono text-sm leading-relaxed select-none">
-              {targetText.split("").map((ch, i) => {
-                const typedCh = typed[i];
+              {typing.expected.map((ch, i) => {
+                const typedCh = typing.actual[i];
                 const cls =
                   typedCh === undefined
-                    ? i === typed.length
+                    ? i === typing.actual.length
                       ? "bg-primary/20 underline"
                       : ""
                     : typedCh === ch
@@ -431,17 +411,22 @@ export function ExamVerseWorkbench() {
 
             <textarea
               rows={4}
-              value={typed}
-              disabled={finished}
-              onChange={(e) => {
-                if (!startMs) setStartMs(Date.now());
-                setTyped(e.target.value);
-                if (e.target.value.length >= targetText.length) setFinished(true);
-              }}
+              value={typing.typed}
+              disabled={typing.finished}
+              aria-label="Type exam passage"
+              autoComplete="off"
+              spellCheck={false}
+              onCompositionStart={() => { composing.current = true; }}
+              onCompositionEnd={(e) => { composing.current = false; typing.enter(e.currentTarget.value, false); }}
+              onChange={(e) => typing.enter(e.target.value, composing.current)}
               placeholder="Start typing the passage above to begin the timer..."
               className="w-full rounded-lg border bg-background p-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
             />
 
+            {typing.finished && <p role="status" className="rounded-xl border border-primary/25 bg-primary/5 p-3 text-sm">
+              <strong>{typing.reason === "timeout" ? "Time’s up!" : "Passage complete."}</strong> {netWpm} WPM · {typingAccuracy.toFixed(1)}% accuracy
+            </p>}
+            <ToolCompletionControls alert={typingAlert} />
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 text-sm">
               <div className="rounded-lg border p-3"><p className="text-xs text-muted-foreground">Time Left</p><p className="text-lg font-bold">{remainingSec}s</p></div>
               <div className="rounded-lg border p-3"><p className="text-xs text-muted-foreground">Net Speed</p><p className="text-lg font-bold text-primary">{netWpm} WPM</p></div>

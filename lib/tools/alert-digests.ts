@@ -1,6 +1,7 @@
 import "server-only";
 
 import { isEmailConfigured, sendEmail } from "@/lib/email/mailer";
+import { getFirebaseAdminPushStatus, sendPushToUser } from "@/lib/notifications/push";
 import { getGoldPriceSnapshot } from "@/lib/goldverse/gold-price";
 import { getSilverPriceSnapshot } from "@/lib/goldverse/silver-price";
 import { getGovtJobsCached } from "@/lib/jobs/data";
@@ -16,6 +17,25 @@ const dayMs = 86_400_000;
 const istOffset = 330 * 60_000;
 const batchSize = 100;
 const attemptLimit = 16;
+const digestPaths = {
+  job_alerts: "/jobs",
+  exam_alerts: "/tools/docverse/exam-documents",
+  gold_price_alerts: "/goldverse",
+} as const;
+
+async function sendDigestPush(sub: Subscription, digest: Digest) {
+  const account = await prisma.user.findFirst({
+    where: { email: { equals: sub.email, mode: "insensitive" }, emailVerified: { not: null }, banned: false },
+    select: { id: true },
+  });
+  if (!account) return;
+  const hi = sub.locale === "hi";
+  await sendPushToUser(account.id, {
+    title: digest.subject,
+    body: hi ? "आपका डाइजेस्ट ईमेल पर भेज दिया गया है।" : "Your digest is in your inbox.",
+    link: `${hi ? "/hi" : ""}${digestPaths[sub.topic]}`,
+  });
+}
 
 function periods(now: Date) {
   const ist = new Date(now.getTime() + istOffset);
@@ -133,6 +153,7 @@ function goldDigest(
 export async function sendToolAlertDigests({ dryRun = false, now = new Date() } = {}) {
   if (!isDatabaseConfigured() || !isEmailConfigured()) throw new Error("Tool alerts require database and email.");
   const slots = periods(now);
+  const pushConfigured = !dryRun && getFirebaseAdminPushStatus().configured;
   const result = { eligible: 0, sent: 0, failed: 0, skipped: 0, dryRun };
   if (!slots.open && !dryRun) return result;
 
@@ -198,6 +219,9 @@ export async function sendToolAlertDigests({ dryRun = false, now = new Date() } 
         }).catch(() => false);
         if (sent) {
           result.sent++;
+          if (pushConfigured) {
+            await sendDigestPush(sub, digest).catch((error) => console.error("[tool-digest] Push failed", error));
+          }
         } else {
           result.failed++;
           await prisma.$transaction([

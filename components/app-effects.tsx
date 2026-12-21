@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AutoPushPermission } from "@/components/notifications/auto-push-permission";
+import { PushForeground } from "@/components/notifications/push-foreground";
 import { A11yAnnouncerProvider } from "@/components/a11y/a11y-announcer";
 import { ColorVisionProvider } from "@/components/a11y/color-vision-provider";
 import { ScreenReaderProvider } from "@/components/a11y/screen-reader-provider";
@@ -25,7 +25,7 @@ export function AppEffects() {
           </React.Suspense>
           <RecordSiteVisit />
           <TrackPageVisit />
-          <AutoPushPermission />
+          <PushForeground />
           <FloatingActionDock />
           <SwRegister />
         </ColorVisionProvider>

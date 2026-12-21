@@ -35,7 +35,7 @@ export function useAdOverride() {
   });
   const hubMatch = cfg.disabledHubs.some((hub) => {
     const h = hub.trim().toLowerCase();
-    return Boolean(h) && (clean === `/tools/${h}` || clean.startsWith(`/tools/${h}/`) || clean.startsWith(`/${h}/`));
+    return Boolean(h) && (clean === `/tools/${h}` || clean.startsWith(`/tools/${h}/`) || clean === `/${h}` || clean.startsWith(`/${h}/`));
   });
 
   // Hide when path/hub is excluded, or when admin saved an explicit publisher override and turned enabled=false.

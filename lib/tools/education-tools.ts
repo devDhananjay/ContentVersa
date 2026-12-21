@@ -73,7 +73,6 @@ export const educationCalcTools: CalcToolDef[] = [
     title: "Percentage, Marks & Grade Calculator",
     description: "Calculate exam percentage, pass/division status and letter grade from obtained and maximum marks.",
     keywords: ["percentage calculator marks", "grade calculator", "exam marks percentage"],
-    adEligible: false,
     lastUpdated: UPDATED,
     formula: "Percentage = (Obtained Marks ÷ Maximum Marks) × 100",
     fields: [
@@ -101,7 +100,6 @@ export const educationCalcTools: CalcToolDef[] = [
     title: "CGPA, SGPA & GPA to Percentage Converter",
     description: "Convert 10-point CGPA or SGPA to percentage using CBSE (×9.5), engineering (−0.75×10) or custom university scales.",
     keywords: ["CGPA to percentage", "SGPA calculator", "GPA converter"],
-    adEligible: false,
     lastUpdated: UPDATED,
     fields: [
       { id: "cgpa", label: "CGPA / SGPA Score", type: "number", defaultValue: 8.4, min: 0, max: 10, step: 0.05 },
@@ -138,7 +136,6 @@ export const educationCalcTools: CalcToolDef[] = [
     title: "Attendance Percentage & Required Classes Calculator",
     description: "Check your current class attendance percentage and calculate how many classes you must attend or can miss to keep 75% or 85%.",
     keywords: ["attendance calculator", "75% attendance calculator", "bunk calculator"],
-    adEligible: false,
     lastUpdated: UPDATED,
     fields: attendanceFields,
     compute: calculateAttendance,
@@ -149,7 +146,6 @@ export const educationCalcTools: CalcToolDef[] = [
     title: "Fraction, Average, Ratio & Proportion Calculator",
     description: "Simplify fractions, compute decimal/percentage equivalents, calculate arithmetic averages and solve A:B = C:X proportions.",
     keywords: ["fraction calculator", "average calculator", "ratio calculator", "proportion solver"],
-    adEligible: false,
     lastUpdated: UPDATED,
     fields: [
       { id: "numA", label: "Numerator / Value A", type: "number", defaultValue: 18, step: 1 },
@@ -193,7 +189,6 @@ export const educationInteractiveTools: EducationInteractiveTool[] = [
     title: "Study Timetable, Pomodoro Timer, Exam Countdown & Flashcards",
     description: "Plan daily study blocks, run a 25/5 Pomodoro focus timer, track exam countdowns and practice flashcards locally in your browser.",
     keywords: ["study planner", "pomodoro timer", "exam countdown", "flashcard maker"],
-    adEligible: false,
     lastUpdated: UPDATED,
   },
   {
@@ -203,7 +198,6 @@ export const educationInteractiveTools: EducationInteractiveTool[] = [
     title: "Scientific Calculator & Physics/Math Unit Converter",
     description: "Evaluate trigonometric, logarithmic, power and factorial expressions plus convert length, mass, temperature and energy units.",
     keywords: ["scientific calculator online", "unit converter students"],
-    adEligible: false,
     lastUpdated: UPDATED,
   },
   {

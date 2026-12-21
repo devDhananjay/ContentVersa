@@ -1,8 +1,8 @@
 "use client";
 
 import { GlassSelect } from "@/components/ui/glass-select";
-import { useEffect, useRef, useState } from "react";
-import { ArrowLeftRight, Check, Copy, Download, Mic, MicOff, Volume2 } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeftRight, Check, Copy, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -100,137 +100,6 @@ export function KrutiDevUnicodeTool() {
           {copied ? "Copied" : "Copy Output"}
         </Button>
       </div>
-    </div>
-  );
-}
-
-export function HindiVoiceAndTtsTool() {
-  const [lang, setLang] = useState<"hi-IN" | "en-IN">("hi-IN");
-  const [text, setText] = useState("");
-  const [listening, setListening] = useState(false);
-  const [status, setStatus] = useState("");
-  const recRef = useRef<{ stop: () => void } | null>(null);
-
-  useEffect(() => {
-    return () => {
-      recRef.current?.stop();
-    };
-  }, []);
-
-  function startDictation() {
-    setStatus("");
-    const SpeechRec = (window as unknown as {
-      SpeechRecognition?: new () => {
-        lang: string;
-        continuous: boolean;
-        interimResults: boolean;
-        onresult: (e: { results: ArrayLike<{ 0: { transcript: string }; isFinal: boolean }> }) => void;
-        onerror: (e: { error?: string }) => void;
-        onend: () => void;
-        start: () => void;
-        stop: () => void;
-      };
-      webkitSpeechRecognition?: new () => {
-        lang: string;
-        continuous: boolean;
-        interimResults: boolean;
-        onresult: (e: { results: ArrayLike<{ 0: { transcript: string }; isFinal: boolean }> }) => void;
-        onerror: (e: { error?: string }) => void;
-        onend: () => void;
-        start: () => void;
-        stop: () => void;
-      };
-    }).SpeechRecognition ?? (window as unknown as { webkitSpeechRecognition?: never }).webkitSpeechRecognition;
-
-    if (!SpeechRec) {
-      setStatus("Speech recognition is not available in this browser. Try Google Chrome or Edge.");
-      return;
-    }
-
-    const rec = new SpeechRec();
-    rec.lang = lang;
-    rec.continuous = true;
-    rec.interimResults = false;
-    rec.onresult = (event) => {
-      let chunk = "";
-      for (let i = 0; i < event.results.length; i++) {
-        if (event.results[i]?.isFinal) {
-          chunk += (event.results[i][0]?.transcript ?? "") + " ";
-        }
-      }
-      if (chunk.trim()) {
-        setText((prev) => `${prev}${prev ? " " : ""}${chunk.trim()}`);
-        trackToolEvent("tool_completed", { tool_slug: "hindi-voice-typing", module_hub: "text", format: lang });
-      }
-    };
-    rec.onerror = (e) => {
-      setStatus(`Microphone / speech error: ${e.error || "permission denied"}`);
-      setListening(false);
-    };
-    rec.onend = () => setListening(false);
-    rec.start();
-    recRef.current = rec;
-    setListening(true);
-  }
-
-  function stopDictation() {
-    recRef.current?.stop();
-    setListening(false);
-  }
-
-  function speakText() {
-    if (!text.trim() || typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = lang;
-    window.speechSynthesis.speak(utter);
-  }
-
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" size="sm" variant={lang === "hi-IN" ? "default" : "outline"} onClick={() => setLang("hi-IN")}>
-          Hindi (hi-IN)
-        </Button>
-        <Button type="button" size="sm" variant={lang === "en-IN" ? "default" : "outline"} onClick={() => setLang("en-IN")}>
-          English (en-IN)
-        </Button>
-        {!listening ? (
-          <Button type="button" onClick={startDictation} className="ml-auto gap-1.5">
-            <Mic className="h-4 w-4" /> Start Voice Typing
-          </Button>
-        ) : (
-          <Button type="button" variant="destructive" onClick={stopDictation} className="ml-auto gap-1.5">
-            <MicOff className="h-4 w-4" /> Stop Microphone
-          </Button>
-        )}
-      </div>
-
-      <Textarea
-        rows={8}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder={
-          lang === "hi-IN"
-            ? "बोलकर हिंदी लिखने के लिए 'Start Voice Typing' दबाएं या यहाँ टाइप करें…"
-            : "Click 'Start Voice Typing' to dictate in English or type directly…"
-        }
-      />
-
-      {status && <p role="alert" className="text-xs text-destructive">{status}</p>}
-
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" onClick={speakText} disabled={!text.trim()} className="gap-1.5">
-          <Volume2 className="h-4 w-4" /> Read Aloud (TTS)
-        </Button>
-        <Button type="button" variant="outline" onClick={() => navigator.clipboard.writeText(text)} disabled={!text.trim()}>
-          <Copy className="mr-1.5 h-4 w-4" /> Copy Text
-        </Button>
-      </div>
-
-      <p className="text-xs text-muted-foreground">
-        Privacy disclosure: Microphone access is requested only when you click Start Voice Typing. Speech recognition is handled by your browser&apos;s built-in Web Speech engine (Chrome/Edge may route audio via browser vendor speech servers).
-      </p>
     </div>
   );
 }

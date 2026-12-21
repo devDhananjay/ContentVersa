@@ -96,7 +96,7 @@ export const TEXTVERSE_DEPTH: Partial<Record<string, ToolGuide>> = {
 
   "hindi-voice-typing": {
     intro:
-      "Dictate Hindi or English when you would rather speak than type, then listen to a paste with the browser’s text-to-speech. Start the microphone only after you are ready to allow it. Chrome and Edge handle this more reliably than other browsers. Recognition is the browser’s speech engine, not a ContentVerse upload.",
+      "Dictate text in your chosen language, edit the transcript and copy or download it. The browser’s speech engine handles recognition and may process audio online.",
     sections: [
       {
         heading: "Voice typing",
@@ -108,7 +108,7 @@ export const TEXTVERSE_DEPTH: Partial<Record<string, ToolGuide>> = {
       {
         heading: "Listen to text",
         paragraphs: [
-          "Paste a paragraph and use the speech control to hear it. Voice quality depends on the Hindi or English voice installed on this device. Playback is a way to proofread, not a studio recording.",
+          "Paste a paragraph and use the speech control to hear it. Voice quality depends on the installed voice for your selected language. Playback is a way to proofread, not a studio recording.",
         ],
       },
       {

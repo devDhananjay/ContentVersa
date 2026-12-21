@@ -1,3 +1,4 @@
+import { ToolEditorialAd } from "@/components/ads/tool-editorial-ad";
 import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import type { Metadata } from "next";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
@@ -129,6 +130,7 @@ export default async function SalaryVersePage() {
         <a href="https://www.epfindia.gov.in/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">epfindia.gov.in</a>). Actual payslips and TDS depend on employer salary structure, surcharge/rebates, and declarations.
       </p>
       <VerseHubContinue current="/salaryverse" />
+      <ToolEditorialAd />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { ToolEditorialAd } from "@/components/ads/tool-editorial-ad";
 import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import type { Metadata } from "next";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
@@ -95,6 +96,7 @@ export default async function DailyVersePage() {
         hrefFor={(p) => withLocalePrefix(p, locale)}
       />
       <VerseHubContinue current="/dailyverse" />
+      <ToolEditorialAd />
     </div>
   );
 }

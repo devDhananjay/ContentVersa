@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { ToolCompletionControls, useToolCompletionAlert } from "@/components/tools/tool-completion-alert";
+import { useLocale } from "@/components/i18n/use-dictionary";
+import { useTypingRound } from "@/lib/tools/use-typing-round";
 import { trackToolEvent } from "@/lib/analytics/tool-events";
 
 const EN_PASSAGES = [
@@ -28,199 +31,156 @@ type TypingScoreEntry = {
 const HIST_KEY = "cv_typing_history_v1";
 
 export function TypingTest() {
-  const [lang, setLang] = useState<"en" | "hi">("en");
+  const locale = useLocale();
+  const hi = locale === "hi";
+  const [lang, setLang] = useState<"en" | "hi">(locale);
   const [idx, setIdx] = useState(0);
   const [durationSec, setDurationSec] = useState(60);
-  const [typed, setTyped] = useState("");
-  const [startMs, setStartMs] = useState<number | null>(null);
-  const [nowMs, setNowMs] = useState<number>(0);
-  const [finished, setFinished] = useState(false);
+  const [customSeconds, setCustomSeconds] = useState("60");
   const [history, setHistory] = useState<TypingScoreEntry[]>([]);
-
+  const saved = useRef<number | undefined>(undefined);
+  const composing = useRef(false);
+  const alert = useToolCompletionAlert();
   const pool = lang === "hi" ? HI_PASSAGES : EN_PASSAGES;
   const target = pool[idx % pool.length];
+  const timeUp = hi ? "समय पूरा हुआ!" : "Time’s up!";
+  const round = useTypingRound(target, durationSec, lang, alert.prepareAudio, () => alert.notify(timeUp));
+  const { completedAt, actual, netWpm, rawWpm, accuracy } = round;
+  const best = history.filter((entry) => entry.lang === lang && entry.durationSec === durationSec)
+    .reduce((max, entry) => Math.max(max, entry.netWpm), 0);
 
   useEffect(() => {
     trackToolEvent("tool_opened", { tool_slug: "typing-speed-test", module_hub: "education" });
     try {
-      const raw = localStorage.getItem(HIST_KEY);
-      if (raw) setHistory(JSON.parse(raw) as TypingScoreEntry[]);
-    } catch {
-      // ignore
-    }
+      const entries: unknown = JSON.parse(localStorage.getItem(HIST_KEY) ?? "[]");
+      if (Array.isArray(entries)) {
+        setHistory(entries.filter((entry): entry is TypingScoreEntry => entry != null &&
+          typeof entry.at === "string" && (entry.lang === "en" || entry.lang === "hi") &&
+          Number.isFinite(entry.netWpm) && Number.isFinite(entry.rawWpm) &&
+          Number.isFinite(entry.durationSec) && Number.isFinite(entry.accuracy)).slice(0, 8));
+      }
+    } catch { /* Local storage is optional. */ }
   }, []);
 
   useEffect(() => {
-    if (!startMs || finished) return;
-    const id = setInterval(() => {
-      const t = Date.now();
-      setNowMs(t);
-      if ((t - startMs) / 1000 >= durationSec) {
-        setFinished(true);
-      }
-    }, 200);
-    return () => clearInterval(id);
-  }, [startMs, finished, durationSec]);
-
-  const elapsedSec = startMs
-    ? Math.min(durationSec, Math.max(0.5, ((finished ? startMs + durationSec * 1000 : nowMs || Date.now()) - startMs) / 1000))
-    : 0;
-  const remainingSec = startMs ? Math.max(0, Math.ceil(durationSec - elapsedSec)) : durationSec;
-
-  let correct = 0;
-  for (let i = 0; i < typed.length; i++) {
-    if (typed[i] === target[i]) correct++;
-  }
-  const incorrect = Math.max(0, typed.length - correct);
-  const accuracy = typed.length ? (correct / typed.length) * 100 : 100;
-  const rawWpm = elapsedSec > 0 ? Math.round((typed.length / 5) / (elapsedSec / 60)) : 0;
-  const netWpm = elapsedSec > 0 ? Math.max(0, Math.round((correct / 5) / (elapsedSec / 60))) : 0;
-
-  useEffect(() => {
-    if (!finished || typed.length === 0) return;
+    if (completedAt === undefined || !actual.length || saved.current === completedAt) return;
+    saved.current = completedAt;
     const entry: TypingScoreEntry = {
-      at: new Date().toLocaleString("en-IN"),
-      lang,
-      durationSec,
-      netWpm,
-      rawWpm,
-      accuracy: Math.round(accuracy * 10) / 10,
+      at: new Date(completedAt).toLocaleString("en-IN"),
+      lang, durationSec, netWpm, rawWpm, accuracy: Math.round(accuracy * 10) / 10,
     };
-    setHistory((prev) => {
-      const next = [entry, ...prev].slice(0, 8);
-      try {
-        localStorage.setItem(HIST_KEY, JSON.stringify(next));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-    trackToolEvent("tool_completed", {
-      tool_slug: "typing-speed-test",
-      module_hub: "education",
-      format: lang,
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [finished]);
+    const next = [entry, ...history].slice(0, 8);
+    setHistory(next);
+    try { localStorage.setItem(HIST_KEY, JSON.stringify(next)); } catch { /* Local storage is optional. */ }
+    trackToolEvent("tool_completed", { tool_slug: "typing-speed-test", module_hub: "education", format: lang });
+  }, [completedAt, actual.length, lang, durationSec, netWpm, rawWpm, accuracy, history]);
 
-  function reset(nextLang = lang, nextIdx = idx) {
-    setLang(nextLang);
-    setIdx(nextIdx);
-    setTyped("");
-    setStartMs(null);
-    setNowMs(0);
-    setFinished(false);
+  function changeDuration(seconds: number) {
+    setDurationSec(seconds);
+    setCustomSeconds(String(seconds));
+    round.reset();
   }
+
+  const metrics = [
+    { label: hi ? "सही गति" : "Net speed", value: `${netWpm} WPM` },
+    { label: hi ? "कुल गति" : "Raw speed", value: `${rawWpm} WPM` },
+    { label: hi ? "शुद्धता" : "Accuracy", value: `${accuracy.toFixed(1)}%` },
+    { label: hi ? "गलत अक्षर" : "Mistakes", value: Math.max(0, actual.length - round.correct) },
+  ];
 
   return (
     <Card>
-      <CardContent className="space-y-4 p-4 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1.5">
-            <Button type="button" size="sm" variant={lang === "en" ? "default" : "outline"} onClick={() => reset("en", 0)}>
-              English (SSC/Court)
-            </Button>
-            <Button type="button" size="sm" variant={lang === "hi" ? "default" : "outline"} onClick={() => reset("hi", 0)}>
-              Hindi (Unicode / Mangal)
-            </Button>
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {[15, 30, 60, 120].map((sec) => (
-              <Button
-                key={sec}
-                type="button"
-                size="sm"
-                variant={durationSec === sec ? "default" : "outline"}
-                onClick={() => {
-                  setDurationSec(sec);
-                  reset();
-                }}
-              >
-                {sec}s
-              </Button>
-            ))}
-            <Input
-              type="number"
-              min="10"
-              max="600"
-              value={durationSec}
-              onChange={(e) => {
-                setDurationSec(Math.max(10, Math.min(600, Number(e.target.value) || 60)));
-                reset();
-              }}
-              className="h-8 w-20 text-xs"
-              aria-label="Custom seconds"
-            />
-          </div>
+      <CardContent className="space-y-5 p-4 sm:p-6">
+        <div className="flex flex-wrap items-center gap-2">
+          {([["en", "English"], ["hi", "हिंदी (Unicode / Mangal)"]] as const).map(([language, label]) => (
+            <Button key={language} type="button" variant={lang === language ? "default" : "outline"} aria-pressed={lang === language}
+              onClick={() => { setLang(language); setIdx(0); round.reset(); }}>{label}</Button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-end gap-2">
+          {[15, 30, 60, 120, 300].map((sec) => (
+            <Button key={sec} type="button" variant={durationSec === sec ? "default" : "outline"} aria-pressed={durationSec === sec}
+              onClick={() => changeDuration(sec)}>{sec >= 60 ? `${sec / 60}m` : `${sec}s`}</Button>
+          ))}
+          <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => {
+            event.preventDefault();
+            const seconds = Number(customSeconds);
+            if (Number.isInteger(seconds) && seconds >= 10 && seconds <= 600) changeDuration(seconds);
+          }}>
+            <label className="grid gap-1 text-xs font-medium">
+              {hi ? "कस्टम सेकंड" : "Custom seconds"}
+              <Input type="number" min="10" max="600" required value={customSeconds} onChange={(event) => setCustomSeconds(event.target.value)} className="w-24" />
+            </label>
+            <Button type="submit" variant="outline">{hi ? "सेट करें" : "Set duration"}</Button>
+          </form>
         </div>
 
-        {/* Highlighted passage */}
-        <p className="rounded-lg border bg-muted/30 p-4 text-sm leading-relaxed select-none">
-          {[...target].map((ch, i) => {
-            const cls =
-              i >= typed.length
-                ? "text-muted-foreground"
-                : typed[i] === ch
-                  ? "text-emerald-600 dark:text-emerald-400"
-                  : "bg-red-500/20 text-red-600 dark:text-red-400 underline";
-            return (
-              <span key={i} className={cls}>
-                {ch}
-              </span>
-            );
-          })}
+        <div className="rounded-2xl border bg-muted/25 p-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="text-sm font-medium">{hi ? "बचा समय" : "Time remaining"}</p>
+            <output aria-live="off" className="font-mono text-3xl font-semibold tabular-nums">{round.remainingSec}s</output>
+          </div>
+          <progress aria-label={hi ? "बचा समय" : "Time remaining"} className="h-2 w-full accent-primary" value={round.remainingSec} max={durationSec} />
+        </div>
+
+        <p lang={lang} className="rounded-xl border bg-card p-4 text-base leading-loose">
+          {round.expected.map((character, index) => (
+            <span key={index} className={index >= actual.length
+              ? index === actual.length && !round.finished ? "rounded bg-muted underline" : "text-muted-foreground"
+              : actual[index] === character ? "text-emerald-700 dark:text-emerald-400" : "bg-red-500/15 text-destructive underline"}>
+              {character}
+            </span>
+          ))}
         </p>
 
         <textarea
           rows={4}
-          value={typed}
-          disabled={finished}
-          aria-label="Type passage here"
-          placeholder={
-            lang === "hi"
-              ? "ऊपर दिए गए हिंदी अनुच्छेद को टाइप करना शुरू करें…"
-              : "Start typing the passage above — timer begins on your first keystroke."
-          }
-          className="w-full rounded-md border bg-background p-3 text-sm"
-          onChange={(e) => {
-            if (finished) return;
-            const val = e.target.value;
-            if (!startMs) {
-              const t = Date.now();
-              setStartMs(t);
-              setNowMs(t);
-            }
-            setTyped(val);
-            if (val.length >= target.length) {
-              setFinished(true);
-            }
-          }}
+          value={round.typed}
+          disabled={round.finished}
+          lang={lang}
+          aria-label={hi ? "अनुच्छेद यहाँ टाइप करें" : "Type passage here"}
+          placeholder={hi ? "टाइप करते ही टाइमर शुरू होगा।" : "The timer starts when you begin typing."}
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          className="w-full rounded-xl border bg-background p-3 text-base"
+          onCompositionStart={() => { composing.current = true; }}
+          onCompositionEnd={(event) => { composing.current = false; round.enter(event.currentTarget.value, false); }}
+          onChange={(event) => round.enter(event.currentTarget.value, composing.current)}
         />
 
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap gap-4 text-sm">
-            <span>Net Speed: <strong className="text-primary">{netWpm} WPM</strong></span>
-            <span>Raw: <strong>{rawWpm} WPM</strong></span>
-            <span>Accuracy: <strong>{accuracy.toFixed(1)}%</strong></span>
-            <span>Chars: <strong className="text-emerald-600">{correct}</strong> / <strong className="text-destructive">{incorrect}</strong> err</span>
-            <span>Left: <strong>{remainingSec}s</strong></span>
-          </div>
-          <Button type="button" variant="outline" onClick={() => reset(lang, (idx + 1) % pool.length)}>
-            Reset / Next passage
+        {round.finished && (
+          <p role="status" className="rounded-xl border border-primary/25 bg-primary/5 p-3 text-sm">
+            <strong>{round.reason === "timeout" ? timeUp : hi ? "पैसेज पूरा हुआ।" : "Passage complete."}</strong>{" "}
+            {hi ? `${netWpm} WPM, ${accuracy.toFixed(1)}% शुद्धता।` : `${netWpm} WPM at ${accuracy.toFixed(1)}% accuracy.`}
+          </p>
+        )}
+        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {metrics.map(({ label, value }) => (
+            <div key={label} className="rounded-xl border p-3">
+              <dt className="text-xs text-muted-foreground">{label}</dt>
+              <dd className="mt-1 font-semibold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" onClick={round.reset}>{hi ? "फिर से शुरू करें" : "Restart"}</Button>
+          <Button type="button" variant="outline" onClick={() => { setIdx((idx + 1) % pool.length); round.reset(); }}>
+            {hi ? "अगला पैसेज" : "Next passage"}
           </Button>
         </div>
-
+        <ToolCompletionControls alert={alert} />
         {history.length > 0 && (
-          <div className="rounded-lg border bg-muted/20 p-3 text-xs space-y-1">
-            <p className="font-semibold">Recent Typing Sessions (saved locally)</p>
+          <section className="space-y-2 rounded-xl border bg-muted/20 p-4 text-sm">
+            <h2 className="font-semibold">{hi ? "हाल के टाइपिंग टेस्ट" : "Recent typing tests"}</h2>
+            {best > 0 && <p>{hi ? "इसी भाषा और अवधि में सबसे अच्छी गति" : "Best for this language and duration"} · <strong>{best} WPM</strong></p>}
             <ul className="space-y-1 text-muted-foreground">
-              {history.map((h, i) => (
-                <li key={i}>
-                  {h.at} · {h.lang.toUpperCase()} ({h.durationSec}s) — <strong>{h.netWpm} WPM</strong> · {h.accuracy}% accuracy
-                </li>
+              {history.map((entry, index) => (
+                <li key={`${entry.at}-${index}`}>{entry.at} · {entry.lang.toUpperCase()} · {entry.durationSec}s · <strong>{entry.netWpm} WPM</strong> · {entry.accuracy}%</li>
               ))}
             </ul>
-          </div>
+          </section>
         )}
       </CardContent>
     </Card>

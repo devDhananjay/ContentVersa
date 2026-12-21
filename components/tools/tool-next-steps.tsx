@@ -6,6 +6,7 @@ import { getDisabledToolPaths, getToolFlags } from "@/lib/tools/feature-flags";
 import { ToolRelatedIcon } from "./tool-related-links";
 
 const workflows = [
+  ["/jobs/tools/typing-speed-test", "/tools/education/study-exam-planner", "/tools/lifestyle/clock-timer-timezone", "/examverse"],
   ["/tools/docverse/compress-image-20kb", "/tools/docverse/exam-documents", "/tools/docverse/resize-signature", "/tools/docverse/document-validator"],
   ["/tools/images-to-pdf", "/tools/merge-pdf", "/tools/compress-pdf", "/tools/docverse/document-validator"],
   ["/tools/split-pdf", "/tools/docverse/organize-pdf", "/tools/merge-pdf", "/tools/compress-pdf"],

@@ -1,3 +1,4 @@
+import { BandAd } from "@/components/ads/band-ad";
 import { ToolNextSteps } from "@/components/tools/tool-next-steps";
 import { ToolRelatedLinks } from "@/components/tools/tool-related-links";
 import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
@@ -45,6 +46,8 @@ import { ToolSearchPerformance } from "@/components/tools/tool-search-performanc
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 
 type Props = { params: Promise<{ tool: string }> };
+
+const PRIVATE_DOCUMENT_TOOLS = new Set(["aadhaar-masking", "redact-image", "id-card-print-layout"]);
 
 const EXAM_HI_TITLE = "परीक्षा फोटो, सिग्नेचर व दस्तावेज़ तैयारी — UPSC, SSC, IBPS";
 const EXAM_HI_DESCRIPTION =
@@ -287,6 +290,7 @@ export default async function DocverseToolPage({ params }: Props) {
         title={isHi ? "संबंधित टूल और गाइड" : "Related tools and guides"}
         hrefFor={(href) => withLocalePrefix(href, locale)}
       />
+      {!PRIVATE_DOCUMENT_TOOLS.has(tool) && <BandAd />}
     </div>
   );
 }
