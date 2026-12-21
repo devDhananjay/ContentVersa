@@ -46,8 +46,8 @@ export const SITE_NAV_HUBS = [
     description: "CTC to in-hand salary, income tax new vs old regime India",
   },
   {
-    name: "BhashaVerse",
-    path: "/bhashaverse",
+    name: "LanguageVerse",
+    path: "/languageverse",
     description: "Hindi typing, Kruti Dev to Unicode, application letter maker",
   },
   { name: "Jobs", path: "/jobs", description: "Sarkari naukri, government jobs and private careers India" },

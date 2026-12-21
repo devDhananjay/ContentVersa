@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { LocaleLink } from "@/components/i18n/locale-link";
+import { authReturnPath } from "@/lib/auth/return-path";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { AtSign, Loader2, Lock, Mail, User, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,8 +13,13 @@ import { SocialButtons } from "@/components/auth/social-buttons";
 import { useDictionary } from "@/components/i18n/use-dictionary";
 
 export default function SignUpPage() {
+  return <React.Suspense><SignUpForm /></React.Suspense>;
+}
+
+function SignUpForm() {
   const { t } = useDictionary();
   const router = useRouter();
+  const next = authReturnPath(useSearchParams().get("next"));
   const [form, setForm] = React.useState({
     name: "",
     username: "",
@@ -35,7 +41,7 @@ export default function SignUpPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Sign up failed");
-      router.push("/dashboard");
+      router.push(next);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign up failed");
     } finally {
@@ -55,7 +61,7 @@ export default function SignUpPage() {
       <p className="text-muted-foreground mt-1.5">{t("auth.subtitleSignUp")}</p>
 
       <div className="mt-6">
-        <SocialButtons />
+        <SocialButtons next={next} />
       </div>
 
       <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
@@ -147,9 +153,9 @@ export default function SignUpPage() {
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
         {t("auth.alreadyMember")}{" "}
-        <Link href="/auth/sign-in" className="font-medium text-foreground hover:underline">
+        <LocaleLink href={`/auth/sign-in?next=${encodeURIComponent(next)}`} className="font-medium text-foreground hover:underline">
           {t("auth.signIn")}
-        </Link>
+        </LocaleLink>
       </p>
     </motion.div>
   );

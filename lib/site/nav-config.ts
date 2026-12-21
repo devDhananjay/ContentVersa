@@ -104,8 +104,8 @@ export const NAV_DROPDOWNS: NavDropdown[] = [
         icon: IndianRupee,
       },
       {
-        href: "/bhashaverse",
-        label: "BhashaVerse",
+        href: "/languageverse",
+        label: "LanguageVerse",
         description: "Hindi typing, Kruti Dev, applications",
         icon: Languages,
       },

@@ -1260,3 +1260,47 @@ html.sr-read-aloud-focus :focus-visible {
   border-radius: 1.5rem;
   box-shadow: 0 16px 44px -34px hsl(var(--foreground) / 0.45);
 }
+
+.tool-workspace-emblem {
+  transform: rotate(-10deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tool-workspace-emblem {
+    animation: tool-emblem-appear 420ms ease-out both;
+  }
+
+  .tool-task-card {
+    transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+  }
+
+  .tool-task-card:hover,
+  .tool-task-card:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px -20px hsl(var(--foreground) / 0.65);
+  }
+
+  .tool-directory-link > svg,
+  .tool-task-card > svg {
+    transition: transform 160ms ease;
+  }
+
+  .tool-directory-link:hover > svg,
+  .tool-task-card:hover > svg {
+    transform: translateX(3px);
+  }
+
+  .tool-comparison-result {
+    animation: tool-result-appear 200ms ease-out both;
+  }
+}
+
+@keyframes tool-emblem-appear {
+  from { opacity: 0; transform: translateY(8px) rotate(-4deg); }
+  to { opacity: 1; transform: translateY(0) rotate(-10deg); }
+}
+
+@keyframes tool-result-appear {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}

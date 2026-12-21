@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { useSession } from "@/components/auth/use-session";
 import { getFirebaseMessagingApp } from "@/lib/firebase-config-client";
-import { getPushRegistration } from "@/lib/firebase-messaging";
+import { getPublicPushRegistration, getPushRegistration } from "@/lib/firebase-messaging";
 
 export function PushForeground() {
   const { user } = useSession();
@@ -15,8 +15,9 @@ export function PushForeground() {
     let cancelled = false;
     let unsubscribe: (() => void) | undefined;
     let starting = false;
+    const optedIn = () => Boolean(getPublicPushRegistration() || (userId && getPushRegistration(userId)));
     async function sync() {
-      if (cancelled || !userId || !getPushRegistration(userId)) {
+      if (cancelled || !optedIn()) {
         unsubscribe?.();
         unsubscribe = undefined;
         setMessage(null);
@@ -28,7 +29,7 @@ export function PushForeground() {
         const app = await getFirebaseMessagingApp();
         if (!app || cancelled) return;
         const { isSupported, getMessaging, onMessage } = await import("firebase/messaging");
-        if (!(await isSupported()) || cancelled || !getPushRegistration(userId)) return;
+        if (!(await isSupported()) || cancelled || !optedIn()) return;
         unsubscribe = onMessage(getMessaging(app), (payload) => {
           const title = payload.notification?.title;
           if (!title) return;
@@ -51,7 +52,7 @@ export function PushForeground() {
     };
   }, [userId]);
 
-  if (!userId || !message) return null;
+  if (!message) return null;
   return (
     <div className="fixed inset-x-3 bottom-24 z-50 flex max-w-sm items-start gap-3 rounded-2xl border bg-card p-4 shadow-lg sm:left-auto sm:right-6">
       <div className="min-w-0 flex-1" role="status">

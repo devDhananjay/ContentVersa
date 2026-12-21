@@ -8,7 +8,7 @@ import { ArrowRight, Languages } from "lucide-react";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageBack } from "@/components/site/page-back";
 import { VerseHubContinue } from "@/components/seo/verse-hub-continue";
-import { BhashaVerseWorkbench } from "@/components/bhashaverse/bhashaverse-workbench";
+import { LanguageVerseWorkbench } from "@/components/languageverse/languageverse-workbench";
 import { buildMetadata, SITE, toolHubCollectionJsonLd } from "@/lib/seo";
 import { buildHreflangAlternates } from "@/lib/i18n/hreflang";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
@@ -20,23 +20,23 @@ import { HUB_SEO_GUIDES } from "@/lib/tools/hub-seo-content";
 export const dynamic = "force-dynamic";
 
 const PAGE_DESC =
-  "BhashaVerse by ContentVerse — English to Hindi typing & transliteration, Hindi virtual keyboard, voice typing, Kruti Dev to Unicode, Hindi word counter, cheque words, and Hindi letter generator.";
+  "LanguageVerse by ContentVerse — English to Hindi typing & transliteration, Hindi virtual keyboard, voice typing, Kruti Dev to Unicode, Hindi word counter, cheque words, and Hindi letter generator.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
   const isHi = locale === "hi";
   return buildMetadata({
     title: isHi
-      ? "BhashaVerse — हिन्दी टाइपिंग, वॉइस टाइपिंग, कृति देव कन्वर्टर और शब्द गणना"
-      : "BhashaVerse — Hindi Typing, Transliteration, Kruti Dev & Indian Language Tools",
+      ? "LanguageVerse — हिन्दी टाइपिंग, वॉइस टाइपिंग, कृति देव कन्वर्टर और शब्द गणना"
+      : "LanguageVerse — Hindi Typing, Transliteration, Kruti Dev & Indian Language Tools",
     description: isHi
       ? "अंग्रेज़ी से हिन्दी टाइपिंग, वर्चुअल कीबोर्ड, वॉइस टाइपिंग, कृति देव से यूनिकोड कन्वर्टर, चेक के लिए रुपये शब्दों में और हिन्दी पत्र लेखन।"
       : PAGE_DESC,
-    path: withLocalePrefix("/bhashaverse", locale),
+    path: withLocalePrefix("/languageverse", locale),
     locale,
-    alternates: buildHreflangAlternates("/bhashaverse"),
+    alternates: buildHreflangAlternates("/languageverse"),
     keywords: [
-      "BhashaVerse",
+      "LanguageVerse",
       "english to hindi typing",
       "hindi voice typing",
       "kruti dev to unicode",
@@ -47,13 +47,13 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function BhashaVersePage() {
+export default async function LanguageVersePage() {
   const locale = await getRequestLocale();
   const isHi = locale === "hi";
   const collectionJsonLd = toolHubCollectionJsonLd({
-    name: "BhashaVerse — Indian Language & Hindi Utilities",
+    name: "LanguageVerse — Indian Language & Hindi Utilities",
     description: PAGE_DESC,
-    url: `${SITE.url}${withLocalePrefix("/bhashaverse", locale)}`,
+    url: `${SITE.url}${withLocalePrefix("/languageverse", locale)}`,
     inLanguage: isHi ? "hi-IN" : "en-IN",
     items: [
       { name: "English to Hindi Translator", url: `${SITE.url}/tools/english-hindi-translator` },
@@ -63,9 +63,9 @@ export default async function BhashaVersePage() {
       })),
     ],
   });
-  const seoFaqs = HUB_SEO_GUIDES.bhashaverse.faqs ?? [];
+  const seoFaqs = HUB_SEO_GUIDES.languageverse.faqs ?? [];
   const faqLd = seoFaqs.length
-    ? toolGuideFaqJsonLd(seoFaqs, `${SITE.url}${withLocalePrefix("/bhashaverse", locale)}`)
+    ? toolGuideFaqJsonLd(seoFaqs, `${SITE.url}${withLocalePrefix("/languageverse", locale)}`)
     : null;
   const hubJsonLd = [...collectionJsonLd, ...(faqLd ? [faqLd] : [])];
 
@@ -78,18 +78,18 @@ export default async function BhashaVersePage() {
       <PageBack href={withLocalePrefix("/tools", locale)} label={isHi ? "सभी टूल्स" : "All Tools"} />
 
       <ToolWorkspaceHeader
-        title={`BhashaVerse — ${isHi ? "हिन्दी टाइपिंग, अनुवाद और लेखन स्टूडियो" : "Indian Language & Hindi Utility Studio"}`}
+        title={`LanguageVerse — ${isHi ? "हिन्दी टाइपिंग, अनुवाद और लेखन स्टूडियो" : "Indian Language & Hindi Utility Studio"}`}
         description={isHi
             ? "अंग्रेज़ी से हिन्दी टाइपिंग, देवनागरी वर्चुअल कीबोर्ड, वॉइस टाइपिंग, कृति देव ↔ मंगल यूनिकोड कन्वर्टर, शब्द गणना और हिन्दी आवेदन-पत्र लेखन एक ही स्थान पर।"
             : "Type Hindi phonetically from English, use an on-screen Devanagari keyboard, dictate by voice, convert Kruti Dev ↔ Unicode, count Devanagari graphemes, write cheques in words, and draft Hindi letters."}
-        category="BhashaVerse"
+        category="LanguageVerse"
         icon={<Languages />}
-        path="/bhashaverse"
+        path="/languageverse"
       />
-      <ToolVisitorCount name="BhashaVerse" path="/bhashaverse" />
-      <ToolSearchPerformance path={withLocalePrefix("/bhashaverse", locale)} />
+      <ToolVisitorCount name="LanguageVerse" path="/languageverse" />
+      <ToolSearchPerformance path={withLocalePrefix("/languageverse", locale)} />
 
-      <BhashaVerseWorkbench />
+      <LanguageVerseWorkbench />
 
       <section className="space-y-4">
         <h2 className="text-xl font-bold tracking-tight">Related Writing &amp; Translation Routes</h2>
@@ -122,10 +122,10 @@ export default async function BhashaVersePage() {
       </section>
 
       <ToolSeoContent
-        guide={HUB_SEO_GUIDES.bhashaverse}
+        guide={HUB_SEO_GUIDES.languageverse}
         hrefFor={(p) => withLocalePrefix(p, locale)}
       />
-      <VerseHubContinue current="/bhashaverse" />
+      <VerseHubContinue current="/languageverse" />
       <ToolEditorialAd />
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { requestToolDownload } from "@/lib/tools/download-client";
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -109,15 +110,10 @@ export function OnlineNotepadTool() {
     setActiveId(remaining[0].id);
   }
 
-  function exportTxt(ext: "txt" | "md") {
+  async function exportTxt(ext: "txt" | "md") {
     const content = ext === "md" ? `# ${active.title}\n\n${active.body}` : active.body;
     const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${(active.title || "note").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.${ext}`;
-    a.click();
-    URL.revokeObjectURL(url);
+    if (!(await requestToolDownload(blob, `${(active.title || "note").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.${ext}`))) return;
     trackToolEvent("file_downloaded", { tool_slug: "online-notepad", module_hub: "dailyverse", format: ext });
   }
 
@@ -568,16 +564,11 @@ export function DailyPlannerTodoTool() {
     trackToolEvent("tool_completed", { tool_slug: "habit-tracker", module_hub: "dailyverse" });
   }
 
-  function exportPlanner() {
+  async function exportPlanner() {
     const blob = new Blob([JSON.stringify({ tasks, habits, journal, exportedAt: new Date().toISOString() }, null, 2)], {
       type: "application/json",
     });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `contentverse-daily-planner-${today}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    if (!(await requestToolDownload(blob, `contentverse-daily-planner-${today}.json`))) return;
     trackToolEvent("file_downloaded", { tool_slug: "daily-planner-todo", module_hub: "dailyverse", format: "json" });
   }
 

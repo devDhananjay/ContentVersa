@@ -6,7 +6,7 @@ import {
   sendCreatorWeeklyDigest,
   sendMorningBriefing,
 } from "@/lib/notifications/cron";
-import { sendToolAlertDigests } from "@/lib/tools/alert-digests";
+import { sendPublicBrowserDigests, sendToolAlertDigests } from "@/lib/tools/alert-digests";
 import { sendNewUserOnboardingNudges } from "@/lib/notifications/new-user-nudge";
 
 const JOBS = [
@@ -46,8 +46,14 @@ export async function GET(req: Request) {
 
   try {
     if (job === "tool-alerts") {
-      const result = await sendToolAlertDigests({ dryRun: new URL(req.url).searchParams.get("dryRun") === "1" });
-      return NextResponse.json({ ok: true, job, ...result });
+      const dryRun = new URL(req.url).searchParams.get("dryRun") === "1";
+      const [email, browser] = await Promise.allSettled([
+        sendToolAlertDigests({ dryRun }),
+        sendPublicBrowserDigests({ dryRun }),
+      ]);
+      if (email.status === "rejected") throw email.reason;
+      if (browser.status === "rejected") throw browser.reason;
+      return NextResponse.json({ ok: true, job, ...email.value, browser: browser.value });
     }
     if (job === "inactive") {
       const result = await sendInactiveReaderReminders();

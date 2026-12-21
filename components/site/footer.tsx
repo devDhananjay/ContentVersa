@@ -32,7 +32,7 @@ const TOOLS = [
   { key: "footer.documentverse", href: "/documentverse" },
   { key: "footer.examverse", href: "/examverse" },
   { key: "footer.salaryverse", href: "/salaryverse" },
-  { key: "footer.bhashaverse", href: "/bhashaverse" },
+  { key: "footer.bhashaverse", href: "/languageverse" },
   { key: "footer.salaryTaxCalc", href: "/tools/salary-tax-calculator" },
   { key: "footer.mergePdf", href: "/tools/merge-pdf" },
   { key: "footer.compress20kb", href: "/tools/docverse/compress-image-20kb" },

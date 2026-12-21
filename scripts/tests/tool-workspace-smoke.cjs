@@ -20,6 +20,7 @@ async function run() {
       if (request.method() !== "GET") return route.fulfill({ json: { ok: true } });
       return route.continue();
     });
+    await context.route("**/api/tools/download-access", (route) => route.fulfill({ json: { allowed: true } }));
     const page = await context.newPage();
     async function open(path) {
       const response = await page.goto(origin + path, { waitUntil: "domcontentloaded" });

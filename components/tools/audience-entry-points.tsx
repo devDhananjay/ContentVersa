@@ -97,7 +97,7 @@ const audiences = [
     icon: BookOpen,
     accent: "bg-teal-100 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300",
     links: [
-      { href: "/bhashaverse", icon: Languages, en: "Type and convert Hindi text", hi: "हिंदी टाइप करें और टेक्स्ट बदलें" },
+      { href: "/languageverse", icon: Languages, en: "Type and convert Hindi text", hi: "हिंदी टाइप करें और टेक्स्ट बदलें" },
       { href: "/tools/text", icon: TextCursorInput, en: "Explore text tools", hi: "टेक्स्ट टूल देखें" },
     ],
   },

@@ -505,17 +505,17 @@ export const TOPIC_CLUSTERS: TopicCluster[] = [
   },
   {
     id: "bhashaverse",
-    title: "BhashaVerse Hindi typing and letters",
+    title: "LanguageVerse Hindi typing and letters",
     description:
       "Type Hindi, convert Kruti Dev to Unicode, dictate with the mic, and draft a leave or आवेदन letter on your device.",
-    pillarHref: "/bhashaverse",
-    pillarLabel: "BhashaVerse hub",
-    toolSlugs: ["kruti-dev-unicode", "letter-application-maker", "hindi-voice-typing"],
+    pillarHref: "/languageverse",
+    pillarLabel: "LanguageVerse hub",
+    toolSlugs: ["kruti-dev-unicode", "letter-application-maker", "voice-to-text"],
     links: [
-      { href: "/bhashaverse", label: "BhashaVerse hub" },
+      { href: "/languageverse", label: "LanguageVerse hub" },
       { href: "/tools/text/kruti-dev-unicode", label: "Kruti Dev to Unicode" },
       { href: "/tools/text/letter-application-maker", label: "Leave and आवेदन letter" },
-      { href: "/tools/text/hindi-voice-typing", label: "Hindi voice typing" },
+      { href: "/tools/text/voice-to-text", label: "Hindi voice typing" },
       { href: "/tools/english-hindi-translator", label: "English to Hindi translator" },
       { href: "/jobs/tools/typing-speed-test", label: "Typing speed test" },
       { href: "/examverse", label: "ExamVerse" },

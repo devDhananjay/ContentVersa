@@ -1,5 +1,7 @@
+import { SITE, toolHubCollectionJsonLd } from "@/lib/seo";
+import { resolveHubVisual } from "@/lib/tools/verse-icons";
 import { BandAd } from "@/components/ads/band-ad";
-import { LayoutGrid } from "lucide-react";
+import { ArrowRight, LayoutGrid } from "lucide-react";
 import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -26,6 +28,13 @@ const categoryHindi: Record<DirectoryCategory, string> = {
   Daily: "रोज़मर्रा के टूल",
 };
 
+const quickTasks = [
+  { path: "/tools/docverse/remove-background", en: "Remove a background", hi: "फ़ोटो का बैकग्राउंड हटाएँ" },
+  { path: "/tools/docverse/compress-image-20kb", en: "Make a 20 KB photo", hi: "20 KB की फ़ोटो बनाएँ" },
+  { path: "/tools/merge-pdf", en: "Merge PDF files", hi: "PDF फ़ाइलें जोड़ें" },
+  { path: "/tools/text/voice-to-text", en: "Convert voice to text", hi: "आवाज़ से टेक्स्ट बनाएँ" },
+];
+
 export function generateMetadata(): Promise<Metadata> {
   return buildLocaleHubMetadata({
     path: "/tools/all",
@@ -49,14 +58,27 @@ export default async function AllToolsPage() {
   })).filter(({ items }) => items.length > 0);
   const modules = VERSE_MODULES.filter(({ href }) => !disabled.has(href));
   const title = isHi ? "सभी टूल" : "All tools";
+  const description = isHi ? "फ़ोटो, PDF, भाषा, पढ़ाई और पैसों के टूल खोजें।" : "Find tools for photos, PDFs, language, study and money.";
+  const featured = quickTasks.filter((task) => active.some((tool) => tool.path === task.path));
+  const structuredData = toolHubCollectionJsonLd({
+    name: title,
+    description,
+    url: SITE.url + withLocalePrefix("/tools/all", locale),
+    inLanguage: isHi ? "hi-IN" : "en-IN",
+    items: active.slice(0, 50).map((tool) => ({
+      name: isHi ? tool.hindiAliases?.[0] ?? tool.shortName : tool.shortName,
+      url: SITE.url + withLocalePrefix(tool.path, locale),
+    })),
+  });
 
   return (
     <div className="container max-w-6xl space-y-6 py-6 md:py-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <PageBack href="/tools" label={isHi ? "टूल खोज" : "Tool search"} />
       <ToolWorkspaceHeader
         titleId="all-tools-title"
         title={title}
-        description={isHi ? "किसी श्रेणी पर जाएँ और अपनी ज़रूरत का टूल खोलें।" : "Jump to a category and open the tool you need."}
+        description={description}
         category={isHi ? "भारत टूल्स" : "India Tools"}
         icon={<LayoutGrid />}
       />
@@ -71,14 +93,34 @@ export default async function AllToolsPage() {
           ))}
         </nav>
       </section>
+      {featured.length > 0 && (
+        <section aria-labelledby="quick-tool-tasks" className="space-y-3">
+          <h2 id="quick-tool-tasks" className="font-display text-xl font-bold">{isHi ? "सीधे काम शुरू करें" : "Start with a task"}</h2>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {featured.map((task) => {
+              const Icon = resolveHubVisual(task.path).icon;
+              return (
+                <li key={task.path}>
+                  <Link href={withLocalePrefix(task.path, locale)} prefetch={false} className="tool-task-card group flex h-full min-h-16 items-center gap-3 rounded-2xl border bg-card p-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><Icon className="size-5" aria-hidden="true" /></span>
+                    <span className="flex-1">{isHi ? task.hi : task.en}</span>
+                    <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
       {groups.map(({ id, label, items }) => (
         <section key={id} id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-[calc(var(--site-header-offset)+1rem)] space-y-3 rounded-2xl border border-border/70 bg-card/85 p-4 md:p-5">
           <h2 id={`${id}-heading`} className="font-display text-xl font-bold tracking-tight">{label}</h2>
           <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((tool) => (
               <li key={tool.path} className="border-b border-border/60">
-                <Link href={withLocalePrefix(tool.path, locale)} prefetch={false} className="flex min-h-11 items-center rounded-md px-2 py-2 text-sm font-medium hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  {tool.shortName}
+                <Link href={withLocalePrefix(tool.path, locale)} prefetch={false} className="tool-directory-link group flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 py-2 text-sm font-medium hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <span>{isHi ? tool.hindiAliases?.[0] ?? tool.shortName : tool.shortName}</span>
+                  <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 </Link>
               </li>
             ))}

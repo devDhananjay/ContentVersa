@@ -1,5 +1,6 @@
 "use client";
 
+import { requestToolDownload } from "@/lib/tools/download-client";
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -144,7 +145,7 @@ export function CalculatorWorkbench({
     setValues(initialValues);
   }
 
-  function downloadCsv() {
+  async function downloadCsv() {
     const lines = [
       hi ? ["फ़ील्ड", "मान"] : ["Field", "Value"],
       ...fields.map((f) => [f.label, String(values[f.id] ?? "")]),
@@ -160,12 +161,7 @@ export function CalculatorWorkbench({
       .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
       .join("\n");
     const blob = new Blob([hi ? "\uFEFF" : "", csv], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-report.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    if (!(await requestToolDownload(blob, `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-report.csv`))) return;
     markCompletedIfValid();
     trackToolEvent("file_downloaded", { tool_slug: toolSlug, format: "csv" });
   }

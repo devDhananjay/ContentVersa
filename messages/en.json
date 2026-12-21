@@ -55,7 +55,7 @@
     "examverseDesc": "Exam scores, typing practice, mock tests",
     "salaryverse": "SalaryVerse",
     "salaryverseDesc": "CTC to in-hand salary and tax",
-    "bhashaverse": "BhashaVerse",
+    "bhashaverse": "LanguageVerse",
     "bhashaverseDesc": "Hindi typing, Kruti Dev, applications",
     "aiNav": "ContentVerse AI",
     "aiNavDesc": "Ask, summarise, resume, OCR & finance"
@@ -106,7 +106,7 @@
     "documentverse": "DocumentVerse",
     "examverse": "ExamVerse",
     "salaryverse": "SalaryVerse",
-    "bhashaverse": "BhashaVerse",
+    "bhashaverse": "LanguageVerse",
     "compress20kb": "Compress image to 20 KB",
     "salaryTaxCalc": "Salary Tax Calculator",
     "mergePdf": "Merge PDF",

@@ -62,7 +62,7 @@ export function SplitPdfTool() {
       await waitForToolPaint();
       const bytes = await splitPdf(file, Number(from), Number(to));
       setResult(new Blob([new Uint8Array(bytes)], { type: "application/pdf" }));
-      downloadPdfBytes(bytes, `split-p${from}-${to}.pdf`);
+      await downloadPdfBytes(bytes, `split-p${from}-${to}.pdf`);
     } catch (e) {
       setError(hi ? "पेज नहीं निकले। पहला और आखिरी पेज तथा फ़ाइल की जाँच करें।" : e instanceof Error ? e.message : "Split failed");
     } finally {

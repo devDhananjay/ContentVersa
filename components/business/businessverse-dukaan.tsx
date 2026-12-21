@@ -1,5 +1,6 @@
 "use client";
 
+import { requestToolDownload } from "@/lib/tools/download-client";
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -152,12 +153,7 @@ export function BusinessVerseDukaan() {
     ];
     const csv = rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "digital-dukaan-report.csv";
-    a.click();
-    URL.revokeObjectURL(url);
+    void requestToolDownload(blob, "digital-dukaan-report.csv");
   }
 
   // 2. Cash Denomination Calculator

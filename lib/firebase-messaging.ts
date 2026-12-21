@@ -1,10 +1,46 @@
 "use client";
 
 import { getFirebaseMessagingApp, loadFirebasePublicConfig } from "@/lib/firebase-config-client";
+import { ALERT_TOPICS, type AlertTopic } from "@/lib/tools/alert-topics";
 
 const workerPath = "/firebase-messaging-sw.js";
 const workerScope = "/firebase-push/";
 const tokenKey = "cv.push.registration.v2";
+const browserKey = "cv.push.public.v1";
+
+export function getPublicPushRegistration(): { token: string; topic: AlertTopic; refreshedAt: number } | null {
+  try {
+    const value = JSON.parse(localStorage.getItem(browserKey) ?? "null");
+    return typeof value?.token === "string" && ALERT_TOPICS.includes(value.topic) ? value : null;
+  } catch { return null; }
+}
+
+export async function savePublicPush(topic: AlertTopic, locale: "en" | "hi", askPermission = true) {
+  const previous = getPublicPushRegistration();
+  const result = await getFirebaseDeviceToken(askPermission);
+  if (!result.token) throw new Error(result.error ?? "Could not register this device.");
+  const response = await fetch("/api/tools/browser-alerts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token: result.token, previousToken: previous?.token, topic, locale }),
+  });
+  if (!response.ok) throw new Error("Could not save this device. Try again.");
+  const record = { token: result.token, topic, refreshedAt: Date.now() };
+  try { localStorage.setItem(browserKey, JSON.stringify(record)); } catch { /* Session state can still revoke it. */ }
+  window.dispatchEvent(new Event("cv-push-change"));
+  return record;
+}
+
+export async function disablePublicPush(token: string) {
+  const response = await fetch("/api/tools/browser-alerts", {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
+  });
+  if (!response.ok) throw new Error("Could not stop push on this device. Try again.");
+  try { localStorage.removeItem(browserKey); } catch { /* Server delivery has stopped. */ }
+  window.dispatchEvent(new Event("cv-push-change"));
+}
 type PushResult = { token: string | null; error?: string };
 let messagingInit: Promise<PushResult> | null = null;
 
@@ -36,7 +72,7 @@ async function waitForWorker(registration: ServiceWorkerRegistration) {
   });
 }
 
-export async function registerFirebasePushToken(userId: string): Promise<PushResult> {
+export async function getFirebaseDeviceToken(askPermission = true): Promise<PushResult> {
   if (!window.isSecureContext || !("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
     return { token: null, error: "Push is unavailable in this browser." };
   }
@@ -44,7 +80,7 @@ export async function registerFirebasePushToken(userId: string): Promise<PushRes
   messagingInit = (async () => {
     try {
       // Safari requires permission to be requested directly from the button gesture.
-      const permission = Notification.permission === "default"
+      const permission = Notification.permission === "default" && askPermission
         ? await Notification.requestPermission() : Notification.permission;
       if (permission !== "granted") {
         return { token: null, error: "Allow notifications in your browser’s site settings and try again." };
@@ -60,14 +96,6 @@ export async function registerFirebasePushToken(userId: string): Promise<PushRes
       await waitForWorker(registration);
       const token = await getToken(getMessaging(app), { vapidKey: config.vapidKey, serviceWorkerRegistration: registration });
       if (!token) throw new Error("Could not register this browser.");
-      const response = await fetch("/api/notifications/push-token", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token }),
-      });
-      if (!response.ok) throw new Error("Could not save this browser. Sign in again and retry.");
-      try { localStorage.setItem(tokenKey, JSON.stringify({ userId, token })); } catch { /* The server still retains the registration. */ }
-      window.dispatchEvent(new Event("cv-push-change"));
       return { token };
     } catch (error) {
       return { token: null, error: error instanceof Error ? error.message : "Push registration failed." };
@@ -76,17 +104,4 @@ export async function registerFirebasePushToken(userId: string): Promise<PushRes
     }
   })();
   return messagingInit;
-}
-
-export async function disableFirebasePush(userId: string, token: string) {
-  const response = await fetch("/api/notifications/push-token", {
-    method: "DELETE",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ token }),
-  });
-  if (!response.ok) throw new Error("Could not stop push on this device. Try again.");
-  if (getPushRegistration(userId) === token) {
-    try { localStorage.removeItem(tokenKey); } catch { /* Server delivery has stopped. */ }
-  }
-  window.dispatchEvent(new Event("cv-push-change"));
 }

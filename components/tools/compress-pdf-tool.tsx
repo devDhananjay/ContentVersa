@@ -17,9 +17,10 @@ import {
 
 const analytics = { tool_slug: "compress-pdf", module_hub: "tools", format: "pdf" };
 
-function downloadCompressedPdf(bytes: Uint8Array, filename: string) {
-  downloadPdfBytes(bytes, filename.replace(/\.pdf$/i, "") + "-compressed.pdf");
-  trackToolEvent("tool_download", analytics);
+async function downloadCompressedPdf(bytes: Uint8Array, filename: string) {
+  const started = await downloadPdfBytes(bytes, filename.replace(/\.pdf$/i, "") + "-compressed.pdf");
+  if (started) trackToolEvent("tool_download", analytics);
+  return started;
 }
 
 export function CompressPdfTool() {
@@ -30,6 +31,7 @@ export function CompressPdfTool() {
   const [error, setError] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<{
     before: number;
+    downloaded: boolean;
     after: number;
     targetBytes?: number;
     preview?: Blob;
@@ -54,9 +56,9 @@ export function CompressPdfTool() {
       const { bytes, before, after } = await compressPdf(file);
       const smaller = after < before;
       const meetsTarget = targetBytes === undefined || after <= targetBytes;
-      if (smaller && meetsTarget) downloadCompressedPdf(bytes, file.name);
+      const downloaded = smaller && meetsTarget && await downloadCompressedPdf(bytes, file.name);
       setResult({
-        before, after, targetBytes,
+        before, after, targetBytes, downloaded,
         preview: smaller ? new Blob([new Uint8Array(bytes)], { type: "application/pdf" }) : undefined,
         fallback: smaller && !meetsTarget ? { bytes, filename: file.name } : undefined,
       });
@@ -130,7 +132,9 @@ export function CompressPdfTool() {
                 ? `छोटी PDF तैयार है, लेकिन इसका आकार ${formatBytes(result.targetBytes)} की सीमा से ज़्यादा है।`
                 : `A smaller PDF is ready, but it still exceeds the ${formatBytes(result.targetBytes)} target.`
               : result.after < result.before
-                ? isHi ? "छोटी PDF डाउनलोड हो गई।" : "Downloaded the smaller PDF."
+                ? result.downloaded
+                  ? isHi ? "छोटी PDF डाउनलोड हो गई।" : "Downloaded the smaller PDF."
+                  : isHi ? "छोटी PDF तैयार है।" : "A smaller PDF is ready."
                 : result.targetBytes !== undefined && result.before <= result.targetBytes
                   ? isHi ? "मूल PDF पहले से तय सीमा के अंदर है। उसी फ़ाइल का उपयोग करें।" : "Your original PDF already fits the target. Use the original file."
                   : isHi ? "PDF का आकार कम नहीं हुआ। अपनी मूल फ़ाइल रखें या दूसरी PDF आज़माएँ।" : "The PDF did not get smaller. Keep the original or try another file."}
@@ -139,7 +143,7 @@ export function CompressPdfTool() {
       ) : null}
       {result?.fallback && (
         <Button type="button" variant="outline" onClick={() => {
-          if (result.fallback) downloadCompressedPdf(result.fallback.bytes, result.fallback.filename);
+          if (result.fallback) void downloadCompressedPdf(result.fallback.bytes, result.fallback.filename);
         }}>
           {isHi ? "फिर भी छोटी PDF डाउनलोड करें" : "Download smaller PDF anyway"}
         </Button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { requestToolDownload } from "@/lib/tools/download-client";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
@@ -129,16 +130,11 @@ export function SellerPayoutCheck() {
     return rows;
   }, [reconciliation, filter]);
 
-  function downloadAuditCsv() {
+  async function downloadAuditCsv() {
     if (!reconciliation?.summary) return;
     const csv = buildAuditReportCsv(reconciliation.summary);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${marketplace}-payout-audit-report.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    if (!(await requestToolDownload(blob, `${marketplace}-payout-audit-report.csv`))) return;
     trackToolEvent("file_downloaded", {
       tool_slug: "marketplace-seller-payout",
       module_hub: "business",

@@ -47,7 +47,7 @@ const HUBS: IndexedHit[] = [
   hit("hub", "DocumentVerse", "Compress photos, passport size, Aadhaar mask, and PDF tools.", "/documentverse", "DocumentVerse", "compress 20kb passport pdf photo"),
   hit("hub", "ExamVerse", "Exam scores, typing practice, and mock tests.", "/examverse", "ExamVerse", "ssc upsc typing exam"),
   hit("hub", "SalaryVerse", "CTC to in-hand salary and tax regime comparison.", "/salaryverse", "SalaryVerse", "ctc salary tax in hand"),
-  hit("hub", "BhashaVerse", "Hindi typing, Kruti Dev, and application letters.", "/bhashaverse", "BhashaVerse", "hindi typing kruti dev"),
+  hit("hub", "LanguageVerse", "Hindi typing, Kruti Dev, and application letters.", "/languageverse", "LanguageVerse", "hindi typing kruti dev"),
   hit("hub", "DailyVerse", "Panchang, tithi, holidays, and daily India utilities.", "/dailyverse", "DailyVerse", "panchang tithi rahu kaal"),
   hit("hub", "BusinessVerse", "GST invoices, seller tools, and MSME utilities.", "/businessverse", "BusinessVerse", "gst invoice seller"),
   hit("hub", "TravelVerse", "PNR, trains, and public travel tools.", "/travelverse", "TravelVerse", "pnr train status"),

@@ -1,5 +1,6 @@
 "use client";
 
+import { requestToolDownload } from "@/lib/tools/download-client";
 import * as React from "react";
 import JsBarcode from "jsbarcode";
 import { Button } from "@/components/ui/button";
@@ -31,12 +32,7 @@ export function BarcodeGeneratorTool() {
   function downloadSvg() {
     if (!svgRef.current) return;
     const blob = new Blob([svgRef.current.outerHTML], { type: "image/svg+xml" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "contentverse-barcode.svg";
-    a.click();
-    URL.revokeObjectURL(url);
+    void requestToolDownload(blob, "contentverse-barcode.svg");
   }
 
   return (

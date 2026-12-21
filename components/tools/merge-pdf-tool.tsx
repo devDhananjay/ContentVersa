@@ -22,7 +22,7 @@ export function MergePdfTool() {
       await waitForToolPaint();
       const bytes = await mergePdfs(files);
       setResult(new Blob([new Uint8Array(bytes)], { type: "application/pdf" }));
-      downloadPdfBytes(bytes, "merged.pdf");
+      await downloadPdfBytes(bytes, "merged.pdf");
     } catch (e) {
       setError(hi ? "PDF नहीं जुड़ीं। बिना पासवर्ड वाली वैध फ़ाइलें चुनें और आकार सीमा जाँचें।" : e instanceof Error ? e.message : "Merge failed");
     } finally {

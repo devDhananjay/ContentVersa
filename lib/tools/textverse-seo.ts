@@ -43,7 +43,7 @@ export const TEXTVERSE_SEO: Partial<Record<string, TextverseSeoBoost>> = {
       },
     ],
   },
-  "hindi-voice-typing": {
+  "voice-to-text": {
     faqs: [
       {
         q: "How does Hindi voice typing work?",

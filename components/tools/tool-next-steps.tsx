@@ -16,7 +16,7 @@ const workflows = [
   ["/tools/emi-calculator", "/tools/finance/loan-amortization", "/tools/finance/loan-prepayment", "/tools/finance/rent-vs-buy"],
   ["/tools/take-home-calculator", "/tools/salary-tax-calculator", "/tools/finance/ctc-salary-breakup", "/jobs/tools/salary-comparison"],
   ["/tools/education/attendance-calculator", "/tools/education/study-exam-planner", "/tools/education/percentage-grade-marks", "/jobs/tools/typing-speed-test"],
-  ["/tools/english-hindi-translator", "/tools/text/hindi-voice-typing", "/tools/text/text-cleanup", "/tools/text/letter-application-maker"],
+  ["/tools/english-hindi-translator", "/tools/text/voice-to-text", "/tools/text/text-cleanup", "/tools/text/letter-application-maker"],
   ["/tools/weather", "/tools/india/sunrise-sunset-aqi", "/tools/nearby-places", "/tools/fuel-price"],
   ["/tools/train-running-status", "/tools/pnr-status", "/tools/nearby-hotels", "/tools/weather"],
   ["/goldverse/calculators/jewellery-price-bill", "/goldverse/calculators/compare-jeweller-quotes", "/huid-verification", "/tools/silver-rate"],

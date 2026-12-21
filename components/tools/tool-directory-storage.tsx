@@ -7,7 +7,7 @@ export const RECENT_TOOLS = "cv.recent-tools.v1";
 export const FAVORITE_TOOLS = "cv.favorite-tools.v1";
 
 const standaloneToolPaths = new Set([
-  "/ai", "/goldverse", "/huid-verification", "/moneyverse", "/bhashaverse", "/businessverse",
+  "/ai", "/goldverse", "/huid-verification", "/moneyverse", "/languageverse", "/businessverse",
   "/cyberverse", "/dailyverse", "/documentverse", "/examverse", "/gameverse", "/salaryverse",
   "/travelverse", "/yojanaverse", "/moneyverse/bank-statement-analyzer", "/moneyverse/screenshot-scan",
 ]);
@@ -23,7 +23,10 @@ export function isStorableToolPath(path: unknown): path is string {
 export function readToolPaths(key: string): string[] {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
-    return Array.isArray(value) ? [...new Set(value.filter(isStorableToolPath))].slice(0, 80) : [];
+    if (!Array.isArray(value)) return [];
+    const paths = value.map((path) => path === "/bhashaverse" ? "/languageverse"
+      : path === "/tools/text/hindi-voice-typing" ? "/tools/text/voice-to-text" : path);
+    return [...new Set(paths.filter(isStorableToolPath))].slice(0, 80);
   } catch {
     return [];
   }

@@ -136,7 +136,8 @@ const nextConfig: NextConfig = {
       "font-src 'self' data: https://fonts.gstatic.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://pagead2.googlesyndication.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://partner.googleadservices.com https://ep2.adtrafficquality.google",
-      "connect-src 'self' https: wss:",
+      // Tool export previews read same-device Blob and inline data URLs before sign-in.
+      "connect-src 'self' blob: data: https: wss:",
       "frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://ep2.adtrafficquality.google",
       "worker-src 'self' blob:",
       "media-src 'self' blob: https:",

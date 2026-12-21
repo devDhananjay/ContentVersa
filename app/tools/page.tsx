@@ -141,7 +141,7 @@ export default async function ToolsHubPage() {
             ["DocumentVerse", "/documentverse", "docverse"],
             ["DailyVerse", "/dailyverse", "india"],
             ["ExamVerse", "/examverse", "education"],
-            ["BhashaVerse", "/bhashaverse", "text"],
+            ["LanguageVerse", "/languageverse", "text"],
             ["SalaryVerse", "/salaryverse", "finance"],
             ["BusinessVerse", "/businessverse", "business"],
             ["GameVerse", "/gameverse", "lifestyle"],

@@ -157,8 +157,8 @@ export const SITE_MAP_MODULES: SiteMapModule[] = [
             detail: "Exam calculators, typing practice & mock tests",
           },
           {
-            label: "BhashaVerse",
-            href: "/bhashaverse",
+            label: "LanguageVerse",
+            href: "/languageverse",
             detail: "Hindi transliteration, keyboard, Kruti Dev & letters",
           },
           {

@@ -66,7 +66,7 @@ const requiredFiles = [
   "app/documentverse/page.tsx",
   "app/dailyverse/page.tsx",
   "app/examverse/page.tsx",
-  "app/bhashaverse/page.tsx",
+  "app/languageverse/page.tsx",
   "app/salaryverse/page.tsx",
   "app/businessverse/page.tsx",
   "app/gameverse/page.tsx",

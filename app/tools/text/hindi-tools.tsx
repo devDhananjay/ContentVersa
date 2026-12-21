@@ -1,5 +1,6 @@
 "use client";
 
+import { requestToolDownload } from "@/lib/tools/download-client";
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useState } from "react";
 import { ArrowLeftRight, Check, Copy, Download } from "lucide-react";
@@ -119,14 +120,9 @@ export function LetterApplicationMakerTool() {
         ? `To,\n${recipient}\n\nSubject: ${subject}\n\nRespected Sir/Madam,\n\nI am writing to formally request assistance regarding ${reason} (Reference period: ${dates}). Kindly review my attached details and update me at the earliest.\n\nThank you for your support.\n\nSincerely,\n${sender}`
         : `To,\n${recipient}\n\nSubject: ${subject}\n\nRespected Sir/Madam,\n\nI kindly request leave from ${dates} due to ${reason}. I will ensure pending responsibilities are coordinated before my absence.\n\nPlease grant me leave for the above dates.\n\nThanking you,\nYours sincerely,\n${sender}`;
 
-  function downloadTxt() {
+  async function downloadTxt() {
     const blob = new Blob([generated], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${template}-application.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
+    if (!(await requestToolDownload(blob, `${template}-application.txt`))) return;
     trackToolEvent("file_downloaded", { tool_slug: "letter-application-maker", module_hub: "text", format: "txt" });
   }
 

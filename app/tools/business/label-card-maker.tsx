@@ -1,5 +1,6 @@
 "use client";
 
+import { requestToolDownload } from "@/lib/tools/download-client";
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -44,10 +45,7 @@ export function LabelCardMaker() {
   function downloadPng() {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const a = document.createElement("a");
-    a.href = canvas.toDataURL("image/png");
-    a.download = `${mode === "card" ? "business-card" : "price-tag"}.png`;
-    a.click();
+    void requestToolDownload(canvas.toDataURL("image/png"), `${mode === "card" ? "business-card" : "price-tag"}.png`);
   }
 
   return (

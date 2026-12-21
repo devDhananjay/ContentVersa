@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { GlassSuggestions } from "@/components/ui/glass-suggestions";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { authReturnPath } from "@/lib/auth/return-path";
+import { LocaleLink } from "@/components/i18n/locale-link";
 import { SocialButtons } from "@/components/auth/social-buttons";
 import {
   clearRememberedCredentials,
@@ -33,7 +35,7 @@ export function SignInForm() {
   const router = useRouter();
   const search = useSearchParams();
   const oauthError = search.get("error");
-  const next = search.get("next") || "/dashboard";
+  const next = authReturnPath(search.get("next"));
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [rememberMe, setRememberMe] = React.useState(false);
@@ -197,9 +199,9 @@ export function SignInForm() {
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
         {t("auth.newHere")}{" "}
-        <Link href="/auth/sign-up" className="font-medium text-foreground hover:underline">
+        <LocaleLink href={`/auth/sign-up?next=${encodeURIComponent(next)}`} className="font-medium text-foreground hover:underline">
           {t("auth.createAccount")}
-        </Link>
+        </LocaleLink>
       </p>
     </motion.div>
   );

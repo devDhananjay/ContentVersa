@@ -11,6 +11,7 @@ import { RecordSiteVisit } from "@/components/site/record-site-visit";
 import { TrackPageVisit } from "@/components/site/track-page-visit";
 import { ScrollToTop } from "@/components/site/scroll-to-top";
 import { FloatingActionDock } from "@/components/site/floating-action-dock";
+import { ToolDownloadGate } from "@/components/tools/tool-download-gate";
 import { SwRegister } from "@/components/pwa/sw-register";
 
 export function AppEffects() {
@@ -28,6 +29,7 @@ export function AppEffects() {
           <PushForeground />
           <FloatingActionDock />
           <SwRegister />
+          <ToolDownloadGate />
         </ColorVisionProvider>
       </ScreenReaderProvider>
     </A11yAnnouncerProvider>

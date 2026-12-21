@@ -183,13 +183,13 @@ export const HUB_SEO_GUIDES: Record<string, ToolGuide> = {
         heading: "How to use the exam desk",
         paragraphs: [
           "Pick the job that matches the question. Negative marking and raw score belong in the score tools. SGPA and CGPA belong with the education calculators. Age eligibility belongs on the exam age tool, using the cut-off date printed in that recruitment’s notification, not a generic birthday.",
-          "Typing practice supports English and Hindi layouts such as Unicode, InScript, and Remington. It measures speed on this site. It is not the SSC or Staff Selection Commission’s own test window, and it does not convert Kruti Dev fonts. Font conversion lives in BhashaVerse.",
+          "Typing practice supports English and Hindi layouts such as Unicode, InScript, and Remington. It measures speed on this site. It is not the SSC or Staff Selection Commission’s own test window, and it does not convert Kruti Dev fonts. Font conversion lives in LanguageVerse.",
         ],
       },
       {
         heading: "When to leave ExamVerse for another hub",
         paragraphs: [
-          "Open DocumentVerse when the notice asks for a photo under 20 KB or 50 KB, a passport crop, a signature in pixels, or a masked Aadhaar. Open the govt jobs list when you need the official apply link. Open BhashaVerse when the task is an आवेदन पत्र or a Kruti Dev file rather than words per minute.",
+          "Open DocumentVerse when the notice asks for a photo under 20 KB or 50 KB, a passport crop, a signature in pixels, or a masked Aadhaar. Open the govt jobs list when you need the official apply link. Open LanguageVerse when the task is an आवेदन पत्र or a Kruti Dev file rather than words per minute.",
         ],
         bullets: [
           "Photo, signature, declaration: DocumentVerse exam desk",
@@ -228,7 +228,7 @@ export const HUB_SEO_GUIDES: Record<string, ToolGuide> = {
       { href: "/tools/docverse/compress-image-20kb", label: "Compress photo to 20 KB" },
       { href: "/tools/education/cgpa-percentage", label: "CGPA to percentage" },
       { href: "/documentverse", label: "DocumentVerse" },
-      { href: "/bhashaverse", label: "BhashaVerse — Hindi typing and Kruti Dev" },
+      { href: "/languageverse", label: "LanguageVerse — Hindi typing and Kruti Dev" },
       { href: "/jobs/govt", label: "Government job notices" },
     ],
     faqs: [
@@ -238,7 +238,7 @@ export const HUB_SEO_GUIDES: Record<string, ToolGuide> = {
       },
       {
         q: "हिंदी टाइपिंग टेस्ट कहाँ दें?",
-        a: "ExamVerse के टाइपिंग स्पीड टेस्ट में हिंदी या अंग्रेज़ी अभ्यास करें। यह SSC की आधिकारिक परीक्षा नहीं है। कृति देव फॉन्ट बदलना हो तो BhashaVerse का कन्वर्टर खोलें।",
+        a: "ExamVerse के टाइपिंग स्पीड टेस्ट में हिंदी या अंग्रेज़ी अभ्यास करें। यह SSC की आधिकारिक परीक्षा नहीं है। कृति देव फॉन्ट बदलना हो तो LanguageVerse का कन्वर्टर खोलें।",
       },
       {
         q: "How do I check age for a government exam?",
@@ -250,7 +250,7 @@ export const HUB_SEO_GUIDES: Record<string, ToolGuide> = {
       },
       {
         q: "Is the typing test the same as Hindi voice typing?",
-        a: "No. The typing test scores keyboard input. Voice typing and Kruti Dev conversion are in BhashaVerse. Use the test to practise speed, and BhashaVerse to produce a Hindi document.",
+        a: "No. The typing test scores keyboard input. Voice typing and Kruti Dev conversion are in LanguageVerse. Use the test to practise speed, and LanguageVerse to produce a Hindi document.",
       },
       {
         q: "Does ExamVerse submit my application?",
@@ -259,9 +259,9 @@ export const HUB_SEO_GUIDES: Record<string, ToolGuide> = {
     ],
   },
 
-  bhashaverse: {
+  languageverse: {
     intro:
-      "BhashaVerse is the Hindi and Indian-language desk: phonetic typing from an English keyboard, a Devanagari on-screen keyboard, voice typing, Kruti Dev to Unicode, and ready आवेदन पत्र drafts. It is for letters, forms, and office files on your device. Exam words-per-minute practice stays on ExamVerse so the two jobs are not mixed up.",
+      "LanguageVerse is the Hindi and Indian-language desk: phonetic typing from an English keyboard, a Devanagari on-screen keyboard, voice typing, Kruti Dev to Unicode, and ready आवेदन पत्र drafts. It is for letters, forms, and office files on your device. Exam words-per-minute practice stays on ExamVerse so the two jobs are not mixed up.",
     sections: [
       {
         heading: "How to type Hindi from English",
@@ -308,7 +308,7 @@ export const HUB_SEO_GUIDES: Record<string, ToolGuide> = {
     relatedLinks: [
       { href: "/tools/text/kruti-dev-unicode", label: "Kruti Dev to Unicode converter" },
       { href: "/tools/text/letter-application-maker", label: "आवेदन पत्र and leave letter maker" },
-      { href: "/tools/text/hindi-voice-typing", label: "Hindi and English voice typing" },
+      { href: "/tools/text/voice-to-text", label: "Hindi and English voice typing" },
       { href: "/tools/english-hindi-translator", label: "English to Hindi translator" },
       { href: "/jobs/tools/typing-speed-test", label: "Typing speed test" },
       { href: "/examverse", label: "ExamVerse" },
@@ -316,7 +316,7 @@ export const HUB_SEO_GUIDES: Record<string, ToolGuide> = {
     faqs: [
       {
         q: "How do I type Hindi from an English keyboard?",
-        a: "Use phonetic typing or the English-to-Hindi translator on BhashaVerse and select the Devanagari suggestion. For a printed letter, copy the Unicode text into your document. This is not the same as installing Kruti Dev.",
+        a: "Use phonetic typing or the English-to-Hindi translator on LanguageVerse and select the Devanagari suggestion. For a printed letter, copy the Unicode text into your document. This is not the same as installing Kruti Dev.",
       },
       {
         q: "कृति देव को यूनिकोड में कैसे बदलें?",
@@ -327,8 +327,8 @@ export const HUB_SEO_GUIDES: Record<string, ToolGuide> = {
         a: "लेटर मेकर में छुट्टी या औपचारिक आवेदन का टेम्पलेट चुनें, नाम, तारीख और कारण भरें, फिर कॉपी करें। दफ्तर का तय फॉर्मैट हो तो विषय और संदर्भ संख्या खुद जोड़ें।",
       },
       {
-        q: "What is the difference between BhashaVerse and the typing test?",
-        a: "BhashaVerse produces Hindi text, converts fonts, and drafts letters. The ExamVerse typing test scores speed. A Kruti Dev file will not help you in a Unicode typing test until you convert it.",
+        q: "What is the difference between LanguageVerse and the typing test?",
+        a: "LanguageVerse produces Hindi text, converts fonts, and drafts letters. The ExamVerse typing test scores speed. A Kruti Dev file will not help you in a Unicode typing test until you convert it.",
       },
       {
         q: "Does voice typing upload my recording?",
@@ -775,7 +775,7 @@ export const HUB_SEO_GUIDES: Record<string, ToolGuide> = {
         bullets: [
           "Daily GK, cricket, films, word games: stay here",
           "Typing speed for a job: ExamVerse typing test",
-          "Hindi letters and Kruti Dev: BhashaVerse",
+          "Hindi letters and Kruti Dev: LanguageVerse",
           "Photo size for the form: DocumentVerse",
         ],
       },
@@ -804,7 +804,7 @@ export const HUB_SEO_GUIDES: Record<string, ToolGuide> = {
     ],
     relatedLinks: [
       { href: "/examverse", label: "ExamVerse — typing test and scores" },
-      { href: "/bhashaverse", label: "BhashaVerse — Hindi typing" },
+      { href: "/languageverse", label: "LanguageVerse — Hindi typing" },
       { href: "/dailyverse", label: "DailyVerse" },
       { href: "/jobs/tools/typing-speed-test", label: "Typing speed test" },
     ],
@@ -815,7 +815,7 @@ export const HUB_SEO_GUIDES: Record<string, ToolGuide> = {
       },
       {
         q: "Is there a Hindi word game?",
-        a: "Yes. Use the Hindi word puzzle tab. For typed Hindi documents or Kruti Dev, use BhashaVerse. For a timed typing test, use ExamVerse.",
+        a: "Yes. Use the Hindi word puzzle tab. For typed Hindi documents or Kruti Dev, use LanguageVerse. For a timed typing test, use ExamVerse.",
       },
       {
         q: "Are these games gambling?",

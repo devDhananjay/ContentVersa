@@ -12,6 +12,17 @@ function onDevice(limit: string) {
 }
 
 export const DOCVERSE_SEO: Partial<Record<string, DocverseSeoBoost>> = {
+  "remove-background": {
+    titleEnBoost: "Remove Image Background Online — Transparent PNG & Color Changer",
+    descriptionEnBoost: "Remove backgrounds from portraits or product photos in your browser. Compare the original and cutout, then download a transparent PNG or a JPG with a solid background.",
+    titleHi: "फ़ोटो का बैकग्राउंड हटाएँ — ऑनलाइन PNG और रंग बदलें",
+    descriptionHi: "पोर्ट्रेट या प्रोडक्ट फ़ोटो का बैकग्राउंड हटाएँ। पहले और बाद की तुलना करें और पारदर्शी PNG या नए रंग के साथ JPG डाउनलोड करें।",
+    keywords: ["remove image background online", "transparent PNG background remover", "product photo background remover", "फोटो का बैकग्राउंड हटाएं"],
+    faqs: [
+      { q: "Which mode should I use for a portrait in a room?", a: "Choose Detect subject. It estimates the main subject even when the background has furniture, patterns or several colors. Compare the result around hair and edges before exporting." },
+      { q: "How do I download a transparent background?", a: "Choose Transparent (PNG), process the image, then select Download image. Choose a color if you want a JPG with a filled background." },
+    ],
+  },
   "pdf-preview": {
     titleEnBoost: "PDF Viewer Online — Preview Pages and Check Page Size",
     descriptionEnBoost: "Open a PDF in your browser, preview each page, and check the page count and first-page dimensions in millimetres. Files stay on your device.",

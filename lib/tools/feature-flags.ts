@@ -40,6 +40,7 @@ export async function getToolFlags(): Promise<ToolFeatureFlags> {
 export function isToolActiveInFlags(flags: ToolFeatureFlags, hub: string, slug?: string): boolean {
   if (flags.disabledHubs.includes(hub)) return false;
   if (slug && flags.disabledSlugs.includes(slug)) return false;
+  if (hub === "text" && slug === "voice-to-text" && flags.disabledSlugs.includes("hindi-voice-typing")) return false;
   return true;
 }
 

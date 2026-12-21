@@ -1,3 +1,4 @@
+import { requestToolDownload } from "@/lib/tools/download-client";
 export const PDF_MAX_BYTES = 25 * 1024 * 1024; // 25 MB per file
 export const PDF_MAX_FILES = 20;
 
@@ -147,10 +148,5 @@ export function downloadPdfBytes(bytes: Uint8Array, filename: string) {
   const copy = new Uint8Array(bytes.byteLength);
   copy.set(bytes);
   const blob = new Blob([copy], { type: "application/pdf" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
+  return requestToolDownload(blob, filename);
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { requestToolDownload } from "@/lib/tools/download-client";
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -97,16 +98,11 @@ export function ExamPreparation({ presets }: { presets: Array<ExamPreset & { id:
     }
   }
 
-  function downloadReminder() {
+  async function downloadReminder() {
     if (!preset) return;
     const ics = buildDeadlineIcs(preset);
     const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${preset.desk?.slug ?? preset.exam.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.ics`;
-    a.click();
-    URL.revokeObjectURL(url);
+    if (!(await requestToolDownload(blob, `${preset.desk?.slug ?? preset.exam.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.ics`))) return;
     trackToolEvent("calendar_reminder_downloaded", {
       tool_slug: analyticsSlug,
       module_hub: "docverse",

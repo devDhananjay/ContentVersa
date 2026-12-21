@@ -22,7 +22,7 @@ export function ImagesToPdfTool() {
       await waitForToolPaint();
       const bytes = await imagesToPdf(files);
       setResult(new Blob([new Uint8Array(bytes)], { type: "application/pdf" }));
-      downloadPdfBytes(bytes, "images.pdf");
+      await downloadPdfBytes(bytes, "images.pdf");
     } catch (e) {
       setError(hi ? "PDF नहीं बनी। वैध JPG या PNG चुनें और फ़ाइल का आकार जाँचें।" : e instanceof Error ? e.message : "Conversion failed");
     } finally {

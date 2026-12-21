@@ -1,5 +1,6 @@
 "use client";
 
+import { requestToolDownload } from "@/lib/tools/download-client";
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpenCheck, Check, Copy, Download, Plus, Printer, Trash2 } from "lucide-react";
@@ -197,16 +198,11 @@ export function DigitalKhataTool() {
     trackToolEvent("tool_completed", { tool_slug: "digital-khata-ledger", module_hub: "business" });
   }
 
-  function exportCsv() {
+  async function exportCsv() {
     const rows = [["Date", "Customer", "Type", "Amount (INR)", "Note"], ...txs.map((t) => [t.at, t.customer, t.kind === "gave" ? "Credit Given" : "Payment Received", String(t.amount), t.note])];
     const csv = rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "contentverse-khata-ledger.csv";
-    a.click();
-    URL.revokeObjectURL(url);
+    if (!(await requestToolDownload(blob, "contentverse-khata-ledger.csv"))) return;
     trackToolEvent("file_downloaded", { tool_slug: "digital-khata-ledger", module_hub: "business", format: "csv" });
   }
 
@@ -303,14 +299,9 @@ export function SpreadsheetCsvCleanerTool() {
     return out.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\n");
   }, [csvA, csvB, dedupe, trimCells]);
 
-  function downloadCsv() {
+  async function downloadCsv() {
     const blob = new Blob([cleanedCsv], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "cleaned-merged-sheet.csv";
-    a.click();
-    URL.revokeObjectURL(url);
+    if (!(await requestToolDownload(blob, "cleaned-merged-sheet.csv"))) return;
     trackToolEvent("file_downloaded", { tool_slug: "spreadsheet-csv-cleaner", module_hub: "business", format: "csv" });
   }
 

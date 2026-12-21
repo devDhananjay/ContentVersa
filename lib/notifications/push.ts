@@ -92,40 +92,20 @@ async function getAccessToken(): Promise<string | null> {
   }
 }
 
-export async function sendPushToUser(userId: string, payload: PushPayload) {
-  const { prisma, isDatabaseConfigured } = await import("@/lib/prisma");
-  if (!isDatabaseConfigured()) return 0;
+type SendResult = "sent" | "invalid" | "failed";
 
-  const tokens = await prisma.pushToken.findMany({
-    where: { userId },
-    select: { id: true, token: true, updatedAt: true },
-  });
-  if (tokens.length === 0) return 0;
-
+export async function createPushSender() {
   const accessToken = await getAccessToken();
-  if (!accessToken) {
-    if (!warnedNoCredentials) {
-      warnedNoCredentials = true;
-      console.warn(
-        "[fcm] Firebase admin credentials missing — in-app notifications still work; push disabled."
-      );
-    }
-    return 0;
-  }
-
-  const creds = getFirebaseAdminCredentials();
-  const projectId =
-    process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || creds?.project_id;
-  if (!projectId) return 0;
+  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || getFirebaseAdminCredentials()?.project_id;
+  if (!accessToken || !projectId) return null;
 
   const url = `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`;
-
-  const link = payload.link ? URL.parse(payload.link, getAppUrl()) : null;
-  let accepted = 0;
-  for (const { id, token, updatedAt } of tokens) {
+  return async (token: string, payload: PushPayload): Promise<SendResult> => {
+    const link = payload.link ? URL.parse(payload.link, getAppUrl()) : null;
     try {
       const res = await fetch(url, {
         method: "POST",
+        signal: AbortSignal.timeout(8000),
         headers: {
           Authorization: `Bearer ${accessToken}`,
           "Content-Type": "application/json",
@@ -133,41 +113,57 @@ export async function sendPushToUser(userId: string, payload: PushPayload) {
         body: JSON.stringify({
           message: {
             token,
-            notification: {
-              title: payload.title,
-              body: payload.body,
-            },
-            webpush: link?.protocol === "https:"
-              ? { fcmOptions: { link: link.href } }
-              : undefined,
+            notification: { title: payload.title, body: payload.body },
+            webpush: link?.protocol === "https:" ? { fcmOptions: { link: link.href } } : undefined,
           },
         }),
       });
-      if (res.ok) {
-        accepted++;
-        continue;
-      }
-
-      const failure = (await res.json().catch(() => null)) as {
-        error?: {
-          status?: string;
-          details?: Array<{ "@type"?: string; errorCode?: string }>;
-        };
-      } | null;
-      const fcmError = failure?.error?.details?.find(
-        (detail) =>
-          detail["@type"] === "type.googleapis.com/google.firebase.fcm.v1.FcmError"
-      );
-      if (fcmError?.errorCode === "UNREGISTERED") {
-        // Keep the token if the browser registered it again during the request.
-        await prisma.pushToken.deleteMany({ where: { id, userId, token, updatedAt } });
-      } else {
-        console.error("[fcm] send failed", res.status, fcmError?.errorCode ?? failure?.error?.status);
-      }
+      if (res.ok) return "sent";
+      const response = await res.json().catch(() => null);
+      const details = response?.error?.details as Array<{ "@type"?: string; errorCode?: string }> | undefined;
+      const code = Array.isArray(details) && details.find(
+        (item) => item["@type"] === "type.googleapis.com/google.firebase.fcm.v1.FcmError",
+      )?.errorCode;
+      if (code === "UNREGISTERED") return "invalid";
+      console.error("[fcm] send failed", res.status, code || response?.error?.status);
     } catch (err) {
-      console.error("[fcm] send failed", err);
+      console.error("[fcm] send failed", err instanceof Error ? err.name : "");
     }
+    return "failed";
+  };
+}
+
+export async function sendPushToUser(userId: string, payload: PushPayload, options?: { publicTopic?: string }) {
+  const { prisma, isDatabaseConfigured } = await import("@/lib/prisma");
+  if (!isDatabaseConfigured()) return 0;
+
+  const tokens = await prisma.pushToken.findMany({
+    where: { userId },
+    select: { id: true, token: true, updatedAt: true },
+  });
+  if (!tokens.length) return 0;
+
+  const send = await createPushSender();
+  if (!send) {
+    if (!warnedNoCredentials) {
+      warnedNoCredentials = true;
+      console.warn("[fcm] Firebase push is unavailable.");
+    }
+    return 0;
   }
 
+  let accepted = 0;
+  for (const { id, token, updatedAt } of tokens) {
+    if (options?.publicTopic) {
+      const { browserAlertKey } = await import("@/lib/tools/browser-alerts");
+      const publicAlert = await prisma.siteSetting.findUnique({ where: { key: browserAlertKey(token) }, select: { valueJson: true } });
+      if ((publicAlert?.valueJson as { topic?: string } | null)?.topic === options.publicTopic) continue;
+    }
+    const outcome = await send(token, payload);
+    if (outcome === "sent") accepted++;
+    if (outcome === "invalid") {
+      await prisma.pushToken.deleteMany({ where: { id, userId, token, updatedAt } });
+    }
+  }
   return accepted;
 }

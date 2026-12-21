@@ -80,7 +80,7 @@ const HINDI_LEGACY_TOOLS: Partial<Record<ToolSlug, HindiTool>> = {
       ],
       examples: [{ title: "साधारण संदेश", body: "Please send the receipt today का अर्थ है कृपया रसीद आज भेजें। संदर्भ के अनुसार शब्दों का चुनाव बदल सकता है।" }],
       faqs: [{ q: "क्या यह सरकारी या कानूनी दस्तावेज़ के लिए प्रमाणित अनुवाद है?", a: "यह सामान्य समझ के लिए मशीन अनुवाद देता है। प्रमाणित या महत्वपूर्ण अनुवाद के लिए योग्य मानव अनुवादक से जाँच कराएँ।" }],
-      relatedLinks: [{ href: "/bhashaverse", label: "हिंदी टाइपिंग और लेखन टूल" }],
+      relatedLinks: [{ href: "/languageverse", label: "हिंदी टाइपिंग और लेखन टूल" }],
     },
   },
 };

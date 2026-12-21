@@ -37,9 +37,9 @@ function run() {
   assert.ok(searchToolCatalog("aaj ki tithi").some((t) => t.path === "/dailyverse"));
   assert.ok(searchToolCatalog("salary kitni milegi").some((t) => t.path === "/salaryverse"));
   assert.ok(searchToolCatalog("gst bill banana").some((t) => t.path === "/businessverse"));
-  assert.ok(searchToolCatalog("hindi mein typing").some((t) => t.path === "/bhashaverse"));
+  assert.ok(searchToolCatalog("hindi mein typing").some((t) => t.path === "/languageverse"));
 
-  // 2. BhashaVerse
+  // 2. LanguageVerse
   assert.equal(transliterateEnglishToHindi("namaste bharat"), "नमस्ते भारत");
   const hiStats = analyzeHindiText("भारत महान देश है। यहाँ हिन्दी बोली जाती है।");
   assert.equal(hiStats.sentences, 2);

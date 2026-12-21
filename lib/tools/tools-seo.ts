@@ -222,7 +222,7 @@ export function toolsHubJsonLd() {
     { name: "DocumentVerse — Photo & PDF Tools", url: `${SITE.url}/documentverse` },
     { name: "ExamVerse — Typing & Mock Tests", url: `${SITE.url}/examverse` },
     { name: "SalaryVerse — CTC & Tax", url: `${SITE.url}/salaryverse` },
-    { name: "BhashaVerse — Hindi Typing", url: `${SITE.url}/bhashaverse` },
+    { name: "LanguageVerse — Hindi Typing", url: `${SITE.url}/languageverse` },
     { name: "BusinessVerse — GST & Khata", url: `${SITE.url}/businessverse` },
     { name: "YojanaVerse — Govt Schemes", url: `${SITE.url}/yojanaverse` },
     { name: "DailyVerse — Panchang & Holidays", url: `${SITE.url}/dailyverse` },

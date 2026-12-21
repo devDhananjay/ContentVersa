@@ -1,5 +1,6 @@
 "use client";
 
+import { requestToolDownload } from "@/lib/tools/download-client";
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -78,10 +79,7 @@ export function DesignCssWorkbench() {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(favText.slice(0, 3) || "CV", size / 2, size / 2 + size * 0.03);
-    const a = document.createElement("a");
-    a.href = canvas.toDataURL("image/png");
-    a.download = `favicon-${size}x${size}.png`;
-    a.click();
+    void requestToolDownload(canvas.toDataURL("image/png"), `favicon-${size}x${size}.png`);
   }
 
   return (

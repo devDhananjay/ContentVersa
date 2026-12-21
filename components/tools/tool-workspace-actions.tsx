@@ -6,11 +6,10 @@ import { LocaleLink } from "@/components/i18n/locale-link";
 import { useLocale } from "@/components/i18n/use-dictionary";
 import { Button } from "@/components/ui/button";
 import { trackToolEvent } from "@/lib/analytics/tool-events";
-import { cn } from "@/lib/utils";
 import { stripLocalePrefix } from "@/lib/i18n/config";
 import { FAVORITE_TOOLS, isStandaloneToolPath, isStorableToolPath, readToolPaths, recordRecentTool, saveToolPaths } from "./tool-directory-storage";
 
-export function ToolWorkspaceActions({ path, compact = false }: { path: string; compact?: boolean }) {
+export function ToolWorkspaceActions({ path }: { path: string }) {
   const hi = useLocale() === "hi";
   const toolPath = stripLocalePrefix(path);
   const alertTopic = toolPath.startsWith("/goldverse") || toolPath === "/huid-verification"
@@ -52,31 +51,28 @@ export function ToolWorkspaceActions({ path, compact = false }: { path: string; 
   if (!isStorableToolPath(toolPath)) return null;
 
   return (
-    <div className={cn(
-      "relative mt-5 flex flex-wrap items-center gap-2",
-      compact && "max-sm:absolute max-sm:right-3 max-sm:top-3 max-sm:mt-0 max-sm:gap-1",
-    )}>
+    <div className="relative mt-5 flex flex-wrap items-center gap-2">
       <Button type="button" size="sm" variant="outline" onClick={toggle} disabled={storedPaths === null}
           aria-pressed={saved} aria-label={hi ? "टूल सहेजें" : "Save tool"}
-          className={cn("min-h-11 gap-2 rounded-full bg-card aria-pressed:bg-primary aria-pressed:text-primary-foreground", compact && "max-sm:px-2.5")}>
+          className={"min-h-11 gap-2 rounded-full bg-card aria-pressed:bg-primary aria-pressed:text-primary-foreground"}>
           <Bookmark aria-hidden="true" className={saved ? "size-4 fill-current" : "size-4"} />
           {saved ? (hi ? "सहेजा गया" : "Saved") : (hi ? "टूल सहेजें" : "Save tool")}
       </Button>
       {saved && (
         <LocaleLink href="/tools#tool-shortlists" prefetch={false}
           aria-label={hi ? "सहेजे गए टूल" : "Saved tools"}
-          className={cn("inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", compact && "max-sm:w-10 max-sm:justify-center max-sm:px-0")}>
-          <span className={compact ? "max-sm:sr-only" : undefined}>{hi ? "सहेजे गए टूल" : "Saved tools"}</span>
+          className={"inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"}>
+          <span>{hi ? "सहेजे गए टूल" : "Saved tools"}</span>
           <ArrowRight className="size-4" aria-hidden="true" />
         </LocaleLink>
       )}
       <LocaleLink href={`/tools/alerts?topic=${alertTopic}`} prefetch={false}
         aria-label={hi ? "ईमेल और ब्राउज़र अलर्ट" : "Email and browser alerts"}
-        className={cn("inline-flex min-h-11 items-center gap-2 rounded-full border bg-card px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", compact && "max-sm:w-11 max-sm:justify-center max-sm:px-0")}>
+        className={"inline-flex min-h-11 items-center gap-2 rounded-full border bg-card px-3 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"}>
         <Bell className="size-4" aria-hidden="true" />
-        <span className={compact ? "max-sm:sr-only" : undefined}>{hi ? "अलर्ट" : "Alerts"}</span>
+        <span>{hi ? "अलर्ट" : "Alerts"}</span>
       </LocaleLink>
-      {storageFailed && <p role="status" className={cn("w-full text-xs text-muted-foreground", compact && "max-sm:absolute max-sm:right-0 max-sm:top-full max-sm:w-48 max-sm:rounded-lg max-sm:border max-sm:bg-card max-sm:p-2 max-sm:shadow-md")}>{hi ? "इस ब्राउज़र में टूल सहेजा नहीं जा सका।" : "Your browser couldn’t save this tool."}</p>}
+      {storageFailed && <p role="status" className={"w-full text-xs text-muted-foreground"}>{hi ? "इस ब्राउज़र में टूल सहेजा नहीं जा सका।" : "Your browser couldn’t save this tool."}</p>}
     </div>
   );
 }

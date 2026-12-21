@@ -1,5 +1,6 @@
 "use client";
 
+import { requestToolDownload } from "@/lib/tools/download-client";
 import { waitForToolPaint } from "@/lib/tools/use-tool-action";
 
 import { GlassSelect } from "@/components/ui/glass-select";
@@ -65,12 +66,7 @@ export function SchoolDocMaker() {
       }
       page.drawText("Authorized Signatory", { x: 420, y: 70, size: 10, font: bold });
       const bytes = new Uint8Array(await pdf.save({ useObjectStreams: false }));
-      const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${docType.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
+      await requestToolDownload(new Blob([bytes], { type: "application/pdf" }), `${docType.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.pdf`);
     } finally {
       setBusy(false);
     }

@@ -50,13 +50,13 @@ const STEPS: Record<string, ArticleNextStep[]> = {
   technology: [
     { href: "/tools/developer", label: "Developer tools", hint: "JSON, hashes and formatters" },
     { href: "/guides/ai-tools", label: "AI tool guides", hint: "Practical starter guides" },
-    { href: "/bhashaverse", label: "BhashaVerse", hint: "Hindi typing and text tools" },
+    { href: "/languageverse", label: "LanguageVerse", hint: "Hindi typing and text tools" },
     { href: "/tools", label: "India tools", hint: "Free calculators and utilities" },
   ],
   ai: [
     { href: "/guides/ai-tools", label: "AI tool guides", hint: "How to use AI for study and work" },
     { href: "/tools/developer", label: "Developer tools", hint: "JSON and text utilities" },
-    { href: "/bhashaverse", label: "BhashaVerse", hint: "Hindi and English text tools" },
+    { href: "/languageverse", label: "LanguageVerse", hint: "Hindi and English text tools" },
     { href: "/guides", label: "India guides", hint: "Original explainers" },
   ],
   programming: [
@@ -111,7 +111,7 @@ const HI_LABELS: Record<string, string> = {
   TravelVerse: "TravelVerse",
   "Developer tools": "डेवलपर टूल्स",
   "AI tool guides": "AI टूल गाइड्स",
-  BhashaVerse: "BhashaVerse",
+  LanguageVerse: "LanguageVerse",
   "Daily tools": "रोज़मर्रा के टूल्स",
 };
 

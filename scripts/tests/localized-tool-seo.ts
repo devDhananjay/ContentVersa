@@ -5,7 +5,7 @@ import { ATTENDANCE_PATH } from "../../lib/tools/education-tools";
 
 const origin = new URL(process.argv[2] ?? "http://127.0.0.1:3001").origin;
 const site = "https://contentverse.co.in";
-const paths = [...HINDI_LEGACY_TOOL_SLUGS.map((slug) => `/tools/${slug}`), ATTENDANCE_PATH, ...Object.keys(TIMED_TOOL_HINDI), "/tools/docverse/pdf-preview"];
+const paths = [...HINDI_LEGACY_TOOL_SLUGS.map((slug) => `/tools/${slug}`), ATTENDANCE_PATH, "/tools/text/voice-to-text", "/languageverse", ...Object.keys(TIMED_TOOL_HINDI), "/tools/docverse/pdf-preview", "/tools/docverse/remove-background"];
 
 async function read(path: string) {
   const response = await fetch(origin + path, { signal: AbortSignal.timeout(20_000) });
@@ -17,6 +17,16 @@ async function read(path: string) {
 
 async function verify() {
   const sitemap = await read("/tools-sitemap.xml");
+  for (const [oldPath, newPath] of [["/bhashaverse", "/languageverse"], ["/tools/text/hindi-voice-typing", "/tools/text/voice-to-text"]]) {
+    for (const prefix of ["", "/hi"]) {
+      const oldUrl = prefix + oldPath;
+      const response = await fetch(origin + oldUrl + "?src=legacy", { redirect: "manual" });
+      assert.ok([301, 308].includes(response.status), oldUrl);
+      const destination = new URL(response.headers.get("location") ?? "/", origin);
+      assert.equal(destination.pathname + destination.search, prefix + newPath + "?src=legacy");
+      assert.ok(!sitemap.includes(`<loc>${site}${oldUrl}</loc>`));
+    }
+  }
   for (const path of paths) {
     assert.ok(sitemap.includes(`<loc>${site}${path}</loc>`), `Missing sitemap URL for ${path}`);
     assert.ok(sitemap.includes(`<loc>${site}/hi${path}</loc>`), `Missing Hindi sitemap URL for ${path}`);

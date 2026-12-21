@@ -8,7 +8,7 @@ const LINKS = [
   { href: "/documentverse", en: "DocumentVerse", hi: "DocumentVerse" },
   { href: "/examverse", en: "ExamVerse", hi: "ExamVerse" },
   { href: "/salaryverse", en: "SalaryVerse", hi: "SalaryVerse" },
-  { href: "/bhashaverse", en: "BhashaVerse", hi: "BhashaVerse" },
+  { href: "/languageverse", en: "LanguageVerse", hi: "LanguageVerse" },
   { href: "/guides", en: "India Guides", hi: "भारत गाइड्स" },
   { href: "/jobs", en: "Jobs", hi: "नौकरियाँ" },
   { href: "/news", en: "Live News", hi: "लाइव न्यूज़" },

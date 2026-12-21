@@ -1,7 +1,7 @@
 import "server-only";
 
 import { isEmailConfigured, sendEmail } from "@/lib/email/mailer";
-import { getFirebaseAdminPushStatus, sendPushToUser } from "@/lib/notifications/push";
+import { createPushSender, getFirebaseAdminPushStatus, sendPushToUser } from "@/lib/notifications/push";
 import { getGoldPriceSnapshot } from "@/lib/goldverse/gold-price";
 import { getSilverPriceSnapshot } from "@/lib/goldverse/silver-price";
 import { getGovtJobsCached } from "@/lib/jobs/data";
@@ -9,9 +9,12 @@ import { OFFICIAL_JOB_PORTALS } from "@/lib/jobs/official-portals";
 import { isDatabaseConfigured, prisma } from "@/lib/prisma";
 import { PRODUCTION_SITE_URL as site } from "@/lib/site-config";
 import type { AlertSubscriptionRecord } from "./alerts-store";
+import { BROWSER_ALERT_PREFIX, type BrowserAlert } from "./browser-alerts";
+import { ALERT_TOPICS } from "./alert-topics";
 import { listActiveExamPresets } from "./exam-preset-store";
 
 type Subscription = AlertSubscriptionRecord & { key: string };
+type DigestPreference = Pick<AlertSubscriptionRecord, "locale" | "preference">;
 type Digest = { subject: string; lines: string[]; links: { label: string; url: string }[] };
 const dayMs = 86_400_000;
 const istOffset = 330 * 60_000;
@@ -34,7 +37,7 @@ async function sendDigestPush(sub: Subscription, digest: Digest) {
     title: digest.subject,
     body: hi ? "आपका डाइजेस्ट ईमेल पर भेज दिया गया है।" : "Your digest is in your inbox.",
     link: `${hi ? "/hi" : ""}${digestPaths[sub.topic]}`,
-  });
+  }, { publicTopic: sub.topic });
 }
 
 function periods(now: Date) {
@@ -69,7 +72,7 @@ function matches(text: string, preference: string) {
   return !requested.length || requested.some((word) => all.has(word));
 }
 
-function examDigest(sub: Subscription, presets: Awaited<ReturnType<typeof listActiveExamPresets>>, now: Date): Digest {
+function examDigest(sub: DigestPreference, presets: Awaited<ReturnType<typeof listActiveExamPresets>>, now: Date): Digest {
   const hi = sub.locale === "hi";
   const date = new Intl.DateTimeFormat(hi ? "hi-IN" : "en-IN", {
     dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata",
@@ -105,7 +108,7 @@ function officialLink(value: string) {
   } catch { return false; }
 }
 
-function jobsDigest(sub: Subscription, jobs: Awaited<ReturnType<typeof getGovtJobsCached>>): Digest {
+function jobsDigest(sub: DigestPreference, jobs: Awaited<ReturnType<typeof getGovtJobsCached>>): Digest {
   const hi = sub.locale === "hi";
   const notices = jobs.source === "live" ? jobs.listings
     .filter(({ title, link }) => officialLink(link) && matches(title, sub.preference)).slice(0, 6) : [];
@@ -122,7 +125,7 @@ function jobsDigest(sub: Subscription, jobs: Awaited<ReturnType<typeof getGovtJo
 }
 
 function goldDigest(
-  sub: Subscription,
+  sub: DigestPreference,
   [gold, silver]: [Awaited<ReturnType<typeof getGoldPriceSnapshot>>, Awaited<ReturnType<typeof getSilverPriceSnapshot>>],
   now: Date,
 ): Digest | null {
@@ -236,4 +239,95 @@ export async function sendToolAlertDigests({ dryRun = false, now = new Date() } 
     if (rows.length < batchSize) break;
   }
   return { ...result, examined };
+}
+
+export async function sendPublicBrowserDigests({ dryRun = false, now = new Date() } = {}) {
+  const slots = periods(now);
+  const summary = { sent: 0, failed: 0, dryRun };
+  if (!isDatabaseConfigured() || (!slots.open && !dryRun)) return summary;
+  if (dryRun) {
+    const subscriptions = await prisma.siteSetting.count({
+      where: { key: { startsWith: BROWSER_ALERT_PREFIX }, updatedAt: { lte: new Date(slots.weeklyCutoff) } },
+    });
+    return { ...summary, subscriptions };
+  }
+  if (!getFirebaseAdminPushStatus().configured) return summary;
+
+  const digests = new Map<string, Promise<Digest | null>>();
+  let exams: ReturnType<typeof listActiveExamPresets> | undefined;
+  let jobs: ReturnType<typeof getGovtJobsCached> | undefined;
+  let metals: Promise<[Awaited<ReturnType<typeof getGoldPriceSnapshot>>, Awaited<ReturnType<typeof getSilverPriceSnapshot>>]> | undefined;
+  let sender: ReturnType<typeof createPushSender> | undefined;
+  let cursor: string | undefined;
+  let attempts = 0;
+
+  while (attempts < attemptLimit) {
+    const rows = await prisma.siteSetting.findMany({
+      where: { key: { startsWith: BROWSER_ALERT_PREFIX }, updatedAt: { lte: new Date(slots.weeklyCutoff) } },
+      select: { key: true, valueJson: true, updatedAt: true },
+      take: batchSize,
+      orderBy: { key: "asc" },
+      ...(cursor ? { cursor: { key: cursor }, skip: 1 } : {}),
+    });
+    if (!rows.length) break;
+    const entries = rows.flatMap((row) => {
+      const device = row.valueJson as unknown as BrowserAlert | null;
+      if (!device?.token || !ALERT_TOPICS.includes(device.topic)) return [];
+      const key = `browser-digest:${row.key}:${slots.weekly}`;
+      return [{ row, device, key, retry: `${key}:failed:${slots.retryWindow}` }];
+    });
+    const existing = new Set((await prisma.alertDispatch.findMany({
+      where: { alertKey: { in: entries.flatMap(({ key, retry }) => [key, retry]) } },
+      select: { alertKey: true },
+    })).map(({ alertKey }) => alertKey));
+
+    for (const { row, device, key, retry } of entries) {
+      if (attempts >= attemptLimit) break;
+      if (existing.has(key) || existing.has(retry)) continue;
+      const send = await (sender ??= createPushSender());
+      if (!send) return summary;
+
+      const pref = { locale: device.locale, preference: "" };
+      const category = `${device.topic}:${device.locale}`;
+      let pending = digests.get(category);
+      if (!pending) {
+        pending = device.topic === "exam_alerts"
+          ? (exams ??= listActiveExamPresets()).then((data) => examDigest(pref, data, now))
+          : device.topic === "job_alerts"
+            ? (jobs ??= getGovtJobsCached("jobs")).then((data) => jobsDigest(pref, data))
+            : (metals ??= Promise.all([getGoldPriceSnapshot(), getSilverPriceSnapshot()])).then((data) => goldDigest(pref, data, now));
+        digests.set(category, pending);
+      }
+      const digest = await pending;
+      if (!digest) continue;
+      const current = await prisma.siteSetting.findFirst({ where: { key: row.key, updatedAt: row.updatedAt }, select: { key: true } });
+      if (!current) continue;
+      const { count } = await prisma.alertDispatch.createMany({ data: { alertKey: key }, skipDuplicates: true });
+      if (!count) continue;
+      attempts++;
+      const hi = device.locale === "hi";
+      const body = device.topic === "job_alerts"
+        ? hi ? "नई भर्तियाँ और आधिकारिक पोर्टल देखें।" : "Browse current vacancies and official recruitment portals."
+        : digest.lines[0];
+      const status = await send(device.token, {
+        title: digest.subject,
+        body: body?.slice(0, 230) ?? "",
+        link: `${hi ? "/hi" : ""}${digestPaths[device.topic]}`,
+      });
+      if (status === "sent") summary.sent++;
+      else if (status === "invalid") {
+        await prisma.siteSetting.deleteMany({ where: { key: row.key, updatedAt: row.updatedAt } });
+      } else {
+        summary.failed++;
+        await prisma.$transaction([
+          prisma.alertDispatch.createMany({ data: { alertKey: retry }, skipDuplicates: true }),
+          prisma.alertDispatch.deleteMany({ where: { alertKey: key } }),
+        ]);
+      }
+    }
+
+    cursor = rows.at(-1)?.key;
+    if (rows.length < batchSize) break;
+  }
+  return summary;
 }

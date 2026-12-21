@@ -55,7 +55,7 @@
     "examverseDesc": "परीक्षा स्कोर, टाइपिंग अभ्यास, मॉक टेस्ट",
     "salaryverse": "SalaryVerse",
     "salaryverseDesc": "CTC से इन-हैंड सैलरी और टैक्स",
-    "bhashaverse": "BhashaVerse",
+    "bhashaverse": "LanguageVerse",
     "bhashaverseDesc": "हिंदी टाइपिंग, कृति देव, आवेदन",
     "aiNav": "ContentVerse AI",
     "aiNavDesc": "पूछें, सारांश, रिज़्यूमे, OCR और फ़ाइनेंस"
@@ -106,7 +106,7 @@
     "documentverse": "DocumentVerse",
     "examverse": "ExamVerse",
     "salaryverse": "SalaryVerse",
-    "bhashaverse": "BhashaVerse",
+    "bhashaverse": "LanguageVerse",
     "compress20kb": "फोटो 20 KB तक कंप्रेस करें",
     "salaryTaxCalc": "सैलरी टैक्स कैलकुलेटर",
     "mergePdf": "PDF मर्ज",

@@ -11,6 +11,7 @@ import { buildMetadata, SITE, utilityToolJsonLd } from "@/lib/seo";
 import { DOCVERSE_PATH } from "@/lib/tools/docverse";
 import { getToolFlags, isToolActiveInFlags } from "@/lib/tools/feature-flags";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
+import { buildHreflangAlternates } from "@/lib/i18n/hreflang";
 import { withLocalePrefix } from "@/lib/i18n/config";
 import { ToolSeoContent } from "@/components/seo/tool-seo-content";
 import { ToolSearchPerformance } from "@/components/tools/tool-search-performance";
@@ -32,7 +33,7 @@ const components = {
   "password-generator": PasswordGenerator,
   "character-limits": CharacterCounter,
   "kruti-dev-unicode": KrutiDevUnicodeTool,
-  "hindi-voice-typing": VoiceWorkspace,
+  "voice-to-text": VoiceWorkspace,
   "letter-application-maker": LetterApplicationMakerTool,
 };
 
@@ -40,6 +41,13 @@ export const dynamic = "force-dynamic";
 export const dynamicParams = false;
 
 type Props = { params: Promise<{ tool: string }> };
+const voiceHindi = {
+  title: "वॉइस टू टेक्स्ट ऑनलाइन — हिंदी वॉइस टाइपिंग और ऑडियो से टेक्स्ट",
+  description: "हिंदी, इंग्लिश और अन्य भाषाओं में बोलकर लिखें या ऑडियो से टेक्स्ट बनाएं। ट्रांसक्रिप्ट एडिट करें, कॉपी करें या TXT डाउनलोड करें।",
+  guide: "लाइव डिक्टेशन के लिए भाषा चुनें और माइक की अनुमति दें। रिकॉर्ड या अपलोड मोड में ऑडियो इसी डिवाइस पर टेक्स्ट में बदलता है।",
+  example: "हिंदी नोट्स बोलकर लिखें, फिर नाम और तारीखें एडिट करके TXT डाउनलोड करें।",
+};
+
 
 export function generateStaticParams() {
   return Object.keys(textverseTools).map((tool) => ({ tool }));
@@ -48,8 +56,15 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props) {
   const { tool } = await params;
   if (!isTextverseTool(tool)) notFound();
-  const { title, description, keywords } = textverseTools[tool];
-  return buildMetadata({ title, description, keywords: [title, keywords], path: `${TEXTVERSE_PATH}/${tool}` });
+  const entry = textverseTools[tool];
+  const voice = tool === "voice-to-text";
+  const locale = voice ? await getRequestLocale() : "en";
+  const { title, description } = locale === "hi" ? voiceHindi : entry;
+  const path = `${TEXTVERSE_PATH}/${tool}`;
+  return buildMetadata({
+    title, description, keywords: [title, entry.keywords], path: withLocalePrefix(path, locale), locale,
+    alternates: voice ? buildHreflangAlternates(path) : undefined,
+  });
 }
 
 export default async function TextToolPage({ params }: Props) {
@@ -57,7 +72,8 @@ export default async function TextToolPage({ params }: Props) {
   if (!isTextverseTool(tool)) notFound();
   const [flags, locale] = await Promise.all([getToolFlags(), getRequestLocale()]);
   if (!isToolActiveInFlags(flags, "text", tool)) notFound();
-  const { title, description, guide, example } = textverseTools[tool];
+  const voiceHi = tool === "voice-to-text" && locale === "hi";
+  const { title, description, guide, example } = voiceHi ? voiceHindi : textverseTools[tool];
   const seoFaqs = TEXTVERSE_SEO[tool]?.faqs;
   const depth = TEXTVERSE_DEPTH[tool];
   const depthGuide = depth ? (seoFaqs?.length ? { ...depth, faqs: undefined } : depth) : undefined;
@@ -76,7 +92,7 @@ export default async function TextToolPage({ params }: Props) {
   const toolJsonLd = utilityToolJsonLd({
     name: title,
     description,
-    url: `${SITE.url}${TEXTVERSE_PATH}/${tool}`,
+    url: `${SITE.url}${voiceHi ? "/hi" : ""}${TEXTVERSE_PATH}/${tool}`,
     hubTitle: "TextVerse",
     hubUrl: `${SITE.url}${TEXTVERSE_PATH}`,
     faqs,
@@ -94,7 +110,7 @@ export default async function TextToolPage({ params }: Props) {
         path={`${TEXTVERSE_PATH}/${tool}`}
         category="TextVerse"
         icon={<ToolIcon />}
-        detail={tool === "hindi-voice-typing" ? "Voice typing uses your browser’s speech recognition." : "Your input and results stay on this device."}
+        detail={tool === "voice-to-text" ? (voiceHi ? "लाइव डिक्टेशन या अपनी ऑडियो फ़ाइल से शुरू करें।" : "Start live dictation or transcribe a short audio file.") : "Your input and results stay on this device."}
       />
       <div className="tool-workspace-body">
         <Card><CardContent className="p-4 sm:p-6"><Editor /></CardContent></Card>

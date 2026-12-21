@@ -1,5 +1,6 @@
 "use client";
 
+import { requestToolDownload } from "@/lib/tools/download-client";
 import { useRef, useState } from "react";
 import { Camera, Download, Subtitles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -39,15 +40,10 @@ export function SubtitleConverterTool() {
   const [input, setInput] = useState("1\n00:00:01,000 --> 00:00:04,200\nWelcome to ContentVerse India.");
   const output = dir === "srt2vtt" ? srtToVtt(input) : vttToSrt(input);
 
-  function downloadOut() {
+  async function downloadOut() {
     const ext = dir === "srt2vtt" ? "vtt" : "srt";
     const blob = new Blob([output], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `subtitles.${ext}`;
-    a.click();
-    URL.revokeObjectURL(url);
+    if (!(await requestToolDownload(blob, `subtitles.${ext}`))) return;
     trackToolEvent("file_downloaded", { tool_slug: "subtitle-converter", module_hub: "media", format: ext });
   }
 

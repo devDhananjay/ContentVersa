@@ -25,7 +25,7 @@ export const NAV_ITEM_I18N: Record<
   "/documentverse": { label: "nav.documentverse", description: "nav.documentverseDesc" },
   "/examverse": { label: "nav.examverse", description: "nav.examverseDesc" },
   "/salaryverse": { label: "nav.salaryverse", description: "nav.salaryverseDesc" },
-  "/bhashaverse": { label: "nav.bhashaverse", description: "nav.bhashaverseDesc" },
+  "/languageverse": { label: "nav.bhashaverse", description: "nav.bhashaverseDesc" },
   "/ai": { label: "nav.aiNav", description: "nav.aiNavDesc" },
   "/jobs": { label: "nav.jobs" },
 };

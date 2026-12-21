@@ -1,5 +1,6 @@
 "use client";
 
+import { requestToolDownload } from "@/lib/tools/download-client";
 import { waitForToolPaint } from "@/lib/tools/use-tool-action";
 
 import { DocumentPreview } from "@/components/tools/document-preview";
@@ -234,12 +235,7 @@ export function BusinessDocumentMaker() {
         setPdfPreview(blob);
         return;
       }
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${docNumber.toLowerCase().replace(/[^a-z0-9-]+/g, "-") || "document"}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
+      await requestToolDownload(blob, `${docNumber.toLowerCase().replace(/[^a-z0-9-]+/g, "-") || "document"}.pdf`);
     } catch {
       setPdfError("Could not create the PDF. Check the document details and try again.");
     } finally {

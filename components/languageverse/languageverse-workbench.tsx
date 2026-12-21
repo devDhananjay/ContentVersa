@@ -1,5 +1,6 @@
 "use client";
 
+import { requestToolDownload } from "@/lib/tools/download-client";
 import { useMemo, useRef, useState } from "react";
 import { Check, Copy, Download, FileText, Keyboard, Languages, Mic, RefreshCw, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -43,7 +44,7 @@ const TABS: Array<{ id: TabId; label: string }> = [
   { id: "regional", label: "Regional Languages" },
 ];
 
-export function BhashaVerseWorkbench() {
+export function LanguageVerseWorkbench() {
   const [tab, setTab] = useState<TabId>("transliterate");
 
   // 1. Transliteration state
@@ -103,7 +104,7 @@ export function BhashaVerseWorkbench() {
 
   return (
     <div className="space-y-6">
-      <nav aria-label="BhashaVerse tools" className="flex flex-wrap gap-2">
+      <nav aria-label="LanguageVerse tools" className="flex flex-wrap gap-2">
         {TABS.map((t) => (
           <Button
             key={t.id}
@@ -376,12 +377,7 @@ export function BhashaVerseWorkbench() {
                 variant="outline"
                 onClick={() => {
                   const blob = new Blob([generatedDoc], { type: "text/plain;charset=utf-8" });
-                  const url = URL.createObjectURL(blob);
-                  const a = document.createElement("a");
-                  a.href = url;
-                  a.download = `hindi-${docKind}-letter.txt`;
-                  a.click();
-                  URL.revokeObjectURL(url);
+                  void requestToolDownload(blob, `hindi-${docKind}-letter.txt`);
                 }}
               >
                 <Download className="mr-1.5 h-4 w-4" /> Download .TXT
@@ -423,7 +419,7 @@ export function BhashaVerseWorkbench() {
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              BhashaVerse prioritizes verified Hindi and English utilities first. Additional Indian languages listed below are modeled in the extensible script registry and will only be enabled for typing/conversion once transliteration and rendering accuracy pass verification.
+              LanguageVerse prioritizes verified Hindi and English utilities first. Additional Indian languages listed below are modeled in the extensible script registry and will only be enabled for typing/conversion once transliteration and rendering accuracy pass verification.
             </p>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {REGIONAL_LANGUAGES.map((lang) => (

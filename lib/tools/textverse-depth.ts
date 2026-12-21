@@ -27,7 +27,7 @@ export const TEXTVERSE_DEPTH: Partial<Record<string, ToolGuide>> = {
       {
         heading: "What this page does not convert",
         paragraphs: [
-          "Chanakya, Shusha, and other non-Unicode fonts are different encodings. If the letters are still nonsense after both directions, the source is probably not Kruti Dev 010. English-to-Hindi typing and voice dictation live on BhashaVerse, not in this map.",
+          "Chanakya, Shusha, and other non-Unicode fonts are different encodings. If the letters are still nonsense after both directions, the source is probably not Kruti Dev 010. English-to-Hindi typing and voice dictation live on LanguageVerse, not in this map.",
         ],
       },
     ],
@@ -42,9 +42,9 @@ export const TEXTVERSE_DEPTH: Partial<Record<string, ToolGuide>> = {
       },
     ],
     relatedLinks: [
-      { href: "/bhashaverse", label: "BhashaVerse hub" },
+      { href: "/languageverse", label: "LanguageVerse hub" },
       { href: "/tools/text/letter-application-maker", label: "आवेदन पत्र maker" },
-      { href: "/tools/text/hindi-voice-typing", label: "Hindi voice typing" },
+      { href: "/tools/text/voice-to-text", label: "Hindi voice typing" },
       { href: "/tools/english-hindi-translator", label: "English to Hindi typing" },
       { href: "/examverse", label: "ExamVerse typing test" },
     ],
@@ -86,15 +86,15 @@ export const TEXTVERSE_DEPTH: Partial<Record<string, ToolGuide>> = {
       },
     ],
     relatedLinks: [
-      { href: "/bhashaverse", label: "BhashaVerse hub" },
+      { href: "/languageverse", label: "LanguageVerse hub" },
       { href: "/tools/text/kruti-dev-unicode", label: "Kruti Dev to Unicode" },
-      { href: "/tools/text/hindi-voice-typing", label: "Dictate the reason" },
+      { href: "/tools/text/voice-to-text", label: "Dictate the reason" },
       { href: "/tools/text/text-cleanup", label: "Clean up pasted text" },
       { href: "/tools/english-hindi-translator", label: "English to Hindi" },
     ],
   },
 
-  "hindi-voice-typing": {
+  "voice-to-text": {
     intro:
       "Dictate text in your chosen language, edit the transcript and copy or download it. The browser’s speech engine handles recognition and may process audio online.",
     sections: [
@@ -129,7 +129,7 @@ export const TEXTVERSE_DEPTH: Partial<Record<string, ToolGuide>> = {
       },
     ],
     relatedLinks: [
-      { href: "/bhashaverse", label: "BhashaVerse hub" },
+      { href: "/languageverse", label: "LanguageVerse hub" },
       { href: "/tools/text/kruti-dev-unicode", label: "Kruti Dev to Unicode" },
       { href: "/tools/text/letter-application-maker", label: "Letter and आवेदन maker" },
       { href: "/tools/english-hindi-translator", label: "English to Hindi" },
@@ -173,7 +173,7 @@ export const TEXTVERSE_DEPTH: Partial<Record<string, ToolGuide>> = {
       },
     ],
     relatedLinks: [
-      { href: "/bhashaverse", label: "BhashaVerse hub" },
+      { href: "/languageverse", label: "LanguageVerse hub" },
       { href: "/tools/text/character-limits", label: "Character counter" },
       { href: "/tools/text/text-cleanup", label: "Text cleanup" },
       { href: "/tools/text", label: "TextVerse tools" },
@@ -230,7 +230,7 @@ export const TEXTVERSE_DEPTH: Partial<Record<string, ToolGuide>> = {
       },
     ],
     relatedLinks: [
-      { href: "/bhashaverse", label: "BhashaVerse hub" },
+      { href: "/languageverse", label: "LanguageVerse hub" },
       { href: "/tools/text/text-cleanup", label: "Clean spacing before you count" },
       { href: "/tools/seo/meta-serp-preview", label: "SERP and OG preview" },
       { href: "/tools/docverse/word-counter", label: "Word and character counter" },
@@ -287,7 +287,7 @@ export const TEXTVERSE_DEPTH: Partial<Record<string, ToolGuide>> = {
       },
     ],
     relatedLinks: [
-      { href: "/bhashaverse", label: "BhashaVerse hub" },
+      { href: "/languageverse", label: "LanguageVerse hub" },
       { href: "/tools/text/text-compare", label: "Compare two versions" },
       { href: "/tools/text/character-limits", label: "Character counter" },
       { href: "/tools/text/html-converter", label: "Text to HTML" },
@@ -341,7 +341,7 @@ export const TEXTVERSE_DEPTH: Partial<Record<string, ToolGuide>> = {
       },
     ],
     relatedLinks: [
-      { href: "/bhashaverse", label: "BhashaVerse hub" },
+      { href: "/languageverse", label: "LanguageVerse hub" },
       { href: "/tools/text/text-cleanup", label: "Clean text first" },
       { href: "/tools/text/letter-application-maker", label: "Letter maker" },
       { href: "/tools/docverse/pdf-text-extract", label: "Extract PDF text" },
@@ -394,7 +394,7 @@ export const TEXTVERSE_DEPTH: Partial<Record<string, ToolGuide>> = {
       },
     ],
     relatedLinks: [
-      { href: "/bhashaverse", label: "BhashaVerse hub" },
+      { href: "/languageverse", label: "LanguageVerse hub" },
       { href: "/tools/text/text-cleanup", label: "Clean the source text" },
       { href: "/tools/text/placeholder-text", label: "Placeholder paragraphs" },
       { href: "/tools/text/character-limits", label: "Character counter" },
@@ -446,7 +446,7 @@ export const TEXTVERSE_DEPTH: Partial<Record<string, ToolGuide>> = {
       },
     ],
     relatedLinks: [
-      { href: "/bhashaverse", label: "BhashaVerse hub" },
+      { href: "/languageverse", label: "LanguageVerse hub" },
       { href: "/tools/text/html-converter", label: "Turn text into HTML" },
       { href: "/tools/text/character-limits", label: "Measure a real title" },
       { href: "/tools/text/letter-application-maker", label: "Real letter drafts" },
@@ -459,7 +459,7 @@ export const TEXTVERSE_DEPTH: Partial<Record<string, ToolGuide>> = {
       },
       {
         q: "Can I generate Hindi placeholder text here?",
-        a: "No. This page is Latin Lorem Ipsum. For a Hindi draft, use the letter maker or type on BhashaVerse.",
+        a: "No. This page is Latin Lorem Ipsum. For a Hindi draft, use the letter maker or type on LanguageVerse.",
       },
     ],
   },

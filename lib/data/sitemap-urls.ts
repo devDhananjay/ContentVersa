@@ -98,7 +98,7 @@ const STATIC_PAGES: Array<{
   { path: "/documentverse", changeFrequency: "weekly", priority: 0.9 },
   { path: "/dailyverse", changeFrequency: "daily", priority: 0.9 },
   { path: "/examverse", changeFrequency: "weekly", priority: 0.88 },
-  { path: "/bhashaverse", changeFrequency: "weekly", priority: 0.88 },
+  { path: "/languageverse", changeFrequency: "weekly", priority: 0.88 },
   { path: "/salaryverse", changeFrequency: "weekly", priority: 0.88 },
   { path: "/businessverse", changeFrequency: "weekly", priority: 0.88 },
   { path: "/gameverse", changeFrequency: "daily", priority: 0.85 },
@@ -226,6 +226,7 @@ const HI_STATIC_HUBS: Array<{
   { path: "/hi/site-map", changeFrequency: "monthly", priority: 0.4 },
   { path: "/hi/tools", changeFrequency: "daily", priority: 0.88 },
   { path: "/hi/tools/all", changeFrequency: "weekly", priority: 0.8 },
+  { path: `/hi${TEXTVERSE_PATH}/voice-to-text`, changeFrequency: "weekly", priority: 0.8 },
   { path: `/hi${ATTENDANCE_PATH}`, changeFrequency: "weekly", priority: 0.8 },
   ...Object.keys(TIMED_TOOL_HINDI).map((path) => ({
     path: `/hi${path}`,
@@ -247,7 +248,7 @@ const HI_STATIC_HUBS: Array<{
   { path: "/hi/documentverse", changeFrequency: "weekly", priority: 0.86 },
   { path: "/hi/dailyverse", changeFrequency: "daily", priority: 0.84 },
   { path: "/hi/examverse", changeFrequency: "weekly", priority: 0.84 },
-  { path: "/hi/bhashaverse", changeFrequency: "weekly", priority: 0.84 },
+  { path: "/hi/languageverse", changeFrequency: "weekly", priority: 0.84 },
   { path: "/hi/salaryverse", changeFrequency: "weekly", priority: 0.86 },
   { path: "/hi/businessverse", changeFrequency: "weekly", priority: 0.84 },
   { path: "/hi/gameverse", changeFrequency: "weekly", priority: 0.72 },
@@ -409,7 +410,7 @@ function dedupeSitemap(entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap {
   return [...byUrl.values()];
 }
 
-const TOOL_SITEMAP_PATH = /^\/(?:tools|jobs\/tools|goldverse\/calculators|documentverse|dailyverse|examverse|bhashaverse|salaryverse|businessverse|gameverse|yojanaverse|travelverse|cyberverse)(?:\/|$)/;
+const TOOL_SITEMAP_PATH = /^\/(?:tools|jobs\/tools|goldverse|moneyverse|huid-verification|documentverse|dailyverse|examverse|languageverse|salaryverse|businessverse|gameverse|yojanaverse|travelverse|cyberverse)(?:\/|$)/;
 
 async function buildStaticSitemapEntries(toolsOnly: boolean) {
   const [flags, redirectSources] = await Promise.all([
@@ -419,7 +420,7 @@ async function buildStaticSitemapEntries(toolsOnly: boolean) {
   const staticEntries: MetadataRoute.Sitemap = [...STATIC_PAGES, ...HI_STATIC_HUBS]
     .filter((page) => {
       const toolPath = stripLocalePrefix(page.path || "/");
-      if (toolsOnly && !TOOL_SITEMAP_PATH.test(toolPath)) return false;
+      if (toolsOnly && !(TOOL_SITEMAP_PATH.test(toolPath) && !["/moneyverse/bank-statement-analyzer", "/moneyverse/screenshot-scan"].includes(toolPath))) return false;
       if (isRedirectedPath(toolPath) || redirectSources.has(toolPath)) return false;
       if (toolPath.startsWith("/tools/") || toolPath === JOB_TOOLS_PATH || toolPath.startsWith(`${JOB_TOOLS_PATH}/`) ||
           toolPath === GOLD_TOOLS_PATH || toolPath.startsWith(`${GOLD_TOOLS_PATH}/`)) {

@@ -1,10 +1,12 @@
 "use client";
 
+import { requestToolDownload } from "@/lib/tools/download-client";
 import { useEffect, useRef, useState } from "react";
 import { AudioLines, Copy, Download, Mic, Square, Trash2, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useLocale } from "@/components/i18n/use-dictionary";
+import { AudioTranscription } from "./audio-transcription";
 import { trackToolEvent } from "@/lib/analytics/tool-events";
 
 const languages = {
@@ -64,6 +66,7 @@ function getRecognition() {
 export function VoiceWorkspace({ defaultLanguage }: { defaultLanguage?: string }) {
   const hi = useLocale() === "hi";
   const t = (en: string, hindi: string) => hi ? hindi : en;
+  const [mode, setMode] = useState<"live" | "audio">("live");
   const [lang, setLang] = useState(defaultLanguage ?? (hi ? "hi-IN" : "en-IN"));
   const [text, setText] = useState("");
   const [interim, setInterim] = useState("");
@@ -80,7 +83,9 @@ export function VoiceWorkspace({ defaultLanguage }: { defaultLanguage?: string }
   const words = hasText ? text.trim().split(/\s+/u).length : 0;
 
   useEffect(() => {
-    setAvailable(Boolean(getRecognition()) && window.isSecureContext);
+    const supported = Boolean(getRecognition()) && window.isSecureContext;
+    setAvailable(supported);
+    if (!supported) setMode("audio");
     setCanSpeak("speechSynthesis" in window);
     return () => {
       const current = active.current;
@@ -124,8 +129,9 @@ export function VoiceWorkspace({ defaultLanguage }: { defaultLanguage?: string }
             ? t("Connect a working microphone and try again.", "माइक कनेक्ट करके फिर कोशिश करें।")
             : code === "no-speech"
               ? t("No speech was detected. Try again and speak close to your microphone.", "आवाज़ नहीं मिली। माइक के पास बोलकर फिर कोशिश करें।")
-              : t("Speech recognition stopped. Check your connection and try again.", "वॉइस टाइपिंग रुक गई। कनेक्शन जाँचकर फिर कोशिश करें।");
+              : t("Live dictation lost access to the browser speech service. Use Record or choose audio to transcribe on this device.", "लाइव डिक्टेशन की ब्राउज़र सेवा उपलब्ध नहीं है। रिकॉर्ड करें या फ़ाइल चुनकर इसी डिवाइस पर ऑडियो से टेक्स्ट बनाएं।");
       if (code !== "aborted") setError(hint);
+      if (code === "network" || code === "language-not-supported") setMode("audio");
       finish();
     };
     recognition.onresult = ({ results, resultIndex }) => {
@@ -206,12 +212,7 @@ export function VoiceWorkspace({ defaultLanguage }: { defaultLanguage?: string }
   }
 
   function download() {
-    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `transcript-${lang}.txt`;
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    void requestToolDownload(new Blob([text], { type: "text/plain;charset=utf-8" }), `transcript-${lang}.txt`);
   }
 
   return (
@@ -227,6 +228,19 @@ export function VoiceWorkspace({ defaultLanguage }: { defaultLanguage?: string }
           </select>
         </label>
         <p className="text-xs text-muted-foreground">{t(`${localeCount} language and regional options. Availability varies by browser.`, `${localeCount} भाषा और क्षेत्रीय विकल्प। उपलब्धता ब्राउज़र पर निर्भर करती है।`)}</p>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" size="sm" variant={mode === "live" ? "default" : "outline"} aria-pressed={mode === "live"} disabled={busy || available !== true} onClick={() => { setError(""); setMode("live"); }}>{t("Live dictation", "लाइव डिक्टेशन")}</Button>
+          <Button type="button" size="sm" variant={mode === "audio" ? "default" : "outline"} aria-pressed={mode === "audio"} disabled={busy} onClick={() => { setError(""); setMode("audio"); }}>{t("Record or upload", "रिकॉर्ड या अपलोड")}</Button>
+        </div>
+        {mode === "audio" ? (
+          <AudioTranscription language={lang} onTranscript={(transcript) => {
+            setText((previous) => previous ? `${previous.trimEnd()}
+
+${transcript}` : transcript);
+            setError("");
+            trackToolEvent("tool_completed", { tool_slug: "hindi-voice-typing", module_hub: "text", format: lang });
+          }} />
+        ) : (<>
         <Button type="button" className="min-h-11 w-full" variant={busy ? "outline" : "default"} loading={state === "starting" || state === "stopping"}
           disabled={available !== true || state === "stopping"} onClick={busy ? stop : start}>
           {busy ? <Square aria-hidden="true" className="size-4" /> : <Mic aria-hidden="true" className="size-4" />}
@@ -235,8 +249,8 @@ export function VoiceWorkspace({ defaultLanguage }: { defaultLanguage?: string }
               : busy ? t("Stop microphone", "माइक बंद करें") : t("Start dictation", "बोलना शुरू करें")}
         </Button>
         {state === "listening" && <p role="status" className="text-sm font-medium">{t("Listening…", "सुन रहा है…")}</p>}
-        {available === false && <p className="text-sm text-muted-foreground">{t("Live dictation needs a compatible browser and a secure connection. You can still edit and export text here.", "लाइव वॉइस टाइपिंग के लिए समर्थित ब्राउज़र और सुरक्षित कनेक्शन चाहिए। आप यहाँ टेक्स्ट एडिट और डाउनलोड कर सकते हैं।")}</p>}
         <p className="text-xs leading-relaxed text-muted-foreground">{t("Your browser’s speech service may process microphone audio online. ContentVerse does not receive the recording.", "आपका ब्राउज़र माइक की आवाज़ ऑनलाइन प्रोसेस कर सकता है। रिकॉर्डिंग ContentVerse को नहीं भेजी जाती।")}</p>
+        </>)}
       </section>
 
       <section className="min-w-0 space-y-3">

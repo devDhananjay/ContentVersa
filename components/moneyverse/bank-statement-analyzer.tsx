@@ -1,5 +1,6 @@
 "use client";
 
+import { requestToolDownload } from "@/lib/tools/download-client";
 import * as React from "react";
 import Link from "next/link";
 import { Download, FileSearch, FileUp, Loader2, ShieldCheck } from "lucide-react";
@@ -441,10 +442,5 @@ function downloadTransactionsCsv(transactions: BankStatementTransaction[]) {
     .map((row) => row.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(","))
     .join("\n");
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = "contentverse-bank-statement-analysis.csv";
-  anchor.click();
-  URL.revokeObjectURL(url);
+  void requestToolDownload(blob, "contentverse-bank-statement-analysis.csv");
 }

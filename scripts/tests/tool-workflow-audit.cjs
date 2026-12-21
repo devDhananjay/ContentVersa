@@ -93,6 +93,7 @@ async function run() {
       const request = route.request();
       const target = new URL(request.url());
       if (target.origin !== origin) return route.abort();
+      if (target.pathname === "/api/tools/download-access") return route.fulfill({ json: { allowed: true } });
       if (request.method() === "POST" && target.pathname !== "/api/tools/pdf-extract") return route.fulfill({ json: { ok: true } });
       return route.continue();
     });
@@ -508,7 +509,7 @@ async function run() {
       await visible(page, /HI \(60s\).*100% accuracy/);
     });
     for (const [hub, target, heading] of [
-      ["/bhashaverse", "/tools/english-hindi-translator", /translator/i],
+      ["/languageverse", "/tools/english-hindi-translator", /translator/i],
       ["/businessverse", "/tools/business/marketplace-seller-payout", /payout/i],
       ["/documentverse", "/tools/docverse/compress-image-20kb", /20\s*KB/i],
       ["/examverse", "/tools/docverse/exam-documents", /exam/i],
@@ -907,7 +908,7 @@ async function run() {
       const bytes = await download(page, button(page, "Capture Current Frame"), link(page, "Download Thumbnail PNG"));
       assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [160, 100]);
     });
-    await test("/tools/text/hindi-voice-typing", "A simulated Hindi browser speech result appeared in the editor and the stop control returned it to idle.", async () => {
+    await test("/tools/text/voice-to-text", "A simulated Hindi browser speech result appeared in the editor and the stop control returned it to idle.", async () => {
       await page.evaluate(() => {
         window.SpeechRecognition = class {
           start() {
