@@ -13,6 +13,7 @@ import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { getUnifiedToolCatalog, VERSE_MODULES } from "@/lib/tools/catalog";
 import { DIRECTORY_CATEGORIES, type DirectoryCategory } from "@/lib/tools/directory";
 import { getDisabledToolPaths, getToolFlags } from "@/lib/tools/feature-flags";
+import { BIODATA_PATH, RESUME_MAKER_PATH } from "@/lib/tools/document-builders";
 
 const categoryHindi: Record<DirectoryCategory, string> = {
   Documents: "दस्तावेज़",
@@ -33,6 +34,8 @@ const quickTasks = [
   { path: "/tools/docverse/compress-image-20kb", en: "Make a 20 KB photo", hi: "20 KB की फ़ोटो बनाएँ" },
   { path: "/tools/merge-pdf", en: "Merge PDF files", hi: "PDF फ़ाइलें जोड़ें" },
   { path: "/tools/text/voice-to-text", en: "Convert voice to text", hi: "आवाज़ से टेक्स्ट बनाएँ" },
+  { path: BIODATA_PATH, en: "Make a marriage biodata PDF", hi: "शादी का बायोडाटा बनाएँ" },
+  { path: RESUME_MAKER_PATH, en: "Build a resume and check ATS", hi: "रिज़्यूमे बनाएँ और ATS जाँचें" },
 ];
 
 export function generateMetadata(): Promise<Metadata> {

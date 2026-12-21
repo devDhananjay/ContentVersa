@@ -1,0 +1,276 @@
+.template-thumbnail { display:grid; flex:none; align-content:start; gap:4px; width:32px; height:42px; padding:7px 5px; background:white; border:1px solid #d3d6d9; border-radius:3px; }
+.template-thumbnail span { height:2px; background:var(--ink); opacity:.38; }
+.template-thumbnail span:first-child { width:60%; height:3px; margin-bottom:2px; opacity:1; }
+.template-thumbnail span:last-child { width:76%; }
+.resume-thumbnail {
+  width: min(100%, 80px);
+  height: auto;
+  aspect-ratio: 5 / 7;
+  padding: 19px 10px 9px;
+  gap: 7px;
+  border-color: #cbd1da;
+  border-top: 3px solid var(--ink);
+  background: #fff;
+  box-shadow: 0 4px 8px #17243720;
+}
+.resume-thumbnail span:first-child { width: 70%; height: 5px; }
+.resume-thumbnail span:nth-child(3) { margin-top: 8px; }
+.resume-thumbnail[data-template="executive"] {
+  border-top: 1px solid var(--ink);
+  background: linear-gradient(var(--ink) 42%, #fff 42%);
+}
+.resume-thumbnail[data-template="executive"] span:first-child,
+.resume-thumbnail[data-template="executive"] span:nth-child(2) { background: #efd39e; opacity: 1; }
+.resume-thumbnail[data-template="editorial"] {
+  border-top: 1px solid #dfc8d0;
+  background: linear-gradient(#f5e9e9 44%, #fff 44%);
+  text-align: center;
+}
+.resume-thumbnail[data-template="editorial"] span:first-child { margin-inline: auto; }
+.resume-thumbnail[data-template="compact"] { padding-top: 13px; gap: 5px; }
+.resume-thumbnail[data-template="compact"] span:nth-child(3) { margin-top: 2px; }
+.wedding-thumbnail,
+.biodata-paper {
+  --stock: #fffcf3;
+  --wash: #efe4d2;
+  --trim: #b9946a;
+}
+.wedding-thumbnail[data-template="heritage"],
+.biodata-paper[data-template="heritage"] {
+  --stock: #fff9ed;
+  --wash: #f2dfbb;
+  --trim: #ac743a;
+}
+.wedding-thumbnail[data-template="botanical"],
+.biodata-paper[data-template="botanical"] {
+  --stock: #f5faf2;
+  --wash: #d3e7dc;
+  --trim: #729485;
+}
+.wedding-thumbnail[data-template="rose"],
+.biodata-paper[data-template="rose"] {
+  --stock: #fff5f6;
+  --wash: #f5dae6;
+  --trim: #c08ba3;
+}
+.wedding-thumbnail[data-template="midnight"],
+.biodata-paper[data-template="midnight"] {
+  --stock: #fbf7f2;
+  --wash: #3d2e59;
+  --trim: #ad8b59;
+}
+.wedding-thumbnail {
+  width: min(100%, 76px);
+  height: auto;
+  aspect-ratio: 5 / 7;
+  padding: 13% 12% 8%;
+  gap: 5px;
+  border-color: var(--trim);
+  background: linear-gradient(var(--wash) 36%, var(--stock) 36%);
+  box-shadow: inset 0 0 0 3px var(--stock), 0 3px 5px #32241719;
+}
+.wedding-thumbnail span:first-child {
+  width: 76%;
+  height: 14px;
+  margin: 0 auto 5px;
+  border: 1px solid var(--trim);
+  background: var(--stock);
+}
+.wedding-thumbnail[data-template="heritage"],
+.wedding-thumbnail[data-template="rose"] { border-top-left-radius: 30%; border-top-right-radius: 30%; }
+.wedding-thumbnail[data-template="heritage"] span:first-child {
+  width: 32px;
+  height: 32px;
+  margin-top: -5px;
+  margin-bottom: 2px;
+  border: 0;
+  background: var(--emblem) center / contain no-repeat;
+}
+.wedding-thumbnail[data-template="botanical"] {
+  background:
+    radial-gradient(ellipse at top left, var(--trim) 3%, transparent 53%),
+    radial-gradient(ellipse at top right, var(--wash) 10%, transparent 55%),
+    var(--stock);
+}
+.wedding-thumbnail[data-template="rose"] span:first-child { border-radius: 50%; width: 16px; height: 16px; }
+.wedding-thumbnail[data-template="midnight"] span:first-child { background: var(--trim); }
+.builder-paper { box-sizing:border-box; background:#fff; color:#202023; min-width:0; min-height:280px; padding:clamp(1rem,4vw,2rem); font: 14px/1.5 Arial, sans-serif; overflow-wrap:anywhere; }
+.builder-paper h2,.builder-paper h3,.builder-paper p,.builder-paper dl,.builder-paper dd { margin:0; }
+.builder-paper header { padding-bottom:14px; border-bottom:2px solid var(--ink); break-inside:avoid; }
+.builder-paper h2 { color:var(--ink); font-size:clamp(22px,4vw,32px); line-height:1.16; }
+.builder-paper header p { margin-top:5px; }
+.builder-paper .subtitle { font-weight:700; }
+.builder-paper section { margin-top:17px; }
+.builder-paper h3 { color:var(--ink); font-size:13px; letter-spacing:.06em; text-transform:uppercase; margin-bottom:5px; break-after:avoid; }
+.builder-paper .preserve { white-space:pre-wrap; }
+.builder-paper .entry + .entry { margin-top:10px; }
+.builder-paper .entry-heading { font-weight:700; break-after:avoid; }
+.builder-paper .entry-meta { font-size:12px; }
+.builder-paper ul { margin:3px 0 0; padding-left:18px; }
+.builder-paper dt { font-size:12px; font-weight:700; color:#49454a; }
+.builder-paper dt { break-after:avoid; }
+.builder-paper dd { white-space:pre-wrap; }
+.builder-paper .facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr)); gap:8px 14px; }
+.builder-paper .portrait { float:right; margin:0 0 8px 12px; width:74px; height:92px; object-fit:cover; border-radius:6px; }
+.builder-paper .personal-header { display:flow-root; }
+.builder-paper .preview-note { margin-top:16px; color:#605d60; }
+.builder-paper.biodata-paper {
+  padding: clamp(15px, 3.2vw, 30px);
+  border: 1px solid var(--trim);
+  background: var(--stock);
+  box-shadow: inset 0 0 0 5px var(--stock), inset 0 0 0 6px var(--trim), 0 4px 9px #29201916;
+}
+.biodata-paper .personal-header {
+  padding: clamp(12px, 2.5vw, 22px);
+  border-bottom: 1px solid var(--trim);
+  background: var(--wash);
+}
+.biodata-paper .biodata-kicker {
+  margin: 0 0 5px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+}
+.biodata-paper h2 { font-family: Georgia, "Times New Roman", serif; }
+.biodata-paper .portrait {
+  outline: 1px solid var(--trim);
+  outline-offset: 2px;
+}
+.biodata-paper .facts > div { break-inside: avoid; }
+.biodata-paper h3 {
+  padding: 4px 0;
+  margin-bottom: 7px;
+  border-bottom: 1px solid var(--trim);
+  font-family: Georgia, "Times New Roman", serif;
+}
+.biodata-paper[data-template="classic"] .personal-header { background: transparent; padding-inline: 0; }
+.biodata-paper[data-template="heritage"] {
+  position: relative;
+  border: 4px double var(--ink);
+  box-shadow: inset 0 0 0 5px var(--stock), inset 0 0 0 6px var(--trim), 0 4px 9px #29201916;
+}
+.biodata-paper[data-template="heritage"]::before {
+  position: absolute;
+  inset: 5px;
+  border: 1px solid var(--trim);
+  background:
+    radial-gradient(circle at top left, transparent 9px, var(--trim) 10px 11px, transparent 12px) top left,
+    radial-gradient(circle at top right, transparent 9px, var(--trim) 10px 11px, transparent 12px) top right,
+    radial-gradient(circle at bottom left, transparent 9px, var(--trim) 10px 11px, transparent 12px) bottom left,
+    radial-gradient(circle at bottom right, transparent 9px, var(--trim) 10px 11px, transparent 12px) bottom right;
+  background-size: 18px 18px;
+  background-repeat: no-repeat;
+  content: "";
+  pointer-events: none;
+}
+.biodata-paper[data-template="heritage"] .personal-header {
+  border: 1px solid var(--trim);
+  border-radius: 50% 50% 4px 4px / 45px 45px 4px 4px;
+  background: radial-gradient(ellipse at 50% 20%, #fff9ed 18%, transparent 80%), var(--wash);
+  text-align: center;
+}
+.biodata-paper[data-template="heritage"] .portrait {
+  float: none;
+  display: block;
+  margin: 0 auto 9px;
+  border-radius: 50% 50% 6px 6px;
+}
+.biodata-paper .ganesh-emblem {
+  display: block;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 5px;
+  object-fit: contain;
+}
+.biodata-paper[data-template="botanical"] .personal-header {
+  border: 1px solid var(--trim);
+  background:
+    radial-gradient(ellipse 24px 10px at 10% 0%, #7a9f88 94%, transparent),
+    radial-gradient(ellipse 15px 26px at 0% 20%, #a1bea8 94%, transparent),
+    radial-gradient(ellipse 15px 26px at 100% 80%, #a1bea8 94%, transparent),
+    radial-gradient(ellipse 24px 10px at 90% 100%, #7a9f88 94%, transparent),
+    var(--wash);
+}
+.biodata-paper[data-template="rose"] .personal-header {
+  border: 1px solid var(--trim);
+  border-radius: 40px 4px 40px 4px;
+  background: radial-gradient(ellipse at center, #ffeff2 25%, transparent 85%), var(--wash);
+}
+.biodata-paper[data-template="rose"] .portrait { float: left; margin: 0 14px 6px 0; border-radius: 50%; }
+.biodata-paper[data-template="rose"] h3 { border-bottom-style: dotted; }
+.biodata-paper[data-template="midnight"] .personal-header {
+  border: 3px double #d8b97f;
+  color: #f8ecdc;
+  background: linear-gradient(135deg, #51395b, var(--wash) 45%, #282039);
+}
+.biodata-paper[data-template="midnight"] .personal-header h2 { color: #ffe3a6; }
+.biodata-paper[data-template="midnight"] h3 { border-bottom-style: double; }
+.resume-preview-mat {
+  padding: clamp(6px, 1.4vw, 16px);
+  background: linear-gradient(140deg, #edf0f5, #e2e7ee);
+  border: 1px solid #d8dfe9;
+  border-radius: 12px;
+}
+.resume-paper {
+  border: 1px solid #d7dce4;
+  border-top: 4px solid var(--ink);
+  box-shadow: 0 6px 16px #1e2f4820;
+}
+.resume-paper h2 { font-size: clamp(23px, 3.5vw, 36px); }
+.resume-paper .subtitle { color: var(--ink); font-size: 15px; }
+.resume-paper .resume-contact { color: #485365; font-size: 11px; }
+.resume-paper h3 {
+  padding-bottom: 3px;
+  border-bottom: 1px solid #d4dbe5;
+  font-size: 11px;
+  letter-spacing: .12em;
+}
+.resume-paper .entry-meta { color: #485365; }
+.resume-paper ul { list-style: disc; }
+.resume-paper[data-template="executive"] { border-top-width: 0; }
+.resume-paper[data-template="executive"] header {
+  padding: 20px;
+  color: #fff;
+  background: linear-gradient(135deg, #2f405d, #1e2940);
+  border-bottom: 3px solid #b59a67;
+}
+.resume-paper[data-template="executive"] header :is(h2, .subtitle, .resume-contact) { color: #fff; }
+.resume-paper[data-template="executive"] h3 { border-bottom-color: #c8b185; }
+.resume-paper[data-template="editorial"] { border-top-color: #a16483; }
+.resume-paper[data-template="editorial"] header {
+  padding: 16px 12px;
+  background: #f8eef2;
+  border-bottom-color: #ddc6d2;
+  text-align: center;
+}
+.resume-paper[data-template="editorial"] :is(h2, h3) { font-family: Georgia, "Times New Roman", serif; }
+.resume-paper[data-template="editorial"] h3 { border-bottom-color: #ddc6d2; }
+.resume-paper[data-template="compact"] { font-size: 13px; }
+.resume-paper[data-template="compact"] header { padding-bottom: 10px; }
+.resume-paper[data-template="compact"] section { margin-top: 11px; }
+
+.cv-document-print { display:none; }
+
+@media print {
+  @page document-builder { size:A4; margin:14mm; }
+  html:has(.cv-document-print), body:has(.cv-document-print) {
+    background:#fff !important;
+    color:#202023 !important;
+    margin:0 !important;
+  }
+  body:has(> .cv-document-print) > :not(.cv-document-print) { display:none !important; }
+  .cv-document-print { display:block !important; page:document-builder; }
+  .cv-document-print .builder-paper {
+    min-height:0;
+    padding:0;
+    border-radius:0;
+    box-shadow:none;
+    print-color-adjust:exact;
+    -webkit-print-color-adjust:exact;
+  }
+  .cv-document-print .builder-paper h2 { font-size:26px; }
+  .cv-document-print .builder-paper:not(.biodata-paper) { border:0; }
+  .cv-document-print .biodata-paper { padding:7mm; }
+  .cv-document-print .preview-note { display:none; }
+}

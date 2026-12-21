@@ -1,3 +1,4 @@
+import { BIODATA_PATH, RESUME_MAKER_PATH } from "./document-builders";
 import { directoryTools, type DirectoryCategory } from "./directory";
 
 export type VerseModuleId =
@@ -16,7 +17,8 @@ export type VerseModuleId =
   | "mediaverse"
   | "ai"
   | "goldverse"
-  | "cineverse";
+  | "cineverse"
+  | "shaadiverse";
 
 export type ToolProcessingMode = "client" | "server" | "external-api" | "ai";
 
@@ -46,6 +48,7 @@ export interface VerseModuleMeta {
 }
 
 export const VERSE_MODULES: VerseModuleMeta[] = [
+  { id: "shaadiverse", name: "ShaadiVerse", shortTag: "Marriage biodata", description: "Create a marriage biodata with templates, a photo and PDF export", href: BIODATA_PATH },
   { id: "imageverse", name: "ImageVerse", shortTag: "Images & Photo", description: "Compress, resize, crop, convert, passport & EXIF tools", href: "/tools/image" },
   { id: "pdfverse", name: "PDFVerse", shortTag: "PDF & Docs", description: "Merge, split, compress, organize, stamp & extract PDFs", href: "/tools/pdf" },
   { id: "formverse", name: "FormVerse", shortTag: "Govt & Exams", description: "CDS/NDA/SSC/UPSC photo, signature, checklist & age tools", href: "/tools/docverse/exam-documents" },
@@ -89,6 +92,7 @@ const SERVER_PATHS = new Set([
 ]);
 
 function inferVerse(path: string, category: DirectoryCategory): VerseModuleId {
+  if (path === BIODATA_PATH) return "shaadiverse";
   if (path.startsWith("/goldverse")) return "goldverse";
   if (path === "/tools/docverse/exam-documents" || path === "/jobs/tools/exam-age-eligibility") return "formverse";
   if (path.startsWith("/jobs/tools") || category === "Education") return "studyverse";
@@ -356,6 +360,8 @@ const STANDALONE_HUB_TOOLS: ToolCatalogEntry[] = [
 
 /** Hindi search aliases for high-intent child tools already listed in the directory. */
 const CHILD_TOOL_ALIASES: Record<string, string[]> = {
+  [BIODATA_PATH]: ["शादी का बायोडाटा", "विवाह बायोडाटा", "matrimonial biodata maker"],
+  [RESUME_MAKER_PATH]: ["रिज्यूमे मेकर", "सीवी बनाना", "एटीएस स्कोर"],
   "/tools/docverse/compress-image-10kb": ["फोटो 10 केबी", "सिग्नेचर 10 केबी"],
   "/tools/docverse/compress-image-20kb": ["फोटो 20 केबी", "फोटो छोटा करना", "SSC फोटो साइज"],
   "/tools/docverse/compress-image-30kb": ["फोटो 30 केबी"],

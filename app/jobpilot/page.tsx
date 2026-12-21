@@ -14,6 +14,9 @@ export default function JobPilotHomePage() {
         icon={<Target />}
         detail={
           <div className="flex flex-wrap gap-2">
+            <Button asChild size="sm">
+              <Link href="/tools/resume-maker">Build a resume</Link>
+            </Button>
             <Button asChild variant="outline" size="sm">
               <Link href="/jobpilot/tracker">Tracker</Link>
             </Button>

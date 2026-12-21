@@ -1,0 +1,44 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight, FileUser } from "lucide-react";
+import { ResumeMaker } from "@/components/document-builders/resume-maker";
+import { PageBack } from "@/components/site/page-back";
+import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
+import { ToolEditorialAd } from "@/components/ads/tool-editorial-ad";
+import { buildMetadata, SITE, utilityToolJsonLd } from "@/lib/seo";
+import { RESUME_MAKER_PATH } from "@/lib/tools/document-builders";
+
+const title = "Resume Maker & ATS Checker";
+const description = "Create a resume online with four single-column CV templates. Preview your resume, check ATS readiness and job keywords, then sign in free to download a PDF or text file.";
+export const metadata: Metadata = buildMetadata({
+  title: "Free Resume Maker with PDF Templates & ATS Checker",
+  description,
+  path: RESUME_MAKER_PATH,
+  keywords: ["resume maker", "CV maker", "ATS checker", "resume templates", "ATS-friendly resume", "fresher resume"],
+});
+
+export default function ResumeMakerPage() {
+  const structured = utilityToolJsonLd({ name: title, description, url: SITE.url + RESUME_MAKER_PATH, hubTitle: "All tools", hubUrl: SITE.url + "/tools/all" });
+  return (
+    <div className="container max-w-6xl space-y-6 py-6 md:py-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured) }} />
+      <PageBack href="/tools/all" label="All tools" />
+      <ToolWorkspaceHeader title={title} description={description} category="Career tools" icon={<FileUser />} path={RESUME_MAKER_PATH}
+        detail="Fill in the form and review suggestions in this tab. Your CV details are not uploaded by the builder." />
+      <ResumeMaker />
+      <section aria-labelledby="resume-format" className="space-y-4 rounded-2xl border bg-card p-5 sm:p-6">
+        <h2 id="resume-format" className="font-display text-2xl font-semibold">How to make an ATS-friendly resume</h2>
+        <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
+          <li>Start with your name, contact details and target role. Choose Professional, Executive, Editorial or Compact to see your resume in a single-column layout.</li>
+          <li>Add your education, skills and most relevant experience. For a fresher resume, include internships, coursework or projects. Describe the result of each contribution, with a number when you can substantiate it.</li>
+          <li>Paste the job description into the ATS check. Review suggested improvements and add missing keywords where they accurately describe your experience.</li>
+          <li>Create a free account or sign in. Download the PDF with selectable text or use the plain-text file for applications that ask you to paste a resume.</li>
+        </ol>
+        <h3 className="font-semibold">What the ATS readiness score checks</h3>
+        <p className="text-sm leading-relaxed text-muted-foreground">The score checks how complete your resume is. Keyword matching compares your text with the job description or the requirements you enter. Employers use their own screening criteria, so use the score as an editing checklist.</p>
+        <Link className="inline-flex items-center gap-2 text-sm font-semibold hover:underline" href="/jobpilot">Open HirePilot <ArrowRight className="size-4" /></Link>
+      </section>
+      <ToolEditorialAd />
+    </div>
+  );
+}

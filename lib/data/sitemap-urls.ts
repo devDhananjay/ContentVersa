@@ -1,3 +1,4 @@
+import { BIODATA_PATH, RESUME_MAKER_PATH } from "@/lib/tools/document-builders";
 import type { MetadataRoute } from "next";
 import { BlogStatus } from "@prisma/client";
 import { BLOGS } from "@/lib/data/blogs";
@@ -95,6 +96,8 @@ const STATIC_PAGES: Array<{
   { path: "/huid-verification", changeFrequency: "daily", priority: 0.9 },
   { path: "/tools", changeFrequency: "daily", priority: 0.92 },
   { path: "/tools/all", changeFrequency: "weekly", priority: 0.84 },
+  { path: BIODATA_PATH, changeFrequency: "weekly", priority: 0.82 },
+  { path: RESUME_MAKER_PATH, changeFrequency: "weekly", priority: 0.82 },
   { path: "/documentverse", changeFrequency: "weekly", priority: 0.9 },
   { path: "/dailyverse", changeFrequency: "daily", priority: 0.9 },
   { path: "/examverse", changeFrequency: "weekly", priority: 0.88 },
@@ -410,7 +413,7 @@ function dedupeSitemap(entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap {
   return [...byUrl.values()];
 }
 
-const TOOL_SITEMAP_PATH = /^\/(?:tools|jobs\/tools|goldverse|moneyverse|huid-verification|documentverse|dailyverse|examverse|languageverse|salaryverse|businessverse|gameverse|yojanaverse|travelverse|cyberverse)(?:\/|$)/;
+const TOOL_SITEMAP_PATH = /^\/(?:tools|jobs\/tools|goldverse|moneyverse|huid-verification|documentverse|dailyverse|examverse|languageverse|salaryverse|businessverse|gameverse|yojanaverse|travelverse|cyberverse|shaadiverse)(?:\/|$)/;
 
 async function buildStaticSitemapEntries(toolsOnly: boolean) {
   const [flags, redirectSources] = await Promise.all([

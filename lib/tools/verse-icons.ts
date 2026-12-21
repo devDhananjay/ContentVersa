@@ -11,6 +11,7 @@ import {
   Film,
   Globe,
   GraduationCap,
+  Heart,
   HeartPulse,
   Image as ImageIcon,
   Languages,
@@ -30,6 +31,10 @@ export interface VerseVisualMeta {
 }
 
 export const VERSE_ICONS: Record<VerseModuleId, VerseVisualMeta> = {
+  shaadiverse: {
+    icon: Heart,
+    boxClass: "bg-primary/10 text-primary",
+  },
   imageverse: {
     icon: ImageIcon,
     boxClass: "bg-sky-500/12 text-sky-600 dark:bg-sky-400/15 dark:text-sky-400",
@@ -121,6 +126,8 @@ export const CATEGORY_VISUALS: Record<string, VerseVisualMeta> = {
 
 export function resolveHubVisual(hubOrPath: string): VerseVisualMeta {
   const s = hubOrPath.toLowerCase();
+  if (s.includes("shaadi") || s.includes("biodata")) return VERSE_ICONS.shaadiverse;
+  if (s.includes("resume-maker")) return { icon: Briefcase, boxClass: "bg-primary/10 text-primary" };
   if (s.includes("gold")) return VERSE_ICONS.goldverse;
   if (s.includes("exam") || s.includes("form") || s.includes("declaration") || s.includes("thumb")) {
     return VERSE_ICONS.formverse;

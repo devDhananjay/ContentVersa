@@ -1,3 +1,4 @@
+import { BIODATA_PATH, RESUME_MAKER_PATH } from "./document-builders";
 import { DOCVERSE_PATH, docverseTools } from "./docverse";
 import { FINANCE_TOOLS_PATH, financeTools } from "./finance-tools";
 import { allBusinessToolsMeta, BUSINESS_TOOLS_PATH } from "./business-tools";
@@ -36,6 +37,20 @@ function legacyCategory(badge?: string): DirectoryCategory {
 }
 
 export const directoryTools: DirectoryTool[] = [
+  {
+    path: BIODATA_PATH,
+    title: "Marriage Biodata Maker",
+    description: "Create a ShaadiVerse marriage biodata with templates, optional photo, live preview and PDF export.",
+    category: "Documents",
+    terms: "shaadiverse shaadi marriage matrimonial biodata bio data format wedding शादी विवाह बायोडाटा",
+  },
+  {
+    path: RESUME_MAKER_PATH,
+    title: "Resume Maker & ATS Checker",
+    description: "Build a resume or CV with PDF templates, an ATS readiness score, and job-specific keyword suggestions.",
+    category: "Documents",
+    terms: "resume maker resume builder curriculum vitae cv format ats scanner ats checker biodata रिज्यूमे सीवी",
+  },
   ...TOOL_REGISTRY.map((tool) => ({
     path: toolPath(tool.slug),
     title: tool.shortTitle,

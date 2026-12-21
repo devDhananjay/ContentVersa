@@ -3,7 +3,7 @@ import { performance } from "node:perf_hooks";
 const origin = new URL(process.argv[2] || "http://127.0.0.1:3000").origin;
 const full = process.argv.includes("--seo");
 const core = [
-  "/", "/tools", "/tools/emi-calculator", "/tools/compress-pdf",
+  "/", "/tools", "/shaadiverse", "/tools/resume-maker", "/tools/emi-calculator", "/tools/compress-pdf",
   "/tools/docverse/pdf-text-extract", "/tools/docverse/pdf-watermark",
   "/tools/docverse/photo-signature-merge", "/tools/docverse/compress-image-20kb",
 ];
