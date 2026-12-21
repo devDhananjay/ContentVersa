@@ -158,6 +158,10 @@ export function SearchSuggestionList({ suggestions, query, className }: {
 
   return (
     <div
+      onMouseDown={(event) => {
+        // Safari can blur the input before dispatching the click on a suggestion.
+        if (event.button === 0 && (event.target as Element).closest("a, button")) event.preventDefault();
+      }}
       className={cn(
         "absolute inset-x-0 top-[calc(100%+0.5rem)] z-50 overflow-hidden rounded-2xl border bg-popover text-left text-popover-foreground shadow-[var(--v2-shadow-lg)]",
         className,

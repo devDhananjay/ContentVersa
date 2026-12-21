@@ -24,6 +24,7 @@ export function UniversalToolSearch({ available, onVisit, savedPaths, onToggleSa
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultLinks = useRef<Array<HTMLAnchorElement | null>>([]);
   const lastTrackedQuery = useRef("");
@@ -50,6 +51,15 @@ export function UniversalToolSearch({ available, onVisit, savedPaths, onToggleSa
     return () => window.clearTimeout(timer);
   }, [term, recordSearch]);
 
+  useEffect(() => {
+    if (!open) return;
+    const dismissOutside = (event: PointerEvent) => {
+      if (!formRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", dismissOutside);
+    return () => document.removeEventListener("pointerdown", dismissOutside);
+  }, [open]);
+
   function selectTool(tool: ToolCatalogEntry) {
     recordSearch();
     trackToolEvent("search_result_clicked", { tool_slug: tool.slug, module_hub: tool.verse });
@@ -59,11 +69,12 @@ export function UniversalToolSearch({ available, onVisit, savedPaths, onToggleSa
 
   return (
     <form
+      ref={formRef}
       role="search"
       aria-label={isHi ? "टूल खोज" : "Tool search"}
       className="relative w-full"
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && showResults) {

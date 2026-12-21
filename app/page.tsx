@@ -17,7 +17,6 @@ import { PlatformModulesStrip } from "@/components/home/platform-modules-strip";
 import { Newsletter } from "@/components/home/newsletter";
 import { SportsTeaser } from "@/components/home/sports-teaser";
 import { FinanceTeaser } from "@/components/home/finance-teaser";
-import { TrendingSection } from "@/components/home/trending";
 import { ContinueReadingStrip, getHomeReadingProgress } from "@/components/home/continue-reading-strip";
 import { EditorPick } from "@/components/home/editor-pick";
 import { FeaturedCreators } from "@/components/home/featured-creators";
@@ -42,7 +41,7 @@ import { getHomeModulePreviews } from "@/lib/home/module-previews";
 import { getGovtJobsCached } from "@/lib/jobs/data";
 import { getGoldPriceSnapshot } from "@/lib/goldverse/gold-price";
 import { getHomeFeaturedTools, toolPath } from "@/lib/tools/registry";
-import { getUnifiedToolCatalog, VERSE_MODULES } from "@/lib/tools/catalog";
+import { getUnifiedToolCatalog, HOME_VERSE_MODULES } from "@/lib/tools/catalog";
 import { getDisabledToolPaths, getToolFlags } from "@/lib/tools/feature-flags";
 import { GUIDE_SECTIONS, guideSectionPath } from "@/lib/guides/registry";
 import { SiteJsonLd } from "@/components/seo/site-json-ld";
@@ -145,11 +144,10 @@ export default async function HomePage() {
     { id: "home-guides", label: t(dict, "home.sidebarGuides") },
     { id: "about-contentverse-heading", label: t(dict, "home.sidebarAbout") },
     { id: "continue-reading", label: t(dict, "home.sidebarContinue") },
-    { id: "home-articles", label: t(dict, "home.sidebarArticles") },
+    { id: "home-trending-searches", label: t(dict, "home.sidebarTrending") },
     { id: "editor-picks", label: t(dict, "home.sidebarPicks") },
     { id: "home-jobs", label: t(dict, "home.sidebarJobs") },
     { id: "home-sports", label: t(dict, "home.sidebarSports") },
-    { id: "home-trending-searches", label: t(dict, "home.sidebarTrending") },
     { id: "home-finance", label: t(dict, "home.sidebarFinance") },
     { id: "home-money", label: t(dict, "home.sidebarMoney") },
     { id: "home-gold", label: t(dict, "home.sidebarGold") },
@@ -176,7 +174,7 @@ export default async function HomePage() {
   const keywords = getNewsTrendingKeywords(5).catch(() => []);
   const disabledToolPaths = getToolFlags().then((flags) => getDisabledToolPaths(flags, [
     ...getUnifiedToolCatalog(),
-    ...VERSE_MODULES.map(({ href }) => ({ path: href })),
+    ...HOME_VERSE_MODULES.map(({ href }) => ({ path: href })),
   ]));
 
   const featuredToolPaths = getHomeFeaturedTools(4).map((tool) => toolPath(tool.slug));
@@ -194,11 +192,10 @@ export default async function HomePage() {
       <ScrollProgress />
       <Suspense fallback={null}>
         <HomeSection data={Promise.all([articleSections, liveNews, reading])}>
-          {([{ trending, editorPicks }, news, resume]) => (
+          {([{ editorPicks }, news, resume]) => (
             <HomeStickySidebar sections={homeSidebarSections.filter(({ id }) =>
               (id !== "continue-reading" || resume.items.length > 0) &&
               (id !== "editor-picks" || editorPicks.length > 0) &&
-              (id !== "home-articles" || trending.length > 0) &&
               (id !== "home-live-news" || news.length > 0)
             )} />
           )}
@@ -275,12 +272,15 @@ export default async function HomePage() {
         </Suspense>
 
         <Suspense fallback={null}>
+          <HomeSection data={trends}>
+            {(items) => <TrendingSearchesSection items={items} />}
+          </HomeSection>
+        </Suspense>
+
+        <Suspense fallback={null}>
           <HomeSection data={articleSections}>
-            {({ trending, editorPicks }) => (
-              <>
-                {trending.length > 0 && <TrendingSection blogs={trending} />}
-                {editorPicks.length > 0 && <Reveal><EditorPick blogs={editorPicks} /></Reveal>}
-              </>
+            {({ editorPicks }) => (
+              editorPicks.length > 0 ? <Reveal><EditorPick blogs={editorPicks} /></Reveal> : null
             )}
           </HomeSection>
         </Suspense>
@@ -303,12 +303,6 @@ export default async function HomePage() {
         <Suspense fallback={null}>
           <HomeSection data={sports}>
             {(data) => data ? <SportsTeaser data={data} /> : null}
-          </HomeSection>
-        </Suspense>
-
-        <Suspense fallback={null}>
-          <HomeSection data={trends}>
-            {(items) => <TrendingSearchesSection items={items} />}
           </HomeSection>
         </Suspense>
 

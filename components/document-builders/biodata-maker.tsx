@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ArrowDownToLine, Camera, ChevronDown, Heart } from "lucide-react";
+import { useEffect, useRef, useState, type Ref } from "react";
+import { ArrowDownToLine, ChevronDown, Heart, ImagePlus, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BIODATA_PATH } from "@/lib/tools/document-builders";
-import { builderColumns, BuilderField, BuilderNavigation, DocumentPreview, panelClass, TemplatePicker, type BuilderView } from "./workspace";
+import { builderColumns, BuilderField, BuilderNavigation, DocumentPreview, panelClass, revealDocumentPreview, TemplatePicker, type BuilderView } from "./workspace";
 import { printDocument } from "./export";
 import { DocumentDownloadActions, takeDocumentDraft, useDocumentDownload } from "./download-access";
 
 const ganeshArt = "/document-builders/ganesh-emblem.webp";
+const samplePhoto = "/document-builders/biodata-sample-portrait.webp";
 const templates = [
   { id: "classic", name: "Ivory Classic", description: "Minimal ivory", accent: "#584539" },
-  { id: "heritage", name: "Royal Ganesh", description: "Premium · Maroon & gold", accent: "#742c37", image: ganeshArt },
+  { id: "heritage", name: "Royal Ganesh", description: "Premium · Maroon & gold", accent: "#742c37" },
   { id: "botanical", name: "Jade Garden", description: "Premium · Jade leaves", accent: "#23574b" },
   { id: "rose", name: "Rose Damask", description: "Premium · Blush & plum", accent: "#862f59" },
   { id: "midnight", name: "Midnight Jewel", description: "Premium · Indigo & gold", accent: "#35264f" },
@@ -73,9 +74,12 @@ type BiodataDraft = { data: Biodata; template: BiodataTemplate; photo: string };
 const sample: Biodata = {
   name: "Ananya Mehta", birth: "1996-07-12", height: "165 cm", location: "Pune, Maharashtra",
   motherTongue: "Marathi", languages: "Hindi, Marathi, English", interests: "Reading, hiking and cooking",
-  education: "MBA, Marketing", profession: "Brand strategist",
+  education: "MBA, Marketing", profession: "Brand strategist", workplace: "Design and communications studio",
+  birthplace: "Pune, Maharashtra", birthtime: "09:20", rashi: "Karka",
+  fatherName: "Rajiv Mehta", motherName: "Neeta Mehta",
   siblings: "One younger brother", nativePlace: "Pune",
   family: "A close-knit family that enjoys travelling together.",
+  contactName: "Neeta Mehta", contactEmail: "family@example.com",
   about: "I enjoy building brands, exploring new places and spending weekends with family.",
 };
 
@@ -93,7 +97,11 @@ async function resizePhoto(file: File) {
   try {
     const image = new Image();
     image.src = url;
-    await image.decode();
+    try {
+      await image.decode();
+    } catch {
+      throw new Error("Could not read this photo. Choose another JPG, PNG or WebP.");
+    }
     const scale = Math.min(1, 600 / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
@@ -109,10 +117,55 @@ async function resizePhoto(file: File) {
   }
 }
 
+function BiodataPaper({ data, photo, template, paperRef, showEmpty = false }: {
+  data: Biodata; photo: string; template: BiodataTemplate; paperRef?: Ref<HTMLDivElement>; showEmpty?: boolean;
+}) {
+  return (
+    <div ref={paperRef} className="builder-paper biodata-paper rounded-xl shadow-sm" data-template={template}
+      style={{ "--ink": templates.find((item) => item.id === template)!.accent } as React.CSSProperties}>
+      <header className="personal-header">
+        {template === "heritage" && (
+          // eslint-disable-next-line @next/next/no-img-element -- local artwork also used by the print clone
+          <img src={ganeshArt} width={72} height={72} className="ganesh-emblem" alt="Lord Ganesha" />
+        )}
+        {/* eslint-disable-next-line @next/next/no-img-element -- local sample asset or private data URL */}
+        {photo && <img src={photo} className="portrait" alt="Profile photo" />}
+        <div className="biodata-identification">
+          <p className="biodata-kicker">Marriage biodata</p>
+          <h2>{data.name?.trim() || "Your name"}</h2>
+          {data.location?.trim() && <p>{data.location}</p>}
+        </div>
+      </header>
+      {sections.map((section) => {
+        const fields = section.fields.filter(({ key }) => key !== "name" && key !== "location");
+        const filled = fields.some(({ key }) => data[key]?.trim());
+        if (!showEmpty && !filled) return null;
+        return (
+          <section key={section.title} className={filled ? undefined : "biodata-empty"}>
+            <h3>{section.title}</h3>
+            <dl className="facts">
+              {fields.map((field) => {
+                const value = data[field.key]?.trim();
+                if (!value && !showEmpty) return null;
+                return (
+                  <div key={field.key} className={`${"multiline" in field ? "fact-prose" : ""} ${value ? "" : "biodata-empty"}`}>
+                    <dt>{"printLabel" in field ? field.printLabel : field.label}</dt>
+                    <dd>{value ? showValue(field.key, value) : "—"}</dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
 export function BiodataMaker() {
   const [data, setData] = useState<Biodata>({});
   const [template, setTemplate] = useState<BiodataTemplate>("heritage");
-  const [view, setView] = useState<BuilderView>("form");
+  const [view, setView] = useState<BuilderView>("preview");
   const [photo, setPhoto] = useState("");
   const [photoError, setPhotoError] = useState("");
   const download = useDocumentDownload();
@@ -120,12 +173,13 @@ export function BiodataMaker() {
   const uploadVersion = useRef(0);
 
   useEffect(() => {
-    const draft = takeDocumentDraft<BiodataDraft>(BIODATA_PATH);
-    if (!draft) return;
+    const restored = takeDocumentDraft<BiodataDraft>(BIODATA_PATH);
+    if (!restored) return;
+    const { data: draft, showPreview } = restored;
     setData(draft.data);
     if (templates.some((option) => option.id === draft.template)) setTemplate(draft.template);
     if (/^data:image\/jpeg;base64,[\w+/=]+$/.test(draft.photo)) setPhoto(draft.photo);
-    setView("preview");
+    setView(showPreview ? "preview" : "form");
   }, []);
 
   async function upload(file?: File) {
@@ -141,33 +195,49 @@ export function BiodataMaker() {
   }
 
   const hasName = !!data.name?.trim();
+  const showSample = !photo && !Object.values(data).some((value) => value.trim());
 
   return (
-    <div className="space-y-5 print:hidden">
-      <TemplatePicker gallery="biodata" options={templates} selected={template} select={(value) => { setTemplate(value); setView("preview"); }} />
-      <BuilderNavigation view={view} onChange={setView} />
+    <div data-builder="biodata" className="space-y-5 print:hidden">
+      <TemplatePicker options={templates} selected={template}
+        renderSample={(id) => <BiodataPaper data={sample} photo={samplePhoto} template={id} />}
+        select={(value) => { setTemplate(value); setView("preview"); revealDocumentPreview(); }} />
+      <BuilderNavigation view={view} onChange={setView} editTarget="biodata-details" />
       <div className={builderColumns}>
-        <div className={`min-w-0 space-y-4 ${view === "form" ? "" : "hidden lg:block"}`}>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={() => setData((current) => ({ ...sample, ...current }))}>Try sample biodata</Button>
-            <Button type="button" variant="ghost" size="sm" onClick={() => { uploadVersion.current++; setData({}); setPhoto(""); setPhotoError(""); }}>Clear details</Button>
-          </div>
+        <div id="biodata-details" className="order-2 min-w-0 scroll-mt-[calc(var(--site-header-offset,72px)+60px)] space-y-4 lg:order-1">
           <section className={panelClass}>
-            <h2 className="flex gap-2 font-semibold"><Camera className="size-5" /> Profile photo</h2>
-            <div className="flex flex-wrap items-center gap-2">
-              <label className="inline-flex min-h-10 cursor-pointer items-center rounded-xl border px-3 text-sm font-medium hover:bg-muted focus-within:ring-2 focus-within:ring-ring">
-                <span>{photo ? "Replace photo" : "Choose a photo (optional)"}</span>
-                <input type="file" className="sr-only" accept="image/jpeg,image/png,image/webp"
-                  onChange={(event) => { void upload(event.target.files?.[0]); event.target.value = ""; }} />
-              </label>
-              {photo && <Button type="button" variant="ghost" size="sm" onClick={() => { uploadVersion.current++; setPhoto(""); }}>Remove photo</Button>}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="flex items-center gap-2 font-semibold"><Sparkles className="builder-icon size-4" /> Edit your biodata</h2>
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" variant="outline" size="sm" onClick={() => setData((current) => ({ ...sample, ...current }))}>Try sample biodata</Button>
+                <Button type="button" variant="ghost" size="sm" onClick={() => { uploadVersion.current++; setData({}); setPhoto(""); setPhotoError(""); }}>Clear details</Button>
+              </div>
             </div>
+            <label className="builder-upload flex cursor-pointer items-center gap-3.5 rounded-xl border border-dashed p-3.5 transition-colors focus-within:ring-2 focus-within:ring-ring"
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => { event.preventDefault(); void upload(event.dataTransfer.files[0]); }}>
+              {photo ? (
+                // eslint-disable-next-line @next/next/no-img-element -- local photo preview from the file input
+                <img src={photo} width={48} height={60} className="h-[60px] w-12 shrink-0 rounded-md object-cover" alt="" />
+              ) : <ImagePlus className="builder-icon size-9 shrink-0 rounded-lg bg-card p-2" aria-hidden="true" />}
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold">{photo ? "Replace profile photo" : "Choose a photo (optional)"}</span>
+                <span className="block text-xs text-muted-foreground">Drop a JPG, PNG or WebP here, up to 8 MB.</span>
+              </span>
+              <input type="file" className="sr-only" aria-label={photo ? "Replace profile photo" : "Choose a photo (optional)"} accept="image/jpeg,image/png,image/webp"
+                onChange={(event) => { void upload(event.target.files?.[0]); event.target.value = ""; }} />
+            </label>
+              {photo && <Button type="button" variant="ghost" size="sm" onClick={() => {
+                uploadVersion.current++;
+                setPhoto("");
+                setPhotoError("");
+              }}>Remove photo</Button>}
             {photoError && <p role="alert" className="text-sm text-destructive">{photoError}</p>}
           </section>
           {sections.map((section) => (
-            <details key={section.title} open={"open" in section} className={`group ${panelClass}`}>
+            <details key={section.title} open={"open" in section} className={`builder-section group ${panelClass}`}>
               <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-semibold [&::-webkit-details-marker]:hidden">
-                {section.title}
+                <span className="flex items-center gap-2"><span className="builder-section-marker" aria-hidden="true" />{section.title}</span>
                 <ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
               </summary>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -188,7 +258,10 @@ export function BiodataMaker() {
             <p className="text-sm text-muted-foreground">{(data.contact?.trim() || data.contactEmail?.trim()) ? "Check that your contact person has agreed to share these details." : "Add a contact person or preferred way for a family to reach you."}</p>
           </section>
         </div>
-        <DocumentPreview className={view === "preview" ? "" : "hidden lg:block"} actions={
+        <DocumentPreview className="order-1 lg:order-2 lg:sticky lg:top-[calc(var(--site-header-offset,72px)+0.75rem)]" paperRef={paper}
+          sampleNote={showSample ? "Sample biodata. Enter your details to preview your own document." : undefined}
+          renderPaper={(ref) => <BiodataPaper data={showSample ? sample : data} photo={showSample ? samplePhoto : photo} template={template} paperRef={ref} showEmpty={!showSample} />}
+          actions={
           <DocumentDownloadActions path={BIODATA_PATH} draft={{ data, template, photo }}>
             <Button type="button" size="sm" disabled={!hasName || download.busy} onClick={() => void download.run(() => {
               if (paper.current && data.name) return printDocument(paper.current, data.name.trim() + " - Marriage Biodata");
@@ -197,29 +270,6 @@ export function BiodataMaker() {
             </Button>
           </DocumentDownloadActions>
         }>
-          <div ref={paper} className="builder-paper biodata-paper rounded-xl shadow-sm" data-template={template}
-            style={{ "--ink": templates.find((item) => item.id === template)!.accent } as React.CSSProperties}>
-            <header className="personal-header">
-              {template === "heritage" && (
-                // eslint-disable-next-line @next/next/no-img-element -- local artwork also used by the print clone
-                <img src={ganeshArt} width={72} height={72} className="ganesh-emblem" alt="Lord Ganesha" />
-              )}
-              {/* eslint-disable-next-line @next/next/no-img-element -- private local data URL */}
-              {photo && <img src={photo} className="portrait" alt="Profile photo" />}
-              <p className="biodata-kicker">Marriage biodata</p>
-              <h2>{data.name?.trim() || "Your name"}</h2>
-              {data.location?.trim() && <p>{data.location}</p>}
-            </header>
-            {sections.map((section) => {
-              const filled = section.fields.filter((field) => field.key !== "name" && field.key !== "location" && data[field.key]?.trim());
-              return filled.length > 0 && <section key={section.title}><h3>{section.title}</h3><dl className="facts">
-                {filled.map((field) => <div key={field.key} style={"multiline" in field ? { gridColumn: "1 / -1" } : undefined}>
-                  <dt>{"printLabel" in field ? field.printLabel : field.label}</dt><dd>{showValue(field.key, data[field.key]!)}</dd>
-                </div>)}
-              </dl></section>;
-            })}
-            {!hasName && <p className="preview-note">Add your name and the details you want to share.</p>}
-          </div>
           <p className="text-xs text-muted-foreground">Only filled fields appear in the PDF. Choose Save as PDF in your browser’s print dialog.</p>
           {download.error && <p role="alert" className="text-sm text-destructive">{download.error}</p>}
         </DocumentPreview>

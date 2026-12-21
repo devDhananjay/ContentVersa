@@ -67,6 +67,27 @@ export const VERSE_MODULES: VerseModuleMeta[] = [
   { id: "cineverse", name: "CineVerse", shortTag: "Movies & OTT", description: "OTT availability, watchlists & trending releases", href: "/cineverse" },
 ];
 
+// Standalone hubs are the main entry points on the homepage. Keep the
+// tool-directory category links in VERSE_MODULES for their other callers.
+const HOME_VERSE_HUBS = [
+  { id: "pdfverse", name: "DocumentVerse", shortTag: "Documents", description: "Photo, signature and PDF tools for everyday documents and applications", href: "/documentverse" },
+  { id: "formverse", name: "ExamVerse", shortTag: "Exams", description: "Practice typing, calculate marks and prepare exam documents", href: "/examverse" },
+  { id: "businessverse", name: "BusinessVerse", shortTag: "MSME & Sellers", description: "Invoices, seller payouts, GST and business calculators", href: "/businessverse" },
+  { id: "dailyverse", name: "DailyVerse", shortTag: "Everyday planning", description: "Check daily updates, plan tasks and use quick utilities", href: "/dailyverse" },
+  { id: "travelverse", name: "TravelVerse", shortTag: "Travel", description: "Plan a trip and check train, fuel and travel information", href: "/travelverse" },
+  { id: "textverse", name: "LanguageVerse", shortTag: "Typing & writing", description: "Type in Hindi, convert fonts and draft letters", href: "/languageverse" },
+  { id: "textverse", name: "BhashaVerse", shortTag: "Indian languages", description: "Explore Indian languages and translation tools", href: "/bhashaverse" },
+  { id: "moneyverse", name: "SalaryVerse", shortTag: "Salary & Tax", description: "Estimate take-home pay, compare tax regimes and review salary offers", href: "/salaryverse" },
+  { id: "formverse", name: "YojanaVerse", shortTag: "Government schemes", description: "Find Indian government schemes and check eligibility", href: "/yojanaverse" },
+  { id: "developerverse", name: "CyberVerse", shortTag: "Online safety", description: "Learn how to stay safe online and spot scams", href: "/cyberverse" },
+  { id: "cineverse", name: "GameVerse", shortTag: "Games", description: "Discover games and play browser games", href: "/gameverse" },
+] satisfies VerseModuleMeta[];
+
+export const HOME_VERSE_MODULES = [
+  ...VERSE_MODULES.filter(({ id }) => !["businessverse", "dailyverse", "travelverse"].includes(id)),
+  ...HOME_VERSE_HUBS,
+];
+
 const EXTERNAL_API_PATHS = new Set([
   "/tools/weather",
   "/tools/india/sunrise-sunset-aqi",

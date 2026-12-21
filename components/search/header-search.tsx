@@ -57,7 +57,7 @@ export function HeaderSearch({ immersive = false }: { immersive?: boolean }) {
   return (
     <>
       <div ref={rootRef} className="relative hidden min-[1400px]:block" onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}>
         <form action={withLocalePrefix("/search", locale)} onSubmit={submit} className="relative" role="search">
           <Search aria-hidden="true" className={cn("pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2", immersive ? "text-white/70" : "text-muted-foreground")} />

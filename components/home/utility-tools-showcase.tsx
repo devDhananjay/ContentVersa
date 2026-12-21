@@ -14,7 +14,7 @@ import {
 } from "@/components/tools/tool-directory-storage";
 import {
   POPULAR_TOOL_PATHS,
-  VERSE_MODULES,
+  HOME_VERSE_MODULES,
   getUnifiedToolCatalog,
   type ToolCatalogEntry,
 } from "@/lib/tools/catalog";
@@ -126,7 +126,7 @@ export function UtilityToolsShowcase({ featuredPaths, disabledPaths }: { feature
     () => new Map(catalog.filter(({ path }) => !disabled.has(path)).map((tool) => [tool.path, tool])),
     [catalog, disabled],
   );
-  const activeModules = VERSE_MODULES.filter(({ href }) => !disabled.has(href));
+  const activeModules = HOME_VERSE_MODULES.filter(({ href }) => !disabled.has(href));
   const modulePaths = new Set(activeModules.map((module) => module.href));
   const popularTools = [...new Set([...POPULAR_TOOL_PATHS, ...featuredPaths])]
     .filter((path) => !modulePaths.has(path))
@@ -281,8 +281,9 @@ export function UtilityToolsShowcase({ featuredPaths, disabledPaths }: { feature
             const recent = recentVerses.has(mod.id);
             return (
               <LocaleLink
-                key={mod.id}
+                key={mod.href}
                 href={mod.href}
+                prefetch={false}
                 className="group flex flex-col justify-between rounded-2xl border border-border/60 bg-background/80 p-3.5 transition hover:border-primary/40 hover:bg-muted/30 hover:shadow-sm"
               >
                 <div className="space-y-2">

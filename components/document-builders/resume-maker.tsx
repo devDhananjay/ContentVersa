@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
 import { ArrowDownToLine, Check, CircleAlert, FileText, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { assessResume, emptyResumeEntry, filledEntries, RESUME_MAKER_PATH, resumeLines, resumeSkills, resumeText, type Resume, type ResumeEntry } from "@/lib/tools/document-builders";
-import { builderColumns, BuilderField, BuilderNavigation, DocumentPreview, panelClass, TemplatePicker, type BuilderView } from "./workspace";
+import { builderColumns, BuilderField, BuilderNavigation, DocumentPreview, panelClass, revealDocumentPreview, TemplatePicker, type BuilderView } from "./workspace";
 import { downloadText, printDocument } from "./export";
 import { DocumentDownloadActions, takeDocumentDraft, useDocumentDownload } from "./download-access";
 
@@ -38,6 +38,33 @@ const groups = [
 const entryKeys = ["title", "organisation", "dates", "details"] as const;
 type ResumeDraft = { resume: Resume; template: (typeof templates)[number]["id"]; description: string; targetSkills: string };
 
+function ResumePaper({ preview, template, paperRef }: {
+  preview: Resume; template: ResumeDraft["template"]; paperRef?: Ref<HTMLDivElement>;
+}) {
+  const contact = [preview.email, preview.phone, preview.location, preview.portfolio].filter((value) => value.trim());
+  return (
+    <div ref={paperRef} className="builder-paper resume-paper" data-template={template}
+      style={{ "--ink": templates.find((item) => item.id === template)!.accent } as React.CSSProperties}>
+      <header>
+        <h2>{preview.name.trim() || "Your name"}</h2>
+        {preview.role.trim() && <p className="subtitle">{preview.role}</p>}
+        {contact.length > 0 && <p className="resume-contact">{contact.join(" · ")}</p>}
+      </header>
+      {preview.summary.trim() && <section><h3>Summary</h3><p className="preserve">{preview.summary}</p></section>}
+      {resumeSkills(preview.skills).length > 0 && <section><h3>Skills</h3><p>{resumeSkills(preview.skills).join(" · ")}</p></section>}
+      {groups.map(({ key, label }) => {
+        const entries = filledEntries(preview[key]);
+        return entries.length > 0 && <section key={key}><h3>{label}</h3>{entries.map((entry: ResumeEntry, index) =>
+          <div key={index} className="entry">
+            {entry.title.trim() && <p className="entry-heading">{entry.title}</p>}
+            {(entry.organisation.trim() || entry.dates.trim()) && <p className="entry-meta">{[entry.organisation, entry.dates].filter((value) => value.trim()).join(" · ")}</p>}
+            {resumeLines(entry.details).length > 0 && <ul>{resumeLines(entry.details).map((line, i) => <li key={i}>{line}</li>)}</ul>}
+          </div>)}</section>;
+      })}
+    </div>
+  );
+}
+
 export function ResumeMaker() {
   const [resume, setResume] = useState<Resume>(initialResume);
   const [template, setTemplate] = useState<(typeof templates)[number]["id"]>("professional");
@@ -50,31 +77,33 @@ export function ResumeMaker() {
   const text = resumeText(resume);
   const hasDraft = !!text.trim();
   const preview = hasDraft ? resume : sampleResume;
-  const contact = [preview.email, preview.phone, preview.location, preview.portfolio].filter((value) => value.trim());
 
   const field = (key: keyof Omit<Resume, "experience" | "education" | "projects">, label: string, extra?: {type?: string; multiline?: boolean; maxLength?: number; placeholder?: string}) => (
     <BuilderField key={key} label={label} value={resume[key]} onChange={(value) => setResume((current) => ({ ...current, [key]: value }))} {...extra} />
   );
 
   useEffect(() => {
-    const draft = takeDocumentDraft<ResumeDraft>(RESUME_MAKER_PATH);
-    if (!draft) return;
+    const restored = takeDocumentDraft<ResumeDraft>(RESUME_MAKER_PATH);
+    if (!restored) return;
+    const { data: draft, showPreview } = restored;
     setResume(draft.resume);
     setTemplate(draft.template);
     setDescription(draft.description);
     setTargetSkills(draft.targetSkills);
-    setView("preview");
+    if (showPreview) setView("preview");
   }, []);
 
   return (
-    <div className="space-y-5 print:hidden">
-      <TemplatePicker gallery="resume" options={templates} selected={template} select={(value) => { setTemplate(value); setView("preview"); }} />
+    <div data-builder="resume" className="space-y-5 print:hidden">
+      <TemplatePicker options={templates} selected={template}
+        renderSample={(id) => <ResumePaper preview={sampleResume} template={id} />}
+        select={(value) => { setTemplate(value); setView("preview"); revealDocumentPreview(); }} />
       <BuilderNavigation view={view} onChange={setView} review />
       <div className={builderColumns}>
         <div className={`min-w-0 space-y-4 ${view === "form" ? "" : "hidden lg:block"}`}>
           <section className={panelClass}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-semibold">Contact and profile</h2>
+              <h2 className="flex items-center gap-2 text-base font-semibold"><span className="builder-section-marker" aria-hidden="true" />Contact and profile</h2>
               {!hasDraft && <Button type="button" variant="outline" size="sm" onClick={() => setResume(sampleResume)}>Use sample details</Button>}
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -91,14 +120,14 @@ export function ResumeMaker() {
           {groups.map(({ key, label, item, fields }) => (
             <section key={key} className={panelClass}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-base font-semibold">{label}</h2>
+                <h2 className="flex items-center gap-2 text-base font-semibold"><span className="builder-section-marker" aria-hidden="true" />{label}</h2>
                 <Button variant="outline" type="button" size="sm" disabled={resume[key].length >= 8}
                   onClick={() => setResume((current) => ({ ...current, [key]: [...current[key], { ...emptyResumeEntry }] }))}>
                   <Plus className="size-4" /> Add {item}
                 </Button>
               </div>
               {resume[key].map((entry, index) => (
-                <fieldset key={index} className="grid min-w-0 gap-3 rounded-xl border p-3 sm:grid-cols-2">
+                <fieldset key={index} className="grid min-w-0 gap-3 rounded-xl border bg-muted/20 p-3 sm:grid-cols-2">
                   <legend className="px-1 text-xs font-medium text-muted-foreground">{label} {index + 1}</legend>
                   {entryKeys.map((entryKey, fieldIndex) => (
                     <BuilderField key={entryKey} label={fields[fieldIndex]} value={entry[entryKey]} multiline={entryKey === "details"}
@@ -117,7 +146,10 @@ export function ResumeMaker() {
           ))}
         </div>
         <div className={`min-w-0 space-y-4 ${view === "form" ? "hidden lg:block" : ""}`}>
-          <DocumentPreview className={view === "review" ? "hidden lg:block" : ""} actions={
+          <DocumentPreview className={view === "review" ? "hidden lg:block" : ""} paperRef={paper}
+            sampleNote={!hasDraft ? "Sample résumé. Enter your details to preview your own document." : undefined}
+            renderPaper={(ref) => <ResumePaper preview={preview} template={template} paperRef={ref} />}
+            actions={
             <DocumentDownloadActions path={RESUME_MAKER_PATH} draft={{ resume, template, description, targetSkills }}>
               <Button variant="outline" size="sm" disabled={!resume.name.trim() || download.busy} onClick={() => void download.run(() => downloadText(text, "resume.txt"))}>
                 <FileText className="size-4" /> Download text
@@ -129,28 +161,6 @@ export function ResumeMaker() {
               </Button>
             </DocumentDownloadActions>
           }>
-            {!hasDraft && <p className="text-xs text-muted-foreground">Sample résumé. Add your details to preview your own document.</p>}
-            <div className="resume-preview-mat">
-              <div ref={paper} className="builder-paper resume-paper" data-template={template}
-                style={{ "--ink": templates.find((item) => item.id === template)!.accent } as React.CSSProperties}>
-                <header>
-                  <h2>{preview.name.trim() || "Your name"}</h2>
-                  {preview.role.trim() && <p className="subtitle">{preview.role}</p>}
-                  {contact.length > 0 && <p className="resume-contact">{contact.join(" · ")}</p>}
-                </header>
-                {preview.summary.trim() && <section><h3>Summary</h3><p className="preserve">{preview.summary}</p></section>}
-                {resumeSkills(preview.skills).length > 0 && <section><h3>Skills</h3><p>{resumeSkills(preview.skills).join(" · ")}</p></section>}
-                {groups.map(({ key, label }) => {
-                  const entries = filledEntries(preview[key]);
-                  return entries.length > 0 && <section key={key}><h3>{label}</h3>{entries.map((entry: ResumeEntry, index) =>
-                    <div key={index} className="entry">
-                      {entry.title.trim() && <p className="entry-heading">{entry.title}</p>}
-                      {(entry.organisation.trim() || entry.dates.trim()) && <p className="entry-meta">{[entry.organisation, entry.dates].filter((value) => value.trim()).join(" · ")}</p>}
-                      {resumeLines(entry.details).length > 0 && <ul>{resumeLines(entry.details).map((line, i) => <li key={i}>{line}</li>)}</ul>}
-                    </div>)}</section>;
-                })}
-              </div>
-            </div>
             <p className="text-xs text-muted-foreground">Choose Save as PDF in your browser’s print dialog. The CV uses selectable text and a single-column reading order.</p>
             {download.error && <p role="alert" className="text-sm text-destructive">{download.error}</p>}
           </DocumentPreview>

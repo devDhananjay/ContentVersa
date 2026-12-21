@@ -99,7 +99,7 @@ export function SiteVoiceSearch({
 
   return (
     <div ref={rootRef} onBlur={(event) => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }} className={cn("relative w-full", suggestions.open && "z-20", className)}>
       <form
         role="search"

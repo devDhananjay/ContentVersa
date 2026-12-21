@@ -13,17 +13,19 @@ function draftKey(path: string) {
   return `cv-document-draft:${path}`;
 }
 
-export function takeDocumentDraft<T>(path: string): T | undefined {
+export function takeDocumentDraft<T>(path: string): { data: T; showPreview: boolean } | undefined {
   const url = new URL(window.location.href);
-  if (url.searchParams.get("restoreDraft") !== "1") return;
-  url.searchParams.delete("restoreDraft");
-  window.history.replaceState(window.history.state, "", url);
+  const showPreview = url.searchParams.get("restoreDraft") === "1";
+  if (showPreview) {
+    url.searchParams.delete("restoreDraft");
+    window.history.replaceState(window.history.state, "", url);
+  }
   try {
     const saved = sessionStorage.getItem(draftKey(path));
     sessionStorage.removeItem(draftKey(path));
     if (!saved) return;
     const draft = JSON.parse(saved) as { expiresAt: number; data: T };
-    if (draft.expiresAt > Date.now()) return draft.data;
+    if (draft.expiresAt > Date.now()) return { data: draft.data, showPreview };
   } catch {
     // The builder remains usable with tab storage disabled.
   }
