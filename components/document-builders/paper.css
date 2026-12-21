@@ -64,8 +64,8 @@
   background: radial-gradient(ellipse at top, #313745, #222630);
 }
 .document-preview-mat.is-expanded { max-height: calc(min(71svh, 860px) + 28px); }
-.document-preview-host { display: flow-root; }
-.document-preview-sheet { margin-inline: auto; }
+.document-preview-host { position: relative; overflow: clip; }
+.document-preview-sheet { position: absolute; top: 0; left: 50%; transform-origin: top center; }
 .document-preview-sheet > .builder-paper {
   min-height: 973px;
   padding: 28px;

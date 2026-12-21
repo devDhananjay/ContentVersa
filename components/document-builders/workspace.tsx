@@ -33,7 +33,7 @@ function PaperViewport({ children, fitPage = false, thumbnail = false, expanded 
 }) {
   const host = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0);
+  const [size, setSize] = useState({ scale: 0, height: 0 });
 
   useEffect(() => {
     const frame = host.current;
@@ -44,11 +44,13 @@ function PaperViewport({ children, fitPage = false, thumbnail = false, expanded 
       const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
       const height = Math.min(viewportHeight * (expanded ? 0.71 : 0.67), 860);
       const paperHeight = Math.max(paperWidth * paperAspect, paper instanceof HTMLElement ? paper.offsetHeight : 0);
-      setScale(Math.min(1, availableWidth / paperWidth, fitPage ? height / paperHeight : 1));
+      const scale = Math.min(1, availableWidth / paperWidth, fitPage ? height / paperHeight : 1);
+      const scaledHeight = Math.ceil(paperHeight * scale);
+      setSize((current) => current.scale === scale && current.height === scaledHeight ? current : { scale, height: scaledHeight });
     };
     const observer = new ResizeObserver(measure);
     observer.observe(frame);
-    if (paper && fitPage) observer.observe(paper);
+    if (paper) observer.observe(paper);
     window.addEventListener("resize", measure);
     window.visualViewport?.addEventListener("resize", measure);
     measure();
@@ -66,8 +68,8 @@ function PaperViewport({ children, fitPage = false, thumbnail = false, expanded 
       role={thumbnail ? undefined : "region"}
       aria-label={thumbnail ? undefined : "Scrollable document"}
     >
-      <div ref={host} className="document-preview-host">
-        <div ref={sheet} className="document-preview-sheet" style={{ width: paperWidth, zoom: scale || 0.01, visibility: scale ? "visible" : "hidden" }}>
+      <div ref={host} className="document-preview-host" style={{ height: size.height }}>
+        <div ref={sheet} className="document-preview-sheet" style={{ width: paperWidth, transform: `translateX(-50%) scale(${size.scale})`, visibility: size.scale ? "visible" : "hidden" }}>
           {children}
         </div>
       </div>
