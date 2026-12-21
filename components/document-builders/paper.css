@@ -301,6 +301,6 @@
   .cv-document-print .builder-paper h2 { font-size:26px; }
   .cv-document-print .builder-paper:not(.biodata-paper) { border:0; }
   .cv-document-print .biodata-paper { padding:7mm; }
-  .cv-document-print .biodata-empty { display:none; }
+  .cv-document-print .biodata-paper .biodata-empty { display:none; }
   .cv-document-print .preview-note { display:none; }
 }
