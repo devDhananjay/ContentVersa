@@ -9,6 +9,7 @@ import { FirebaseAnalytics } from "@/components/analytics/firebase-analytics";
 import { ToolWebVitals } from "@/components/analytics/tool-web-vitals";
 import { RecordSiteVisit } from "@/components/site/record-site-visit";
 import { TrackPageVisit } from "@/components/site/track-page-visit";
+import { TrackPublicPageView } from "@/components/site/track-public-page-view";
 import { ScrollToTop } from "@/components/site/scroll-to-top";
 import { FloatingActionDock } from "@/components/site/floating-action-dock";
 import { ToolDownloadGate } from "@/components/tools/tool-download-gate";
@@ -25,6 +26,7 @@ export function AppEffects() {
             <ToolWebVitals />
           </React.Suspense>
           <RecordSiteVisit />
+          <TrackPublicPageView />
           <TrackPageVisit />
           <PushForeground />
           <FloatingActionDock />

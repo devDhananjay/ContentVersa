@@ -998,6 +998,17 @@ model SitePage {
 
 // ---------------------- Site traffic ----------------------
 
+model SitePageView {
+  id         String   @id @db.Uuid
+  path       String
+  module     String
+  visitorKey String
+  visitedAt  DateTime @default(now())
+
+  @@index([visitedAt])
+  @@index([module, visitedAt])
+}
+
 model SiteVisitor {
   id         String   @id @default(cuid())
   visitorKey String   @unique
