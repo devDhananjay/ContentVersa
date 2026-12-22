@@ -52,7 +52,7 @@ export function YojanaVerseFinder({ hubPath }: { hubPath: string }) {
         if (s.minAge != null && ageNum < s.minAge) return false;
         if (s.maxAge != null && ageNum > s.maxAge) return false;
       }
-      if (q && !`${s.name} ${s.department} ${s.category} ${s.benefits}`.toLowerCase().includes(q)) return false;
+      if (q && !`${s.name} ${s.state} ${s.department} ${s.category} ${s.benefits}`.toLowerCase().includes(q)) return false;
       return true;
     });
   }, [query, category, group, ageNum, showSavedOnly, savedIds]);
@@ -110,7 +110,7 @@ export function YojanaVerseFinder({ hubPath }: { hubPath: string }) {
             <Input type="number" min="0" max="110" value={age} onChange={(e) => setAge(e.target.value)} />
           </label>
           <div className="col-span-full flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-            <span className="text-muted-foreground">Showing {filtered.length} verified central scheme(s)</span>
+            <span className="text-muted-foreground">Showing {filtered.length} verified scheme(s)</span>
             <Button type="button" size="sm" variant={showSavedOnly ? "default" : "outline"} onClick={() => setShowSavedOnly((s) => !s)}>
               <Bookmark className="mr-1.5 h-3.5 w-3.5" /> Saved Schemes ({savedIds.length})
             </Button>

@@ -5,6 +5,62 @@ type SchemeBrief = {
 };
 
 export const SCHEME_BRIEFS = {
+  "cm-kamal-yojana": {
+    overview: "CM Kamal Yojana (मुख्यमंत्री कर्मशील आत्मनिर्भर महिला लाभ योजना) is a Uttar Pradesh government programme that helps eligible women start self-employment or a small business.",
+    beforeYouStart: "Check that your name matches across Aadhaar and voter records and that your own bank account is Aadhaar-linked for DBT. If you're using a Form 6 reference, update your application with your EPIC number once it is issued.",
+    faq: {
+      question: "When are the two ₹10,000 payments made?",
+      answer: "The first payment follows eligibility checks and district approval. The second follows confirmation of training for your chosen business. Verified prior training can also qualify under the scheme rules.",
+    },
+  },
+  "kanya-sumangala-yojana": {
+    overview: "Uttar Pradesh supports eligible girls at six stages from birth through entry into higher education. Each stage has its own eligibility and proof requirements.",
+    beforeYouStart: "Identify the stage you're applying for, then check the citizen portal for the qualifying dates and the proof it accepts.",
+    faq: {
+      question: "Is ₹25,000 paid in one instalment?",
+      answer: "The amount is the total across all six stages. Each stage is assessed separately and pays its own amount if approved.",
+    },
+  },
+  "ladli-behna-yojana": {
+    overview: "Madhya Pradesh pays monthly assistance to eligible women through an individual bank account. The scheme uses Samagra records for registration and identity checks.",
+    beforeYouStart: "Check your Samagra eKYC and confirm with your bank that your own account can receive DBT. Ask the ward office or gram panchayat about the current enrolment round.",
+    faq: {
+      question: "How do I check my application status?",
+      answer: "Use the application status option on the official portal. Keep your application number or Samagra member ID handy.",
+    },
+  },
+  "majhi-ladki-bahin-yojana": {
+    overview: "Maharashtra's Majhi Ladki Bahin scheme provides direct financial assistance to eligible women. The state checks residence, family income and other household criteria before approval.",
+    beforeYouStart: "Check the approved residence and income proofs and verify that your personal bank account is linked to Aadhaar.",
+    faq: {
+      question: "Where can I check eKYC and registration instructions?",
+      answer: "Use Maharashtra's official Ladki Bahin portal or contact the local Women and Child Development office for current instructions.",
+    },
+  },
+  "subhadra-yojana": {
+    overview: "SUBHADRA is Odisha's direct financial assistance programme for eligible women. The state uses the date of birth on Aadhaar for its age check.",
+    beforeYouStart: "Check your Aadhaar details and confirm that your personal bank account is Aadhaar-seeded and enabled for DBT.",
+    faq: {
+      question: "Can I apply without an NFSA or SFSS ration card?",
+      answer: "Yes, the scheme allows applicants without those cards if their annual family income is at most ₹2.5 lakh and they meet the other rules.",
+    },
+  },
+  "annapurna-yojana-west-bengal": {
+    overview: "West Bengal's Annapurna Yojana provides monthly support to eligible women. The state has also migrated beneficiaries from Lakshmir Bhandar and runs verification for migrated records.",
+    beforeYouStart: "If you previously received Lakshmir Bhandar, check your status and any verification requirements before filing a new application.",
+    faq: {
+      question: "How do I check my Annapurna application?",
+      answer: "Use the citizen section of the official Family Level Data Collection portal with the mobile number used for your application.",
+    },
+  },
+  "pm-surya-ghar": {
+    overview: "PM Surya Ghar helps residential electricity consumers install rooftop solar. The national portal connects applicants with their local DISCOM and registered vendors.",
+    beforeYouStart: "Find your electricity consumer number and compare quotations from registered vendors. Check your DISCOM's requirements before signing an installation contract.",
+    faq: {
+      question: "How much could rooftop solar reduce my electricity bill?",
+      answer: "Savings depend on how much electricity the system generates, the household's consumption and the local grid and billing rules.",
+    },
+  },
   "pm-kisan": {
     overview: "PM-KISAN is income support for eligible landholding farmer families. It is separate from crop insurance and retirement pensions. Use the farmer services on the official portal to register or to check an existing registration before filing a duplicate.",
     beforeYouStart: "Compare your name across Aadhaar, bank and land records. If a payment is pending, check the beneficiary status first so you can identify which record needs attention.",
