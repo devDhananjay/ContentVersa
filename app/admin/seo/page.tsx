@@ -1,9 +1,17 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowLeft, LineChart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { P2SeoPanel } from "@/components/admin/p2-seo-panel";
+import { getCurrentUser } from "@/lib/auth";
+import { isAdminUser } from "@/lib/auth/roles";
+import { SearchReport } from "./search-report";
 
-export default function AdminSeoPage() {
+export default async function AdminSeoPage() {
+  const session = await getCurrentUser();
+  if (!session) redirect("/auth/sign-in?next=/admin/seo");
+  if (!isAdminUser(session)) redirect("/dashboard?error=admin_required");
+
   return (
     <div className="container py-8 max-w-5xl space-y-8">
       <div>
@@ -21,6 +29,7 @@ export default function AdminSeoPage() {
         </p>
       </div>
 
+      <SearchReport />
       <P2SeoPanel />
     </div>
   );

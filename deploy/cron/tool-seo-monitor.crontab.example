@@ -1,0 +1,2 @@
+# EC2 user crontab (UTC). Runs daily at 07:00 IST.
+30 1 * * * /usr/bin/flock -n /home/ec2-user/ContentVersa/.tool-seo-monitor.lock /bin/bash /home/ec2-user/ContentVersa/scripts/cron-tool-seo-monitor.sh >> /home/ec2-user/logs/tool-seo-monitor.log 2>&1

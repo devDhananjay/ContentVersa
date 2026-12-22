@@ -169,6 +169,10 @@ git push -u origin feature/my-change
 
 ## 6. Production deploy (AWS EC2 — contentverse.co.in)
 
+The Google Search report in **Admin → SEO pipeline** uses a dedicated Google Cloud service account with read access to the Search Console property. Enable the Search Console API for its Google Cloud project, add the service account email in Search Console's **Settings → Users and permissions**, and set the exact property in `GSC_SITE_URL` in the server's runtime environment. Configure `GSC_SERVICE_ACCOUNT_JSON` or `GSC_CLIENT_EMAIL` and `GSC_PRIVATE_KEY` in the private runtime environment and restart the app.
+
+**Refresh report** runs the first sync. The EC2 schedule in `deploy/cron/tool-seo-monitor.crontab.example` runs the same report daily at 07:00 IST on a UTC server. It saves site-wide search metrics, the top tool pages and tool queries worth reviewing. A failed refresh leaves the last successful report available.
+
 Jab `main` par push ho jaye, server par update karo:
 
 ```bash

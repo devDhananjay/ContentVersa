@@ -37,6 +37,10 @@ export function isSearchConsoleConfigured() {
   return credentials() !== null;
 }
 
+export function searchConsoleProperty() {
+  return process.env.GSC_SITE_URL?.trim() || DEFAULT_PROPERTY;
+}
+
 let token: { value: string; expiresAt: number } | undefined;
 let tokenRequest: Promise<string> | undefined;
 
@@ -68,39 +72,60 @@ function accessToken() {
   return tokenRequest;
 }
 
-const readSearchStats = unstable_cache(async (property: string, page: string, startDate: string, endDate: string) => {
+type SearchRange = { startDate: string; endDate: string };
+type SearchQuery = SearchRange & {
+  dimensions?: Array<"page" | "query">;
+  pageFilter?: { operator: "equals" | "includingRegex"; expression: string };
+  rowLimit: number;
+};
+
+const searchRowSchema = statsSchema.extend({
+  keys: z.array(z.string()).default([]),
+  ctr: z.number().nonnegative(),
+  position: z.number().nonnegative(),
+});
+
+export type SearchRow = z.infer<typeof searchRowSchema>;
+
+export async function querySearchConsole(property: string, query: SearchQuery): Promise<SearchRow[]> {
+  const { pageFilter, ...input } = query;
   const response = await fetch(`https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(property)}/searchAnalytics/query`, {
     method: "POST",
     headers: { Authorization: `Bearer ${await accessToken()}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      startDate,
-      endDate,
+      ...input,
       type: "web",
       dataState: "final",
-      dimensionFilterGroups: [{ filters: [{ dimension: "page", operator: "equals", expression: page }] }],
-      rowLimit: 1,
+      ...(pageFilter && { dimensionFilterGroups: [{ filters: [{ dimension: "page", ...pageFilter }] }] }),
     }),
     signal: AbortSignal.timeout(5000),
   });
   if (!response.ok) throw new Error(`Search Console report failed (${response.status})`);
-  const { rows } = z.object({ rows: z.array(statsSchema).optional() }).parse(await response.json());
-  return rows?.[0] ?? null;
-}, ["search-console-tool-stats-v1"], { revalidate: 3600 });
+  const { rows } = z.object({ rows: z.array(searchRowSchema).default([]) }).parse(await response.json());
+  return rows;
+}
 
-function reportWindow() {
+const readSearchStats = unstable_cache(async (property: string, page: string, startDate: string, endDate: string) => {
+  const rows = await querySearchConsole(property, {
+    startDate, endDate, pageFilter: { operator: "equals", expression: page }, rowLimit: 1,
+  });
+  return rows.at(0) ?? null;
+}, ["search-console-tool-stats-v2"], { revalidate: 3600 });
+
+export function searchReportWindow(days = 28, offsetDays = 0): SearchRange {
   // Search Console dates use Pacific Time. Keep the most recent provisional days out of the window.
   const today = new Intl.DateTimeFormat("fr-CA", { timeZone: "America/Los_Angeles" }).format();
   const day = new Date(`${today}T00:00:00Z`);
-  day.setUTCDate(day.getUTCDate() - 3);
+  day.setUTCDate(day.getUTCDate() - 3 - offsetDays);
   const endDate = day.toISOString().slice(0, 10);
-  day.setUTCDate(day.getUTCDate() - 27);
+  day.setUTCDate(day.getUTCDate() - days + 1);
   return { startDate: day.toISOString().slice(0, 10), endDate };
 }
 
 export async function getToolSearchPerformance(path: string) {
-  const property = process.env.GSC_SITE_URL?.trim() || DEFAULT_PROPERTY;
+  const property = searchConsoleProperty();
   const page = new URL(path, property.startsWith("sc-domain:") ? `https://${property.slice(10)}` : property).href;
-  const range = reportWindow();
+  const range = searchReportWindow();
   const reportUrl = new URL("https://search.google.com/search-console/performance/search-analytics");
   reportUrl.search = new URLSearchParams({ resource_id: property, page: `!${page}`, num_of_days: "28" }).toString();
   const link = reportUrl.toString();
@@ -108,7 +133,7 @@ export async function getToolSearchPerformance(path: string) {
   if (isSearchConsoleConfigured()) {
     try {
       const stats = await readSearchStats(property, page, range.startDate, range.endDate);
-      return { link, stats, ...range, source: stats ? "live" as const : "no-data" as const };
+      return { link, stats: stats && { clicks: stats.clicks, impressions: stats.impressions }, ...range, source: stats ? "live" as const : "no-data" as const };
     } catch {
       return { link, stats: null, ...range, source: "unavailable" as const };
     }
