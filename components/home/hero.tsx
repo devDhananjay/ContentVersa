@@ -167,7 +167,7 @@ export function Hero({ categories, trendingContent }: Props) {
           </div>
 
           <div
-            className="mx-auto flex w-full min-w-0 max-w-[36rem] flex-1 flex-col items-center justify-evenly gap-3 px-3 py-2 text-center sm:gap-3.5 sm:px-6 sm:py-3"
+            className="home-hero-content mx-auto flex w-full min-w-0 max-w-[36rem] flex-1 flex-col items-center justify-evenly gap-3 px-3 py-2 text-center sm:gap-3.5 sm:px-6 sm:py-3"
           >
             {/* Advertise CTA — compact pill above the editorial eyebrow */}
             <div className="flex justify-center">

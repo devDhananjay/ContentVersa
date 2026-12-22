@@ -58,7 +58,7 @@
 
   @media screen and (min-width: 1024px) and (hover: hover) and (pointer: fine) {
     html {
-      font-size: 75%;
+      font-size: 80%;
       --home-hero-height: 88svh;
     }
   }
@@ -141,6 +141,11 @@
   @media screen and (min-width: 1024px) and (hover: hover) and (pointer: fine) {
     .container {
       max-width: 87.5rem;
+    }
+
+    /* Restore the hero controls and typography to full size on compact desktops. */
+    .home-hero-content {
+      zoom: 125%;
     }
   }
 
