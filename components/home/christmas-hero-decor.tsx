@@ -70,6 +70,18 @@ export function ChristmasHeroDecor({ className }: { className?: string }) {
           className="pointer-events-none fixed bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] right-[max(1rem,env(safe-area-inset-right,0px))] z-20 rounded-full bg-black/10 p-1 dark:bg-black/35 dark:ring-2 dark:ring-amber-300/40 sm:right-[4%] print:hidden"
         >
           <PremiumSanta className="size-20 drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)] sm:size-32 lg:size-40" />
+          <svg className="absolute -inset-[12%] h-[124%] w-[124%] motion-reduce:hidden" viewBox="0 0 160 180" data-cv-santa-snow="">
+            {[12, 29, 45, 66, 83, 109, 131, 148].map((x, index) => (
+              <circle
+                key={x}
+                className="cv-santa-snowflake"
+                cx={x}
+                cy={0}
+                r={index % 2 === 0 ? 2.3 : 1.4}
+                style={{ animationDelay: `-${index * 0.62}s` }}
+              />
+            ))}
+          </svg>
         </div>,
         document.body
       )}
@@ -89,9 +101,11 @@ function PremiumSanta({ className }: { className?: string }) {
       <rect x="72" y="115" width="16" height="18" rx="2" fill="#F9A825" />
       <rect x="76" y="119" width="8" height="10" rx="1" fill="#FBC02D" />
       <path d="M42 100c-14 8-18 22-14 34l14-6V100Z" fill="#D32F2F" />
-      <path d="M118 100c14 8 18 22 14 34l-14-6V100Z" fill="#D32F2F" />
       <circle cx="30" cy="132" r="10" fill="#FAFAFA" />
-      <circle cx="130" cy="132" r="10" fill="#FAFAFA" />
+      <g className="cv-santa-wave">
+        <path d="M118 100c14 8 18 22 14 34l-14-6V100Z" fill="#D32F2F" />
+        <circle cx="130" cy="132" r="10" fill="#FAFAFA" />
+      </g>
       <circle cx="80" cy="70" r="28" fill="#FFE0B2" />
       <path
         d="M54 74c4 28 16 40 26 40s22-12 26-40c-6 10-14 15-26 15s-20-5-26-15Z"

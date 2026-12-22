@@ -883,6 +883,30 @@ html.sr-read-aloud-focus :focus-visible {
     transform: rotate(7deg);
   }
 }
+@keyframes cv-santa-wave {
+  0%, 16%, 62%, 100% { transform: rotate(0deg); }
+  27%, 43% { transform: rotate(-118deg); }
+  35%, 51% { transform: rotate(-142deg); }
+}
+@keyframes cv-santa-snowfall {
+  0% { opacity: 0; transform: translate(0, 0); }
+  18%, 70% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(9px, 176px); }
+}
+.cv-santa-snowflake {
+  fill: white;
+  opacity: 0;
+  filter: drop-shadow(0 1px 1px rgba(26, 79, 111, 0.55));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cv-santa-wave {
+    transform-origin: 118px 100px;
+    animation: cv-santa-wave 5.6s ease-in-out infinite;
+  }
+  .cv-santa-snowflake {
+    animation: cv-santa-snowfall 5.2s linear infinite;
+  }
+}
 .cv-xmas-float {
   animation: cv-xmas-float 4.5s ease-in-out infinite;
   transform-origin: center bottom;
