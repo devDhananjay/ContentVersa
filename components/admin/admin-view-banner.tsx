@@ -33,6 +33,9 @@ export function AdminViewBanner({
           )}
         </div>
         <div className="flex items-center gap-2 flex-wrap">
+          <Button asChild size="sm" variant="outline" className="h-8">
+            <Link href="/admin/page-visits" prefetch={false}>Page visits</Link>
+          </Button>
           {pendingCount > 0 && (
             <Link href="/admin/moderation">
               <Button size="sm" variant="gradient" className="gap-1.5 h-8">

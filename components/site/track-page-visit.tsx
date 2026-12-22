@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
+import { useSession } from "@/components/auth/use-session";
 
 const SESSION_KEY = "cv_page_session_id";
 
@@ -15,52 +16,76 @@ function getSessionId(): string {
   return id;
 }
 
-/**
- * Tracks page visits for logged-in users.
- * Records path, referrer, and time spent on each page.
- */
+type Visit = {
+  id: string;
+  userId: string;
+  sessionId: string;
+  path: string;
+  referrer: string | null;
+  enteredAt: number;
+};
+
+function sendVisit(visit: Visit, duration?: number) {
+  const { id, userId, sessionId, path, referrer } = visit;
+  const body = JSON.stringify({ visitId: id, userId, sessionId, path, referrer, duration });
+  fetch("/api/user/page-visit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body,
+    keepalive: true,
+  }).catch(() => {});
+}
+
+function finishVisit(visit: Visit) {
+  sendVisit(visit, Math.round((Date.now() - visit.enteredAt) / 1000));
+}
+
+function startVisit(path: string, userId: string, referrer: string | null): Visit {
+  const visit = {
+    id: crypto.randomUUID(),
+    userId,
+    sessionId: getSessionId(),
+    path,
+    referrer,
+    enteredAt: Date.now(),
+  };
+  sendVisit(visit);
+  return visit;
+}
+
 export function TrackPageVisit() {
   const pathname = usePathname();
-  const enteredAt = React.useRef(Date.now());
-  const lastPath = React.useRef<string | null>(null);
-
-  const sendVisit = React.useCallback(
-    (path: string, duration: number, referrer: string | null) => {
-      const sessionId = getSessionId();
-      if (!sessionId) return;
-      const body = JSON.stringify({ path, sessionId, referrer, duration });
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon("/api/user/page-visit", new Blob([body], { type: "application/json" }));
-      } else {
-        fetch("/api/user/page-visit", { method: "POST", body, keepalive: true }).catch(() => {});
-      }
-    },
-    []
-  );
+  const { user } = useSession();
+  const userId = user?.sub;
+  const current = React.useRef<Visit | null>(null);
 
   React.useEffect(() => {
-    const prev = lastPath.current;
-    const prevEntered = enteredAt.current;
+    const previous = current.current;
+    if (previous?.path === pathname && previous?.userId === userId) return;
+    if (previous && previous.userId === userId) finishVisit(previous);
+    current.current = null;
+    if (!pathname || !userId) return;
 
-    if (prev && prev !== pathname) {
-      const duration = Math.round((Date.now() - prevEntered) / 1000);
-      sendVisit(prev, duration, null);
-    }
-
-    lastPath.current = pathname;
-    enteredAt.current = Date.now();
-  }, [pathname, sendVisit]);
+    current.current = startVisit(pathname, userId, previous ? null : document.referrer || null);
+  }, [pathname, userId]);
 
   React.useEffect(() => {
-    const handleBeforeUnload = () => {
-      if (lastPath.current) {
-        const duration = Math.round((Date.now() - enteredAt.current) / 1000);
-        sendVisit(lastPath.current, duration, document.referrer || null);
+    const onPageHide = () => {
+      if (current.current) finishVisit(current.current);
+    };
+    const onPageShow = (event: PageTransitionEvent) => {
+      const previous = current.current;
+      if (event.persisted && previous) {
+        current.current = startVisit(previous.path, previous.userId, null);
       }
     };
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [sendVisit]);
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("pageshow", onPageShow);
+    };
+  }, []);
 
   return null;
 }

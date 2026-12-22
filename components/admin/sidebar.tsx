@@ -19,6 +19,7 @@ import {
   LineChart,
   Send,
   Languages,
+  MousePointer2,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { CreatorDashboardLink } from "@/components/admin/creator-dashboard-link";
@@ -70,6 +71,7 @@ export function AdminSidebar({
     { href: "/admin/meta-publishing", label: "Meta publishing", icon: Share2 },
     { href: "/admin/telegram-share", label: "Telegram share", icon: Send },
     { href: "/admin/users", label: "All users", icon: Users2 },
+    { href: "/admin/page-visits", label: "Page visits", icon: MousePointer2 },
     { href: "/admin/categories", label: "Categories", icon: FolderTree },
     { href: "/admin/revenue", label: "Revenue", icon: Megaphone },
     { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
