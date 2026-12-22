@@ -1,3 +1,5 @@
+import type { SchemeBriefId } from "./scheme-briefs";
+
 export type SchemeCategory =
   | "Farmer"
   | "Women"
@@ -12,7 +14,7 @@ export type SchemeCategory =
   | "Citizen Services";
 
 export interface GovtScheme {
-  id: string;
+  id: SchemeBriefId;
   name: string;
   department: string;
   state: "All India (Central)" | string;
@@ -27,7 +29,7 @@ export interface GovtScheme {
   officialWebsite: string;
   officialSource: string;
   verifiedOn: string;
-  status: "Active";
+  status: "Active" | "Closed";
 }
 
 export const VERIFIED_SCHEMES: GovtScheme[] = [
@@ -146,8 +148,8 @@ export const VERIFIED_SCHEMES: GovtScheme[] = [
     targetGroups: ["all", "worker", "women"],
     benefits: "Financial assistance / interest subsidy for construction or enhancement of a pucca house.",
     requiredDocuments: ["Aadhaar Card", "Income Certificate / SECC Verification", "Bank Account", "Land/Property Documents (where applicable)"],
-    applicationProcess: "Apply via pmaymis.gov.in (Urban) or Gram Panchayat / Awaas+ portal (Gramin).",
-    officialWebsite: "https://pmaymis.gov.in/",
+    applicationProcess: "Use the PMAY-U 2.0 portal for urban housing. For rural housing, ask the gram panchayat to confirm your beneficiary or survey record.",
+    officialWebsite: "https://pmaymis.gov.in/pmaymis2_2024/pmaydefault.aspx",
     officialSource: "https://pmaymis.gov.in/",
     verifiedOn: "2026-12-12",
     status: "Active",
@@ -244,14 +246,14 @@ export const VERIFIED_SCHEMES: GovtScheme[] = [
     department: "Ministry of Housing & Urban Affairs",
     state: "All India (Central)",
     category: "MSME",
-    eligibilityCriteria: "Urban street vendors with a certificate of vending, or a letter of recommendation from the urban local body, who are engaged in vending in the city.",
+    eligibilityCriteria: "Street vendors in areas covered by the scheme who can provide the vending certificate or local-body recommendation required for their application.",
     minAge: 18,
     targetGroups: ["worker", "msme"],
-    benefits: "Working-capital loans in the standard tranches of ₹10,000, then ₹20,000, then ₹50,000, with interest subsidy on timely repayment only as currently notified on the portal.",
+    benefits: "Working-capital loans of up to ₹15,000, ₹25,000 and ₹50,000 in successive tranches under the revised scheme. Check the official portal for current repayment and incentive conditions.",
     requiredDocuments: ["Aadhaar Card", "Vending certificate or ULB letter of recommendation", "Bank Account", "Mobile Number"],
     applicationProcess: "Apply on pmsvanidhi.mohua.gov.in through the urban local body, a lending institution, or a CSC, and complete the bank's appraisal.",
     officialWebsite: "https://pmsvanidhi.mohua.gov.in/",
-    officialSource: "https://pmsvanidhi.mohua.gov.in/",
+    officialSource: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2161157&lang=1&reg=1",
     verifiedOn: "2026-12-12",
     status: "Active",
   },
@@ -264,13 +266,13 @@ export const VERIFIED_SCHEMES: GovtScheme[] = [
     eligibilityCriteria: "SC, ST, or women entrepreneurs aged 18+ setting up a greenfield enterprise (the first venture in manufacturing, services, trading, or allied agriculture). Banks were guided to extend at least one SC/ST and one woman loan per branch.",
     minAge: 18,
     targetGroups: ["msme", "women"],
-    benefits: "Composite bank loan from ₹10 lakh to ₹1 crore for a greenfield project, with the margin and hand-holding support described on Stand-Up Mitra.",
+    benefits: "The original scheme offered a composite bank loan from ₹10 lakh to ₹1 crore for a greenfield project, with the margin and hand-holding support described on Stand-Up Mitra.",
     requiredDocuments: ["Identity and address proof", "Caste certificate for SC/ST applicants", "Project report", "Business registration or Udyam where already issued"],
-    applicationProcess: "Register the project on standupmitra.in and approach a scheduled commercial bank branch for sanction.",
-    officialWebsite: "https://www.standupmitra.in/",
-    officialSource: "https://www.standupmitra.in/",
+    applicationProcess: "Check the Department of Financial Services for current programmes or ask a participating bank about credit options for a new project.",
+    officialWebsite: "https://www.financialservices.gov.in/stand-india-scheme-supi",
+    officialSource: "https://www.financialservices.gov.in/stand-india-scheme-supi",
     verifiedOn: "2026-12-12",
-    status: "Active",
+    status: "Closed",
   },
   {
     id: "pmegp",
@@ -318,7 +320,7 @@ export const VERIFIED_SCHEMES: GovtScheme[] = [
     targetGroups: ["farmer"],
     benefits: "A revolving credit limit for crop and allied needs, plus a small consumption component where the bank allows it. Interest subvention and the prompt-repayment incentive (historically bringing the effective rate to 4% on eligible short-term loans up to the notified limit) apply only while that year's subvention scheme is in force — confirm the rate at the bank.",
     requiredDocuments: ["Land records or tenancy / cultivation proof accepted by the bank", "Aadhaar and photograph", "Bank account", "Cropping pattern and scale-of-finance details"],
-    applicationProcess: "Apply at your bank branch, a cooperative, or through JanSamarth. The limit is renewed annually; insurance under PMFBY is separate and optional unless the bank's process requires it.",
+    applicationProcess: "Apply at your bank branch, a cooperative, or through JanSamarth. The limit is renewed annually; check the separate PMFBY enrolment and opt-out process with the branch.",
     officialWebsite: "https://www.jansamarth.in/",
     officialSource: "https://www.nabard.org/",
     verifiedOn: "2026-12-12",
@@ -568,11 +570,11 @@ export const VERIFIED_SCHEMES: GovtScheme[] = [
     department: "Ministry of Electronics & Information Technology",
     state: "All India (Central)",
     category: "Citizen Services",
-    eligibilityCriteria: "Residents who can complete Aadhaar-based sign-in. DigiLocker stores issued digital documents. It is not a scholarship, subsidy, or benefit payment.",
+    eligibilityCriteria: "People who can register through a supported mobile or Aadhaar OTP flow. Fetching issued documents requires account verification.",
     targetGroups: ["all", "student"],
     benefits: "A free digital locker for documents issued by participating departments, boards, and universities (including many academic certificates), plus uploaded personal documents.",
-    requiredDocuments: ["Aadhaar number", "Aadhaar-linked mobile number for OTP"],
-    applicationProcess: "Sign up at digilocker.gov.in with Aadhaar OTP. Fetch issued documents from the issuer list; a document appears only if that issuer has pushed it.",
+    requiredDocuments: ["Mobile number for registration", "Aadhaar verification details for issued documents"],
+    applicationProcess: "Create an account at digilocker.gov.in. Complete verification to fetch documents from a participating issuer.",
     officialWebsite: "https://www.digilocker.gov.in/",
     officialSource: "https://www.digilocker.gov.in/",
     verifiedOn: "2026-12-12",

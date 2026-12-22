@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ToolEditorialAd } from "@/components/ads/tool-editorial-ad";
+import { SCHEME_BRIEFS } from "@/lib/yojanaverse/scheme-briefs";
 import { YojanaSchemeDetails } from "@/components/yojanaverse/yojana-scheme-details";
 import { PageBack } from "@/components/site/page-back";
 import { YmylDisclaimer } from "@/components/seo/ymyl-disclaimer";
@@ -18,7 +20,7 @@ export async function generateMetadata({ params }: SchemePageProps): Promise<Met
   const locale = await getRequestLocale();
   return buildMetadata({
     title: `${scheme.name} — YojanaVerse`,
-    description: `Review preliminary eligibility, required documents and the official portal for ${scheme.name}.`,
+    description: SCHEME_BRIEFS[scheme.id].overview,
     path: withLocalePrefix(`/yojanaverse/${id}`, locale),
     locale,
   });
@@ -36,7 +38,7 @@ export default async function YojanaSchemePage({ params }: SchemePageProps) {
         href={`${withLocalePrefix("/yojanaverse", locale)}#scheme-finder`}
         label={locale === "hi" ? "सभी योजनाएँ" : "All schemes"}
       />
-      <YojanaSchemeDetails scheme={scheme} />
+      <YojanaSchemeDetails scheme={scheme} advertisement={<ToolEditorialAd slotKey="inArticle" />} />
       <YmylDisclaimer kind="schemes" />
     </div>
   );

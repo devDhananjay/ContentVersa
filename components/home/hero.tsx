@@ -1,13 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { ArrowRight, BookOpen, Calculator, FileArchive, GraduationCap, ImageDown, Megaphone, Sparkles, TrendingUp } from "lucide-react";
+import { ArrowRight, BookOpen, Bot, Briefcase, Calculator, Clapperboard, Coins, FileArchive, GraduationCap, ImageDown, Megaphone, ScanText, ShieldCheck, Sparkles, TrendingUp, Wallet, Wrench } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { StickyRailAd } from "@/components/ads/sticky-rail-ad";
 import { SiteVoiceSearch } from "@/components/search/site-voice-search";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { useDictionary } from "@/components/i18n/use-dictionary";
-import { categoryPageHref, type CategoryDef } from "@/lib/data/categories";
+// Category links below the search bar are commented out in the homepage hero.
+// import { categoryPageHref } from "@/lib/data/categories";
+import type { CategoryDef } from "@/lib/data/categories";
 import { isHomeHeroVideoEnabled } from "@/lib/site/home-hero-video";
 import { cn } from "@/lib/utils";
 
@@ -126,10 +128,11 @@ interface Props {
   trendingContent?: React.ReactNode;
 }
 
-export function Hero({ categories, trendingContent }: Props) {
+export function Hero({ trendingContent }: Props) {
+  // export function Hero({ categories, trendingContent }: Props) {
   const { t } = useDictionary();
   const cinematic = isHomeHeroVideoEnabled();
-  const topics = categories.slice(0, 7);
+  // const topics = categories.slice(0, 7);
   const rotatingWords = [
     t("home.rotateRead"),
     t("home.rotateCreate"),
@@ -140,17 +143,17 @@ export function Hero({ categories, trendingContent }: Props) {
 
   const hubs = [
     { href: "/news", label: t("home.hubLiveNews"), live: true },
-    { href: "/tools", label: t("home.hubTools") },
-    { href: "/jobs", label: t("home.hubJobs") },
+    { href: "/tools", label: t("home.hubTools"), icon: Wrench },
+    { href: "/jobs", label: t("home.hubJobs"), icon: Briefcase },
   ] as const;
 
   const modules = [
-    { href: "/moneyverse/screenshot-scan", label: t("home.heroKwOcr", "OCR") },
-    { href: "/ai", label: t("home.heroKwAi", "AI") },
-    { href: "/moneyverse", label: t("home.heroKwMoneyVerse", "MoneyVerse") },
-    { href: "/cineverse", label: t("home.heroKwCineVerse", "CineVerse") },
-    { href: "/goldverse", label: t("home.heroKwGoldVerse", "GoldVerse") },
-    { href: "/huid-verification", label: t("home.heroKwHuid", "HUID") },
+    { href: "/moneyverse/screenshot-scan", label: t("home.heroKwOcr", "OCR"), icon: ScanText },
+    { href: "/ai", label: t("home.heroKwAi", "AI"), icon: Bot },
+    { href: "/moneyverse", label: t("home.heroKwMoneyVerse", "MoneyVerse"), icon: Wallet },
+    { href: "/cineverse", label: t("home.heroKwCineVerse", "CineVerse"), icon: Clapperboard },
+    { href: "/goldverse", label: t("home.heroKwGoldVerse", "GoldVerse"), icon: Coins },
+    { href: "/huid-verification", label: t("home.heroKwHuid", "HUID"), icon: ShieldCheck },
   ] as const;
 
   return (
@@ -303,7 +306,7 @@ export function Hero({ categories, trendingContent }: Props) {
               />
             </div>
 
-            <nav aria-label={t("home.hubTools")} className="flex w-full max-w-lg flex-wrap justify-center gap-2 text-xs font-medium">
+            <nav aria-label={t("home.hubTools")} className="flex w-full max-w-lg flex-wrap justify-center gap-2">
               {[
                 { href: "/tools/docverse/compress-image-20kb", label: t("home.quickImage", "Compress image to 20 KB"), icon: ImageDown },
                 { href: "/tools/docverse/exam-documents", label: t("home.quickExam", "Exam photos and signatures"), icon: GraduationCap },
@@ -314,9 +317,14 @@ export function Hero({ categories, trendingContent }: Props) {
                   key={href}
                   href={href}
                   prefetch={false}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border bg-card/90 px-3 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className={cn(
+                    "inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-full border border-border/70 bg-card px-2.5 text-[11px] font-medium text-foreground shadow-sm backdrop-blur-sm transition-colors",
+                    "hover:border-red-500/35 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    cinematic &&
+                      "dark:border-white/15 dark:bg-white/10 dark:text-white/85 dark:hover:border-red-400/40 dark:hover:bg-white/15"
+                  )}
                 >
-                  <Icon aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
+                  <Icon aria-hidden="true" className="size-3 shrink-0 text-primary" />
                   {label}
                 </LocaleLink>
               ))}
@@ -356,6 +364,7 @@ export function Hero({ categories, trendingContent }: Props) {
             </div>
 
             <div className="flex w-full flex-col items-center gap-3 border-t border-border/40 pt-4">
+              {/* Category links below the search bar: Technology, AI, Programming, Business, Finance, Startups, Health.
               {topics.length > 0 ? (
                 <div className="flex flex-wrap items-center justify-center gap-1.5">
                   {topics.map((cat) => (
@@ -374,6 +383,7 @@ export function Hero({ categories, trendingContent }: Props) {
                   ))}
                 </div>
               ) : null}
+              */}
 
               <p
                 className={cn(
@@ -398,6 +408,9 @@ export function Hero({ categories, trendingContent }: Props) {
                           <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-red-500" />
                         </span>
                       ) : null}
+                      {"icon" in item ? (
+                        <item.icon aria-hidden="true" className="size-3 shrink-0 text-primary" />
+                      ) : null}
                       {item.label}
                     </LocaleLink>
                   </React.Fragment>
@@ -420,8 +433,9 @@ export function Hero({ categories, trendingContent }: Props) {
                     ) : null}
                     <LocaleLink
                       href={item.href}
-                      className="transition-colors hover:text-foreground"
+                      className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
                     >
+                      <item.icon aria-hidden="true" className="size-3 shrink-0 text-primary" />
                       {item.label}
                     </LocaleLink>
                   </React.Fragment>

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { isChristmasSeason } from "@/lib/season/festive";
 import { cn } from "@/lib/utils";
 
@@ -33,50 +34,46 @@ export function ChristmasHeroDecor({ className }: { className?: string }) {
   if (!show) return null;
 
   return (
-    <div
-      className={cn(
-        "pointer-events-none absolute inset-0 z-20 overflow-hidden",
-        "[-webkit-transform:translate3d(0,0,0)] [transform:translate3d(0,0,0)]",
-        className,
-      )}
-      aria-hidden
-      data-cv-festive="christmas-hero"
-    >
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(198,40,40,0.08),_transparent_55%),radial-gradient(ellipse_at_80%_20%,_rgba(46,125,50,0.07),_transparent_45%)] dark:bg-[radial-gradient(ellipse_at_top,_rgba(255,80,80,0.12),_transparent_50%),radial-gradient(ellipse_at_85%_15%,_rgba(255,200,80,0.08),_transparent_45%)]" />
-
+    <>
       <div
         className={cn(
-          "absolute bottom-[10%] right-[2%] sm:bottom-[12%] sm:right-[3%] md:right-[4%]",
-          animate && "cv-xmas-santa-bob",
+          "pointer-events-none absolute inset-0 z-20 overflow-hidden",
+          "[-webkit-transform:translate3d(0,0,0)] [transform:translate3d(0,0,0)]",
+          className,
         )}
+        aria-hidden
+        data-cv-festive="christmas-hero"
       >
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(198,40,40,0.08),_transparent_55%),radial-gradient(ellipse_at_80%_20%,_rgba(46,125,50,0.07),_transparent_45%)] dark:bg-[radial-gradient(ellipse_at_top,_rgba(255,80,80,0.12),_transparent_50%),radial-gradient(ellipse_at_85%_15%,_rgba(255,200,80,0.08),_transparent_45%)]" />
+
         <div
           className={cn(
-            "rounded-full bg-black/10 p-1 dark:bg-black/35 dark:ring-2 dark:ring-amber-300/40 dark:backdrop-blur-[2px]",
-            animate && "cv-xmas-santa-turn",
+            "absolute bottom-[16%] left-[2%] hidden md:block",
+            animate && "cv-xmas-float-slow",
           )}
         >
-          <PremiumSanta className="h-[7.5rem] w-[7.5rem] drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)] sm:h-36 sm:w-36 md:h-44 md:w-44 lg:h-52 lg:w-52" />
+          <GiftOrnament className="h-14 w-14 drop-shadow-lg lg:h-[4.5rem] lg:w-[4.5rem]" />
+        </div>
+        <div
+          className={cn(
+            "absolute left-[8%] top-[38%] hidden lg:block",
+            animate && "cv-xmas-twinkle",
+          )}
+        >
+          <StarOrnament className="h-11 w-11 drop-shadow-md" />
         </div>
       </div>
-
-      <div
-        className={cn(
-          "absolute bottom-[16%] left-[2%] hidden md:block",
-          animate && "cv-xmas-float-slow",
-        )}
-      >
-        <GiftOrnament className="h-14 w-14 drop-shadow-lg lg:h-[4.5rem] lg:w-[4.5rem]" />
-      </div>
-      <div
-        className={cn(
-          "absolute left-[8%] top-[38%] hidden lg:block",
-          animate && "cv-xmas-twinkle",
-        )}
-      >
-        <StarOrnament className="h-11 w-11 drop-shadow-md" />
-      </div>
-    </div>
+      {createPortal(
+        <div
+          aria-hidden="true"
+          data-cv-festive="christmas-santa"
+          className="pointer-events-none fixed bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] right-[max(1rem,env(safe-area-inset-right,0px))] z-20 rounded-full bg-black/10 p-1 dark:bg-black/35 dark:ring-2 dark:ring-amber-300/40 sm:right-[4%] print:hidden"
+        >
+          <PremiumSanta className="size-20 drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)] sm:size-32 lg:size-40" />
+        </div>,
+        document.body
+      )}
+    </>
   );
 }
 

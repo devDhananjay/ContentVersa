@@ -127,7 +127,10 @@ export function YojanaVerseFinder({ hubPath }: { hubPath: string }) {
                 href={`${hubPath}/${scheme.id}`}
                 className="flex flex-1 flex-col items-start gap-1 rounded-xl p-4 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <Badge variant="outline" className="text-[10px]">{scheme.category}</Badge>
+                <span className="flex flex-wrap gap-1">
+                  <Badge variant="outline" className="text-[10px]">{scheme.category}</Badge>
+                  {scheme.status === "Closed" && <Badge variant="secondary" className="text-[10px]">Closed</Badge>}
+                </span>
                 <span className="font-semibold">{scheme.name}</span>
                 <span className="text-xs text-muted-foreground">{scheme.department}</span>
                 <span className="mt-auto inline-flex items-center gap-1 pt-2 text-xs font-medium text-primary">

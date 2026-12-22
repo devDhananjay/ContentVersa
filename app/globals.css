@@ -58,7 +58,9 @@
 
   @media screen and (min-width: 1024px) and (hover: hover) and (pointer: fine) {
     html {
-      font-size: 80%;
+      --site-content-scale: 0.85;
+      font-size: calc(100% * var(--site-content-scale));
+      --site-header-offset: calc(7.125rem / var(--site-content-scale) + env(safe-area-inset-top, 0px));
       --home-hero-height: 88svh;
     }
   }
@@ -143,9 +145,10 @@
       max-width: 87.5rem;
     }
 
-    /* Restore the hero controls and typography to full size on compact desktops. */
+    /* Keep the fixed navigation and homepage hero at their original visual size. */
+    #site-header,
     .home-hero-content {
-      zoom: 125%;
+      zoom: calc(1 / var(--site-content-scale));
     }
   }
 
@@ -880,24 +883,6 @@ html.sr-read-aloud-focus :focus-visible {
     transform: rotate(7deg);
   }
 }
-@keyframes cv-xmas-santa-bob {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -12px, 0);
-  }
-}
-@keyframes cv-xmas-santa-turn {
-  0%,
-  100% {
-    transform: perspective(600px) rotateY(-12deg) rotateZ(-2deg);
-  }
-  50% {
-    transform: perspective(600px) rotateY(12deg) rotateZ(2deg);
-  }
-}
 .cv-xmas-float {
   animation: cv-xmas-float 4.5s ease-in-out infinite;
   transform-origin: center bottom;
@@ -922,24 +907,12 @@ html.sr-read-aloud-focus :focus-visible {
   -webkit-transform-origin: top center;
   will-change: transform;
 }
-.cv-xmas-santa-bob {
-  animation: cv-xmas-santa-bob 4s ease-in-out infinite;
-  will-change: transform;
-}
-.cv-xmas-santa-turn {
-  animation: cv-xmas-santa-turn 5.5s ease-in-out infinite;
-  transform-style: preserve-3d;
-  -webkit-transform-style: preserve-3d;
-  will-change: transform;
-}
 @media (prefers-reduced-motion: reduce) {
   .cv-xmas-float,
   .cv-xmas-float-slow,
   .cv-xmas-twinkle,
   .cv-xmas-glow,
-  .cv-xmas-swing,
-  .cv-xmas-santa-bob,
-  .cv-xmas-santa-turn {
+  .cv-xmas-swing {
     animation: none !important;
     will-change: auto;
   }
