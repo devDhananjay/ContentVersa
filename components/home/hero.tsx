@@ -155,7 +155,7 @@ export function Hero({ categories, trendingContent }: Props) {
 
   return (
     <section className="relative">
-      <div className="relative mx-auto flex min-h-[calc(100svh-var(--site-header-offset))] w-full max-w-[96rem] flex-col px-2 py-4 sm:px-3 md:py-6">
+      <div className="relative mx-auto flex min-h-[calc(var(--home-hero-height)-var(--site-header-offset))] w-full max-w-[96rem] flex-col px-2 py-4 sm:px-3 md:py-6">
         {/* Ads sit at the outer corners; hero content stays centered */}
         <div className="flex w-full flex-1 items-stretch">
           <div className="hidden w-[160px] shrink-0 justify-start pt-2 xl:flex 2xl:w-[180px]">

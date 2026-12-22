@@ -53,6 +53,14 @@
     --reels-strip-py: 30px;
     /* HeaderHeightSync measures the navigation and market strip after mount. */
     --site-header-offset: calc(7.125rem + env(safe-area-inset-top, 0px));
+    --home-hero-height: 100svh;
+  }
+
+  @media screen and (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+    html {
+      font-size: 75%;
+      --home-hero-height: 88svh;
+    }
   }
 
   .dark {
@@ -130,6 +138,12 @@
 }
 
 @layer components {
+  @media screen and (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+    .container {
+      max-width: 87.5rem;
+    }
+  }
+
   .glass {
     @apply backdrop-blur-xl bg-background/70 border border-border/70;
   }

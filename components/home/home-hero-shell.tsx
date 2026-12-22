@@ -19,7 +19,7 @@ export function HomeHeroShell({ children }: { children: React.ReactNode }) {
       className={cn(
         "relative isolate",
         // clip-path can hide overlays in Safari; keep it for cinematic video only
-        cinematic && "[clip-path:inset(0)] dark:min-h-[100svh] dark:-mt-[var(--site-header-offset)]"
+        cinematic && "[clip-path:inset(0)] dark:min-h-[var(--home-hero-height)] dark:-mt-[var(--site-header-offset)]"
       )}
     >
       {cinematic ? (
