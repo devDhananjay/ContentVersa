@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { isSearchConsoleConfigured, searchConsoleProperty } from "@/lib/analytics/search-console";
-import { getToolSearchMonitorReport } from "@/lib/seo/tool-search-monitor";
+import { Input } from "@/components/ui/input";
+import { isSearchConsoleConfigured, searchConsoleProperty, searchReportWindow } from "@/lib/analytics/search-console";
+import { getSearchPerformanceForRange, getToolSearchMonitorReport } from "@/lib/seo/tool-search-monitor";
+import { parseSearchReportRange, SEARCH_PRESETS, SEARCH_REPORT_PATH } from "@/lib/seo/search-report-range";
 import { SearchReportRefresh } from "./search-report-refresh";
 
 const count = new Intl.NumberFormat("en-IN");
@@ -21,10 +22,18 @@ function dateRange({ startDate, endDate }: { startDate: string; endDate: string 
   return reportDate.formatRange(new Date(startDate), new Date(endDate));
 }
 
-export async function SearchReport() {
+export async function SearchReport({ params }: { params: Record<string, string | string[] | undefined> }) {
   const configured = isSearchConsoleConfigured();
   const property = searchConsoleProperty();
-  const report = await getToolSearchMonitorReport();
+  const { period, valid, selected, today } = parseSearchReportRange(params);
+  const [report, monitor] = await Promise.all([
+    configured && valid ? getSearchPerformanceForRange(property, period).catch((error) => {
+      console.error("[admin search performance]", error);
+      return null;
+    }) : null,
+    getToolSearchMonitorReport(),
+  ]);
+  const preliminary = valid && period.endDate > searchReportWindow().endDate;
   const consoleUrl = `https://search.google.com/search-console/performance/search-analytics?${new URLSearchParams({
     resource_id: property,
   })}`;
@@ -35,30 +44,47 @@ export async function SearchReport() {
         <div>
           <h2 id="search-report-title" className="font-display text-2xl font-bold">Google Search performance</h2>
           <p className="mt-1 break-all text-sm text-muted-foreground">{property}</p>
-          {report && (
-            <p className="mt-1 text-xs text-muted-foreground">
-              {dateRange(report.period)} · Refreshed {syncDate.format(new Date(report.generatedAt))} IST
-            </p>
-          )}
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" size="sm">
-            <a href={consoleUrl} target="_blank" rel="noreferrer">
-              Search Console <ExternalLink className="ml-1.5 size-3.5" />
-            </a>
-          </Button>
-          {configured && <SearchReportRefresh />}
-        </div>
+        <SearchReportRefresh key={`${period.startDate}/${period.endDate}`}
+          consoleUrl={consoleUrl} period={period} canRefresh={configured && valid} />
       </header>
 
-      {!configured && (
-        <p className="rounded-lg bg-muted/40 p-3 text-sm">
-          Connect Search Console with a service account that has access to this property.
-          {report && " Showing the last saved report."}
+      <div className="space-y-3">
+        <nav aria-label="Search report date presets" className="flex flex-wrap items-center gap-2">
+          {SEARCH_PRESETS.map(({ id, label }) => (
+            <Button asChild key={id} variant={selected === id ? "default" : "outline"} size="sm">
+              <Link href={id === "today" ? SEARCH_REPORT_PATH : `${SEARCH_REPORT_PATH}?range=${id}`}
+                prefetch={false} aria-current={selected === id ? "page" : undefined}>{label}</Link>
+            </Button>
+          ))}
+        </nav>
+        <form key={`${period.startDate}/${period.endDate}`} action={SEARCH_REPORT_PATH} method="get"
+          className="flex flex-wrap items-end gap-2">
+          <label className="space-y-1 text-sm font-medium">
+            <span>From date</span>
+            <Input type="date" name="from" defaultValue={period.startDate} max={today} required />
+          </label>
+          <label className="space-y-1 text-sm font-medium">
+            <span>To date</span>
+            <Input type="date" name="to" defaultValue={period.endDate} max={today} required />
+          </label>
+          <Button type="submit" variant="outline" className="h-11">Apply custom range</Button>
+        </form>
+        {valid && (
+          <p className="text-xs text-muted-foreground">
+            {dateRange(period)} · Search Console dates are in Pacific Time.
+            {preliminary && " Recent data is preliminary and may arrive later."}
+            {report && ` · Fetched ${syncDate.format(new Date(report.generatedAt))} IST`}
+          </p>
+        )}
+      </div>
+
+      {!valid && <p role="alert" className="text-sm text-destructive">Choose valid dates up to today, with a range of 366 days or less.</p>}
+      {!configured && <p className="rounded-lg bg-muted/40 p-3 text-sm">Connect Search Console to fetch Google metrics.</p>}
+      {configured && valid && !report && (
+        <p role="alert" className="text-sm text-muted-foreground">
+          Search Console could not load this date range. Use Refresh report to try again.
         </p>
-      )}
-      {configured && !report && (
-        <p className="text-sm text-muted-foreground">Run the first report with Refresh report.</p>
       )}
 
       {report && (
@@ -76,7 +102,7 @@ export async function SearchReport() {
               </div>
             ))}
           </dl>
-          {!report.site && <p className="text-sm text-muted-foreground">Google returned no site-wide data for this period.</p>}
+          {!report.site && <p className="text-sm text-muted-foreground">Google has not reported site-wide data for these dates yet.</p>}
 
           <div className="space-y-2">
             <h3 className="font-semibold">Top tool pages by clicks</h3>
@@ -107,33 +133,36 @@ export async function SearchReport() {
               </div>
             )}
           </div>
-
-          <div className="space-y-2">
-            <h3 className="font-semibold">Tool SEO opportunities</h3>
-            <p className="text-xs text-muted-foreground">
-              {dateRange(report.trendPeriod)} compared with {dateRange(report.comparisonPeriod)}.
-              These are queries Google reported for ContentVerse tools.
-            </p>
-            {report.opportunities.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No queries qualified for review in this run.</p>
-            ) : (
-              <ul className="divide-y rounded-xl border">
-                {report.opportunities.map((item) => (
-                  <li key={JSON.stringify([item.path, item.query])} className="space-y-1 p-3 text-sm">
-                    <p className="break-words font-medium">{item.query}</p>
-                    <Link href={item.path} prefetch={false} className="break-all text-primary hover:underline">{item.path}</Link>
-                    <p className="text-muted-foreground">
-                      {review[item.reason].label} · {count.format(item.impressions)} impressions
-                      {item.previousImpressions !== null && ` (previously ${count.format(item.previousImpressions)})`}
-                      {" · "}{count.format(item.clicks)} clicks · {percent.format(item.ctr)} CTR
-                    </p>
-                    <p>{review[item.reason].action}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
         </>
+      )}
+
+      {monitor && (
+        <div className="space-y-2">
+          <h3 className="font-semibold">Tool SEO opportunities</h3>
+          <p className="text-xs text-muted-foreground">
+            {dateRange(monitor.trendPeriod)} compared with {dateRange(monitor.comparisonPeriod)}.
+            Daily monitor at 7:00 AM IST. Last run {syncDate.format(new Date(monitor.generatedAt))} IST.
+            {monitor.eligiblePages !== undefined && ` Google returned results for ${count.format(monitor.pagesWithData ?? 0)} of ${count.format(monitor.eligiblePages)} tool sitemap URLs in the monitor’s 28-day period.`}
+          </p>
+          {monitor.opportunities.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No queries qualified for review in this run.</p>
+          ) : (
+            <ul className="divide-y rounded-xl border">
+              {monitor.opportunities.map((item) => (
+                <li key={JSON.stringify([item.path, item.query])} className="space-y-1 p-3 text-sm">
+                  <p className="break-words font-medium">{item.query}</p>
+                  <Link href={item.path} prefetch={false} className="break-all text-primary hover:underline">{item.path}</Link>
+                  <p className="text-muted-foreground">
+                    {review[item.reason].label} · {count.format(item.impressions)} impressions
+                    {item.previousImpressions !== null && ` (previously ${count.format(item.previousImpressions)})`}
+                    {" · "}{count.format(item.clicks)} clicks · {percent.format(item.ctr)} CTR
+                  </p>
+                  <p>{review[item.reason].action}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
     </section>
   );

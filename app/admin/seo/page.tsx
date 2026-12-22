@@ -7,7 +7,9 @@ import { getCurrentUser } from "@/lib/auth";
 import { isAdminUser } from "@/lib/auth/roles";
 import { SearchReport } from "./search-report";
 
-export default async function AdminSeoPage() {
+export default async function AdminSeoPage({ searchParams }: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const session = await getCurrentUser();
   if (!session) redirect("/auth/sign-in?next=/admin/seo");
   if (!isAdminUser(session)) redirect("/dashboard?error=admin_required");
@@ -29,7 +31,7 @@ export default async function AdminSeoPage() {
         </p>
       </div>
 
-      <SearchReport />
+      <SearchReport params={await searchParams} />
       <P2SeoPanel />
     </div>
   );

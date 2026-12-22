@@ -1,10 +1,12 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { readSettingJson } from "@/lib/admin/expansion-store";
 import {
   isSearchConsoleConfigured,
   querySearchConsole,
   searchConsoleProperty,
   searchReportWindow,
+  type SearchRange,
   type SearchRow,
 } from "@/lib/analytics/search-console";
 import { buildToolsSitemapEntries } from "@/lib/data/sitemap-urls";
@@ -34,6 +36,8 @@ type SearchReport = {
   comparisonPeriod: ReturnType<typeof searchReportWindow>;
   pages: ToolMetrics[];
   opportunities: Opportunity[];
+  eligiblePages?: number;
+  pagesWithData?: number;
 };
 
 export async function getToolSearchMonitorReport() {
@@ -43,6 +47,48 @@ export async function getToolSearchMonitorReport() {
 
 function escapedRegex(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+async function getToolSearchScope() {
+  const sitemap = await buildToolsSitemapEntries();
+  const origin = new URL(SITE.url).origin;
+  const allowed = new Map(sitemap.map(({ url }) => [url, new URL(url).pathname]));
+  const roots = [...new Set([...allowed.values()].map((path) => path.replace(/^\/hi\//, "/").split("/")[1]))];
+  const pageFilter = roots.length ? {
+    operator: "includingRegex",
+    expression: `^${escapedRegex(origin)}/(hi/)?(${roots.map(escapedRegex).join("|")})(/|$)`,
+  } as const : undefined;
+  return { allowed, pageFilter };
+}
+
+function toolPageMetrics(rows: SearchRow[], allowed: Map<string, string>): ToolMetrics[] {
+  return rows.flatMap(({ keys, ...metrics }) => {
+    const path = allowed.get(keys[0]);
+    return path ? [{ ...metrics, path }] : [];
+  });
+}
+
+export function searchMetricsTag(property: string, period: SearchRange) {
+  return `seo-search:${property}:${period.startDate}:${period.endDate}`;
+}
+
+export async function getSearchPerformanceForRange(property: string, period: SearchRange) {
+  const dataState = period.endDate > searchReportWindow().endDate ? "all" : "final";
+  return unstable_cache(async () => {
+    const { allowed, pageFilter } = await getToolSearchScope();
+    const [siteRows, toolRows] = await Promise.all([
+      querySearchConsole(property, { ...period, dataState, rowLimit: 1 }),
+      pageFilter ? querySearchConsole(property, { ...period, dataState, pageFilter, dimensions: ["page"], rowLimit: ROW_LIMIT }) : [],
+    ]);
+    return {
+      site: siteRows.at(0) ?? null,
+      pages: toolPageMetrics(toolRows, allowed).slice(0, 25),
+      generatedAt: new Date().toISOString(),
+    };
+  }, [searchMetricsTag(property, period), dataState], {
+    revalidate: 600,
+    tags: [searchMetricsTag(property, period)],
+  })();
 }
 
 function findOpportunities(current: SearchRow[], prior: SearchRow[], allowed: Map<string, string>) {
@@ -87,16 +133,8 @@ export async function refreshToolSearchMonitor() {
   if (!isDatabaseConfigured()) return { status: "database-unavailable" } as const;
 
   const property = searchConsoleProperty();
-  const sitemap = await buildToolsSitemapEntries();
-  const origin = new URL(SITE.url).origin;
-  const allowed = new Map(sitemap.map(({ url }) => [url, new URL(url).pathname]));
-  const roots = [...new Set([...allowed.values()].map((path) => path.replace(/^\/hi\//, "/").split("/")[1]))];
-  if (roots.length === 0) return { status: "no-tools" } as const;
-
-  const pageFilter = {
-    operator: "includingRegex",
-    expression: `^${escapedRegex(origin)}/(hi/)?(${roots.map(escapedRegex).join("|")})(/|$)`,
-  } as const;
+  const { allowed, pageFilter } = await getToolSearchScope();
+  if (!pageFilter) return { status: "no-tools" } as const;
 
   return prisma.$transaction(async (tx) => {
     const [lock] = await tx.$queryRaw<Array<{ locked: boolean }>>`
@@ -113,10 +151,8 @@ export async function refreshToolSearchMonitor() {
       querySearchConsole(property, { ...trendPeriod, pageFilter, dimensions: ["page", "query"], rowLimit: ROW_LIMIT }),
       querySearchConsole(property, { ...comparisonPeriod, pageFilter, dimensions: ["page", "query"], rowLimit: ROW_LIMIT }),
     ]);
-    const pages = toolRows.flatMap(({ keys, ...metrics }) => {
-      const path = allowed.get(keys[0]);
-      return path ? [{ ...metrics, path }] : [];
-    }).slice(0, 25);
+    const matchingPages = toolPageMetrics(toolRows, allowed);
+    const pages = matchingPages.slice(0, 25);
     const site = siteRows.at(0);
     const report: SearchReport = {
       property,
@@ -127,6 +163,8 @@ export async function refreshToolSearchMonitor() {
       comparisonPeriod,
       pages,
       opportunities: findOpportunities(current, prior, allowed),
+      eligiblePages: allowed.size,
+      pagesWithData: matchingPages.length,
     };
 
     await tx.siteSetting.upsert({

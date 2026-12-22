@@ -72,11 +72,12 @@ function accessToken() {
   return tokenRequest;
 }
 
-type SearchRange = { startDate: string; endDate: string };
+export type SearchRange = { startDate: string; endDate: string };
 type SearchQuery = SearchRange & {
   dimensions?: Array<"page" | "query">;
   pageFilter?: { operator: "equals" | "includingRegex"; expression: string };
   rowLimit: number;
+  dataState?: "all" | "final";
 };
 
 const searchRowSchema = statsSchema.extend({
@@ -93,9 +94,9 @@ export async function querySearchConsole(property: string, query: SearchQuery): 
     method: "POST",
     headers: { Authorization: `Bearer ${await accessToken()}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      ...input,
       type: "web",
       dataState: "final",
+      ...input,
       ...(pageFilter && { dimensionFilterGroups: [{ filters: [{ dimension: "page", ...pageFilter }] }] }),
     }),
     signal: AbortSignal.timeout(5000),
@@ -112,9 +113,13 @@ const readSearchStats = unstable_cache(async (property: string, page: string, st
   return rows.at(0) ?? null;
 }, ["search-console-tool-stats-v2"], { revalidate: 3600 });
 
+export function searchConsoleToday() {
+  return new Intl.DateTimeFormat("fr-CA", { timeZone: "America/Los_Angeles" }).format();
+}
+
 export function searchReportWindow(days = 28, offsetDays = 0): SearchRange {
   // Search Console dates use Pacific Time. Keep the most recent provisional days out of the window.
-  const today = new Intl.DateTimeFormat("fr-CA", { timeZone: "America/Los_Angeles" }).format();
+  const today = searchConsoleToday();
   const day = new Date(`${today}T00:00:00Z`);
   day.setUTCDate(day.getUTCDate() - 3 - offsetDays);
   const endDate = day.toISOString().slice(0, 10);
