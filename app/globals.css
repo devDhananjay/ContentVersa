@@ -1411,3 +1411,32 @@ html.sr-read-aloud-focus :focus-visible {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* Floating-button sheets become a full mobile screen. 16px inputs stop iOS focus-zoom. */
+@media screen and (max-width: 767px) {
+  .cv-modal-screen {
+    position: fixed !important;
+    top: var(--cv-vvtop, 0px) !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: var(--cv-vvleft, 0px) !important;
+    width: var(--cv-vvw, 100%) !important;
+    max-width: none !important;
+    height: var(--cv-vvh, 100dvh) !important;
+    max-height: var(--cv-vvh, 100dvh) !important;
+    border-radius: 0 !important;
+    border-left-width: 0 !important;
+    border-right-width: 0 !important;
+    transform: none !important;
+  }
+
+  .cv-modal-screen input,
+  .cv-modal-screen textarea,
+  .cv-modal-screen select {
+    font-size: 16px !important;
+  }
+
+  [data-site-search-input] {
+    font-size: 16px !important;
+  }
+}

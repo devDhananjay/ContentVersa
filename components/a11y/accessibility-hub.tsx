@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Accessibility, AudioLines, Palette, RotateCcw, X } from "lucide-react";
 import {
   Button,
@@ -17,6 +18,7 @@ import { ColorVisionPanel } from "@/components/a11y/color-vision-panel";
 import { ScreenReaderPanel } from "@/components/a11y/screen-reader-panel";
 import { A11yFab } from "@/components/a11y/shared/a11y-fab";
 import { cn } from "@/lib/utils";
+import { useMobileModalScreen } from "@/lib/hooks/use-mobile-modal-screen";
 
 export const A11Y_HUB_OPEN_EVENT = "contentverse:a11y-open";
 
@@ -27,6 +29,12 @@ export function AccessibilityHub() {
   const [tab, setTab] = useState<HubTab>("reader");
   const panelRef = useRef<HTMLDivElement>(null);
   const fabRef = useRef<HTMLButtonElement>(null);
+  const mobileScreen = useMobileModalScreen(open);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
   const { announceUi } = useA11yAnnounce();
   const { isActive: readerActive, resetAll: resetReader, stopSpeaking } = useScreenReader();
   const { isActive: colorActive, resetAll: resetColor } = useColorVision();
@@ -103,23 +111,20 @@ export function AccessibilityHub() {
     setOpen((prev) => !prev);
   };
 
-  return (
-    <>
-      {open && (
+  const panel = open ? (
         <div
           ref={panelRef}
           role="dialog"
           aria-label="Accessibility"
           className={cn(
-            "pointer-events-auto fixed z-[65]",
-            "bottom-[calc(8.5rem+env(safe-area-inset-bottom,0px))] right-[max(0.75rem,env(safe-area-inset-right,0px))]",
-            "sm:right-[max(1.25rem,env(safe-area-inset-right,0px))]",
-            "md:bottom-[4.75rem] md:right-6",
-            "w-[min(calc(100vw-1.5rem),26.5rem)] sm:w-[27rem] h-[min(76dvh,36rem)]",
-            "flex flex-col rounded-2xl border-[1.5px] border-sky-300/80 dark:border-sky-400/30",
+            "pointer-events-auto fixed inset-2 top-[max(0.5rem,env(safe-area-inset-top,0px))] bottom-[max(0.5rem,env(safe-area-inset-bottom,0px))] z-[90]",
+            "md:inset-auto md:bottom-[4.75rem] md:right-6 md:z-[65]",
+            "md:w-[27rem] md:h-[min(76dvh,36rem)]",
+            "flex flex-col rounded-3xl md:rounded-2xl border-[1.5px] border-sky-300/80 dark:border-sky-400/30",
             "bg-gradient-to-b from-[#FAF7F1] via-[#F6F2E9] to-[#EFEAE0] dark:from-[#181A24] dark:via-[#14151D] dark:to-[#101118] text-foreground",
             "shadow-[0_24px_64px_-12px_rgba(24,24,32,0.24)] dark:shadow-[0_24px_64px_-12px_rgba(0,0,0,0.85)]",
-            "overflow-clip outline-none"
+            "overflow-clip outline-none",
+            "cv-modal-screen"
           )}
         >
           <div className="shrink-0 flex items-start justify-between gap-3 px-4 pt-4 pb-3 border-b border-border/80 bg-gradient-to-r from-[hsl(var(--saffron)/0.14)] via-[hsl(var(--primary)/0.05)] to-transparent">
@@ -152,7 +157,7 @@ export function AccessibilityHub() {
                 setOpen(false);
                 fabRef.current?.focus();
               }}
-              className="shrink-0 rounded-lg p-1.5 outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring"
+              className="shrink-0 rounded-full bg-black/[0.07] p-1.5 outline-none hover:bg-black/[0.12] focus-visible:ring-2 focus-visible:ring-ring dark:bg-white/[0.1] dark:hover:bg-white/[0.16]"
               aria-label="Close accessibility panel"
             >
               <X className="h-4 w-4" aria-hidden="true" />
@@ -219,7 +224,11 @@ export function AccessibilityHub() {
             </div>
           </Tabs>
         </div>
-      )}
+  ) : null;
+
+  return (
+    <>
+      {panel && (mobileScreen && mounted ? createPortal(panel, document.body) : panel)}
 
       <A11yFab
         ref={fabRef}

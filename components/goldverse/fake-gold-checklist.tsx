@@ -26,7 +26,7 @@ const CHECKS = [
 export function FakeGoldChecklist() {
   return (
     <section className="rounded-2xl border border-border/60 bg-card/50 p-6 md:p-8">
-      <p className="text-xs font-bold uppercase tracking-wider text-amber-400">
+      <p className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
         Fake gold check
       </p>
       <h2 className="mt-2 font-display text-xl font-bold">Spot red flags before you buy</h2>
@@ -39,7 +39,7 @@ export function FakeGoldChecklist() {
             key={title}
             className="flex gap-3 rounded-xl border border-border/50 bg-muted/20 p-4"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-400">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-400">
               <Icon className="h-4 w-4" />
             </div>
             <div>

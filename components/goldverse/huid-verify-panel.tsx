@@ -137,13 +137,13 @@ export function HuidVerifyPanel({
     <>
       <section
         id="huid-verify"
-        className="relative overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-950/30 via-card to-card p-6 md:p-8 shadow-lg shadow-amber-950/20"
+        className="relative overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-500/10 dark:from-amber-950/30 via-card to-card p-6 md:p-8 shadow-lg shadow-amber-500/5 dark:shadow-amber-950/20"
       >
         <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-amber-500/10 blur-2xl" />
         <div className="relative">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-400">
+              <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
                 <ShieldCheck className="h-4 w-4" />
                 HUID verification
               </p>
@@ -158,7 +158,7 @@ export function HuidVerifyPanel({
                   href="https://www.bis.gov.in/hallmarking-overview/consumer-protection/?lang=en"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-amber-400 underline hover:text-amber-300"
+                  className="text-amber-700 dark:text-amber-400 underline hover:text-amber-800 dark:hover:text-amber-300"
                 >
                   official BIS Care
                 </a>
@@ -168,7 +168,7 @@ export function HuidVerifyPanel({
             {quota?.loggedIn ? (
               <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-center">
                 <p className="text-[10px] uppercase text-muted-foreground">Checks left</p>
-                <p className="font-display text-2xl font-bold text-amber-300">
+                <p className="font-display text-2xl font-bold text-amber-800 dark:text-amber-300">
                   {quota.remaining}
                   <span className="text-sm text-muted-foreground">/{quota.limit}</span>
                 </p>
@@ -217,7 +217,7 @@ export function HuidVerifyPanel({
 
           {quota?.loggedIn && !quota.canVerify ? (
             <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
+              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
               <span className="text-muted-foreground">
                 Free limit reached. Purchase API access for your shop or business.
               </span>

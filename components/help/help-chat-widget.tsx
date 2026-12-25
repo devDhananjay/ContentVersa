@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -27,6 +28,7 @@ import { cn } from "@/lib/utils";
 import { HELP_SUGGESTIONS, detectLocale } from "@/lib/help/chat-knowledge";
 import { SHOW_THIRD_PARTY_CREDITS } from "@/lib/site/third-party-credits";
 import { AccessibilityHub } from "@/components/a11y/accessibility-hub";
+import { shouldAutoFocusModalInput, useMobileModalScreen } from "@/lib/hooks/use-mobile-modal-screen";
 
 export const HELP_CHAT_OPEN_EVENT = "contentverse:help-chat-open";
 
@@ -189,7 +191,7 @@ function NewsletterMiniForm({ locale }: { locale: Locale }) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder={t.newsletterPlaceholder}
-          className="flex-1 min-w-0 h-8 rounded-md border border-input bg-background px-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex-1 min-w-0 h-8 rounded-md border border-input bg-background px-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-xs"
         />
         <Button type="submit" size="sm" className="h-8 text-xs shrink-0" disabled={loading}>
           {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t.newsletterBtn}
@@ -217,6 +219,12 @@ export function HelpChatWidget() {
   const listRef = React.useRef<HTMLDivElement>(null);
   const inputRef = React.useRef<HTMLTextAreaElement>(null);
   const welcomeLoadingRef = React.useRef(false);
+  const mobileScreen = useMobileModalScreen(open);
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const liveHints = React.useMemo(() => {
     const q = input.trim().toLowerCase();
@@ -304,7 +312,7 @@ export function HelpChatWidget() {
   React.useEffect(() => {
     if (open) {
       listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
-      if (!loading) inputRef.current?.focus();
+      if (!loading && shouldAutoFocusModalInput()) inputRef.current?.focus();
     }
   }, [open, messages, loading]);
 
@@ -505,18 +513,18 @@ export function HelpChatWidget() {
 
   if (hidden) return null;
 
-  return (
-    <>
-      {open && (
+  const dialog = open ? (
         <div
           role="dialog"
           aria-label={t.title}
           className={cn(
-            "pointer-events-auto w-[min(calc(100vw-1.5rem),26.5rem)] sm:w-[27rem] h-[min(76dvh,38rem)]",
-            "rounded-2xl border-[1.5px] border-indigo-300/80 dark:border-indigo-400/30",
+            "pointer-events-auto fixed inset-2 top-[max(0.5rem,env(safe-area-inset-top,0px))] bottom-[max(0.5rem,env(safe-area-inset-bottom,0px))] z-[90]",
+            "md:static md:inset-auto md:z-auto md:w-[27rem] md:h-[min(76dvh,38rem)] md:mb-2",
+            "rounded-3xl md:rounded-2xl border-[1.5px] border-indigo-300/80 dark:border-indigo-400/30",
             "bg-gradient-to-b from-[#FAF7F1] via-[#F6F2E9] to-[#EFEAE0] dark:from-[#181A24] dark:via-[#14151D] dark:to-[#101118] text-foreground",
             "shadow-[0_24px_64px_-12px_rgba(24,24,32,0.24)] dark:shadow-[0_24px_64px_-12px_rgba(0,0,0,0.85)]",
-            "flex flex-col overflow-clip mb-2"
+            "flex flex-col overflow-clip overscroll-contain",
+            "cv-modal-screen"
           )}
         >
           <header className="flex items-start justify-between gap-2 border-b border-border/80 px-4 py-3 bg-gradient-to-r from-[hsl(var(--saffron)/0.14)] via-[hsl(var(--primary)/0.05)] to-transparent">
@@ -583,7 +591,7 @@ export function HelpChatWidget() {
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8"
+                className="h-8 w-8 rounded-full bg-black/[0.07] hover:bg-black/[0.12] dark:bg-white/[0.1] dark:hover:bg-white/[0.16]"
                 aria-label={t.close}
                 onClick={() => setOpen(false)}
               >
@@ -592,7 +600,7 @@ export function HelpChatWidget() {
             </div>
           </header>
 
-          <div ref={listRef} className="flex-1 overflow-y-auto px-3 py-3 space-y-3 min-h-[12rem]">
+          <div ref={listRef} className="flex-1 overflow-y-auto px-3 py-3 space-y-3 min-h-0 md:min-h-[12rem] overscroll-contain">
             {messages.map((msg) => (
               <div
                 key={msg.id}
@@ -772,7 +780,7 @@ export function HelpChatWidget() {
                 placeholder={t.placeholder}
                 maxLength={500}
                 disabled={loading}
-                className="flex-1 min-w-0 max-h-24 resize-none bg-transparent px-2 py-1.5 text-sm leading-snug outline-none placeholder:text-muted-foreground/75"
+                className="flex-1 min-w-0 max-h-24 resize-none bg-transparent px-2 py-1.5 text-base leading-snug outline-none placeholder:text-muted-foreground/75 md:text-sm"
               />
               {speechSupported && (
                 <Button
@@ -808,7 +816,11 @@ export function HelpChatWidget() {
             </div>
           </div>
         </div>
-      )}
+  ) : null;
+
+  return (
+    <>
+      {dialog && (mobileScreen && mounted ? createPortal(dialog, document.body) : dialog)}
 
       <div className="pointer-events-auto flex items-center gap-2.5">
         <Button

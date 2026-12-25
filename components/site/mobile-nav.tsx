@@ -24,7 +24,7 @@ export function MobileNav() {
     <div id="site-mobile-nav" className="site-mobile-dock fixed inset-x-0 bottom-0 z-40 md:hidden">
       <nav
         aria-label={t("nav.mobileNavigation")}
-        className="glass-menu mx-auto grid max-w-md grid-cols-5 gap-0.5 rounded-[1.4rem] px-1.5 py-1 shadow-[var(--v2-shadow-lg)]"
+        className="mx-auto grid max-w-md grid-cols-5 gap-0.5 rounded-[1.4rem] border border-border/70 bg-[#FAF7F1] bg-gradient-to-r from-[hsl(var(--saffron)/0.14)] via-[hsl(var(--saffron)/0.08)] to-[hsl(var(--saffron)/0.03)] px-1.5 py-1 shadow-[0_14px_34px_-10px_rgba(24,24,32,0.22)] dark:bg-[#161822] dark:from-[hsl(var(--saffron)/0.16)] dark:via-[hsl(var(--saffron)/0.08)] dark:to-transparent dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.75)]"
       >
         {MOBILE_TABS.map((tab) => {
           const active =
@@ -48,7 +48,7 @@ export function MobileNav() {
                   "relative flex h-7 w-10 items-center justify-center rounded-full",
                   active
                     ? "bg-primary text-primary-foreground"
-                    : "bg-muted/60 text-foreground"
+                    : "bg-[#EAE3D4]/75 text-foreground dark:bg-muted/60"
                 )}
               >
                 <tab.icon aria-hidden="true" className="size-[1.125rem]" />

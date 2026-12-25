@@ -15,7 +15,7 @@ export function GoldVerseToolsStrip() {
   return (
     <section className="grid gap-4 md:grid-cols-2">
       <div className="rounded-2xl border border-amber-500/20 bg-gradient-to-br from-amber-500/5 to-card p-6">
-        <div className="flex items-center gap-2 text-amber-400">
+        <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400">
           <MapPin className="h-5 w-5" />
           <h2 className="font-display text-lg font-bold text-foreground">Official BIS Care &amp; Jewellers</h2>
         </div>

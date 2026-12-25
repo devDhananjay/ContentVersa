@@ -58,7 +58,7 @@ export function HuidQuotaContactDialog({
       <DialogContent className="max-w-md border-amber-500/20">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Mail className="h-5 w-5 text-amber-400" />
+            <Mail className="h-5 w-5 text-amber-700 dark:text-amber-400" />
             Purchase HUID API access
           </DialogTitle>
           <DialogDescription>

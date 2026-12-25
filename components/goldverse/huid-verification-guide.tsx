@@ -10,7 +10,7 @@ export function HuidVerificationGuide() {
   return (
     <div className="space-y-8">
       <section className="rounded-2xl border border-border/60 bg-card/50 p-6 md:p-8">
-        <p className="text-xs font-bold uppercase tracking-wider text-amber-400">
+        <p className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
           How it works
         </p>
         <h2 className="mt-2 font-display text-xl font-bold md:text-2xl">
@@ -28,7 +28,7 @@ export function HuidVerificationGuide() {
               key={item.step}
               className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4"
             >
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-amber-500/20 text-xs font-bold text-amber-300">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-amber-500/20 text-xs font-bold text-amber-800 dark:text-amber-300">
                 {item.step}
               </span>
               <h3 className="mt-3 text-sm font-semibold text-foreground">{item.title}</h3>
@@ -39,7 +39,7 @@ export function HuidVerificationGuide() {
       </section>
 
       <section className="rounded-2xl border border-border/60 bg-card/50 p-6 md:p-8">
-        <p className="text-xs font-bold uppercase tracking-wider text-amber-400">
+        <p className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
           HUID FAQ
         </p>
         <h2 className="mt-2 font-display text-xl font-bold">
@@ -63,11 +63,11 @@ export function HuidVerificationGuide() {
 
       <p className="text-center text-sm text-muted-foreground">
         Also on{" "}
-        <Link href="/goldverse" className="font-medium text-amber-400 hover:underline">
+        <Link href="/goldverse" className="font-medium text-amber-700 dark:text-amber-400 hover:underline">
           GoldVerse
         </Link>
         : gold rates by city, fake gold checklist and BIS hallmark guide.{" "}
-        <Link href={HUID_VERIFICATION_PATH} className="font-medium text-amber-400 hover:underline">
+        <Link href={HUID_VERIFICATION_PATH} className="font-medium text-amber-700 dark:text-amber-400 hover:underline">
           HUID verification
         </Link>{" "}
         is free with 3 checks per account.

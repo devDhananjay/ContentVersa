@@ -26,7 +26,7 @@ const GUIDE = [
 export function HallmarkGuide() {
   return (
     <section className="rounded-2xl border border-border/60 bg-card/50 p-6 md:p-8">
-      <p className="text-xs font-bold uppercase tracking-wider text-amber-400">
+      <p className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
         Hallmark guide
       </p>
       <h2 className="mt-2 font-display text-xl font-bold">BIS hallmark explained</h2>

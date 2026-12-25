@@ -106,14 +106,14 @@ export function GoldPriceHub({ initial }: { initial: GoldPriceSnapshot }) {
       <div className="overflow-hidden rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-500/10 via-card to-card p-5 md:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-400">
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
               <IndianRupee className="h-3.5 w-3.5" />
               {isHi ? "आज का सोने का भाव (Gold Rate Today)" : "Gold price today"}
             </p>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
               <span>Per 10g</span>
               {data.isIndicative ? (
-                <span className="rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-semibold text-amber-300">
+                <span className="rounded-full border border-amber-600/40 dark:border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-semibold text-amber-800 dark:text-amber-300">
                   {isHi
                     ? `सांकेतिक ऑफलाइन अनुमान (Reference: ${updated})`
                     : `Indicative offline estimate (Ref: ${updated})`}
@@ -136,8 +136,8 @@ export function GoldPriceHub({ initial }: { initial: GoldPriceSnapshot }) {
                 <span
                   className={
                     data.isIndicative
-                      ? "text-amber-300"
-                      : "text-emerald-400"
+                      ? "text-amber-700 dark:text-amber-300"
+                      : "text-emerald-700 dark:text-emerald-400"
                   }
                 >
                   {data.source === "yahoo"
@@ -153,7 +153,7 @@ export function GoldPriceHub({ initial }: { initial: GoldPriceSnapshot }) {
             type="button"
             onClick={refresh}
             disabled={loading}
-            className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 px-3 py-1 text-[11px] font-semibold text-amber-200 hover:bg-amber-500/10"
+            className="inline-flex items-center gap-1 rounded-full border border-amber-600/35 dark:border-amber-500/30 px-3 py-1 text-[11px] font-semibold text-amber-800 dark:text-amber-200 hover:bg-amber-500/10"
           >
             <RefreshCw className={cn("h-3 w-3", loading && "animate-spin")} />
             {isHi ? "रिफ्रेश" : "Refresh"}
@@ -162,7 +162,7 @@ export function GoldPriceHub({ initial }: { initial: GoldPriceSnapshot }) {
 
         {(data.isIndicative || data.dataReliability === "derived_spread" || (SHOW_THIRD_PARTY_CREDITS && data.source !== "5paisa")) ? (
           <div className="mt-3 flex gap-2 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 text-[11px] text-muted-foreground">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-400" />
             <p>
               <strong className="text-foreground">
                 {data.isIndicative
@@ -193,7 +193,7 @@ export function GoldPriceHub({ initial }: { initial: GoldPriceSnapshot }) {
           <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3">
             <div>
               <p className="text-[10px] uppercase text-muted-foreground">22K / gram</p>
-              <p className="font-display text-lg font-bold text-amber-200">
+              <p className="font-display text-lg font-bold text-amber-800 dark:text-amber-200">
                 ₹{formatInr(perGram(selectedCity.gold22k))}
               </p>
             </div>
@@ -242,7 +242,7 @@ export function GoldPriceHub({ initial }: { initial: GoldPriceSnapshot }) {
                   : "border-border/50 bg-card/70 hover:border-amber-500/30"
               )}
             >
-              <p className="text-xs font-bold text-amber-200">{row.city}</p>
+              <p className="text-xs font-bold text-amber-800 dark:text-amber-200">{row.city}</p>
               <p className="mt-2 text-[10px] uppercase text-muted-foreground">22K / gram</p>
               <p className="font-display text-sm font-bold">₹{formatInr(perGram(row.gold22k))}</p>
               <p className="mt-1 text-[10px] text-muted-foreground">
@@ -256,7 +256,7 @@ export function GoldPriceHub({ initial }: { initial: GoldPriceSnapshot }) {
       {selectedCity ? (
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="rounded-2xl border border-border/60 bg-card/50 p-5 md:p-6">
-            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-400">
+            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
               <Search className="h-3.5 w-3.5" />
               {selectedCity.city} — today&apos;s rates
             </p>
@@ -283,8 +283,8 @@ export function GoldPriceHub({ initial }: { initial: GoldPriceSnapshot }) {
             </dl>
           </div>
 
-          <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-950/20 to-card p-5 md:p-6">
-            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-400">
+          <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-500/10 dark:from-amber-950/20 to-card p-5 md:p-6">
+            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
               <Calculator className="h-3.5 w-3.5" />
               Gold price calculator
             </p>
@@ -304,7 +304,7 @@ export function GoldPriceHub({ initial }: { initial: GoldPriceSnapshot }) {
                       className={cn(
                         "rounded-full border px-3 py-1.5 text-xs font-semibold transition",
                         carat === c.id
-                          ? "border-amber-400/50 bg-amber-500/20 text-amber-100"
+                          ? "border-amber-600/50 dark:border-amber-400/50 bg-amber-500/20 text-amber-900 dark:text-amber-100"
                           : "border-border/60 text-muted-foreground hover:text-foreground"
                       )}
                     >
@@ -333,7 +333,7 @@ export function GoldPriceHub({ initial }: { initial: GoldPriceSnapshot }) {
                 <p className="text-[10px] uppercase text-muted-foreground">
                   Estimated value
                 </p>
-                <p className="font-display text-3xl font-bold text-amber-300">
+                <p className="font-display text-3xl font-bold text-amber-800 dark:text-amber-300">
                   ₹{formatInr(total)}
                 </p>
                 <p className="mt-2 text-[11px] text-muted-foreground">
@@ -360,7 +360,7 @@ export function GoldPriceHub({ initial }: { initial: GoldPriceSnapshot }) {
                       `/goldverse/calculators/jewellery-price-bill?mode=compare&rate=${Math.round(ratePer10g / 10)}&weight=${weight || 10}&purity=${carat}`,
                       locale
                     )}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 px-3 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/10"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-600/40 dark:border-amber-500/40 px-3 py-1.5 text-xs font-semibold text-amber-800 dark:text-amber-200 transition hover:bg-amber-500/10"
                   >
                     {isHi ? "2 कोट तुलना करें" : "Compare two jeweller quotes"}
                   </Link>

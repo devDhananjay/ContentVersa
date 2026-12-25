@@ -20,6 +20,7 @@ import { VoiceWaveIcon } from "@/components/mascot/voice-wave-icon";
 import { MascotEngine } from "@/lib/mascot/engine";
 import { MascotSpeechController } from "@/lib/mascot/speech";
 import { askMascotAI } from "@/lib/mascot/ai-client";
+import { useMobileModalScreen } from "@/lib/hooks/use-mobile-modal-screen";
 import type { MascotSnapshot } from "@/lib/mascot/types";
 import { cn } from "@/lib/utils";
 
@@ -45,6 +46,7 @@ export function HomeVersieBuddy() {
 
   const [mounted, setMounted] = React.useState(false);
   const [modalOpen, setModalOpen] = React.useState(false);
+  useMobileModalScreen(modalOpen);
   const [hovering, setHovering] = React.useState(false);
   const [muted, setMuted] = React.useState(false);
 
@@ -214,7 +216,7 @@ export function HomeVersieBuddy() {
           data-a11y-exclude
           onMouseEnter={handleBuddyHover}
           onMouseLeave={() => setHovering(false)}
-          className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] right-[max(1rem,env(safe-area-inset-right,0px))] sm:right-[4%] z-[55] flex flex-col items-center gap-1 print:hidden"
+          className="fixed bottom-[calc(8.25rem+env(safe-area-inset-bottom,0px))] md:bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] right-[max(1rem,env(safe-area-inset-right,0px))] sm:right-[4%] z-[55] flex flex-col items-center gap-1 print:hidden"
         >
           <button
             type="button"
@@ -250,11 +252,13 @@ export function HomeVersieBuddy() {
           role="dialog"
           aria-label="Chat with Versie AI"
           className={cn(
-            "fixed bottom-[calc(8.5rem+env(safe-area-inset-bottom,0px))] right-[max(0.75rem,env(safe-area-inset-right,0px))] sm:right-6 md:bottom-[4.75rem] z-[75]",
-            "flex flex-col w-[min(calc(100vw-1.5rem),27rem)] h-[min(32rem,calc(100dvh-14rem))] md:h-[min(32rem,calc(100dvh-13.5rem))]",
+            "fixed inset-2 top-[max(0.5rem,env(safe-area-inset-top,0px))] bottom-[max(0.5rem,env(safe-area-inset-bottom,0px))] z-[90]",
+            "md:inset-auto md:bottom-[4.75rem] md:right-6 md:z-[75]",
+            "flex flex-col md:w-[min(calc(100vw-1.5rem),27rem)] md:h-[min(32rem,calc(100dvh-13.5rem))]",
             "rounded-3xl border-[1.5px] border-border/80",
             "bg-gradient-to-b from-[#FAF7F1] via-[#F6F2E9] to-[#EFEAE0] dark:from-[#181A24] dark:via-[#14151D] dark:to-[#101118] text-foreground",
-            "shadow-[0_24px_64px_-12px_rgba(24,24,32,0.28)] dark:shadow-[0_24px_64px_-12px_rgba(0,0,0,0.85)] overflow-clip print:hidden"
+            "shadow-[0_24px_64px_-12px_rgba(24,24,32,0.28)] dark:shadow-[0_24px_64px_-12px_rgba(0,0,0,0.85)] overflow-clip overscroll-contain print:hidden",
+            "cv-modal-screen"
           )}
         >
           <div className="shrink-0 flex items-center justify-between gap-2 border-b border-border/70 bg-gradient-to-r from-[hsl(var(--saffron)/0.14)] to-transparent px-4 py-2.5">
@@ -290,7 +294,7 @@ export function HomeVersieBuddy() {
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="h-7 w-7"
+                className="h-7 w-7 rounded-full bg-black/[0.07] hover:bg-black/[0.12] dark:bg-white/[0.1] dark:hover:bg-white/[0.16]"
                 onClick={closeVersieModal}
                 aria-label="Close Versie AI"
               >
@@ -377,7 +381,7 @@ export function HomeVersieBuddy() {
                 onFocus={() => modalEngine.setEmotion("curious", 0.7)}
                 placeholder="Ask Versie anything…"
                 disabled={busy}
-                className="h-9 flex-1 min-w-0 rounded-xl border border-input bg-background px-3 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="h-9 flex-1 min-w-0 rounded-xl border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-xs"
               />
               <button
                 type="button"
