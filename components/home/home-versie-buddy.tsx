@@ -346,20 +346,6 @@ export function HomeVersieBuddy() {
               ))}
             </div>
 
-            <div className="shrink-0 flex flex-wrap gap-1.5">
-              {["Today Nifty 50", "Gold rate today", "Top 5 trending keyword today"].map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void sendMessage(q)}
-                  className="rounded-full border border-border/80 bg-background/85 px-2.5 py-1 text-[11px] font-medium hover:border-primary/50 disabled:opacity-50"
-                >
-                  {q}
-                </button>
-              ))}
-            </div>
-
             {snap.listening && (
               <div className="shrink-0 flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
                 <VoiceWaveIcon active className="text-emerald-600 dark:text-emerald-400" />

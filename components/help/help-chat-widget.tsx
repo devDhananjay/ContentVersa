@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 import { HELP_SUGGESTIONS, detectLocale } from "@/lib/help/chat-knowledge";
 import { SHOW_THIRD_PARTY_CREDITS } from "@/lib/site/third-party-credits";
 import { AccessibilityHub } from "@/components/a11y/accessibility-hub";
-import { shouldAutoFocusModalInput, useMobileModalScreen } from "@/lib/hooks/use-mobile-modal-screen";
+import { shouldAutoFocusModalInput, useMobileKeyboardOpen, useMobileModalScreen } from "@/lib/hooks/use-mobile-modal-screen";
 
 export const HELP_CHAT_OPEN_EVENT = "contentverse:help-chat-open";
 
@@ -138,7 +138,15 @@ function sourceBadge(source: ChatMessage["source"], locale: Locale) {
   );
 }
 
-function NewsletterMiniForm({ locale }: { locale: Locale }) {
+function NewsletterMiniForm({
+  locale,
+  onInputFocus,
+  onInputBlur,
+}: {
+  locale: Locale;
+  onInputFocus?: () => void;
+  onInputBlur?: () => void;
+}) {
   const [email, setEmail] = React.useState("");
   const [loading, setLoading] = React.useState(false);
   const [done, setDone] = React.useState(false);
@@ -190,6 +198,8 @@ function NewsletterMiniForm({ locale }: { locale: Locale }) {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+          onFocus={onInputFocus}
+          onBlur={onInputBlur}
           placeholder={t.newsletterPlaceholder}
           className="flex-1 min-w-0 h-8 rounded-md border border-input bg-background px-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-xs"
         />
@@ -220,11 +230,18 @@ export function HelpChatWidget() {
   const inputRef = React.useRef<HTMLTextAreaElement>(null);
   const welcomeLoadingRef = React.useRef(false);
   const mobileScreen = useMobileModalScreen(open);
+  const keyboardOpen = useMobileKeyboardOpen(open && mobileScreen);
+  const [composerFocused, setComposerFocused] = React.useState(false);
+  const hideSuggestionChips = mobileScreen && (keyboardOpen || composerFocused);
   const [mounted, setMounted] = React.useState(false);
 
   React.useEffect(() => {
     setMounted(true);
   }, []);
+
+  React.useEffect(() => {
+    if (!open) setComposerFocused(false);
+  }, [open]);
 
   const liveHints = React.useMemo(() => {
     const q = input.trim().toLowerCase();
@@ -684,11 +701,16 @@ export function HelpChatWidget() {
               </div>
             )}
             {showNewsletter && !loading && messages.some((m) => m.id === "welcome") && (
-              <NewsletterMiniForm locale={locale} />
+              <NewsletterMiniForm
+                locale={locale}
+                onInputFocus={() => setComposerFocused(true)}
+                onInputBlur={() => setComposerFocused(false)}
+              />
             )}
           </div>
 
           <div className="border-t border-border/70 bg-background/60 px-3 py-2.5">
+            {!hideSuggestionChips && (
             <div className="flex flex-wrap gap-1.5 mb-2">
               <button
                 type="button"
@@ -742,6 +764,7 @@ export function HelpChatWidget() {
                 );
               })}
             </div>
+            )}
 
             {liveHints.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5 mb-2">
@@ -780,6 +803,8 @@ export function HelpChatWidget() {
                 placeholder={t.placeholder}
                 maxLength={500}
                 disabled={loading}
+                onFocus={() => setComposerFocused(true)}
+                onBlur={() => setComposerFocused(false)}
                 className="flex-1 min-w-0 max-h-24 resize-none bg-transparent px-2 py-1.5 text-base leading-snug outline-none placeholder:text-muted-foreground/75 md:text-sm"
               />
               {speechSupported && (

@@ -238,7 +238,7 @@ export function Versie3DCanvas({
       }}
       onClick={() => engine.onTap()}
       className={cn(
-        "relative select-none overflow-hidden rounded-2xl cursor-grab active:cursor-grabbing",
+        "relative select-none overflow-hidden rounded-2xl",
         BACKDROP_CLASSES[backdrop],
         className
       )}

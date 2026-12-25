@@ -215,7 +215,10 @@ export function MascotPlayground() {
             headphoneStyle={headphones}
             backdrop={backdrop}
             quality={quality}
-            className={cn(fullscreen ? "flex-1 min-h-[360px]" : "h-[380px] sm:h-[460px] w-full")}
+            className={cn(
+              fullscreen ? "flex-1 min-h-[360px]" : "h-[380px] sm:h-[460px] w-full",
+              "cursor-grab active:cursor-grabbing"
+            )}
           />
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
@@ -294,9 +297,6 @@ export function MascotPlayground() {
 
             <div className="flex flex-wrap gap-1.5">
               {[
-                "Today Nifty 50",
-                "Gold rate today",
-                "Top 5 trending keyword today",
                 "Help me find PDF tools",
               ].map((q) => (
                 <button

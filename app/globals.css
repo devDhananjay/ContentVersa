@@ -1429,13 +1429,16 @@ html.sr-read-aloud-focus :focus-visible {
     border-right-width: 0 !important;
     transform: none !important;
   }
+}
 
+/* iOS Safari zooms any focused field under 16px, including landscape phones. */
+@media screen and (max-width: 767px), screen and (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]):not([type="color"]),
+  textarea,
+  select,
   .cv-modal-screen input,
   .cv-modal-screen textarea,
-  .cv-modal-screen select {
-    font-size: 16px !important;
-  }
-
+  .cv-modal-screen select,
   [data-site-search-input] {
     font-size: 16px !important;
   }

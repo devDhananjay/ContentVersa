@@ -138,7 +138,7 @@ export function SiteVoiceSearch({
             }}
             onKeyDown={suggestions.onKeyDown}
             onFocus={suggestionsEnabled ? suggestions.show : undefined}
-            data-site-search-input={suggestionsEnabled ? "" : undefined}
+            data-site-search-input=""
             maxLength={suggestionsEnabled ? 80 : undefined}
             placeholder={
               voice.listening ? "Listening… speak now" : placeholder

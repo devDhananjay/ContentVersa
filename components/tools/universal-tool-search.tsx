@@ -114,7 +114,7 @@ export function UniversalToolSearch({ available, onVisit, savedPaths, onToggleSa
           }}
           placeholder={isHi ? "जैसे 20 KB फ़ोटो, PDF जोड़ना या GST इनवॉइस" : "Try 20 KB photo, merge PDFs, or GST invoice"}
           aria-controls={showResults ? resultsId : undefined}
-          className="h-12 rounded-xl bg-background pl-10 pr-12 text-sm [&::-webkit-search-cancel-button]:appearance-none"
+          className="h-12 rounded-xl bg-background pl-10 pr-12 text-base md:text-sm [&::-webkit-search-cancel-button]:appearance-none"
         />
         {query && (
           <button

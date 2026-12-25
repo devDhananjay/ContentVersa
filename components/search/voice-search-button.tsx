@@ -42,6 +42,7 @@ export function VoiceSearchButton({
         alt=""
         width={36}
         height={36}
+        unoptimized
         draggable={false}
         className={cn(
           "size-[90%] object-contain",
