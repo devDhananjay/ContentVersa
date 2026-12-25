@@ -173,26 +173,29 @@ The Google Search report in **Admin → SEO pipeline** uses a dedicated Google C
 
 **Refresh report** runs the first sync. The EC2 schedule in `deploy/cron/tool-seo-monitor.crontab.example` runs the same report daily at 07:00 IST on a UTC server. It saves site-wide search metrics, the top tool pages and tool queries worth reviewing. A failed refresh leaves the last successful report available.
 
-Jab `main` par push ho jaye, server par update karo:
+Jab deploy karna ho, Mac par build karke current EC2 IP par rsync karo. Purana host `ec2-52-66-204-66` / `52.66.204.66` use mat karo. `contentverse.co.in` par SSH mat karo — Cloudflare proxy SSH timeout karta hai.
+
+Current SSH:
 
 ```bash
-# Apne Mac se EC2 par SSH
-ssh -i ~/Downloads/content.pem ec2-user@ec2-52-66-204-66.ap-south-1.compute.amazonaws.com
+ssh -i ~/Downloads/content.pem -o StrictHostKeyChecking=accept-new ec2-user@3.7.13.124
+```
+
+Safe flow:
+
+```bash
+# Local Mac par
+npm run build:server
+
+# Production working tree aksar dirty hota hai, isliye seedha git pull mat karo.
+# Sirf build/, scripts/, prisma/schema.prisma sync karo. Project root rsync -a mat karo.
 
 # Server par
 cd ~/ContentVersa
-git pull origin main
-
-# Prisma (agar schema badla ho)
 npx prisma generate
 npx prisma db push
-
-# .env check — production values (RDS endpoint, not Neon)
-# DATABASE_URL=postgresql://...@your-db.xxxxx.ap-south-1.rds.amazonaws.com:5432/contentverse?sslmode=require
-# NEXT_PUBLIC_APP_URL=https://contentverse.co.in
-
-# App restart (standalone build use ho raha hai)
 cp -f .env build/.env
+chmod 600 .env build/.env
 rsync -a node_modules/.prisma/ build/node_modules/.prisma/
 bash scripts/ensure-nginx-static-access.sh
 pm2 restart next-app
@@ -202,17 +205,7 @@ node scripts/tests/public-release-check.mjs https://contentverse.co.in
 Mac se `rsync -a` project root copy mat karo. Local folder `700` ho to Nginx CSS/JS/uploads `403` de deta hai. Deploy ke baad HTML `200` kaafi nahi; CSS aur JS bhi `200` hone chahiye.
 
 **Note:** EC2 par `npm run build` RAM/disk kam hone se fail ho sakta hai.  
-Better flow (Mac par build, server par sirf restart):
-
-```bash
-# Local Mac par
-npm run build:server
-git add build/
-git commit -m "chore: update production build bundle"
-git push origin main
-
-# Phir server par git pull + pm2 restart (upar wale steps)
-```
+Full steps: `GEMINI.md`.
 
 Production `.env` alag hai — kabhi `.env` Git par push mat karo.
 

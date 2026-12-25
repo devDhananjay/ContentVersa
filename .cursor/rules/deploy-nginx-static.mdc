@@ -1,0 +1,21 @@
+---
+description: Prevent ContentVerse deploys from making CSS/JS/uploads 403
+alwaysApply: true
+---
+
+# Production static access
+
+Nginx serves `/_next/static/` and `/uploads/` from disk. The app directory must stay traversable.
+
+- After any EC2 deploy, rsync, chmod, or `pm2 reload next-app`, run `bash scripts/ensure-nginx-static-access.sh` on the server.
+- Verify CSS and JS return 200. HTML 200 is not a successful deploy.
+- Keep `.env` files at mode 600.
+- SSH only to `ec2-user@3.7.13.124`. Do not use `52.66.204.66` or SSH to `contentverse.co.in`.
+- Do not `rsync -a` the Mac project root onto `/home/ec2-user/ContentVersa`. The local folder is often `700`, and that mode makes Nginx return 403.
+- Do not `git pull` on EC2 when the working tree is dirty; rsync `build/` instead.
+
+```bash
+# After deploy on EC2
+bash /home/ec2-user/ContentVersa/scripts/ensure-nginx-static-access.sh
+node /home/ec2-user/ContentVersa/scripts/tests/public-release-check.mjs https://contentverse.co.in
+```
