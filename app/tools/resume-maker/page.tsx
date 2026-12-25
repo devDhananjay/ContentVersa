@@ -23,7 +23,7 @@ export default function ResumeMakerPage() {
     <div className="container max-w-6xl space-y-6 py-6 md:py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured) }} />
       <PageBack href="/tools/all" label="All tools" />
-      <ToolWorkspaceHeader title={title} description={description} category="Career tools" icon={<FileUser />} path={RESUME_MAKER_PATH}
+      <ToolWorkspaceHeader title={title} description={description} category="Career tools" icon={<FileUser />} path={RESUME_MAKER_PATH} visitorPath={RESUME_MAKER_PATH}
         detail="Fill in the form and review suggestions in this tab. Your CV details are not uploaded by the builder." />
       <ResumeMaker />
       <section aria-labelledby="resume-format" className="space-y-4 rounded-2xl border bg-card p-5 sm:p-6">

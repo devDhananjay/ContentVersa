@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
     descriptionHi: FINANCE_HUB_SEO.description,
     keywords: [
       "finance India",
-      "Nifty 50 live",
+      "Nifty 50 NSE",
       "Sensex today",
       "gold price today",
       "silver price today",

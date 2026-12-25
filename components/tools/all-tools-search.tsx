@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Search, X } from "lucide-react";
 import { LocaleLink } from "@/components/i18n/locale-link";
+import { VoiceSearchButton } from "@/components/search/voice-search-button";
 import { Input } from "@/components/ui/input";
+import { useVoiceSearch } from "@/lib/hooks/use-voice-search";
 import { trackToolEvent } from "@/lib/analytics/tool-events";
 import type { AppLocale } from "@/lib/i18n/config";
 import { getUnifiedToolCatalog, searchToolCatalog } from "@/lib/tools/catalog";
@@ -13,7 +15,11 @@ export function AllToolsSearch({ locale, disabledPaths }: { locale: AppLocale; d
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const lastRecorded = useRef("");
-  const term = query.trim().normalize("NFC");
+  const voice = useVoiceSearch({
+    lang: isHi ? "hi-IN" : "en-IN",
+    onFinal: (transcript) => setQuery(transcript.trim()),
+  });
+  const term = (voice.listening && voice.interim ? voice.interim : query).trim().normalize("NFC");
   const available = useMemo(() => {
     const disabled = new Set(disabledPaths);
     return getUnifiedToolCatalog().filter(({ path }) => !disabled.has(path));
@@ -60,22 +66,34 @@ export function AllToolsSearch({ locale, disabledPaths }: { locale: AppLocale; d
           maxLength={120}
           autoComplete="off"
           onChange={(event) => setQuery(event.target.value)}
-          placeholder={isHi ? "जैसे 20 KB फोटो, पीडीएफ जोड़ना या GST इनवॉइस" : "Try 20 KB photo, PDF merge, or GST invoice"}
-          className="h-12 bg-background pl-9 pr-12 [&::-webkit-search-cancel-button]:appearance-none"
+          placeholder={
+            voice.listening
+              ? (isHi ? "बोलें… सुन रहा हूँ" : "Listening… speak tool name")
+              : (isHi ? "जैसे 20 KB फोटो, पीडीएफ जोड़ना या GST इनवॉइस" : "Try 20 KB photo, PDF merge, or GST invoice")
+          }
+          className="h-12 bg-background pl-9 pr-24 [&::-webkit-search-cancel-button]:appearance-none"
         />
-        {query && (
-          <button
-            type="button"
-            aria-label={isHi ? "खोज साफ़ करें" : "Clear search"}
-            className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            onClick={() => {
-              setQuery("");
-              inputRef.current?.focus();
-            }}
-          >
-            <X aria-hidden="true" className="size-4" />
-          </button>
-        )}
+        <div className="absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-0.5">
+          {query && (
+            <button
+              type="button"
+              aria-label={isHi ? "खोज साफ़ करें" : "Clear search"}
+              className="grid size-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => {
+                setQuery("");
+                inputRef.current?.focus();
+              }}
+            >
+              <X aria-hidden="true" className="size-4" />
+            </button>
+          )}
+          <VoiceSearchButton
+            supported={voice.supported}
+            listening={voice.listening}
+            size="sm"
+            onToggle={() => (voice.listening ? voice.stop() : voice.start())}
+          />
+        </div>
       </div>
       <p role="status" className={term ? "text-sm text-muted-foreground" : "sr-only"}>{term ? status : ""}</p>
       {resultCount > 0 && (

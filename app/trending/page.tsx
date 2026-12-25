@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Flame } from "lucide-react";
 import { buildMetadata, SITE } from "@/lib/seo";
+import { getContentRecommendations } from "@/lib/seo/content-recommendations";
+import { getRecommendationOptions } from "@/lib/seo/content-recommendation-flags";
 import { getTrendingHub } from "@/lib/trending/hub";
 import { BandAd } from "@/components/ads/band-ad";
 import { HubEditorialIntro } from "@/components/seo/hub-editorial-intro";
@@ -50,7 +52,14 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function TrendingHubPage() {
   const locale = await getRequestLocale();
   const dict = getDictionary(locale);
-  const { spikes, news, lanes, youtube } = await getTrendingHub();
+  const [{ spikes, news, lanes, youtube }, { disabledPaths, fallbackLinks }] = await Promise.all([
+    getTrendingHub(),
+    getRecommendationOptions(),
+  ]);
+  const laneRecommendations = Object.fromEntries(lanes.map(({ id, items }) => [
+    id,
+    getContentRecommendations({ categories: [id], relatedHeadlines: items.map(({ title }) => title) }, disabledPaths, 2),
+  ]));
   const laneCount = lanes.reduce((n, l) => n + l.items.length, 0);
   const description = t(dict, "hubs.trendingSub");
 
@@ -127,6 +136,8 @@ export default async function TrendingHubPage() {
         news={news}
         lanes={lanes}
         youtube={youtube}
+        laneRecommendations={laneRecommendations}
+        fallbackLinks={fallbackLinks}
       />
 
       <RelatedHubs current="trending" />

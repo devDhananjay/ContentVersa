@@ -186,23 +186,24 @@ function buildUsefulArticle(
     summary,
     "## What happened",
     story,
-    "## Official source",
-    officials.length
-      ? `The source report names ${joinNames(officials)}. This article adds no official order, penalty, or statement that is absent from that report.`
-      : "The available source text does not name a separate official order or authority beyond the report itself.",
-    "## Impact for readers in India",
-    `The source report is about: ${item.title}. Any effect on readers is limited to what that report states. This article does not estimate losses, penalties, or a wider national effect beyond the source.`,
-    "## What you can do next",
-    help.steps.length
-      ? help.steps.map((step) => `- ${step}`).join("\n")
-      : "The source report does not set out an extra step. Use the source link below for later updates.",
-    "## Confirmed and not confirmed",
-    [
-      "Confirmed in the source report:",
-      ...confirmed.map((line) => `- ${line}`),
-      "",
-      "Not confirmed here: any detail, outcome, penalty, or later official action that the source report does not state.",
-    ].join("\n"),
+    ...(officials.length
+      ? [
+          "## Official source",
+          `The source report names ${joinNames(officials)}. This article adds no official order, penalty, or statement that is absent from that report.`,
+        ]
+      : []),
+    ...(help.steps.length
+      ? [
+          "## What you can do next",
+          help.steps.map((step) => `- ${step}`).join("\n"),
+        ]
+      : []),
+    ...(confirmed.length
+      ? [
+          "## Key takeaways",
+          confirmed.map((line) => `- ${line}`).join("\n"),
+        ]
+      : []),
     "## Related tools",
     relatedToolsMarkdown(help.tools),
     "## Sources",

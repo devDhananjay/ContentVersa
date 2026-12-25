@@ -56,6 +56,8 @@ function ImageResult({
 }) {
   const url = useObjectUrl(result.blob);
   const originalUrl = useObjectUrl(result.originalPreview);
+  const [splitCompare, setSplitCompare] = useState(false);
+  const [splitPct, setSplitPct] = useState(50);
   const extension = result.blob.type === "image/jpeg" ? "jpg" : result.blob.type.split("/")[1];
 
   const savingsPct =
@@ -65,24 +67,72 @@ function ImageResult({
 
   return (
     <li className="flex flex-col items-start gap-4 rounded-2xl border bg-card p-3 sm:flex-row sm:items-center sm:p-4">
-      <div className="flex w-full min-w-0 gap-2 sm:w-auto sm:shrink-0">
-        {originalUrl && (
-          <figure className="space-y-1 text-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={originalUrl}
-              alt={isHi ? `${result.file.name} की मूल इमेज` : `Original image of ${result.file.name}`}
-              className="h-24 w-28 max-w-full rounded border bg-white object-contain"
+      <div className="w-full min-w-0 space-y-2 sm:w-auto sm:shrink-0">
+        {splitCompare && originalUrl && url ? (
+          <div className="space-y-1.5">
+            <div className="relative h-44 w-full overflow-hidden rounded-lg border bg-white sm:w-64">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={url} alt="Processed" className="h-full w-full object-contain" />
+              <div
+                className="absolute inset-0 overflow-hidden"
+                style={{ clipPath: `inset(0 ${100 - splitPct}% 0 0)` }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={originalUrl} alt="Original" className="h-full w-full object-contain" />
+              </div>
+              <div
+                className="pointer-events-none absolute inset-y-0 w-0.5 bg-primary shadow"
+                style={{ left: `${splitPct}%` }}
+              />
+              <span className="pointer-events-none absolute left-1.5 top-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                {isHi ? "पहले" : "Before"}
+              </span>
+              <span className="pointer-events-none absolute right-1.5 top-1.5 rounded bg-primary px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground">
+                {isHi ? "बाद में" : "After"}
+              </span>
+            </div>
+            <input
+              type="range"
+              aria-label={isHi ? "पहले और बाद की तुलना स्लाइडर" : "Before and after comparison slider"}
+              min={0}
+              max={100}
+              value={splitPct}
+              onChange={(e) => setSplitPct(Number(e.target.value))}
+              className="h-1.5 w-full cursor-pointer accent-primary"
             />
-            <figcaption className="text-xs text-muted-foreground">{isHi ? "पहले" : "Before"}</figcaption>
-          </figure>
+          </div>
+        ) : (
+          <div className="flex w-full min-w-0 gap-2 sm:w-auto sm:shrink-0">
+            {originalUrl && (
+              <figure className="space-y-1 text-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={originalUrl}
+                  alt={isHi ? `${result.file.name} की मूल इमेज` : `Original image of ${result.file.name}`}
+                  className="h-24 w-28 max-w-full rounded border bg-white object-contain"
+                />
+                <figcaption className="text-xs text-muted-foreground">{isHi ? "पहले" : "Before"}</figcaption>
+              </figure>
+            )}
+            {url && (
+              <figure className="space-y-1 text-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={url} alt={isHi ? `${result.file.name} की प्रोसेस की गई इमेज` : `Processed preview of ${result.file.name}`} className="h-24 w-28 max-w-full rounded border bg-white object-contain" />
+                <figcaption className="text-xs text-muted-foreground">{isHi ? "बाद में" : "After"}</figcaption>
+              </figure>
+            )}
+          </div>
         )}
-        {url && (
-          <figure className="space-y-1 text-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={url} alt={isHi ? `${result.file.name} की प्रोसेस की गई इमेज` : `Processed preview of ${result.file.name}`} className="h-24 w-28 max-w-full rounded border bg-white object-contain" />
-            <figcaption className="text-xs text-muted-foreground">{isHi ? "बाद में" : "After"}</figcaption>
-          </figure>
+        {originalUrl && url && (
+          <button
+            type="button"
+            onClick={() => setSplitCompare((v) => !v)}
+            className="text-xs font-medium text-primary underline-offset-2 hover:underline"
+          >
+            {splitCompare
+              ? isHi ? "सामान्य प्रीव्यू देखें" : "Side-by-side thumbnails"
+              : isHi ? "स्प्लिट स्लाइडर तुलना" : "Split slider compare"}
+          </button>
         )}
       </div>
       <div className="min-w-0 flex-1 space-y-1 text-sm">

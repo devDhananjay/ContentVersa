@@ -1,15 +1,18 @@
-import { BlogStatus, RevenueSource } from "@prisma/client";
+import { RevenueSource } from "@prisma/client";
+import { unstable_cache } from "next/cache";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 
 export type PlatformAnalyticsData = {
+  available: boolean;
+  trackingSince?: string;
   dau: number;
-  dauDelta: number;
+  dauDelta: number | null;
   articles: number;
-  articlesDelta: number;
+  articlesDelta: number | null;
   pageViews: number;
-  pageViewsDelta: number;
+  pageViewsDelta: number | null;
   countries: number;
-  countriesDelta: number;
+  countriesDelta: number | null;
   weeklyTraffic: { label: string; value: number }[];
 };
 
@@ -20,15 +23,17 @@ export type RevenueBreakdownRow = {
 };
 
 export type PlatformRevenueData = {
+  available: boolean;
+  otherCurrencyRecords: number;
   currency: string;
   mrr: number;
-  mrrDelta: number;
+  mrrDelta: number | null;
   arr: number;
-  arrDelta: number;
+  arrDelta: number | null;
   payouts: number;
-  payoutsDelta: number;
+  payoutsDelta: number | null;
   activeSubs: number;
-  activeSubsDelta: number;
+  activeSubsDelta: number | null;
   breakdown: RevenueBreakdownRow[];
 };
 
@@ -42,8 +47,8 @@ const REVENUE_LABELS: Record<RevenueSource, string> = {
   NEWSLETTER: "Newsletter",
 };
 
-function pctDelta(current: number, previous: number): number {
-  if (previous <= 0) return current > 0 ? 100 : 0;
+function pctDelta(current: number, previous: number): number | null {
+  if (previous <= 0) return null;
   return Math.round(((current - previous) / previous) * 100);
 }
 
@@ -60,50 +65,8 @@ function decimalToNumber(value: { toNumber?: () => number } | number | null | un
   return Number(value) || 0;
 }
 
-async function countActiveVisitors(since: Date, until?: Date) {
-  return prisma.siteVisitor.count({
-    where: {
-      lastSeen: until ? { gte: since, lt: until } : { gte: since },
-    },
-  });
-}
-
-async function getWeeklyTraffic(): Promise<{ label: string; value: number }[]> {
-  const weeks: { label: string; value: number }[] = [];
-  const now = new Date();
-
-  for (let i = 11; i >= 0; i--) {
-    const weekEnd = new Date(now);
-    weekEnd.setHours(0, 0, 0, 0);
-    weekEnd.setDate(weekEnd.getDate() - i * 7);
-    const weekStart = new Date(weekEnd);
-    weekStart.setDate(weekStart.getDate() - 7);
-
-    const value = await prisma.siteVisitor.count({
-      where: { lastSeen: { gte: weekStart, lt: weekEnd } },
-    });
-
-    weeks.push({ label: `W${12 - i}`, value });
-  }
-
-  return weeks;
-}
-
-async function countDistinctLocations(): Promise<number> {
-  const rows = await prisma.profile.findMany({
-    where: { location: { not: null } },
-    select: { location: true },
-    take: 5000,
-  });
-  const set = new Set(
-    rows
-      .map((r) => r.location?.trim().toLowerCase())
-      .filter((v): v is string => Boolean(v && v.length > 1))
-  );
-  return set.size;
-}
-
 const EMPTY_ANALYTICS: PlatformAnalyticsData = {
+  available: false,
   dau: 0,
   dauDelta: 0,
   articles: 0,
@@ -116,6 +79,8 @@ const EMPTY_ANALYTICS: PlatformAnalyticsData = {
 };
 
 const EMPTY_REVENUE: PlatformRevenueData = {
+  available: false,
+  otherCurrencyRecords: 0,
   currency: "INR",
   mrr: 0,
   mrrDelta: 0,
@@ -133,71 +98,63 @@ const EMPTY_REVENUE: PlatformRevenueData = {
   ],
 };
 
+type PlatformAnalyticsTotals = {
+  trackingSince: Date | null;
+  dau: number;
+  dauPrevious: number;
+  articles: number;
+  articlesNewMonth: number;
+  articlesNewPrevMonth: number;
+  pageViews: number;
+  readsWeek: number;
+  readsPrevWeek: number;
+  countries: number;
+  usersMonth: number;
+  usersPrevMonth: number;
+  traffic: number[];
+};
+
+const loadPlatformAnalytics = unstable_cache(async (): Promise<PlatformAnalyticsData> => {
+  const [totals] = await prisma.$queryRaw<PlatformAnalyticsTotals[]>`
+    WITH events AS MATERIALIZED (
+      SELECT "visitedAt", "visitorKey"
+      FROM "SitePageView" WHERE "visitedAt" >= now() - interval '84 days'
+    ), recent AS (
+      SELECT count(DISTINCT "visitorKey") FILTER (WHERE "visitedAt" >= now() - interval '24 hours')::int AS dau,
+        count(DISTINCT "visitorKey") FILTER (WHERE "visitedAt" >= now() - interval '48 hours' AND "visitedAt" < now() - interval '24 hours')::int AS "dauPrevious",
+        count(*) FILTER (WHERE "visitedAt" >= now() - interval '30 days')::int AS "pageViews",
+        count(*) FILTER (WHERE "visitedAt" >= now() - interval '60 days' AND "visitedAt" < now() - interval '30 days')::int AS "readsPrevWeek"
+      FROM events
+    ), weekly AS (
+      SELECT floor(extract(epoch FROM (now() - "visitedAt")) / 604800)::int AS bucket, count(*)::int AS views
+      FROM events GROUP BY 1
+    )
+    SELECT recent.*,
+      (SELECT min("visitedAt") FROM "SitePageView") AS "trackingSince",
+      (SELECT count(*)::int FROM "Blog" WHERE status = 'PUBLISHED') AS articles,
+      (SELECT count(*)::int FROM "Blog" WHERE status = 'PUBLISHED' AND "publishedAt" >= now() - interval '30 days') AS "articlesNewMonth",
+      (SELECT count(*)::int FROM "Blog" WHERE status = 'PUBLISHED' AND "publishedAt" >= now() - interval '60 days' AND "publishedAt" < now() - interval '30 days') AS "articlesNewPrevMonth",
+      (SELECT count(*)::int FROM "User" WHERE "createdAt" >= now() - interval '30 days') AS countries,
+      (SELECT count(*)::int FROM "User" WHERE "createdAt" >= now() - interval '60 days' AND "createdAt" < now() - interval '30 days') AS "usersPrevMonth",
+      (SELECT array_agg(COALESCE(weekly.views, 0) ORDER BY weeks.bucket DESC)
+        FROM generate_series(0, 11) AS weeks(bucket) LEFT JOIN weekly USING (bucket)) AS traffic
+    FROM recent
+  `;
+  return {
+    available: true,
+    trackingSince: totals.trackingSince?.toISOString(),
+    dau: totals.dau, dauDelta: pctDelta(totals.dau, totals.dauPrevious),
+    articles: totals.articles, articlesDelta: pctDelta(totals.articlesNewMonth, totals.articlesNewPrevMonth),
+    pageViews: totals.pageViews, pageViewsDelta: pctDelta(totals.pageViews, totals.readsPrevWeek),
+    countries: totals.countries, countriesDelta: pctDelta(totals.countries, totals.usersPrevMonth),
+    weeklyTraffic: totals.traffic.map((value, index) => ({ label: index === 11 ? "Latest" : `${11 - index}w ago`, value })),
+  };
+}, ["admin-platform-analytics-v3"], { revalidate: 120 });
+
 export async function getPlatformAnalytics(): Promise<PlatformAnalyticsData> {
   if (!isDatabaseConfigured()) return EMPTY_ANALYTICS;
-
   try {
-    const dayAgo = daysAgo(1);
-    const twoDaysAgo = daysAgo(2);
-    const weekAgo = daysAgo(7);
-    const twoWeeksAgo = daysAgo(14);
-    const monthAgo = daysAgo(30);
-    const twoMonthsAgo = daysAgo(60);
-
-    const [
-      dau,
-      dauPrev,
-      articles,
-      articlesNewMonth,
-      articlesNewPrevMonth,
-      blogViews,
-      reelViews,
-      readsWeek,
-      readsPrevWeek,
-      countries,
-      usersMonth,
-      usersPrevMonth,
-      weeklyTraffic,
-    ] = await Promise.all([
-      countActiveVisitors(dayAgo),
-      countActiveVisitors(twoDaysAgo, dayAgo),
-      prisma.blog.count({ where: { status: BlogStatus.PUBLISHED } }),
-      prisma.blog.count({
-        where: { status: BlogStatus.PUBLISHED, publishedAt: { gte: monthAgo } },
-      }),
-      prisma.blog.count({
-        where: {
-          status: BlogStatus.PUBLISHED,
-          publishedAt: { gte: twoMonthsAgo, lt: monthAgo },
-        },
-      }),
-      prisma.blog.aggregate({ _sum: { views: true } }),
-      prisma.reel.aggregate({ where: { status: "PUBLISHED" }, _sum: { views: true } }),
-      prisma.readingHistory.count({ where: { readAt: { gte: weekAgo } } }),
-      prisma.readingHistory.count({
-        where: { readAt: { gte: twoWeeksAgo, lt: weekAgo } },
-      }),
-      countDistinctLocations(),
-      prisma.user.count({ where: { createdAt: { gte: monthAgo } } }),
-      prisma.user.count({
-        where: { createdAt: { gte: twoMonthsAgo, lt: monthAgo } },
-      }),
-      getWeeklyTraffic(),
-    ]);
-
-    const pageViews = (blogViews._sum.views ?? 0) + (reelViews._sum.views ?? 0);
-
-    return {
-      dau,
-      dauDelta: pctDelta(dau, dauPrev),
-      articles,
-      articlesDelta: pctDelta(articlesNewMonth, articlesNewPrevMonth),
-      pageViews,
-      pageViewsDelta: pctDelta(readsWeek, readsPrevWeek),
-      countries,
-      countriesDelta: pctDelta(usersMonth, usersPrevMonth),
-      weeklyTraffic,
-    };
+    return await loadPlatformAnalytics();
   } catch (err) {
     console.error("[platform analytics]", err);
     return EMPTY_ANALYTICS;
@@ -211,6 +168,7 @@ async function sumRevenue(
 ): Promise<number> {
   const result = await prisma.revenue.aggregate({
     where: {
+      currency: "INR",
       ...(source ? { source } : {}),
       createdAt: until ? { gte: since, lt: until } : { gte: since },
     },
@@ -222,6 +180,7 @@ async function sumRevenue(
 async function sumPayouts(since: Date, until?: Date): Promise<number> {
   const result = await prisma.payoutRequest.aggregate({
     where: {
+      currency: "INR",
       status: { in: ["COMPLETED", "PAID", "APPROVED", "SUCCESS"] },
       createdAt: until ? { gte: since, lt: until } : { gte: since },
     },
@@ -272,145 +231,148 @@ const EMPTY_TOOL_INTELLIGENCE: ToolIntelligenceSummary = {
   topTools: [],
 };
 
+const loadToolIntelligence = unstable_cache(async (days: number): Promise<ToolIntelligenceSummary> => {
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - days);
+  const cutoffKey = `analytics.tools.daily.${cutoff.toISOString().slice(0, 10)}`;
+
+  const buckets = await prisma.siteSetting.findMany({
+    where: {
+      key: { startsWith: "analytics.tools.daily.", gte: cutoffKey },
+    },
+    select: { valueJson: true },
+    orderBy: { key: "desc" },
+    take: days + 1,
+  });
+
+  if (buckets.length === 0) return EMPTY_TOOL_INTELLIGENCE;
+
+  let totalEvents = 0;
+  let totalOpens = 0;
+  let totalStarts = 0;
+  let totalCompletions = 0;
+  let totalFailures = 0;
+  let totalDownloads = 0;
+  let durationSum = 0;
+  let durationSamples = 0;
+  let searches = 0;
+  let zeroResultSearches = 0;
+  let searchResultClicks = 0;
+  let audienceClicks = 0;
+
+  const toolMap = new Map<
+    string,
+    { opens: number; starts: number; completions: number; failures: number; downloads: number; durationSum: number; samples: number }
+  >();
+
+  for (const row of buckets) {
+    if (!row.valueJson || typeof row.valueJson !== "object" || Array.isArray(row.valueJson)) {
+      continue;
+    }
+    try {
+      const parsed = row.valueJson as {
+        events?: Record<string, number>;
+        tools?: Record<
+          string,
+          {
+            opens?: number;
+            starts?: number;
+            completions?: number;
+            failures?: number;
+            downloads?: number;
+            totalDurationMs?: number;
+            durationSamples?: number;
+          }
+        >;
+        searches?: number;
+        zeroResultSearches?: number;
+      };
+
+      for (const [event, count] of Object.entries(parsed.events ?? {})) {
+        if (typeof count !== "number") continue;
+        totalEvents += count;
+        if (event === "tool_start" || event === "tool_started") totalStarts += count;
+        if (event === "search_result_clicked") searchResultClicks += count;
+        if (event === "audience_entry_clicked") audienceClicks += count;
+      }
+      if (typeof parsed.searches === "number") searches += parsed.searches;
+      if (typeof parsed.zeroResultSearches === "number") {
+        zeroResultSearches += parsed.zeroResultSearches;
+      }
+
+      for (const [slug, metrics] of Object.entries(parsed.tools ?? {})) {
+        const entry = toolMap.get(slug) ?? {
+          opens: 0,
+          starts: 0,
+          completions: 0,
+          failures: 0,
+          downloads: 0,
+          durationSum: 0,
+          samples: 0,
+        };
+        const opens = metrics.opens ?? 0;
+        const completions = metrics.completions ?? 0;
+        const failures = metrics.failures ?? 0;
+        const downloads = metrics.downloads ?? 0;
+        const dSum = metrics.totalDurationMs ?? 0;
+        const dSamples = metrics.durationSamples ?? 0;
+
+        entry.opens += opens;
+        entry.starts += metrics.starts ?? 0;
+        entry.completions += completions;
+        entry.failures += failures;
+        entry.downloads += downloads;
+        entry.durationSum += dSum;
+        entry.samples += dSamples;
+
+        totalOpens += opens;
+        totalCompletions += completions;
+        totalFailures += failures;
+        totalDownloads += downloads;
+        durationSum += dSum;
+        durationSamples += dSamples;
+
+        toolMap.set(slug, entry);
+      }
+    } catch {
+      // Ignore malformed daily JSON bucket
+    }
+  }
+
+  const topTools: ToolIntelligenceRow[] = Array.from(toolMap.entries())
+    .map(([slug, m]) => ({
+      slug,
+      opens: m.opens,
+      starts: m.starts,
+      completions: m.completions,
+      failures: m.failures,
+      downloads: m.downloads,
+      avgDurationMs: m.samples > 0 ? Math.round(m.durationSum / m.samples) : 0,
+    }))
+    .sort((a, b) => b.completions + b.opens - (a.completions + a.opens))
+    .slice(0, 15);
+
+  return {
+    daysIncluded: buckets.length,
+    totalEvents,
+    totalOpens,
+    totalStarts,
+    totalCompletions,
+    totalFailures,
+    totalDownloads,
+    avgDurationMs: durationSamples > 0 ? Math.round(durationSum / durationSamples) : 0,
+    searches,
+    zeroResultSearches,
+    searchResultClicks,
+    audienceClicks,
+    topTools,
+  };
+}, ["admin-tool-intelligence-v2"], { revalidate: 120 });
+
 export async function getToolIntelligenceSummary(days = 14): Promise<ToolIntelligenceSummary> {
   if (!isDatabaseConfigured()) return EMPTY_TOOL_INTELLIGENCE;
-
   try {
-    const cutoff = new Date();
-    cutoff.setDate(cutoff.getDate() - days);
-    const cutoffKey = `analytics.tools.daily.${cutoff.toISOString().slice(0, 10)}`;
-
-    const settings = await prisma.siteSetting.findMany({
-      where: {
-        key: { startsWith: "analytics.tools.daily." },
-      },
-      orderBy: { key: "desc" },
-      take: Math.max(days, 30),
-    });
-
-    const filtered = settings.filter((row) => row.key >= cutoffKey);
-    if (filtered.length === 0) return EMPTY_TOOL_INTELLIGENCE;
-
-    let totalEvents = 0;
-    let totalOpens = 0;
-    let totalStarts = 0;
-    let totalCompletions = 0;
-    let totalFailures = 0;
-    let totalDownloads = 0;
-    let durationSum = 0;
-    let durationSamples = 0;
-    let searches = 0;
-    let zeroResultSearches = 0;
-    let searchResultClicks = 0;
-    let audienceClicks = 0;
-
-    const toolMap = new Map<
-      string,
-      { opens: number; starts: number; completions: number; failures: number; downloads: number; durationSum: number; samples: number }
-    >();
-
-    for (const row of filtered) {
-      if (!row.valueJson || typeof row.valueJson !== "object" || Array.isArray(row.valueJson)) {
-        continue;
-      }
-      try {
-        const parsed = row.valueJson as {
-          events?: Record<string, number>;
-          tools?: Record<
-            string,
-            {
-              opens?: number;
-              starts?: number;
-              completions?: number;
-              failures?: number;
-              downloads?: number;
-              totalDurationMs?: number;
-              durationSamples?: number;
-            }
-          >;
-          searches?: number;
-          zeroResultSearches?: number;
-        };
-
-        for (const [event, count] of Object.entries(parsed.events ?? {})) {
-          if (typeof count !== "number") continue;
-          totalEvents += count;
-          if (event === "tool_start" || event === "tool_started") totalStarts += count;
-          if (event === "search_result_clicked") searchResultClicks += count;
-          if (event === "audience_entry_clicked") audienceClicks += count;
-        }
-        if (typeof parsed.searches === "number") searches += parsed.searches;
-        if (typeof parsed.zeroResultSearches === "number") {
-          zeroResultSearches += parsed.zeroResultSearches;
-        }
-
-        for (const [slug, metrics] of Object.entries(parsed.tools ?? {})) {
-          const entry = toolMap.get(slug) ?? {
-            opens: 0,
-            starts: 0,
-            completions: 0,
-            failures: 0,
-            downloads: 0,
-            durationSum: 0,
-            samples: 0,
-          };
-          const opens = metrics.opens ?? 0;
-          const completions = metrics.completions ?? 0;
-          const failures = metrics.failures ?? 0;
-          const downloads = metrics.downloads ?? 0;
-          const dSum = metrics.totalDurationMs ?? 0;
-          const dSamples = metrics.durationSamples ?? 0;
-
-          entry.opens += opens;
-          entry.starts += metrics.starts ?? 0;
-          entry.completions += completions;
-          entry.failures += failures;
-          entry.downloads += downloads;
-          entry.durationSum += dSum;
-          entry.samples += dSamples;
-
-          totalOpens += opens;
-          totalCompletions += completions;
-          totalFailures += failures;
-          totalDownloads += downloads;
-          durationSum += dSum;
-          durationSamples += dSamples;
-
-          toolMap.set(slug, entry);
-        }
-      } catch {
-        // Ignore malformed daily JSON bucket
-      }
-    }
-
-    const topTools: ToolIntelligenceRow[] = Array.from(toolMap.entries())
-      .map(([slug, m]) => ({
-        slug,
-        opens: m.opens,
-        starts: m.starts,
-        completions: m.completions,
-        failures: m.failures,
-        downloads: m.downloads,
-        avgDurationMs: m.samples > 0 ? Math.round(m.durationSum / m.samples) : 0,
-      }))
-      .sort((a, b) => b.completions + b.opens - (a.completions + a.opens))
-      .slice(0, 15);
-
-    return {
-      daysIncluded: filtered.length,
-      totalEvents,
-      totalOpens,
-      totalStarts,
-      totalCompletions,
-      totalFailures,
-      totalDownloads,
-      avgDurationMs: durationSamples > 0 ? Math.round(durationSum / durationSamples) : 0,
-      searches,
-      zeroResultSearches,
-      searchResultClicks,
-      audienceClicks,
-      topTools,
-    };
+    return await loadToolIntelligence(days);
   } catch (err) {
     console.error("[tool intelligence]", err);
     return EMPTY_TOOL_INTELLIGENCE;
@@ -425,16 +387,13 @@ export async function getPlatformRevenue(): Promise<PlatformRevenueData> {
     const twoMonthsAgo = daysAgo(60);
 
     const [
-      mrr,
-      mrrPrev,
       payouts,
       payoutsPrev,
       activeSubs,
       activeSubsPrev,
       breakdownRows,
+      otherCurrencyRecords,
     ] = await Promise.all([
-      sumRevenue(monthAgo, undefined, "SUBSCRIPTION"),
-      sumRevenue(twoMonthsAgo, monthAgo, "SUBSCRIPTION"),
       sumPayouts(monthAgo),
       sumPayouts(twoMonthsAgo, monthAgo),
       prisma.categorySubscription.count(),
@@ -443,9 +402,10 @@ export async function getPlatformRevenue(): Promise<PlatformRevenueData> {
       }),
       prisma.revenue.groupBy({
         by: ["source"],
-        where: { createdAt: { gte: monthAgo } },
+        where: { currency: "INR", createdAt: { gte: monthAgo } },
         _sum: { amount: true },
       }),
+      prisma.revenue.count({ where: { currency: { not: "INR" }, createdAt: { gte: monthAgo } } }),
     ]);
 
     const breakdownMap = new Map(
@@ -471,11 +431,12 @@ export async function getPlatformRevenue(): Promise<PlatformRevenueData> {
     }
 
     const totalMonth = breakdown.reduce((sum, row) => sum + row.amount, 0);
-    const mrrValue = mrr > 0 ? mrr : totalMonth;
-    const mrrPrevValue =
-      mrrPrev > 0 ? mrrPrev : await sumRevenue(twoMonthsAgo, monthAgo);
+    const mrrValue = totalMonth;
+    const mrrPrevValue = await sumRevenue(twoMonthsAgo, monthAgo);
 
     return {
+      available: true,
+      otherCurrencyRecords,
       currency: "INR",
       mrr: mrrValue,
       mrrDelta: pctDelta(mrrValue, mrrPrevValue),
@@ -484,7 +445,7 @@ export async function getPlatformRevenue(): Promise<PlatformRevenueData> {
       payouts,
       payoutsDelta: pctDelta(payouts, payoutsPrev),
       activeSubs,
-      activeSubsDelta: pctDelta(activeSubs - activeSubsPrev, activeSubsPrev),
+      activeSubsDelta: pctDelta(activeSubs, activeSubsPrev),
       breakdown: breakdown.sort((a, b) => b.amount - a.amount),
     };
   } catch (err) {

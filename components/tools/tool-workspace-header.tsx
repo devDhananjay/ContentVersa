@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
+import { ToolVisitorCount } from "./tool-visitor-count";
 import { ToolWorkspaceActions } from "./tool-workspace-actions";
 
 export function ToolWorkspaceHeader({
-  title, description, path, category, icon, detail, titleId,
+  title, description, path, category, icon, detail, titleId, visitorPath,
 }: {
   title: string;
   titleId?: string;
@@ -11,6 +12,7 @@ export function ToolWorkspaceHeader({
   category: string;
   icon: ReactNode;
   detail?: ReactNode;
+  visitorPath?: string;
 }) {
   return (
     <header className="tool-workspace-hero relative isolate overflow-hidden rounded-3xl border border-border/80 bg-card px-4 py-4 sm:px-8 sm:py-8">
@@ -26,6 +28,7 @@ export function ToolWorkspaceHeader({
         </div>
         <h1 id={titleId} className="text-pretty font-display text-[1.7rem] font-bold leading-[1.08] tracking-tight sm:text-[2.5rem] lg:text-[2.85rem]">{title}</h1>
         <p className="max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">{description}</p>
+        {visitorPath && <ToolVisitorCount name={title} path={visitorPath} />}
         {detail ? <div className="text-xs leading-relaxed text-muted-foreground sm:text-sm">{detail}</div> : null}
       </div>
       {path && <ToolWorkspaceActions path={path} />}

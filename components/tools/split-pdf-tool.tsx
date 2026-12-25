@@ -12,6 +12,7 @@ import {
   getPdfPageCount,
   splitPdf,
 } from "@/lib/tools/pdf-client";
+import { saveWorkflowFile } from "@/lib/tools/workflow-handoff";
 
 export function SplitPdfTool() {
   const hi = useLocale() === "hi";
@@ -61,8 +62,11 @@ export function SplitPdfTool() {
     try {
       await waitForToolPaint();
       const bytes = await splitPdf(file, Number(from), Number(to));
-      setResult(new Blob([new Uint8Array(bytes)], { type: "application/pdf" }));
-      await downloadPdfBytes(bytes, `split-p${from}-${to}.pdf`);
+      const outName = `split-p${from}-${to}.pdf`;
+      const outBlob = new Blob([new Uint8Array(bytes)], { type: "application/pdf" });
+      setResult(outBlob);
+      void saveWorkflowFile(outBlob, { name: outName, type: "application/pdf", sourcePath: "/tools/split-pdf" });
+      await downloadPdfBytes(bytes, outName);
     } catch (e) {
       setError(hi ? "पेज नहीं निकले। पहला और आखिरी पेज तथा फ़ाइल की जाँच करें।" : e instanceof Error ? e.message : "Split failed");
     } finally {

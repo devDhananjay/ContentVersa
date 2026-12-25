@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { EditorialPush } from "@/components/notifications/editorial-push";
 import { PushForeground } from "@/components/notifications/push-foreground";
 import { A11yAnnouncerProvider } from "@/components/a11y/a11y-announcer";
 import { ColorVisionProvider } from "@/components/a11y/color-vision-provider";
@@ -12,14 +13,20 @@ import { TrackPageVisit } from "@/components/site/track-page-visit";
 import { TrackPublicPageView } from "@/components/site/track-public-page-view";
 import { ScrollToTop } from "@/components/site/scroll-to-top";
 import { FloatingActionDock } from "@/components/site/floating-action-dock";
+import { HomeVersieBuddy } from "@/components/home/home-versie-buddy";
 import { ToolDownloadGate } from "@/components/tools/tool-download-gate";
 import { SwRegister } from "@/components/pwa/sw-register";
+import { NavigationProgress } from "@/components/ui/navigation-progress";
+import { CookieConsentBanner } from "@/components/site/cookie-consent-banner";
 
 export function AppEffects() {
   return (
     <A11yAnnouncerProvider>
       <ScreenReaderProvider>
         <ColorVisionProvider>
+          <React.Suspense fallback={null}>
+            <NavigationProgress />
+          </React.Suspense>
           <ScrollToTop />
           <React.Suspense fallback={null}>
             <FirebaseAnalytics />
@@ -29,9 +36,12 @@ export function AppEffects() {
           <TrackPublicPageView />
           <TrackPageVisit />
           <PushForeground />
+          <EditorialPush mode="prompt" />
           <FloatingActionDock />
+          <HomeVersieBuddy />
           <SwRegister />
           <ToolDownloadGate />
+          <CookieConsentBanner />
         </ColorVisionProvider>
       </ScreenReaderProvider>
     </A11yAnnouncerProvider>

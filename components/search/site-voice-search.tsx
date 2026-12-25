@@ -149,8 +149,8 @@ export function SiteVoiceSearch({
             className={cn(
               voice.listening && "ring-2 ring-primary/25 border-primary/35",
               isHero
-                ? "h-11 rounded-full border-border/55 bg-card/90 pl-11 pr-28 text-sm shadow-[0_1px_0_hsl(0_0%_100%/0.7)_inset,0_14px_36px_-20px_hsl(235_30%_20%/0.32)] backdrop-blur-xl transition-[box-shadow,border-color] focus-visible:border-foreground/25 focus-visible:shadow-[0_1px_0_hsl(0_0%_100%/0.7)_inset,0_16px_40px_-18px_hsl(var(--primary)/0.28)] sm:h-12 sm:pl-12 sm:pr-32"
-                : "h-11 rounded-full pl-10 pr-24 text-sm",
+                ? "h-11 rounded-full border-border/55 bg-card/90 pl-11 pr-36 text-sm shadow-[0_1px_0_hsl(0_0%_100%/0.7)_inset,0_14px_36px_-20px_hsl(235_30%_20%/0.32)] backdrop-blur-xl transition-[box-shadow,border-color] focus-visible:border-foreground/25 focus-visible:shadow-[0_1px_0_hsl(0_0%_100%/0.7)_inset,0_16px_40px_-18px_hsl(var(--primary)/0.28)] sm:h-12 sm:pl-12 sm:pr-40"
+                : "h-11 rounded-full pl-10 pr-36 text-sm",
               inputClassName
             )}
           />

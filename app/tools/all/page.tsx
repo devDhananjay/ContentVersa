@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageBack } from "@/components/site/page-back";
 import { AllToolsSearch } from "@/components/tools/all-tools-search";
+import { toolDirectoryHref } from "@/lib/data/sitemap-urls";
 import { withLocalePrefix } from "@/lib/i18n/config";
 import { buildLocaleHubMetadata } from "@/lib/i18n/locale-metadata";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
@@ -70,20 +71,32 @@ export default async function AllToolsPage() {
     inLanguage: isHi ? "hi-IN" : "en-IN",
     items: active.slice(0, 50).map((tool) => ({
       name: isHi ? tool.hindiAliases?.[0] ?? tool.shortName : tool.shortName,
-      url: SITE.url + withLocalePrefix(tool.path, locale),
+      url: SITE.url + toolDirectoryHref(tool.path, locale),
     })),
   });
 
   return (
     <div className="container max-w-6xl space-y-6 py-6 md:py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
-      <PageBack href="/tools" label={isHi ? "टूल खोज" : "Tool search"} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <PageBack href="/tools" label={isHi ? "टूल खोज" : "Tool search"} />
+        <Link
+          href={withLocalePrefix("/tools/all", isHi ? "en" : "hi")}
+          hrefLang={isHi ? "en-IN" : "hi-IN"}
+          lang={isHi ? "en" : "hi"}
+          prefetch={false}
+          className="rounded-md px-2 py-1 text-sm font-medium text-primary underline underline-offset-4"
+        >
+          {isHi ? "All tools in English" : "सभी टूल हिंदी में"}
+        </Link>
+      </div>
       <ToolWorkspaceHeader
         titleId="all-tools-title"
         title={title}
         description={description}
         category={isHi ? "भारत टूल्स" : "India Tools"}
         icon={<LayoutGrid />}
+        visitorPath="/tools/all"
       />
       <section aria-labelledby="all-tools-title" className="space-y-5 rounded-3xl border border-border/80 bg-card p-5 md:p-8">
         <AllToolsSearch locale={locale} disabledPaths={[...disabled]} />
@@ -104,7 +117,7 @@ export default async function AllToolsPage() {
               const Icon = resolveHubVisual(task.path).icon;
               return (
                 <li key={task.path}>
-                  <Link href={withLocalePrefix(task.path, locale)} prefetch={false} className="tool-task-card group flex h-full min-h-16 items-center gap-3 rounded-2xl border bg-card p-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <Link href={toolDirectoryHref(task.path, locale)} prefetch={false} className="tool-task-card group flex h-full min-h-16 items-center gap-3 rounded-2xl border bg-card p-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><Icon className="size-5" aria-hidden="true" /></span>
                     <span className="flex-1">{isHi ? task.hi : task.en}</span>
                     <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
@@ -121,7 +134,7 @@ export default async function AllToolsPage() {
           <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((tool) => (
               <li key={tool.path} className="border-b border-border/60">
-                <Link href={withLocalePrefix(tool.path, locale)} prefetch={false} className="tool-directory-link group flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 py-2 text-sm font-medium hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <Link href={toolDirectoryHref(tool.path, locale)} prefetch={false} className="tool-directory-link group flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 py-2 text-sm font-medium hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <span>{isHi ? tool.hindiAliases?.[0] ?? tool.shortName : tool.shortName}</span>
                   <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 </Link>
@@ -135,7 +148,7 @@ export default async function AllToolsPage() {
         <ul className="flex flex-wrap gap-2">
           {modules.map(({ id, name, href }) => (
             <li key={id}>
-              <Link href={withLocalePrefix(href, locale)} prefetch={false} className="inline-flex min-h-9 items-center rounded-full border border-border/70 bg-background/80 px-3 text-sm font-medium hover:border-primary/40 hover:text-primary">
+              <Link href={toolDirectoryHref(href, locale)} prefetch={false} className="inline-flex min-h-9 items-center rounded-full border border-border/70 bg-background/80 px-3 text-sm font-medium hover:border-primary/40 hover:text-primary">
                 {name}
               </Link>
             </li>

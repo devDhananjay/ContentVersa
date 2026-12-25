@@ -1314,3 +1314,24 @@ model ProposalSend {
   @@index([recipientId])
   @@index([sentById])
 }
+
+// Web Push delivery metrics contain no device tokens or account identifiers.
+model BrowserPushDelivery {
+  id          String    @id @db.Uuid
+  topic       String
+  attemptedAt DateTime  @default(now()) @db.Timestamptz
+  acceptedAt  DateTime? @db.Timestamptz
+  failedAt    DateTime? @db.Timestamptz
+  receivedAt  DateTime? @db.Timestamptz
+  openedAt    DateTime? @db.Timestamptz
+
+  @@index([attemptedAt])
+}
+
+model BrowserPushOptIn {
+  day       DateTime @db.Date
+  browserId String   @db.Uuid
+  event     String
+
+  @@id([day, browserId, event])
+}

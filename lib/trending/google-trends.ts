@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { callGeminiText, isGeminiConfigured } from "@/lib/ai/gemini";
+import { callGeminiText, isBackgroundGeminiEnabled, isGeminiConfigured } from "@/lib/ai/gemini";
 import { SHOW_THIRD_PARTY_CREDITS } from "@/lib/site/third-party-credits";
 
 export type TrendNewsItem = {
@@ -288,7 +288,9 @@ Traffic estimate: ${trend.traffic || "n/a"}
 Headlines:
 ${headlines}`;
 
-  const pending = callGeminiText(system, user, 450);
+  const pending = isBackgroundGeminiEnabled()
+    ? callGeminiText(system, user, 450)
+    : Promise.resolve(null);
   // Cache late Gemini wins so the next visitor gets AI instantly.
   void pending.then((text) => {
     if (text && text.length > 80) {

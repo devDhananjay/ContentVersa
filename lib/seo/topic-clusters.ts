@@ -55,6 +55,9 @@ export const TOPIC_CLUSTERS: TopicCluster[] = [
     ],
     links: [
       { href: "/guides/money/emi-calculator-india-guide", label: "EMI guide" },
+      { href: "/tools/finance/loan-amortization", label: "Download a yearly loan amortization schedule" },
+      { href: "/tools/finance/loan-prepayment", label: "Compare loan prepayment and foreclosure" },
+      { href: "/tools/finance/rent-vs-buy", label: "Compare renting and buying a home" },
       {
         href: "/guides/money/personal-loan-eligibility-documents-india",
         label: "Personal loan eligibility",
@@ -270,7 +273,7 @@ export const TOPIC_CLUSTERS: TopicCluster[] = [
       { href: "/tools/merge-pdf", label: "Merge PDF" },
       { href: "/tools/split-pdf", label: "Split PDF" },
       { href: "/tools/compress-pdf", label: "Compress PDF" },
-      { href: "/tools/images-to-pdf", label: "Images to PDF" },
+      { href: "/tools/images-to-pdf", label: "Turn JPG or PNG photos into an A4 PDF" },
       { href: "/tools/qr-generator", label: "QR generator" },
       { href: "/tools", label: "All India Tools" },
     ],

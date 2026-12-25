@@ -3,6 +3,9 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Bell, BellOff, Loader2 } from "lucide-react";
+import { useLocale } from "@/components/i18n/use-dictionary";
+import { EDITORIAL_PUSH_SETTINGS_PATH } from "@/lib/notifications/editorial-topics";
+import { withLocalePrefix } from "@/lib/i18n/config";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
@@ -12,6 +15,7 @@ import { toast } from "sonner";
  */
 export function CricketAlertSubscribe() {
   const router = useRouter();
+  const locale = useLocale();
   const [subscribed, setSubscribed] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
   const [busy, setBusy] = React.useState(false);
@@ -79,7 +83,13 @@ export function CricketAlertSubscribe() {
             </p>
           </div>
         </div>
-        <Button
+        {!loading && !signedIn ? (
+          <Button asChild className="shrink-0">
+            <a href={withLocalePrefix(EDITORIAL_PUSH_SETTINGS_PATH, locale)}>
+              {locale === "hi" ? "ब्राउज़र रिमाइंडर चालू करें" : "Enable browser reminders"}
+            </a>
+          </Button>
+        ) : <Button
           type="button"
           size="sm"
           variant={subscribed ? "outline" : "default"}
@@ -100,7 +110,7 @@ export function CricketAlertSubscribe() {
               Subscribe
             </>
           )}
-        </Button>
+        </Button>}
       </div>
     </div>
   );

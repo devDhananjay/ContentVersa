@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Radio } from "lucide-react";
 import { StickyRailAd } from "@/components/ads/sticky-rail-ad";
 import { NewsDeskClient } from "@/components/news/news-desk-client";
+import { getContentRecommendations } from "@/lib/seo/content-recommendations";
+import { getRecommendationOptions } from "@/lib/seo/content-recommendation-flags";
 import { RelatedHubs } from "@/components/seo/related-hubs";
 import { getNewsDesk } from "@/lib/data/live-news";
 import { buildMetadata, SITE } from "@/lib/seo";
@@ -13,9 +15,16 @@ import { withLocalePrefix } from "@/lib/i18n/config";
 export const dynamic = "force-dynamic";
 export const revalidate = 300;
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
   const locale = await getRequestLocale();
   const dict = getDictionary(locale);
+  const sp = await searchParams;
+  const pageNum = Math.max(1, Number.parseInt(String(sp?.page || "1"), 10) || 1);
+  const hasFilter = Boolean(sp?.q || sp?.category || sp?.topic || pageNum > 1);
   const path = withLocalePrefix("/news", locale);
   const newsBase = buildMetadata({
     title: `${t(dict, "news.title")} — ${t(dict, "news.subtitle")} | ContentVerse India`,
@@ -24,6 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
         ? "भारत की लाइव न्यूज़ ब्रीफ़िंग — राजनीति, बिज़नेस, खेल और टॉप स्टोरीज़।"
         : "Live India news briefings rewritten for ContentVerse readers — politics, business, sports and top stories, updated through the day.",
     path,
+    noIndex: hasFilter,
     keywords: [
       "India live news",
       "ContentVerse news",
@@ -37,16 +47,29 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: {
       ...newsBase.alternates,
       types: {
-        "application/rss+xml": `${SITE.url}/news-sitemap.xml`,
+        "application/rss+xml": `${SITE.url}/news-feed.xml`,
       },
     },
   };
 }
 
-export default async function NewsHubPage() {
+export default async function NewsHubPage({ searchParams }: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const locale = await getRequestLocale();
   const dict = getDictionary(locale);
-  const desk = await getNewsDesk(600);
+  const [desk, { disabledPaths, fallbackLinks }, params] = await Promise.all([
+    getNewsDesk(600), getRecommendationOptions(), searchParams,
+  ]);
+  const requestedCategory = typeof params.category === "string" ? params.category : "";
+  const initialCategory = desk.filters.some(({ key }) => key === requestedCategory) ? requestedCategory : "all";
+  const deskRecommendations = Object.fromEntries(desk.filters.filter(({ key }) => key !== "all").map(({ key }) => [
+    key,
+    getContentRecommendations({
+      categories: [key],
+      relatedHeadlines: desk.items.filter(({ feedKey, topicCategory }) => feedKey === key || topicCategory === key).slice(0, 5).map(({ title }) => title),
+    }, disabledPaths, 2),
+  ]));
   const briefings = desk.items.filter((i) => i.hasBriefing);
 
   const listJsonLd =
@@ -121,7 +144,7 @@ export default async function NewsHubPage() {
             </p>
           </div>
 
-          <NewsDeskClient desk={desk} />
+          <NewsDeskClient desk={desk} initialCategory={initialCategory} recommendations={deskRecommendations} fallbackLinks={fallbackLinks} />
           <div className="mt-8">
             <RelatedHubs current="blogs" multiplex={false} />
           </div>

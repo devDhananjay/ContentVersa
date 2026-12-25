@@ -39,6 +39,17 @@ export function isGeminiBlogConfigured() {
   return Boolean(getGeminiBlogApiKey());
 }
 
+let backgroundQuotaCooldownUntil = 0;
+
+/**
+ * Background/free Gemini features run on Gemini when quota is available,
+ * and automatically switch to local fallback for 10 minutes when Gemini hits 429 quota exceeded.
+ */
+export function isBackgroundGeminiEnabled() {
+  if (process.env.GEMINI_ALLOW_BACKGROUND === "false") return false;
+  return Date.now() >= backgroundQuotaCooldownUntil;
+}
+
 function textModels(): string[] {
   const configured = process.env.GEMINI_TEXT_MODEL?.trim();
   const chain = [
@@ -125,7 +136,11 @@ async function geminiGenerate(
 
   if (!res.ok) {
     console.error(`[gemini ${model}]`, res.status, text.slice(0, 400));
-    return { ok: false, failure: parseGeminiFailure(res.status, text) };
+    const failure = parseGeminiFailure(res.status, text);
+    if (failure.quotaExceeded) {
+      backgroundQuotaCooldownUntil = Date.now() + 10 * 60_000;
+    }
+    return { ok: false, failure };
   }
 
   try {

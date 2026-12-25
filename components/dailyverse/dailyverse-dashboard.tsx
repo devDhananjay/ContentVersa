@@ -1,6 +1,7 @@
 "use client";
 
 import { GlassSelect } from "@/components/ui/glass-select";
+import { ListenAudioButton } from "@/components/ui/listen-audio-button";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -303,9 +304,16 @@ export function DailyVerseDashboard({ dailyQuizzes }: { dailyQuizzes: DailyQuiz[
               <Sun className="h-5 w-5 text-amber-500" />
               {showHi ? "आज का पंचांग (Aaj ka Panchang)" : "Aaj ka Panchang"}
             </CardTitle>
-            <Button type="button" size="icon" variant="ghost" aria-label="Favorite Panchang" onClick={() => toggleFav("panchang")}>
-              <Bookmark className={`h-4 w-4 ${favSections.includes("panchang") ? "fill-current text-primary" : ""}`} />
-            </Button>
+            <div className="flex items-center gap-1.5">
+              <ListenAudioButton
+                text={shareText.replace(/https?:\/\/\S+/g, "")}
+                lang={showHi ? "hi-IN" : "en-IN"}
+                label={showHi ? "पंचांग सुनें" : "Listen"}
+              />
+              <Button type="button" size="icon" variant="ghost" aria-label="Favorite Panchang" onClick={() => toggleFav("panchang")}>
+                <Bookmark className={`h-4 w-4 ${favSections.includes("panchang") ? "fill-current text-primary" : ""}`} />
+              </Button>
+            </div>
           </CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 text-sm">
             <div className="rounded-lg border p-3">

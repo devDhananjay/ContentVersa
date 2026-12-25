@@ -12,6 +12,7 @@ export function StatCard({
   icon,
   color = "from-neon-blue to-neon-purple",
   index = 0,
+  statusLabel = "Live",
 }: {
   label: string;
   value: string;
@@ -19,6 +20,7 @@ export function StatCard({
   icon: React.ReactNode;
   color?: string;
   index?: number;
+  statusLabel?: string;
 }) {
   const showDelta = delta != null;
   const positive = (delta ?? 0) >= 0;
@@ -46,7 +48,7 @@ export function StatCard({
               {Math.abs(delta ?? 0)}%
             </div>
           ) : (
-            <span className="text-[10px] text-muted-foreground">Live</span>
+            <span className="text-[10px] text-muted-foreground">{statusLabel}</span>
           )}
         </div>
         <p className="text-xs uppercase tracking-widest text-muted-foreground mt-4">

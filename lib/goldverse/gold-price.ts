@@ -18,6 +18,11 @@ async function fetchIndiaGoldCached(): Promise<GoldPriceSnapshot | null> {
 
   const rates = await fetch5paisaGoldRates();
   if (!rates?.length) return null;
+  const lead24k = rates[0]?.gold24k ?? 0;
+  if (!Number.isFinite(lead24k) || lead24k < 45000 || lead24k > 250000) {
+    console.warn(`[goldverse] Sanity check rejected anomalous 5paisa 24K rate: ${lead24k}`);
+    return null;
+  }
 
   const nowIso = new Date().toISOString();
   const snapshot: GoldPriceSnapshot = {

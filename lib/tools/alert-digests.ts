@@ -313,7 +313,7 @@ export async function sendPublicBrowserDigests({ dryRun = false, now = new Date(
         title: digest.subject,
         body: body?.slice(0, 230) ?? "",
         link: `${hi ? "/hi" : ""}${digestPaths[device.topic]}`,
-      });
+      }, "tools");
       if (status === "sent") summary.sent++;
       else if (status === "invalid") {
         await prisma.siteSetting.deleteMany({ where: { key: row.key, updatedAt: row.updatedAt } });

@@ -7,7 +7,7 @@ Rules:
 - Include specific details: Indian cities, ₹ prices, schemes, apps, or regulations where relevant
 - Short paragraphs (2–4 sentences). Use bullet lists for steps and comparisons.
 - Natural expert tone — cite general industry knowledge, never invent fake statistics or fake quotes
-- End with "## Support creators" — one line about tipping writers on ContentVerse India
+- Include a concise "## Key takeaways" summary and practical India context without filler CTAs.
 ${a.affiliateNote?`- ${a.affiliateNote}`:""}
 - If finance: add disclaimer "This is educational content, not financial advice."
 - coverKeywords: exactly 4 concrete visual nouns from the article (objects, place, action)

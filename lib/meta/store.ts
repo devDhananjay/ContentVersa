@@ -6,6 +6,7 @@ export type MetaIntegration = {
   pageId: string;
   pageName: string;
   pageAccessToken: string;
+  userAccessToken?: string;
   igUserId?: string | null;
   igUsername?: string | null;
   connectedAt: string;
@@ -91,7 +92,7 @@ export async function clearMetaIntegration(): Promise<void> {
 
 export function maskMetaIntegration(
   integration: MetaIntegration | null
-): Omit<MetaIntegration, "pageAccessToken"> & { connected: boolean; tokenPreview: string | null } {
+): Omit<MetaIntegration, "pageAccessToken" | "userAccessToken"> & { connected: boolean; tokenPreview: string | null } {
   if (!integration) {
     return {
       connected: false,

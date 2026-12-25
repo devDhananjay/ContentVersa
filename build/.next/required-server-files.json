@@ -2,7 +2,6 @@
   "version": 1,
   "config": {
     "env": {},
-    "webpack": null,
     "eslint": {
       "ignoreDuringBuilds": false
     },
@@ -152,9 +151,7 @@
       ],
       "unoptimized": false
     },
-    "devIndicators": {
-      "position": "bottom-left"
-    },
+    "devIndicators": false,
     "onDemandEntries": {
       "maxInactiveAge": 60000,
       "pagesBufferLength": 5
@@ -432,6 +429,101 @@
         "permanent": true
       },
       {
+        "source": "/about-us",
+        "destination": "/about",
+        "permanent": true
+      },
+      {
+        "source": "/contact-us",
+        "destination": "/contact",
+        "permanent": true
+      },
+      {
+        "source": "/privacy-policy",
+        "destination": "/privacy",
+        "permanent": true
+      },
+      {
+        "source": "/blog",
+        "destination": "/blogs",
+        "permanent": true
+      },
+      {
+        "source": "/hindi",
+        "destination": "/hi",
+        "permanent": true
+      },
+      {
+        "source": "/exams",
+        "destination": "/examverse",
+        "permanent": true
+      },
+      {
+        "source": "/admit-card",
+        "destination": "/sarkari-tracker",
+        "permanent": true
+      },
+      {
+        "source": "/sarkari-result",
+        "destination": "/sarkari-tracker",
+        "permanent": true
+      },
+      {
+        "source": "/gold-rate",
+        "destination": "/gold-rate-today",
+        "permanent": true
+      },
+      {
+        "source": "/panchang",
+        "destination": "/dailyverse",
+        "permanent": true
+      },
+      {
+        "source": "/weather",
+        "destination": "/dailyverse",
+        "permanent": true
+      },
+      {
+        "source": "/cricket",
+        "destination": "/sports",
+        "permanent": true
+      },
+      {
+        "source": "/nifty",
+        "destination": "/finance",
+        "permanent": true
+      },
+      {
+        "source": "/write-for-us",
+        "destination": "/write",
+        "permanent": true
+      },
+      {
+        "source": "/rss",
+        "destination": "/news-feed.xml",
+        "permanent": true
+      },
+      {
+        "source": "/feed",
+        "destination": "/news-feed.xml",
+        "permanent": true
+      },
+      {
+        "source": "/login",
+        "destination": "/auth/sign-in",
+        "permanent": true
+      },
+      {
+        "source": "/signup",
+        "destination": "/auth/sign-up",
+        "permanent": true
+      },
+      {
+        "source": "/docverse",
+        "destination": "/documentverse",
+        "permanent": true
+      },
+      {
         "source": "/goldverse/huid",
         "destination": "/huid-verification",
         "permanent": true
@@ -454,6 +546,31 @@
       {
         "source": "/movie/:id",
         "destination": "/cineverse/movie/:id",
+        "permanent": true
+      },
+      {
+        "source": "/bhashaverse",
+        "destination": "/languageverse",
+        "permanent": true
+      },
+      {
+        "source": "/hi/bhashaverse",
+        "destination": "/hi/languageverse",
+        "permanent": true
+      },
+      {
+        "source": "/tools/finance/cagr-investment-return",
+        "destination": "/tools/finance/cagr",
+        "permanent": true
+      },
+      {
+        "source": "/tools/text/hindi-voice-typing",
+        "destination": "/tools/text/voice-to-text",
+        "permanent": true
+      },
+      {
+        "source": "/hi/tools/text/hindi-voice-typing",
+        "destination": "/hi/tools/text/voice-to-text",
         "permanent": true
       },
       {

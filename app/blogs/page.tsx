@@ -53,7 +53,7 @@ export async function generateMetadata({
     title,
     description,
     path,
-    noIndex: variant,
+    noIndex: variant || paginated,
     keywords: [
       "ContentVerse India articles",
       "Indian blogs to read",

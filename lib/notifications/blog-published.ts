@@ -5,6 +5,7 @@ import {
   createUserNotificationsBulk,
   type NotificationPayload,
 } from "@/lib/notifications/create";
+import { sendEditorialPush } from "@/lib/notifications/editorial-delivery";
 
 const AUDIENCE_LIMIT = 80;
 
@@ -158,4 +159,22 @@ export async function dispatchBlogPublishedNotifications(blogId: string) {
     where: { userId: blog.authorId, link: null, message: { contains: blog.title } },
     data: { link },
   });
+
+  // Also push to all guest (non-logged-in) browser subscribers opted into editorial alerts.
+  try {
+    await sendEditorialPush("trending", `blog:${blog.slug}`, {
+      en: {
+        title: `New in ${categoryName}`,
+        body: `“${blog.title}” — tap to read on ContentVerse India.`,
+        link,
+      },
+      hi: {
+        title: "नई खबर / लेख",
+        body: `“${blog.title}” — ContentVerse पर पढ़ें।`,
+        link,
+      },
+    });
+  } catch (err) {
+    console.warn("[blog-published] guest editorial push failed:", err);
+  }
 }

@@ -1,5 +1,10 @@
 import { formatInr } from "./finance-rules";
 import type { CalcToolDef, VerseToolMeta } from "./verse-types";
+import { indiaExtraPack } from "./packs/india-daily-health-tools";
+import { specializedIndiaTools } from "./packs/specialized-indian-tools";
+import { matrixIndiaPack } from "./packs/converter-calculator-matrix";
+import { exp500India } from "./packs/expansion-500-pack";
+import { topNotchIndiaTools } from "./packs/top-notch-missing-tools";
 
 export const INDIA_TOOLS_PATH = "/tools/india";
 const UPDATED = "2026-12-10";
@@ -86,9 +91,9 @@ export const indiaCalcTools: CalcToolDef[] = [
   {
     slug: "indian-number-words",
     hub: "india",
-    title: "Indian Number to Words Converter | Rupees in Words",
-    description: "Convert numbers to lakh and crore words. Get rupees and paise in English for cheques and invoices, plus whole-rupee words in Hindi.",
-    keywords: ["number to words Indian", "rupees in words", "lakh crore converter"],
+    title: "Rupees in Words Converter India — English & Hindi",
+    description: "Write ₹50 as Fifty Rupees Only or convert larger amounts into lakh and crore words. Get English rupees and paise for cheques, plus whole rupees in Hindi.",
+    keywords: ["number to words Indian", "rupees in words", "rupees in English", "lakh crore converter"],
     lastUpdated: UPDATED,
     examples: [
       {
@@ -375,6 +380,184 @@ export const indiaCalcTools: CalcToolDef[] = [
       };
     },
   },
+  {
+    slug: "regional-land-units",
+    hub: "india",
+    title: "Regional Indian Land Units Converter (Biswa, Katha, Marla, Kanal)",
+    description: "Convert regional Indian land measurements (Biswa, Katha, Marla, Kanal, Bigha, Cent) into Square Feet, Square Meters, Acres and Hectares.",
+    keywords: ["biswa to sq ft", "katha to sq ft", "marla to sq ft", "kanal to acre", "regional land converter india"],
+    lastUpdated: UPDATED,
+    disclaimer: "Regional land units vary by state and district revenue records. Confirm local tehsil/patwari conversion factors before property registration.",
+    fields: [
+      { id: "value", label: "Land Area Value", type: "number", defaultValue: 5, min: 0.01, step: 0.25 },
+      {
+        id: "unit",
+        label: "Regional Unit",
+        type: "select",
+        defaultValue: "biswa-up",
+        options: [
+          { label: "Biswa (UP / Uttarakhand Pucca ~1,361 sq ft)", value: "biswa-up" },
+          { label: "Katha (Bihar ~1,361.25 sq ft)", value: "katha-bh" },
+          { label: "Katha (West Bengal ~720 sq ft)", value: "katha-wb" },
+          { label: "Marla (Punjab / Haryana ~272.25 sq ft)", value: "marla" },
+          { label: "Kanal (20 Marla ~5,445 sq ft)", value: "kanal" },
+          { label: "Cent (South India ~435.6 sq ft)", value: "cent" },
+        ],
+      },
+    ],
+    compute(v) {
+      const val = Math.max(0.001, num(v.value, 5));
+      const factors: Record<string, number> = {
+        "biswa-up": 1361.25,
+        "katha-bh": 1361.25,
+        "katha-wb": 720,
+        marla: 272.25,
+        kanal: 5445,
+        cent: 435.6,
+      };
+      const sqFt = val * (factors[String(v.unit)] ?? 1361.25);
+      const sqM = sqFt * 0.092903;
+      const acre = sqFt / 43560;
+      const hectare = sqM / 10000;
+      return {
+        metrics: [
+          { label: "Square Feet (sq ft)", value: `${sqFt.toLocaleString("en-IN", { maximumFractionDigits: 2 })} sq ft`, highlight: true },
+          { label: "Square Meters (sq m)", value: `${sqM.toLocaleString("en-IN", { maximumFractionDigits: 2 })} m²` },
+          { label: "Acres / Hectares", value: `${acre.toFixed(4)} ac · ${hectare.toFixed(4)} ha` },
+        ],
+      };
+    },
+  },
+  {
+    slug: "fastag-toll-estimator",
+    hub: "india",
+    title: "FASTag & Highway Toll Cost Estimator (India)",
+    description: "Estimate indicative highway toll charges for Car/Jeep, LCV, Bus/Truck or Multi-Axle vehicles along with same-day return pass savings.",
+    keywords: ["fastag toll calculator", "highway toll estimator india", "nhai toll estimate"],
+    lastUpdated: UPDATED,
+    disclaimer: "Indicative per-km NHAI corridor estimate only. Exact plaza tolls vary by expressway, bridge/tunnel surcharges, and annual revisions.",
+    fields: [
+      { id: "km", label: "Highway Distance (km)", type: "number", defaultValue: 320, min: 1, step: 10 },
+      {
+        id: "vehicle",
+        label: "Vehicle Class",
+        type: "select",
+        defaultValue: "car",
+        options: [
+          { label: "Car / Jeep / Van (~₹1.65/km)", value: "car" },
+          { label: "LCV / Mini Bus (~₹2.65/km)", value: "lcv" },
+          { label: "Bus / 2-Axle Truck (~₹5.55/km)", value: "truck" },
+          { label: "Multi-Axle MAV (~₹8.70/km)", value: "mav" },
+        ],
+      },
+      {
+        id: "trip",
+        label: "Trip Type",
+        type: "select",
+        defaultValue: "one-way",
+        options: [
+          { label: "One-Way Journey", value: "one-way" },
+          { label: "Same-Day Return (~1.5x)", value: "return-24h" },
+        ],
+      },
+    ],
+    compute(v) {
+      const km = Math.max(1, num(v.km, 320));
+      const rates: Record<string, number> = { car: 1.65, lcv: 2.65, truck: 5.55, mav: 8.7 };
+      const oneWay = km * (rates[String(v.vehicle)] ?? 1.65);
+      const total = String(v.trip) === "return-24h" ? oneWay * 1.5 : oneWay;
+      return {
+        metrics: [
+          { label: "Estimated FASTag Toll", value: formatInr(Math.round(total)), highlight: true },
+          { label: "One-Way Estimate", value: formatInr(Math.round(oneWay)) },
+          { label: "Recommended Wallet Buffer", value: formatInr(Math.round(total * 1.2 + 100)) },
+        ],
+      };
+    },
+  },
+  {
+    slug: "speed-post-courier-estimator",
+    hub: "india",
+    title: "India Post Speed Post & Courier Tariff Estimator",
+    description: "Estimate domestic Speed Post charges by parcel weight (grams) and distance slab plus 18% GST and indicative delivery window.",
+    keywords: ["speed post rate calculator", "india post tariff calculator", "courier cost estimator india"],
+    lastUpdated: UPDATED,
+    disclaimer: "Indicative tariff based on standard India Post Speed Post weight/distance slabs. Confirm final counter charges on indiapost.gov.in.",
+    fields: [
+      { id: "grams", label: "Parcel Weight (grams)", type: "number", defaultValue: 250, min: 1, max: 35000, step: 50 },
+      {
+        id: "slab",
+        label: "Distance Slab",
+        type: "select",
+        defaultValue: "201-1000",
+        options: [
+          { label: "Local (Same City)", value: "local" },
+          { label: "Up to 200 km", value: "up-200" },
+          { label: "201 – 1,000 km", value: "201-1000" },
+          { label: "1,001 – 2,000 km", value: "1001-2000" },
+          { label: "Above 2,000 km", value: "above-2000" },
+        ],
+      },
+    ],
+    compute(v) {
+      const g = Math.max(1, num(v.grams, 250));
+      const slab = String(v.slab);
+      const base50: Record<string, number> = { local: 15, "up-200": 35, "201-1000": 35, "1001-2000": 35, "above-2000": 35 };
+      const up200: Record<string, number> = { local: 25, "up-200": 35, "201-1000": 40, "1001-2000": 60, "above-2000": 70 };
+      const up500: Record<string, number> = { local: 30, "up-200": 50, "201-1000": 60, "1001-2000": 80, "above-2000": 90 };
+      const add500: Record<string, number> = { local: 10, "up-200": 15, "201-1000": 30, "1001-2000": 40, "above-2000": 50 };
+      let base = 0;
+      if (g <= 50) base = base50[slab] ?? 35;
+      else if (g <= 200) base = up200[slab] ?? 40;
+      else if (g <= 500) base = up500[slab] ?? 60;
+      else base = (up500[slab] ?? 60) + Math.ceil((g - 500) / 500) * (add500[slab] ?? 30);
+      const gst = base * 0.18;
+      const days = slab === "local" ? "1–2 days" : slab === "up-200" ? "2–3 days" : slab === "201-1000" ? "3–4 days" : "4–6 days";
+      return {
+        metrics: [
+          { label: "Estimated Total (incl. 18% GST)", value: formatInr(base + gst, 2), highlight: true },
+          { label: "Base Speed Post Tariff", value: formatInr(base, 2) },
+          { label: "Indicative Delivery Window", value: days },
+        ],
+      };
+    },
+  },
+  {
+    slug: "dd-cheque-charges",
+    hub: "india",
+    title: "Demand Draft (DD) Charges & Cheque Amount Helper",
+    description: "Estimate typical Indian bank Demand Draft (DD) commission + 18% GST and verify formatted ₹ amount before filling a DD/cheque slip.",
+    keywords: ["demand draft charges calculator", "dd commission sbi hdfc", "cheque amount helper"],
+    lastUpdated: UPDATED,
+    disclaimer: "Indicative bank slab estimate only. Exact DD issue/cancellation fees vary by bank, account tier, and digital vs branch issuance.",
+    fields: [
+      { id: "amount", label: "Demand Draft / Cheque Amount (₹)", type: "number", defaultValue: 25000, min: 100, step: 500 },
+      {
+        id: "bankTier",
+        label: "Bank Fee Tier",
+        type: "select",
+        defaultValue: "psu",
+        options: [
+          { label: "Public Sector Bank (e.g. SBI/PNB typical)", value: "psu" },
+          { label: "Private Bank (Standard Savings typical)", value: "private" },
+        ],
+      },
+    ],
+    compute(v) {
+      const amt = Math.max(100, num(v.amount, 25000));
+      const psu = String(v.bankTier) === "psu";
+      const rawFee = amt <= 5000 ? (psu ? 25 : 50) : amt <= 10000 ? (psu ? 50 : 75) : Math.max(psu ? 50 : 100, (amt / 1000) * (psu ? 4 : 5));
+      const fee = Math.min(psu ? 1500 : 2500, Math.round(rawFee));
+      const gst = fee * 0.18;
+      return {
+        metrics: [
+          { label: "Estimated DD Commission + GST", value: formatInr(fee + gst, 2), highlight: true },
+          { label: "Total Payable at Counter", value: formatInr(amt + fee + gst, 2) },
+          { label: "Formatted Amount", value: `₹${amt.toLocaleString("en-IN")}/-` },
+        ],
+      };
+    },
+  },
 ];
 
 export interface IndiaPortalTool extends VerseToolMeta {
@@ -404,8 +587,8 @@ export const indiaInteractiveTools: IndiaPortalTool[] = [
   },
 ];
 
-export const allIndiaToolsMeta: VerseToolMeta[] = [...indiaCalcTools, ...indiaInteractiveTools];
-export const indiaCalcMap = new Map(indiaCalcTools.map((t) => [t.slug, t]));
+export const allIndiaToolsMeta: VerseToolMeta[] = [...indiaCalcTools, ...indiaExtraPack, ...specializedIndiaTools, ...matrixIndiaPack, ...exp500India, ...topNotchIndiaTools, ...indiaInteractiveTools];
+export const indiaCalcMap = new Map([...indiaCalcTools, ...indiaExtraPack, ...specializedIndiaTools, ...matrixIndiaPack, ...exp500India, ...topNotchIndiaTools].map((t) => [t.slug, t]));
 
 export const existingIndiaLinks = [
   { title: "PIN Code Finder", path: "/tools/pincode-finder", description: "India Post office & PIN lookup" },

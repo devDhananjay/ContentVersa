@@ -31,8 +31,10 @@ export default async function FinanceToolPage({ params }: Props) {
   const { tool: slug } = await params;
   const tool = financeToolsMap.get(slug);
   if (!tool) notFound();
-  const rules = await getActiveFinanceRules();
-  const related = financeTools.filter((t) => t.slug !== slug).slice(0, 8);
+  const rules = slug === "rent-vs-buy" ? undefined : await getActiveFinanceRules();
+  const related = slug === "rent-vs-buy"
+    ? financeTools.filter((t) => ["loan-amortization", "loan-prepayment", "stamp-duty"].includes(t.slug))
+    : financeTools.filter((t) => t.slug !== slug).slice(0, 8);
   return (
     <VerseToolShell
       tool={tool}
@@ -40,14 +42,14 @@ export default async function FinanceToolPage({ params }: Props) {
       hubPath={FINANCE_TOOLS_PATH}
       related={related}
     >
-      <p className="rounded-lg border bg-muted/30 px-3.5 py-2 text-xs text-muted-foreground">
+      {rules && <p className="rounded-lg border bg-muted/30 px-3.5 py-2 text-xs text-muted-foreground">
         Active rule version: <strong className="text-foreground">{rules.label}</strong> (effective {rules.effectiveFrom}, verified{" "}
         <time dateTime={rules.verifiedOn}>{rules.verifiedOn}</time>{" · "}
         <a href={rules.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
           {rules.sourceLabel}
         </a>
         )
-      </p>
+      </p>}
       <FinanceCalcClient slug={slug} rules={rules} />
     </VerseToolShell>
   );

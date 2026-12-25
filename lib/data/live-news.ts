@@ -2,6 +2,7 @@
  * Home "Live News" — TOI RSS headlines + matched ContentVerse briefings.
  */
 
+import { getNewsRecommendationCategory } from "@/lib/seo/content-recommendations";
 import { unstable_cache } from "next/cache";
 import { prisma, isDatabaseConfigured, safeDbQuery } from "@/lib/prisma";
 import {
@@ -25,6 +26,7 @@ export type LiveNewsCard = {
   feedLabel: string;
   /** Stable filter key: entertainment | india | business | cricket | … | briefing */
   feedKey: string;
+  topicCategory?: string;
   publishedAt: string;
   hasBriefing: boolean;
   /** Always false for home — we keep readers on ContentVerse */
@@ -319,6 +321,9 @@ function buildDeskFilters(items: LiveNewsCard[]) {
   for (const item of items) {
     const key = item.feedKey || "other";
     counts.set(key, (counts.get(key) ?? 0) + 1);
+    if (item.topicCategory && item.topicCategory !== key) {
+      counts.set(item.topicCategory, (counts.get(item.topicCategory) ?? 0) + 1);
+    }
   }
   const filters = [...counts.entries()]
     .map(([key, count]) => ({
@@ -486,11 +491,32 @@ export async function getNewsTrendingKeywords(topN = 5): Promise<string[]> {
  */
 export async function getNewsDesk(limit = 600): Promise<NewsDeskPayload> {
   const sinceHours = NEWS_DESK_MONTH_HOURS;
-  const items = await fetchLiveNewsUncached(limit, {
+  const cards = await fetchLiveNewsUncached(limit, {
     briefLimit: Math.max(limit, 600),
     sinceHours,
     maxRss: 24,
   });
+  const rawItems = cards.map((card) => ({
+    ...card,
+    topicCategory: getNewsRecommendationCategory(card.title, card.excerpt),
+  }));
+
+  // Keep astrology/horoscope/tarot from flooding the top 24 cards on /news All.
+  const isAstro = (c: { title: string; feedKey: string }) =>
+    /\b(horoscope|tarot|numerology|rashifal|zodiac|panchang)\b/i.test(c.title) ||
+    c.feedKey === "astrology";
+  const topPrimary: typeof rawItems = [];
+  const topAstro: typeof rawItems = [];
+  const overflowAstro: typeof rawItems = [];
+  for (const item of rawItems) {
+    if (isAstro(item)) {
+      if (topAstro.length < 2) topAstro.push(item);
+      else overflowAstro.push(item);
+    } else {
+      topPrimary.push(item);
+    }
+  }
+  const items = [...topPrimary.slice(0, 22), ...topAstro, ...topPrimary.slice(22), ...overflowAstro];
   const trendingKeywords = extractTrendingKeywords(
     items.filter((i) => i.hasBriefing).map((i) => i.title),
     5

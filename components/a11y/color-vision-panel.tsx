@@ -57,6 +57,20 @@ export function ColorVisionPanel() {
 
   return (
     <div className="space-y-5">
+      <div className="rounded-xl border border-border/70 bg-background/80 p-3">
+        <div className="flex items-center justify-between text-[11px] font-medium text-muted-foreground mb-2">
+          <span>Active filter preview</span>
+          <span className="font-semibold text-foreground capitalize">{settings.mode}</span>
+        </div>
+        <div className="grid grid-cols-5 gap-1.5">
+          <span className="h-5 rounded-md bg-rose-500" title="Red" />
+          <span className="h-5 rounded-md bg-emerald-500" title="Green" />
+          <span className="h-5 rounded-md bg-blue-500" title="Blue" />
+          <span className="h-5 rounded-md bg-amber-400" title="Amber" />
+          <span className="h-5 rounded-md bg-violet-500" title="Violet" />
+        </div>
+      </div>
+
       <section aria-labelledby="cv-quick-heading">
         <h3
           id="cv-quick-heading"

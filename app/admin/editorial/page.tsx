@@ -1,3 +1,4 @@
+import { AdminPageGuide } from "@/components/admin/page-guide";
 import Link from "next/link";
 import { ArrowLeft, FileCheck2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,12 +27,14 @@ export default async function AdminEditorialPage() {
         </Link>
         <h1 className="flex items-center gap-3 font-display text-3xl font-extrabold tracking-tight">
           <FileCheck2 className="h-8 w-8 text-primary" />
-          Editorial workflow &amp; redirects
+          Content planning &amp; URL redirects
         </h1>
         <p className="mt-1 text-muted-foreground">
           Manage content briefs, keyword intent, human/fact-check approval stages, and SEO redirects.
         </p>
       </div>
+
+      <AdminPageGuide summary="Editorial records are planning notes. Saving one does not publish an article or schedule a social post." steps={[{"title": "Plan content", "description": "Record a topic, target search phrase, author and due date."}, {"title": "Review progress", "description": "Track draft, review and approval stages in the content calendar."}, {"title": "Redirect URLs", "description": "301 is a permanent move; 302 is temporary. Enter site paths beginning with /."}]} links={[{"href": "/admin/blogs", "label": "Manage articles"}, {"href": "/admin/meta-publishing", "label": "Social publishing"}, {"href": "/admin/translations", "label": "Hindi review"}]} />
       <EditorialClient
         items={items}
         redirects={redirects}

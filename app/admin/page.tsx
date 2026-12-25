@@ -5,6 +5,7 @@ import { StatCard } from "@/components/dashboard/stat-card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { getAdminOverview } from "@/lib/data/admin-data";
+import { adminNavItems } from "@/lib/admin/nav";
 import { formatNumber } from "@/lib/utils";
 
 export default async function AdminOverview() {
@@ -23,7 +24,7 @@ export default async function AdminOverview() {
           ContentVerse India <span className="text-gradient">Admin</span>
         </h1>
         <p className="text-muted-foreground mt-2 text-sm">
-          Use the sidebar or <strong>Admin View</strong> anytime from the navbar or your profile menu.
+          Use the admin tabs, or open <strong>Admin View</strong> anytime from the navbar or your profile menu.
         </p>
       </div>
 
@@ -113,13 +114,7 @@ export default async function AdminOverview() {
         <div className="rounded-2xl border bg-card p-6 space-y-4">
           <h2 className="font-display text-xl font-bold">Quick links</h2>
           {[
-            { href: "/admin/moderation", label: "Approve blogs", desc: "Review & publish submissions" },
-            { href: "/admin/reels-moderation", label: "Approve reels", desc: "Review flagged short videos" },
-            { href: "/admin/ai-articles", label: "AI articles", desc: "Generate hot-topic posts with one click" },
-            { href: "/admin/blogs", label: "All blogs", desc: "Pending, published, rejected — full content" },
-            { href: "/admin/users", label: "All users", desc: "Profiles, emails, post counts" },
-            { href: "/admin/settings", label: "CMS settings", desc: "Platform configuration" },
-            { href: "/admin/account", label: "Admin account", desc: "Your admin profile" },
+            ...adminNavItems({ pendingCount }).filter((item) => item.href !== "/admin"),
             { href: "/dashboard", label: "Creator dashboard", desc: "Back to your studio" },
           ].map((link) => (
             <Link

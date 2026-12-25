@@ -43,16 +43,10 @@ function isLikelyVignetteRoot(el: HTMLElement): boolean {
   if (r.width < window.innerWidth * 0.8 || r.height < window.innerHeight * 0.55) {
     return false;
   }
-  const hasAdFrame = !!el.querySelector(
+  // Match an ad surface by its ad markup. App menus and dialogs also have Close buttons.
+  return !!el.querySelector(
     "iframe[id*='google_ads'], iframe[name*='google_ads'], iframe[src*='googlesyndication'], iframe[src*='doubleclick'], ins.adsbygoogle"
   );
-  const text = (el.innerText || "").slice(0, 120);
-  const hasClose =
-    /\bClose\b/i.test(text) ||
-    !!el.querySelector(
-      '[aria-label*="close" i], [aria-label*="Dismiss" i], [title*="Close" i]'
-    );
-  return hasAdFrame || hasClose;
 }
 
 /** Dim scrim like YourStory — page visible underneath, not frosted white-out */

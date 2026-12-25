@@ -69,7 +69,7 @@ export function GameVerseArcade() {
   const [copiedCard, setCopiedCard] = useState(false);
 
   // Daily countdown to midnight IST
-  const [countdown, setCountdown] = useState("");
+  const [countdown, setCountdown] = useState("24h 00m");
   useEffect(() => {
     function tick() {
       const now = new Date();

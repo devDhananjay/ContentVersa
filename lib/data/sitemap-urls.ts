@@ -7,7 +7,7 @@ import { CATEGORIES, categoryPageHref } from "@/lib/data/categories";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { blogCanonicalUrl, canonicalPageUrl } from "@/lib/seo";
 import { listPrefixSettings, type RedirectRule } from "@/lib/admin/expansion-store";
-import { stripLocalePrefix } from "@/lib/i18n/config";
+import { stripLocalePrefix, withLocalePrefix, type AppLocale } from "@/lib/i18n/config";
 import {
   isIndexableArticle,
   isIndexableProfile,
@@ -16,7 +16,7 @@ import {
   MIN_INDEXABLE_READING_MINUTES,
   MIN_NEWS_INDEXABLE_READING_MINUTES,
 } from "@/lib/seo/crawl-policy";
-import { TOOL_REGISTRY, TOOLS_HUB_PATH } from "@/lib/tools/registry";
+import { getToolBySlug, TOOL_REGISTRY, TOOLS_HUB_PATH } from "@/lib/tools/registry";
 import { DOCVERSE_PATH, docverseTools } from "@/lib/tools/docverse";
 import { DOCVERSE_SEO } from "@/lib/tools/docverse-seo";
 import { TIMED_TOOL_HINDI } from "@/lib/tools/timed-tool-seo";
@@ -59,6 +59,7 @@ const STATIC_PAGES: Array<{
   path: string;
   changeFrequency: SitemapFreq;
   priority: number;
+  lastModified?: string;
 }> = [
   { path: "", changeFrequency: "daily", priority: 1 },
   { path: "/blogs", changeFrequency: "hourly", priority: 0.9 },
@@ -92,6 +93,10 @@ const STATIC_PAGES: Array<{
   { path: "/jobs", changeFrequency: "daily", priority: 0.8 },
   { path: "/cineverse", changeFrequency: "hourly", priority: 0.82 },
   { path: "/goldverse", changeFrequency: "hourly", priority: 0.84 },
+  { path: "/gold-rate-today", changeFrequency: "hourly", priority: 0.9 },
+  { path: "/silver-rate-today", changeFrequency: "hourly", priority: 0.86 },
+  { path: "/today", changeFrequency: "hourly", priority: 0.9 },
+  { path: "/sarkari-tracker", changeFrequency: "daily", priority: 0.88 },
   { path: "/moneyverse", changeFrequency: "daily", priority: 0.86 },
   { path: "/huid-verification", changeFrequency: "daily", priority: 0.9 },
   { path: "/tools", changeFrequency: "daily", priority: 0.92 },
@@ -125,6 +130,7 @@ const STATIC_PAGES: Array<{
   { path: FINANCE_TOOLS_PATH, changeFrequency: "weekly", priority: 0.84 },
   ...financeTools.map((t) => ({
     path: `${FINANCE_TOOLS_PATH}/${t.slug}`,
+    lastModified: t.slug === "rent-vs-buy" ? t.lastUpdated : undefined,
     changeFrequency: "monthly" as SitemapFreq,
     priority: 0.78,
   })),
@@ -193,6 +199,7 @@ const STATIC_PAGES: Array<{
   ...guideSitemapEntries(),
   ...TOOL_REGISTRY.filter((t) => isIndexableTool(t.slug)).map((t) => ({
     path: `${TOOLS_HUB_PATH}/${t.slug}`,
+    lastModified: t.lastModified,
     changeFrequency: "weekly" as SitemapFreq,
     priority:
       t.slug === "salary-tax-calculator"
@@ -213,6 +220,7 @@ const HI_STATIC_HUBS: Array<{
   path: string;
   changeFrequency: SitemapFreq;
   priority: number;
+  lastModified?: string;
 }> = [
   { path: "/hi", changeFrequency: "daily", priority: 0.95 },
   { path: "/hi/blogs", changeFrequency: "hourly", priority: 0.85 },
@@ -238,6 +246,7 @@ const HI_STATIC_HUBS: Array<{
   })),
   ...HINDI_LEGACY_TOOL_SLUGS.map((slug) => ({
     path: `/hi/tools/${slug}`,
+    lastModified: getToolBySlug(slug)?.lastModified,
     changeFrequency: "weekly" as const,
     priority: 0.8,
   })),
@@ -267,6 +276,17 @@ const HI_STATIC_HUBS: Array<{
   { path: "/hi/cineverse", changeFrequency: "hourly", priority: 0.78 },
 ];
 
+const localizedSitemapPaths = new Set(HI_STATIC_HUBS.map(({ path }) => path));
+
+/** Prefer a translated address when the sitemap publishes that locale for the page. */
+export function toolDirectoryHref(path: string, locale: AppLocale) {
+  const english = stripLocalePrefix(path);
+  const translated = withLocalePrefix(english, "hi");
+  return locale === "hi" && localizedSitemapPaths.has(translated) ? translated : english;
+}
+
+const SITEMAP_DEFAULT_LASTMOD = new Date("2026-12-24T00:00:00.000Z");
+
 function entry(
   path: string,
   opts: {
@@ -275,11 +295,13 @@ function entry(
     priority: number;
   }
 ): MetadataRoute.Sitemap[0] {
+  const effectiveDate =
+    opts.lastModified && opts.lastModified.getTime() <= Date.now()
+      ? opts.lastModified
+      : SITEMAP_DEFAULT_LASTMOD;
   return {
     url: canonicalPageUrl(path || "/"),
-    ...(opts.lastModified && opts.lastModified.getTime() <= Date.now()
-      ? { lastModified: opts.lastModified.toISOString() }
-      : {}),
+    lastModified: effectiveDate.toISOString(),
     changeFrequency: opts.changeFrequency,
     priority: opts.priority,
   };
@@ -291,7 +313,16 @@ async function dynamicDbEntries(): Promise<MetadataRoute.Sitemap> {
   const blogs = await prisma.blog.findMany({
       where: {
         status: BlogStatus.PUBLISHED,
-        author: { banned: false },
+        author: {
+          banned: false,
+          email: {
+            notIn: [
+              "kanhanatureoil@gmail.com",
+              "dpconsteel001@gmail.com",
+              "tahira4213@gmail.com",
+            ],
+          },
+        },
         slug: { not: { startsWith: "discover-" } },
         OR: [
           {
@@ -423,7 +454,11 @@ async function buildStaticSitemapEntries(toolsOnly: boolean) {
   const staticEntries: MetadataRoute.Sitemap = [...STATIC_PAGES, ...HI_STATIC_HUBS]
     .filter((page) => {
       const toolPath = stripLocalePrefix(page.path || "/");
-      if (toolsOnly && !(TOOL_SITEMAP_PATH.test(toolPath) && !["/moneyverse/bank-statement-analyzer", "/moneyverse/screenshot-scan"].includes(toolPath))) return false;
+      const isToolUrl =
+        TOOL_SITEMAP_PATH.test(toolPath) &&
+        !["/moneyverse/bank-statement-analyzer", "/moneyverse/screenshot-scan"].includes(toolPath);
+      if (toolsOnly && !isToolUrl) return false;
+      if (!toolsOnly && isToolUrl) return false;
       if (isRedirectedPath(toolPath) || redirectSources.has(toolPath)) return false;
       if (toolPath.startsWith("/tools/") || toolPath === JOB_TOOLS_PATH || toolPath.startsWith(`${JOB_TOOLS_PATH}/`) ||
           toolPath === GOLD_TOOLS_PATH || toolPath.startsWith(`${GOLD_TOOLS_PATH}/`)) {
@@ -436,6 +471,7 @@ async function buildStaticSitemapEntries(toolsOnly: boolean) {
       entry(page.path, {
         changeFrequency: page.changeFrequency,
         priority: page.priority,
+        lastModified: page.lastModified ? new Date(page.lastModified) : undefined,
       })
     );
   return { staticEntries, redirectSources };

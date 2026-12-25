@@ -7,6 +7,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Sparkles } from "lucide-react";
 import { ContentVerseAiHub } from "@/components/ai/contentverse-ai-hub";
+import { MuseHeroCard } from "@/components/ai/muse-mascot";
+import { AiModulesShowcase } from "@/components/ai/ai-modules-showcase";
 import { HubAdSense } from "@/components/ads/hub-adsense";
 import { BandAd } from "@/components/ads/band-ad";
 import { HubEditorialIntro } from "@/components/seo/hub-editorial-intro";
@@ -62,6 +64,7 @@ export default async function ContentVerseAiPage() {
       <PageBack href="/" label={t(dict, "common.home")} />
 
       <ToolWorkspaceHeader title={t(dict, "hubs.aiHeading")} description={t(dict, "hubs.aiBody")} category={t(dict, "hubs.aiTitle")} icon={<Sparkles />} path="/ai" />
+      <MuseHeroCard />
       <ToolVisitorCount name="ContentVerse India AI" path="/ai" />
       <ToolSearchPerformance path={withLocalePrefix(CV_AI_PATH, locale)} />
 
@@ -104,6 +107,8 @@ export default async function ContentVerseAiPage() {
       >
         <ContentVerseAiHub />
       </Suspense>
+
+      <AiModulesShowcase />
 
       <HubAdSense />
       <RelatedHubs current="ai" />

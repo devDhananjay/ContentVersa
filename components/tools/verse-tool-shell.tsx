@@ -50,6 +50,35 @@ export async function VerseToolShell({
   const canonicalUrl = `${SITE.url}${canonicalPath}`;
   const visual = resolveHubVisual(`${hubPath}/${tool.slug}`);
   const ToolHeaderIcon = visual.icon;
+  const effectiveFaqs =
+    tool.faqs?.length
+      ? tool.faqs
+      : [
+          {
+            q: hi ? `${tool.title} का उपयोग कैसे करें?` : `How does ${tool.title} work?`,
+            a: hi
+              ? `${tool.description} बस ऊपर दिए गए फ़ील्ड में अपने मान दर्ज करें — परिणाम तुरंत स्क्रीन पर दिख जाते हैं।`
+              : `${tool.description} Enter your values in the inputs above to see instant results, charts, and shareable summaries.`,
+          },
+          {
+            q: hi ? "क्या मेरा डेटा सुरक्षित है?" : "Is my data stored or sent to any server?",
+            a:
+              tool.processing === "server"
+                ? hi
+                  ? "यह टूल केवल आवश्यक गणना के लिए सुरक्षित सर्वर प्रोसेसिंग का उपयोग करता है और आपकी व्यक्तिगत जानकारी स्थायी रूप से सहेजता नहीं है।"
+                  : "This tool uses secure server processing only to compute your request and does not permanently store personal inputs."
+                : hi
+                  ? "नहीं। सभी गणनाएँ पूरी तरह आपके ब्राउज़र में लोकल रूप से होती हैं; कोई भी डेटा सर्वर पर नहीं भेजा जाता।"
+                  : "No. Calculations run 100% locally in your browser — your inputs are never uploaded or stored on any server.",
+          },
+          {
+            q: hi ? "क्या मैं परिणाम साझा या प्रिंट कर सकता हूँ?" : "Can I share, export, or print the result?",
+            a: hi
+              ? "हाँ, आप परिणाम को कॉपी कर सकते हैं, WhatsApp पर भेज सकते हैं, शेयर लिंक बना सकते हैं, CSV डाउनलोड कर सकते हैं या प्रिंट / PDF के रूप में सहेज सकते हैं।"
+              : "Yes. You can copy the summary, generate a shareable URL, send results on WhatsApp, download a CSV report, or print/save as PDF.",
+          },
+        ];
+
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -72,19 +101,15 @@ export async function VerseToolShell({
         { "@type": "ListItem", position: 4, name: tool.title, item: canonicalUrl },
       ],
     },
-    ...(tool.faqs?.length
-      ? [
-          {
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: tool.faqs.map((item) => ({
-              "@type": "Question",
-              name: item.q,
-              acceptedAnswer: { "@type": "Answer", text: item.a },
-            })),
-          },
-        ]
-      : []),
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: effectiveFaqs.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: { "@type": "Answer", text: item.a },
+      })),
+    },
   ];
 
   return (
@@ -165,11 +190,11 @@ export async function VerseToolShell({
 
       {tool.adEligible !== false && <HubAdSense className="!px-0" />}
 
-      {tool.faqs?.length ? (
+      {effectiveFaqs.length ? (
         <section className="space-y-3">
-          <h2 className="text-xl font-semibold">Frequently asked questions</h2>
+          <h2 className="text-xl font-semibold">{hi ? "अक्सर पूछे जाने वाले प्रश्न (FAQs)" : "Frequently asked questions"}</h2>
           <div className="space-y-3">
-            {tool.faqs.map((faq) => (
+            {effectiveFaqs.map((faq) => (
               <Card key={faq.q}>
                 <CardHeader className="pb-2">
                   <CardTitle className="text-base">{faq.q}</CardTitle>

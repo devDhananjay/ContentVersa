@@ -12,10 +12,31 @@ import {
   morningBriefingEmail,
 } from "@/lib/email/templates";
 import { newsletterUnsubscribeUrl } from "@/lib/newsletter/subscribe";
+import { sendEditorialPush } from "@/lib/notifications/editorial-delivery";
+import { istDateKey } from "@/lib/notifications/alert-dispatch";
 import { buildPersonalizedDigestArticles } from "@/lib/notifications/weekly-digest-personal";
+import { stripHtml } from "@/lib/feeds/link-preview";
 
 const INACTIVE_DAYS_MIN = 3;
 const INACTIVE_DAYS_MAX = 7;
+
+function articlePushCopy(
+  article: { title: string; excerpt: string | null },
+  label: string,
+  fallback: string,
+) {
+  const headline = stripHtml(article.title);
+  const excerpt = stripHtml(article.excerpt ?? "");
+  const body = excerpt && excerpt.toLowerCase() !== headline.toLowerCase() ? excerpt : fallback;
+  const trim = (text: string, max: number) => {
+    const characters = Array.from(text);
+    if (characters.length <= max) return text;
+    const shortened = characters.slice(0, max - 1).join("");
+    const lastSpace = shortened.lastIndexOf(" ");
+    return (lastSpace >= shortened.length * 0.8 ? shortened.slice(0, lastSpace) : shortened) + "…";
+  };
+  return { title: trim(`${label} · ${headline}`, 105), body: trim(body, 155) };
+}
 const USER_BATCH = 100;
 
 export async function sendInactiveReaderReminders() {
@@ -103,12 +124,18 @@ export async function sendTrendingArticleAlert() {
 
   if (!blog) return { sent: 0, emails: 0 };
 
-  return notifyTrending(blog, since);
+  const link = `/blog/${blog.slug}`;
+  const push = trending ? await sendEditorialPush("trending", blog.slug, {
+    en: { ...articlePushCopy(blog, "Trending", "Read the full story on ContentVerse."), link },
+    hi: { ...articlePushCopy(blog, "ट्रेंडिंग", "ContentVerse पर पूरी खबर पढ़ें।"), link: `/hi${link}` },
+  }) : null;
+  const activity = await notifyTrending(blog, since);
+  return { ...activity, push, pushSkipped: trending ? null : "no_recent_article" };
 }
 
 async function notifyTrending(
   blog: { id: string; title: string; slug: string; excerpt: string | null },
-  since: Date
+  since: Date,
 ) {
   const link = `/blog/${blog.slug}`;
 
@@ -145,7 +172,7 @@ async function notifyTrending(
       }));
 
     if (payloads.length) {
-      sent += await createUserNotificationsBulk(payloads);
+      sent += await createUserNotificationsBulk(payloads, { sendPush: false, sendEmail: false });
     }
     cursor = users[users.length - 1]!.id;
     if (users.length < USER_BATCH) break;
@@ -175,6 +202,15 @@ async function notifyTrending(
 
 export async function sendWeeklyDigest() {
   if (!isDatabaseConfigured()) return { sent: 0, emails: 0 };
+
+  const [feature] = await buildPersonalizedDigestArticles({ limit: 1 });
+  const date = new Date(`${istDateKey()}T12:00:00Z`);
+  const daysSinceFriday = (date.getUTCDay() + 2) % 7;
+  date.setUTCDate(date.getUTCDate() - daysSinceFriday);
+  const push = feature ? await sendEditorialPush("newsletter", date.toISOString().slice(0, 10), {
+    en: { ...articlePushCopy(feature, "Weekly newsletter", "Read this week’s featured article on ContentVerse."), link: `/blog/${feature.slug}` },
+    hi: { ...articlePushCopy(feature, "साप्ताहिक न्यूज़लेटर", "ContentVerse पर इस हफ़्ते का चुना हुआ लेख पढ़ें।"), link: `/hi/blog/${feature.slug}` },
+  }) : null;
 
   const weekAgo = new Date(Date.now() - 7 * 86400000);
   const digestSince = new Date(Date.now() - 6 * 86400000);
@@ -216,7 +252,7 @@ export async function sendWeeklyDigest() {
     });
   }
 
-  const sent = await createUserNotificationsBulk(payloads);
+  const sent = await createUserNotificationsBulk(payloads, { sendPush: false, sendEmail: false });
 
   const subscribers = await prisma.newsletterSubscriber.findMany({
     where: { weeklyDigest: true },
@@ -245,7 +281,7 @@ export async function sendWeeklyDigest() {
     return { to: email, subject, html };
   });
 
-  return { sent, emails };
+  return { sent, emails, push, pushSkipped: feature ? null : "no_featured_article" };
 }
 
 /** Weekly stats for writers — views, new followers, top comment. */

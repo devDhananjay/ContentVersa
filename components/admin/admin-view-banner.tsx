@@ -13,7 +13,7 @@ export function AdminViewBanner({
   const totalPending = pendingCount + pendingReelCount;
 
   return (
-    <div className="border-b border-orange-500/30 bg-gradient-to-r from-orange-500/10 via-red-500/5 to-transparent">
+    <div className="hidden border-b border-orange-500/30 lg:block bg-gradient-to-r from-orange-500/10 via-red-500/5 to-transparent">
       <div className="container flex flex-wrap items-center justify-between gap-3 py-2.5">
         <div className="flex items-center gap-2 text-sm flex-wrap">
           <Shield className="h-4 w-4 text-orange-500" />
@@ -35,6 +35,9 @@ export function AdminViewBanner({
         <div className="flex items-center gap-2 flex-wrap">
           <Button asChild size="sm" variant="outline" className="h-8">
             <Link href="/admin/page-visits" prefetch={false}>Page visits</Link>
+          </Button>
+          <Button asChild size="sm" variant="outline" className="h-8">
+            <Link href="/admin/notifications" prefetch={false}>Notifications</Link>
           </Button>
           {pendingCount > 0 && (
             <Link href="/admin/moderation">

@@ -9,6 +9,13 @@ import { SearchReportRefresh } from "./search-report-refresh";
 const count = new Intl.NumberFormat("en-IN");
 const percent = new Intl.NumberFormat("en-IN", { style: "percent", maximumFractionDigits: 2 });
 const position = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 1 });
+const positionChange = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 1, signDisplay: "exceptZero" });
+const totalChange = new Intl.NumberFormat("en-IN", { signDisplay: "exceptZero" });
+
+function SearchChange({ delta, kind }: { delta: number; kind: "count" | "position" }) {
+  const display = (kind === "position" ? positionChange : totalChange).format(delta);
+  return <span className="block whitespace-nowrap text-xs text-muted-foreground">{display} vs prior</span>;
+}
 const reportDate = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "UTC" });
 const syncDate = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
 const cell = "px-4 py-3";
@@ -134,6 +141,76 @@ export async function SearchReport({ params }: { params: Record<string, string |
             )}
           </div>
         </>
+      )}
+
+      {monitor?.coverage && (
+        <details className="space-y-3 rounded-xl border p-4">
+          <summary className="cursor-pointer font-semibold">
+            Tool sitemap coverage · {count.format(monitor.coverage.length)} URLs
+          </summary>
+          <p className="text-xs text-muted-foreground">
+            {dateRange(monitor.period)} · Google Search Console. Top reported queries are ordered by impressions and show their average positions.
+            {monitor.previousPeriod && ` Changes compare with ${dateRange(monitor.previousPeriod)}. Lower position numbers are better.`}
+            {monitor.queryDataAvailable === false && " Query data was unavailable during the last sync."}
+          </p>
+          <div className="max-h-96 overflow-auto rounded-lg border">
+            <table className="w-full min-w-[52rem] text-left text-sm" aria-label="Tool sitemap coverage">
+              <thead className="sticky top-0 bg-card">
+                <tr>
+                  {["Page", "Clicks", "Impressions", "CTR", "Avg. position", "Top reported queries"].map((label) => (
+                    <th key={label} scope="col" className={cell}>{label}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {monitor.coverage.map(({ path, metrics, previousMetrics, queries }) => (
+                  <tr key={path}>
+                    <td className={cell}><Link className="break-all hover:underline" href={path} prefetch={false}>{path}</Link></td>
+                    {metrics ? (
+                      <>
+                        <td className={cell}>
+                          {count.format(metrics.clicks)}
+                          {previousMetrics && <SearchChange delta={metrics.clicks - previousMetrics.clicks} kind="count" />}
+                        </td>
+                        <td className={cell}>
+                          {count.format(metrics.impressions)}
+                          {previousMetrics && <SearchChange delta={metrics.impressions - previousMetrics.impressions} kind="count" />}
+                        </td>
+                        <td className={cell}>{metrics.impressions ? percent.format(metrics.ctr) : "—"}</td>
+                        <td className={cell}>
+                          {metrics.position ? position.format(metrics.position) : "—"}
+                          {metrics.position > 0 && previousMetrics && previousMetrics.position > 0 && (
+                            <SearchChange delta={metrics.position - previousMetrics.position} kind="position" />
+                          )}
+                        </td>
+                      </>
+                    ) : (
+                      <td className={`${cell} text-muted-foreground`} colSpan={4}>
+                        {previousMetrics
+                          ? `No row this period · ${count.format(previousMetrics.impressions)} prior impressions`
+                          : "No Search Console data"}
+                      </td>
+                    )}
+                    <td className={`${cell} min-w-56`}>
+                      {queries?.length ? (
+                        <ul className="space-y-1">
+                          {queries.map((item) => (
+                            <li key={item.query}>
+                              <span className="break-words">{item.query}</span>
+                              <span className="block text-xs text-muted-foreground">
+                                {count.format(item.impressions)} impressions · position {position.format(item.position)}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : <span aria-label="No query data">—</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       )}
 
       {monitor && (

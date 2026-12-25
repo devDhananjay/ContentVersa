@@ -306,9 +306,27 @@ export const getCategoryListingBlogs = cache((limit = 48) =>
   getPublishedBlogsLiteHybrid(Math.max(limit * 3, 120))
 );
 
-export async function getBlogsByCategoryHybrid(categorySlug: string, limit = 48) {
-  const all = await getCategoryListingBlogs(limit);
-  return all.filter((b) => b.category === categorySlug).slice(0, limit);
+export async function getBlogsByCategoryHybrid(categorySlug: string, limit = 48): Promise<Blog[]> {
+  if (!isDatabaseConfigured()) {
+    const all = await getPublishedBlogsLiteHybrid(Math.max(limit * 3, 120));
+    return all.filter((b) => b.category === categorySlug).slice(0, limit);
+  }
+  const rows = await safeDbQuery<BlogLiteRow[]>(
+    [],
+    () =>
+      prisma.blog.findMany({
+        where: {
+          status: "PUBLISHED",
+          category: { slug: categorySlug },
+        },
+        select: blogLiteSelect,
+        orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+        take: limit,
+      }),
+    "blogs-by-category"
+  );
+  if (rows.length > 0) return rows.map(mapLiteToBlog);
+  return [];
 }
 
 export async function getBlogsByAuthorId(authorId: string) {

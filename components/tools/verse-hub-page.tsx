@@ -58,7 +58,7 @@ export async function VerseHubPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(hubJsonLd) }}
       />
       <PageBack href="/tools" label="India Tools" />
-      <ToolWorkspaceHeader title={title} description={description} category="India Tools" icon={<HubIcon />} />
+      <ToolWorkspaceHeader title={title} description={description} category="India Tools" icon={<HubIcon />} visitorPath={hubPath} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {activeTools.map((tool) => {
           const itemVisual = resolveHubVisual(`${basePath}/${tool.slug}`);

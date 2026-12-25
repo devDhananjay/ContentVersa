@@ -22,6 +22,7 @@ import {
   usefulNewsNarrative,
 } from "@/lib/seo/useful-news-format";
 import { fetchToiArticleText } from "@/lib/seo/toi-article-fetch";
+import { stripSourcePromoBoilerplate } from "@/lib/seo/news-promo-filter";
 import {
   categoryHintForToiItem,
   fetchToiRssHeadlines,
@@ -231,6 +232,8 @@ export async function runToiNewsIngest(options?: {
     }
 
     const article = rewrite.article;
+    article.content = stripSourcePromoBoilerplate(article.content || "");
+    article.excerpt = stripSourcePromoBoilerplate(article.excerpt || "");
     const narrative = usefulNewsNarrative(article.content || "");
     const words = wordCount(narrative);
     const okQuality =

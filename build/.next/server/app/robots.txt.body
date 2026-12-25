@@ -22,6 +22,3 @@ Disallow: /hi/reels
 Disallow: /hi/leaderboard
 
 Sitemap: https://contentverse.co.in/sitemap-index.xml
-Sitemap: https://contentverse.co.in/sitemap.xml
-Sitemap: https://contentverse.co.in/news-sitemap.xml
-Sitemap: https://contentverse.co.in/tools-sitemap.xml

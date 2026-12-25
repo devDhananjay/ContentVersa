@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
-import { LocaleLink } from "@/components/i18n/locale-link";
+import Link from "next/link";
+import { toolDirectoryHref } from "@/lib/data/sitemap-urls";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { getUnifiedToolCatalog } from "@/lib/tools/catalog";
 import { getDisabledToolPaths, getToolFlags } from "@/lib/tools/feature-flags";
@@ -17,6 +18,8 @@ const workflows = [
   ["/tools/take-home-calculator", "/tools/salary-tax-calculator", "/tools/finance/ctc-salary-breakup", "/jobs/tools/salary-comparison"],
   ["/tools/education/attendance-calculator", "/tools/education/study-exam-planner", "/tools/education/percentage-grade-marks", "/jobs/tools/typing-speed-test"],
   ["/tools/english-hindi-translator", "/tools/text/voice-to-text", "/tools/text/text-cleanup", "/tools/text/letter-application-maker"],
+  ["/tools/rto-finder", "/tools/vehicle-plate-decoder", "/travelverse"],
+  ["/tools/india/indian-number-words", "/tools/text/letter-application-maker", "/tools/text"],
   ["/tools/weather", "/tools/india/sunrise-sunset-aqi", "/tools/nearby-places", "/tools/fuel-price"],
   ["/tools/train-running-status", "/tools/pnr-status", "/tools/nearby-hotels", "/tools/weather"],
   ["/goldverse/calculators/jewellery-price-bill", "/goldverse/calculators/compare-jeweller-quotes", "/huid-verification", "/tools/silver-rate"],
@@ -56,14 +59,14 @@ export async function ToolNextSteps({ path }: { path: string }) {
       <ul className="grid gap-2 sm:grid-cols-3">
         {suggestions.map((tool) => (
           <li key={tool.path} className="min-w-0">
-            <LocaleLink href={tool.path} prefetch={false} className="group flex h-full items-start gap-3 rounded-2xl border border-border/80 bg-card p-3.5 transition-colors hover:border-foreground/30 hover:bg-muted/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Link href={toolDirectoryHref(tool.path, locale)} prefetch={false} className="group flex h-full items-start gap-3 rounded-2xl border border-border/80 bg-card p-3.5 transition-colors hover:border-foreground/30 hover:bg-muted/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-foreground" aria-hidden="true"><ToolRelatedIcon href={tool.path} className="size-4" /></span>
               <span className="min-w-0 flex-1 text-sm font-semibold leading-snug [overflow-wrap:anywhere]">
                 {(hi && tool.hindiAliases?.[0]) || tool.shortName}
                 {tool.authRequired && <span className="mt-1 block text-xs font-normal text-muted-foreground">{hi ? "लॉगिन ज़रूरी" : "Sign-in required"}</span>}
               </span>
               <ArrowRight className="mt-2 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
-            </LocaleLink>
+            </Link>
           </li>
         ))}
       </ul>

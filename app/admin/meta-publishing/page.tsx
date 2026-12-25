@@ -9,7 +9,7 @@ export default function AdminMetaPublishingPage() {
   const appConfigured = isMetaAppConfigured();
 
   return (
-    <div className="container py-8 max-w-4xl">
+    <div className="container py-8 max-w-5xl">
       <div className="mb-8">
         <Link href="/admin">
           <Button variant="ghost" size="sm" className="gap-1.5 mb-4 -ml-2">
@@ -21,8 +21,8 @@ export default function AdminMetaPublishingPage() {
           Meta Publishing
         </h1>
         <p className="text-muted-foreground mt-1">
-          Publish blogs and reels to your Facebook Page and Instagram Business account
-          using the Meta Graph API.
+          Review today&apos;s scheduled Facebook and Instagram posts, retry anything that
+          failed, and publish blogs or reels with the Meta Graph API.
         </p>
       </div>
 

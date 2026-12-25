@@ -8,7 +8,9 @@ import {
   getFirebaseAdminCredentials,
   loadFirebaseAdminCredentialsJson,
 } from "@/lib/firebase-admin-credentials";
+import type { EditorialPushTopic } from "@/lib/notifications/editorial-topics";
 import { getAppUrl } from "@/lib/app-url";
+import { finishPushDelivery, startPushDelivery } from "@/lib/notifications/push-delivery-metrics";
 
 type PushPayload = {
   title: string;
@@ -17,6 +19,7 @@ type PushPayload = {
 };
 
 let warnedNoCredentials = false;
+let cachedAccessToken: { token: string; expiresAt: number } | null = null;
 
 /** Why server-side FCM send is unavailable (empty env, bad JSON, etc.). */
 export function getFirebaseAdminPushStatus(): {
@@ -49,6 +52,9 @@ export function getFirebaseAdminPushStatus(): {
 }
 
 async function getAccessToken(): Promise<string | null> {
+  if (cachedAccessToken && Date.now() < cachedAccessToken.expiresAt) {
+    return cachedAccessToken.token;
+  }
   const creds = getFirebaseAdminCredentials();
   if (!creds) return null;
 
@@ -84,7 +90,11 @@ async function getAccessToken(): Promise<string | null> {
         assertion: jwt,
       }),
     });
-    const tokenJson = (await tokenRes.json()) as { access_token?: string };
+    const tokenJson = (await tokenRes.json()) as { access_token?: string; expires_in?: number };
+    if (tokenJson.access_token) {
+      const ttlMs = Math.max(60, (tokenJson.expires_in ?? 3600) - 300) * 1000;
+      cachedAccessToken = { token: tokenJson.access_token, expiresAt: Date.now() + ttlMs };
+    }
     return tokenJson.access_token ?? null;
   } catch (err) {
     console.error("[fcm] token error", err);
@@ -100,8 +110,10 @@ export async function createPushSender() {
   if (!accessToken || !projectId) return null;
 
   const url = `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`;
-  return async (token: string, payload: PushPayload): Promise<SendResult> => {
+  return async (token: string, payload: PushPayload, topic = "account"): Promise<SendResult> => {
     const link = payload.link ? URL.parse(payload.link, getAppUrl()) : null;
+    const deliveryId = await startPushDelivery(topic);
+    let accepted = false;
     try {
       const res = await fetch(url, {
         method: "POST",
@@ -114,11 +126,15 @@ export async function createPushSender() {
           message: {
             token,
             notification: { title: payload.title, body: payload.body },
+            data: deliveryId ? { cvDeliveryId: deliveryId } : undefined,
             webpush: link?.protocol === "https:" ? { fcmOptions: { link: link.href } } : undefined,
           },
         }),
       });
-      if (res.ok) return "sent";
+      if (res.ok) {
+        accepted = true;
+        return "sent";
+      }
       const response = await res.json().catch(() => null);
       const details = response?.error?.details as Array<{ "@type"?: string; errorCode?: string }> | undefined;
       const code = Array.isArray(details) && details.find(
@@ -128,12 +144,14 @@ export async function createPushSender() {
       console.error("[fcm] send failed", res.status, code || response?.error?.status);
     } catch (err) {
       console.error("[fcm] send failed", err instanceof Error ? err.name : "");
+    } finally {
+      await finishPushDelivery(deliveryId, accepted);
     }
     return "failed";
   };
 }
 
-export async function sendPushToUser(userId: string, payload: PushPayload, options?: { publicTopic?: string }) {
+export async function sendPushToUser(userId: string, payload: PushPayload, options?: { publicTopic?: string; editorialTopic?: EditorialPushTopic }) {
   const { prisma, isDatabaseConfigured } = await import("@/lib/prisma");
   if (!isDatabaseConfigured()) return 0;
 
@@ -154,16 +172,64 @@ export async function sendPushToUser(userId: string, payload: PushPayload, optio
 
   let accepted = 0;
   for (const { id, token, updatedAt } of tokens) {
+    if (options?.editorialTopic) {
+      const { editorialDeviceKey } = await import("@/lib/notifications/editorial-delivery");
+      const editorial = await prisma.siteSetting.findUnique({
+        where: { key: editorialDeviceKey(token) },
+        select: { valueJson: true },
+      });
+      if ((editorial?.valueJson as { channels?: string[] } | null)?.channels?.includes(options.editorialTopic)) continue;
+    }
     if (options?.publicTopic) {
       const { browserAlertKey } = await import("@/lib/tools/browser-alerts");
       const publicAlert = await prisma.siteSetting.findUnique({ where: { key: browserAlertKey(token) }, select: { valueJson: true } });
       if ((publicAlert?.valueJson as { topic?: string } | null)?.topic === options.publicTopic) continue;
     }
-    const outcome = await send(token, payload);
+    const outcome = await send(token, payload, options?.editorialTopic ?? (options?.publicTopic ? "tools" : "account"));
     if (outcome === "sent") accepted++;
     if (outcome === "invalid") {
       await prisma.pushToken.deleteMany({ where: { id, userId, token, updatedAt } });
     }
   }
   return accepted;
+}
+
+export async function sendPushToUsersBulk(
+  userIds: string[],
+  payload: PushPayload,
+  topic = "news"
+): Promise<{ matched: number; sent: number; invalid: number; failed: number }> {
+  const stats = { matched: 0, sent: 0, invalid: 0, failed: 0 };
+  if (!userIds.length) return stats;
+  const { prisma, isDatabaseConfigured } = await import("@/lib/prisma");
+  if (!isDatabaseConfigured()) return stats;
+
+  const tokens = await prisma.pushToken.findMany({
+    where: { userId: { in: userIds } },
+    select: { id: true, userId: true, token: true, updatedAt: true },
+  });
+  stats.matched = tokens.length;
+  if (!tokens.length) return stats;
+
+  const send = await createPushSender();
+  if (!send) {
+    if (!warnedNoCredentials) {
+      warnedNoCredentials = true;
+      console.warn("[fcm] Firebase push is unavailable.");
+    }
+    stats.failed = tokens.length;
+    return stats;
+  }
+
+  for (const { id, userId, token, updatedAt } of tokens) {
+    const outcome = await send(token, payload, topic);
+    if (outcome === "sent") stats.sent++;
+    else if (outcome === "invalid") {
+      stats.invalid++;
+      await prisma.pushToken.deleteMany({ where: { id, userId, token, updatedAt } });
+    } else {
+      stats.failed++;
+    }
+  }
+  return stats;
 }

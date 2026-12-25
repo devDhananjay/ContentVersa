@@ -5,8 +5,8 @@ import { sponsoredProposalEmail } from "@/lib/email/templates";
 import { CONTACT_EMAIL } from "@/lib/site-contact";
 import { createUserNotification } from "@/lib/notifications/create";
 
-/** Official proposals From — must match SMTP_USER domain (contentverses.in). */
-const PROPOSAL_FROM = CONTACT_EMAIL; // writewith@contentverses.in
+/** Official proposals From — must match SMTP_USER (support@contentverse.co.in). */
+const PROPOSAL_FROM = CONTACT_EMAIL; // support@contentverse.co.in
 
 function isRealEmail(email: string | null | undefined): email is string {
   const e = email?.trim().toLowerCase() ?? "";
@@ -17,13 +17,15 @@ function isRealEmail(email: string | null | undefined): email is string {
 
 /**
  * Email the blog author a paid sponsored-content proposal.
- * From / Reply-To: writewith@contentverses.in (SMTP authenticated mailbox).
+ * From / Reply-To: support@contentverse.co.in (SMTP authenticated mailbox).
  */
 export async function sendSponsoredProposal(input: {
   blogId: string;
   sentById: string;
+  skipIfAlreadySent?: boolean;
 }): Promise<{
   ok: boolean;
+  skipped?: boolean;
   to?: string;
   authorName?: string | null;
   from?: string;
@@ -32,6 +34,16 @@ export async function sendSponsoredProposal(input: {
 }> {
   if (!isDatabaseConfigured()) {
     return { ok: false, error: "Database not configured" };
+  }
+
+  if (input.skipIfAlreadySent) {
+    const existing = await prisma.proposalSend.findFirst({
+      where: { blogId: input.blogId },
+      select: { id: true },
+    });
+    if (existing) {
+      return { ok: true, skipped: true, proposalId: existing.id };
+    }
   }
 
   const blog = await prisma.blog.findUnique({
@@ -60,7 +72,9 @@ export async function sendSponsoredProposal(input: {
     process.env.SMTP_USER?.trim() ||
     PROPOSAL_FROM;
 
-  const { subject, html, text } = sponsoredProposalEmail();
+  const { subject, html, text } = sponsoredProposalEmail({
+    recipientName: author.name,
+  });
 
   const emailed = await sendEmail({
     to: author.email,

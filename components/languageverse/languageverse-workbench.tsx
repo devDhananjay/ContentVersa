@@ -22,9 +22,12 @@ import {
 } from "@/lib/tools/bhashaverse";
 import { KrutiDevUnicodeTool } from "@/app/tools/text/hindi-tools";
 import { VoiceWorkspace } from "@/app/tools/text/voice-workspace";
+import { AudioTranslateWorkbench } from "@/components/languageverse/audio-translate-workbench";
+import { ListenAudioButton } from "@/components/ui/listen-audio-button";
 
 type TabId =
   | "transliterate"
+  | "audio-translate"
   | "keyboard"
   | "counter"
   | "cheque"
@@ -35,6 +38,7 @@ type TabId =
 
 const TABS: Array<{ id: TabId; label: string }> = [
   { id: "transliterate", label: "English → Hindi Typing" },
+  { id: "audio-translate", label: "Audio Translate" },
   { id: "keyboard", label: "Hindi Virtual Keyboard" },
   { id: "counter", label: "Hindi Counter & Grammar" },
   { id: "cheque", label: "Rupees & Cheque Words" },
@@ -148,11 +152,14 @@ export function LanguageVerseWorkbench() {
                 {copiedKey === "translit" ? <Check className="mr-1.5 h-4 w-4" /> : <Copy className="mr-1.5 h-4 w-4" />}
                 {copiedKey === "translit" ? "Copied Hindi Text" : "Copy Hindi Text"}
               </Button>
+              <ListenAudioButton text={hindiConverted} lang="hi-IN" label="सुनें (Listen Hindi)" size="default" />
               <Button type="button" variant="outline" onClick={() => setRomanText("")}>Clear</Button>
             </div>
           </CardContent>
         </Card>
       )}
+
+      {tab === "audio-translate" && <AudioTranslateWorkbench />}
 
       {tab === "keyboard" && (
         <Card>

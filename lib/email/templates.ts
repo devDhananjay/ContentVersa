@@ -408,8 +408,10 @@ export function notificationEmail(opts: {
 }
 
 /** Paid sponsored-content pitch — sent from admin moderation “Send Proposal”. */
-export function sponsoredProposalEmail() {
+export function sponsoredProposalEmail(opts?: { recipientName?: string | null }) {
   const copy = sponsoredProposalCopy;
+  const cleanName = (opts?.recipientName ?? "").trim();
+  const greeting = cleanName ? `Dear ${cleanName},` : "Dear Creator,";
   const paragraph = (line: string) =>
     `<p style="margin:0 0 16px;line-height:1.65;color:#d4d4d8;">${escapeHtml(line)}</p>`;
   const heading = (line: string) =>
@@ -419,7 +421,7 @@ export function sponsoredProposalEmail() {
   ).join("");
 
   const text = [
-    copy.greeting,
+    greeting,
     ...copy.introduction,
     [copy.offersHeading, ...copy.offers.map(({ title, description }) => `• ${title} — ${description}`)].join("\n"),
     `${copy.visibilityHeading}\n${copy.visibility}`,
@@ -429,7 +431,7 @@ export function sponsoredProposalEmail() {
   ].join("\n\n");
 
   const html = layout(
-    `${paragraph(copy.greeting)}
+    `${paragraph(greeting)}
     ${copy.introduction.map(paragraph).join("")}
     ${heading(copy.offersHeading)}
     <ul style="margin:0;padding-left:20px;line-height:1.65;color:#d4d4d8;">${offers}</ul>

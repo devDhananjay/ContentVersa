@@ -1,3 +1,4 @@
+import { AdminPageGuide } from "@/components/admin/page-guide";
 import Link from "next/link";
 import { ArrowLeft, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,13 +29,15 @@ export default async function AdminToolsControlPage() {
         </Link>
         <h1 className="flex items-center gap-3 font-display text-3xl font-extrabold tracking-tight">
           <SlidersHorizontal className="h-8 w-8 text-primary" />
-          Tools, modules &amp; audit logs
+          Tool availability &amp; calculator settings
         </h1>
         <p className="mt-1 text-muted-foreground">
           Toggle expansion hubs or specific tool slugs without code deployment and review recent configuration audits.
         </p>
       </div>
 
+
+      <AdminPageGuide summary="Changes apply only after Save. Pausing a group makes its tools unavailable to visitors." steps={[{"title": "Tool groups", "description": "Use the availability switches to enable or pause a complete group."}, {"title": "Individual tools", "description": "Pause specific tools using their URL slug; the rest of the group stays available."}, {"title": "Calculator settings", "description": "Advanced: edit rates only when an official change has been verified."}]} links={[{"href": "/tools/all", "label": "Browse all tools"}, {"href": "/admin/analytics", "label": "Tool usage & failures"}, {"href": "/admin/settings/exam-presets", "label": "Exam photo presets"}]} />
       <ToolsControlClient initialFlags={flags} initialFinanceRules={financeRules} />
 
       <Card>

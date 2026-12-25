@@ -22,6 +22,8 @@ export type AuthorActionsProps = {
   /** Absolute published / updated labels for E-E-A-T. */
   publishedLabel?: string;
   updatedLabel?: string;
+  /** Show editorial review badge only for human-reviewed articles. */
+  showEditorialReview?: boolean;
 };
 
 export function AuthorActions({
@@ -38,6 +40,7 @@ export function AuthorActions({
   showFollow = true,
   publishedLabel,
   updatedLabel,
+  showEditorialReview = true,
 }: AuthorActionsProps) {
   const avatarClass =
     avatarSize === "lg"
@@ -71,9 +74,11 @@ export function AuthorActions({
             </p>
           )}
           {bio && <p className="mt-2 text-sm text-foreground/90">{bio}</p>}
-          <p className="mt-2 text-xs text-muted-foreground">
-            Reviewed by the ContentVerse India editorial team. Educational pages are not personalised advice.
-          </p>
+          {showEditorialReview ? (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Reviewed by the ContentVerse India editorial team. Educational pages are not personalised advice.
+            </p>
+          ) : null}
           <Link
             href={`/profile/${username}`}
             className="mt-2 inline-block text-xs font-medium text-primary hover:underline"

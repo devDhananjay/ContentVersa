@@ -6,10 +6,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useLocale } from "@/components/i18n/use-dictionary";
+import { ToolQuickActions } from "@/components/tools/tool-quick-actions";
 
 const RATES = [0, 5, 12, 18, 28];
 
 export function GstCalculatorTool() {
+  const hi = useLocale() === "hi";
   const [amount, setAmount] = React.useState("10000");
   const [rate, setRate] = React.useState("18");
   const [mode, setMode] = React.useState<GstMode>("exclusive");
@@ -24,11 +27,15 @@ export function GstCalculatorTool() {
     [amount, rate, mode]
   );
 
+  const summaryText = result
+    ? `${hi ? "कर-योग्य राशि" : "Taxable value"}: ${formatInr(result.base)}\n${hi ? "GST राशि" : "GST amount"}: ${formatInr(result.gst)} (CGST ${formatInr(result.cgst)} + SGST ${formatInr(result.sgst)})\n${hi ? "कुल राशि" : "Total"}: ${formatInr(result.total)}`
+    : null;
+
   return (
     <div className="max-w-2xl space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">GST calculator</CardTitle>
+          <CardTitle className="text-lg">{hi ? "GST कैलकुलेटर" : "GST calculator"}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex flex-wrap gap-2">
@@ -38,7 +45,7 @@ export function GstCalculatorTool() {
               variant={mode === "exclusive" ? "default" : "outline"}
               onClick={() => setMode("exclusive")}
             >
-              Add GST
+              {hi ? "GST जोड़ें" : "Add GST"}
             </Button>
             <Button
               type="button"
@@ -46,13 +53,15 @@ export function GstCalculatorTool() {
               variant={mode === "inclusive" ? "default" : "outline"}
               onClick={() => setMode("inclusive")}
             >
-              Remove GST
+              {hi ? "GST हटाएँ" : "Remove GST"}
             </Button>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1">
               <Label>
-                {mode === "exclusive" ? "Amount before GST (₹)" : "Amount with GST (₹)"}
+                {mode === "exclusive"
+                  ? (hi ? "GST से पहले राशि (₹)" : "Amount before GST (₹)")
+                  : (hi ? "GST सहित राशि (₹)" : "Amount with GST (₹)")}
               </Label>
               <Input
                 inputMode="numeric"
@@ -86,16 +95,30 @@ export function GstCalculatorTool() {
       {result ? (
         <Card className="border-primary/30 bg-primary/5">
           <CardContent className="grid gap-4 py-6 sm:grid-cols-2">
-            <Stat label="Taxable value" value={formatInr(result.base)} />
-            <Stat label="GST amount" value={formatInr(result.gst)} />
+            <Stat label={hi ? "कर-योग्य राशि" : "Taxable value"} value={formatInr(result.base)} />
+            <Stat label={hi ? "GST राशि" : "GST amount"} value={formatInr(result.gst)} />
             <Stat label="CGST" value={formatInr(result.cgst)} />
             <Stat label="SGST" value={formatInr(result.sgst)} />
             <div className="sm:col-span-2">
-              <Stat label="Total" value={formatInr(result.total)} highlight />
+              <Stat label={hi ? "कुल राशि" : "Total"} value={formatInr(result.total)} highlight />
             </div>
           </CardContent>
         </Card>
       ) : null}
+
+      <ToolQuickActions
+        onTryExample={() => {
+          setMode("inclusive");
+          setAmount("59000");
+          setRate("18");
+        }}
+        onReset={() => {
+          setMode("exclusive");
+          setAmount("10000");
+          setRate("18");
+        }}
+        summaryText={summaryText}
+      />
       <p className="text-xs text-muted-foreground">
         For interstate supply, IGST equals full GST (CGST+SGST split is for
         intra-state). Confirm HSN rate on the GST portal.

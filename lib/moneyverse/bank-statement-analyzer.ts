@@ -1,6 +1,7 @@
 import {
   callGeminiJson,
   callGeminiVisionJson,
+  isBackgroundGeminiEnabled,
   isGeminiConfigured,
 } from "@/lib/ai/gemini";
 import { extractPdfText } from "@/lib/moneyverse/extract-pdf-text";
@@ -146,14 +147,14 @@ type RawAnalysis = Omit<BankStatementAnalysis, "source"> & {
 };
 
 export function isBankStatementAnalyzerConfigured() {
-  return isGeminiConfigured();
+  return isBackgroundGeminiEnabled() && isGeminiConfigured();
 }
 
 export async function analyzeBankStatement(
   mimeType: string,
   base64: string
 ): Promise<BankStatementAnalysis | null> {
-  if (!isGeminiConfigured()) return null;
+  if (!isBackgroundGeminiEnabled() || !isGeminiConfigured()) return null;
 
   const normalizedMime = (mimeType || "").toLowerCase();
   let parsed: RawAnalysis | null = null;

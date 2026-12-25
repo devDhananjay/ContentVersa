@@ -7,6 +7,8 @@ import { ArrowRight, Loader2, TrendingUp, X } from "lucide-react";
 import { BandAd } from "@/components/ads/band-ad";
 import { HubAdSense } from "@/components/ads/hub-adsense";
 import { MrecAd } from "@/components/ads/mrec-ad";
+import { ContentRecommendations } from "@/components/seo/content-recommendations";
+import type { ContentRecommendation } from "@/lib/seo/content-recommendations";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { useDictionary } from "@/components/i18n/use-dictionary";
 import { SiteVoiceSearch } from "@/components/search/site-voice-search";
@@ -39,14 +41,21 @@ function chunkItems<T>(items: T[], size: number): T[][] {
   return out;
 }
 
-export function NewsDeskClient({ desk }: { desk: NewsDeskPayload }) {
+export function NewsDeskClient({ desk, initialCategory = "all", recommendations = {}, fallbackLinks }: {
+  desk: NewsDeskPayload;
+  initialCategory?: string;
+  recommendations?: Record<string, ContentRecommendation[]>;
+  fallbackLinks: ContentRecommendation[];
+}) {
   const { t, dict } = useDictionary();
   const { items, trendingKeywords, filters } = desk;
   const [q, setQ] = React.useState("");
-  const [filter, setFilter] = React.useState("all");
+  const [filter, setFilter] = React.useState(initialCategory);
   const [visible, setVisible] = React.useState(PAGE_SIZE);
   const [loadingMore, setLoadingMore] = React.useState(false);
   const sentinelRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => setFilter(initialCategory), [initialCategory]);
 
   // Home hero chips link here with ?q= — apply after mount to avoid hydration mismatch
   React.useEffect(() => {
@@ -61,7 +70,7 @@ export function NewsDeskClient({ desk }: { desk: NewsDeskPayload }) {
   const filtered = React.useMemo(() => {
     const needle = q.trim().toLowerCase();
     return items.filter((card) => {
-      if (filter !== "all" && card.feedKey !== filter) return false;
+      if (filter !== "all" && card.feedKey !== filter && card.topicCategory !== filter) return false;
       if (!needle) return true;
       const hay =
         `${card.title} ${card.excerpt} ${card.categoryLabel} ${card.feedLabel}`.toLowerCase();
@@ -211,6 +220,14 @@ export function NewsDeskClient({ desk }: { desk: NewsDeskPayload }) {
           })}
         </div>
       ) : null}
+
+      <ContentRecommendations
+        links={!q.trim() && filtered.length > 0 ? recommendations[filter] ?? [] : []}
+        fallbackLinks={fallbackLinks.slice(0, 2)}
+        source="news-desk"
+        compact
+        className="mb-5"
+      />
 
       <BandAd slotKey="horizontal" />
 

@@ -137,5 +137,11 @@ export async function publishGeneratedArticle(input: {
     select: { id: true, slug: true, title: true, readingTime: true, status: true, excerpt: true, coverImage: true },
   });
 
+  if (blog.status === BlogStatus.PUBLISHED) {
+    void import("@/lib/notifications/blog-published").then(({ dispatchBlogPublishedNotifications }) =>
+      dispatchBlogPublishedNotifications(blog.id)
+    );
+  }
+
   return blog;
 }

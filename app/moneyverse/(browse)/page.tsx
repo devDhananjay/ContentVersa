@@ -56,6 +56,13 @@ export default async function MoneyVersePage() {
       <HubEditorialIntro title={t(dict, "hubs.moneyEditorialTitle")}>
         <p>{t(dict, "hubs.moneyEditorialBody")}</p>
         <p>
+          Compare your housing costs with the{" "}
+          <Link href="/tools/finance/rent-vs-buy" className="font-medium text-emerald-700 underline-offset-2 hover:underline dark:text-emerald-300">
+            Rent vs Buy Calculator
+          </Link>
+          {" "}and download the year-by-year comparison for Excel.
+        </p>
+        <p>
           Use{" "}
           <Link
             href="/moneyverse/screenshot-scan"

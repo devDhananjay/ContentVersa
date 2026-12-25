@@ -6,6 +6,7 @@ export type HelpSuggestion = {
   label: string;
   labelHi: string;
   query?: string;
+  queryHi?: string;
   href?: string;
 };
 
@@ -18,9 +19,19 @@ export type HelpFaqEntry = {
 };
 
 export const HELP_SUGGESTIONS: HelpSuggestion[] = [
-  { label: "Explore blogs", labelHi: "ब्लॉग देखें", query: "show me trending blogs" },
+  {
+    label: "Explore blogs",
+    labelHi: "ब्लॉग देखें",
+    query: "show me trending blogs",
+    queryHi: "ट्रेंडिंग ब्लॉग दिखाएं",
+  },
   { label: "Write article", labelHi: "लेख लिखें", href: "/dashboard/create" },
-  { label: "Stock alerts", labelHi: "स्टॉक अलर्ट", query: "how to set stock watchlist alerts" },
+  {
+    label: "Stock alerts",
+    labelHi: "स्टॉक अलर्ट",
+    query: "how to set stock watchlist alerts",
+    queryHi: "स्टॉक वॉचलिस्ट अलर्ट कैसे सेट करें",
+  },
   { label: "Contact", labelHi: "संपर्क", href: "/contact" },
 ];
 
@@ -201,7 +212,7 @@ export function isHindiText(text: string) {
 }
 
 const HINGLISH_RE =
-  /\b(kya|kaise|kahan|kahin|mujhe|batao|dikhao|chahiye|karna|karo|hai|hain|nahi|nahin|ka|ki|ke|mein|me|par|se|ko|aur|koi|bata|madad|namaste|dhanyavad|shukriya|likh|lekh|kaise|krna|krdo|btao|btao)\b/i;
+  /\b(kya|kaise|kahan|kahin|mujhe|batao|dikhao|chahiye|karna|karo|hain|nahi|nahin|namaste|dhanyavad|shukriya|krna|krdo|btao|samjhao|bataiye|dikhaiye)\b/i;
 
 /** Detect reply language from the user's message (not UI toggle). */
 export function detectLocale(text: string): "en" | "hi" {

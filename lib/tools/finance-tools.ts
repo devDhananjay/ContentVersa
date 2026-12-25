@@ -1,4 +1,9 @@
 import { DEFAULT_FINANCE_RULES, formatInr, formatPct, type FinanceRuleVersion } from "./finance-rules";
+import { financeExtraPack } from "./packs/finance-business-tools";
+import { specializedFinanceTools } from "./packs/specialized-indian-tools";
+import { matrixFinancePack } from "./packs/converter-calculator-matrix";
+import { exp500Finance } from "./packs/expansion-500-pack";
+import { topNotchFinanceTools } from "./packs/top-notch-missing-tools";
 import type { CalcToolDef } from "./verse-types";
 
 export const FINANCE_TOOLS_PATH = "/tools/finance";
@@ -1030,9 +1035,9 @@ export const financeTools: CalcToolDef[] = [
   {
     slug: "loan-prepayment",
     hub: "finance",
-    title: "Loan Prepayment & Foreclosure Calculator",
+    title: "Loan Prepayment Calculator India — Part Payment & Foreclosure",
     description: "Estimate interest and tenure savings on a home or personal loan. Compare part payment, extra monthly EMI and full prepayment using your outstanding balance.",
-    keywords: ["loan prepayment calculator", "home loan foreclosure", "save loan interest"],
+    keywords: ["loan prepayment calculator India", "home loan part payment calculator", "personal loan foreclosure calculator"],
     ymylKind: "finance",
     lastUpdated: UPDATED,
     disclaimer: FINANCE_DISCLAIMER,
@@ -1134,9 +1139,19 @@ export const financeTools: CalcToolDef[] = [
   {
     slug: "loan-amortization",
     hub: "finance",
-    title: "Loan Amortization Schedule Calculator",
-    description: "Generate a year-by-year principal, interest and closing balance schedule for home, car, bike, personal or education loans.",
-    keywords: ["loan amortization schedule", "home loan schedule", "car loan", "education loan"],
+    title: "Loan Amortization Calculator India — EMI Schedule",
+    description: "Calculate monthly EMI, then see the yearly principal, interest and outstanding balance for an Indian home, car or personal loan. Download the schedule as CSV.",
+    keywords: ["loan amortization calculator India", "home loan amortization schedule", "yearly EMI schedule"],
+    faqs: [
+      {
+        q: "What does the loan amortization schedule show?",
+        a: "Enter the principal, annual rate and tenure. Each row shows the principal repaid, interest paid and remaining balance at the end of that year under a fixed-rate monthly EMI.",
+      },
+      {
+        q: "Can I open the loan schedule in Excel?",
+        a: "Yes. Use Download CSV report to open the EMI summary and yearly amortization schedule in Excel or Google Sheets.",
+      },
+    ],
     ymylKind: "finance",
     lastUpdated: UPDATED,
     disclaimer: FINANCE_DISCLAIMER,
@@ -1282,53 +1297,91 @@ export const financeTools: CalcToolDef[] = [
   {
     slug: "rent-vs-buy",
     hub: "finance",
-    title: "Rent vs Buy House Calculator India",
-    description: "Compare net financial wealth over a holding horizon between buying a home on loan vs renting and investing the difference.",
-    keywords: ["rent vs buy calculator India", "buy home or rent"],
+    title: "Rent vs Buy Calculator India with Excel-Ready CSV",
+    description: "Compare renting and buying a home year by year. Adjust your loan tenure, rent increases and ownership costs, then download the comparison as a CSV for Excel.",
+    keywords: ["rent vs buy calculator India", "rent vs buy calculator excel", "buy home or rent"],
     ymylKind: "finance",
-    lastUpdated: UPDATED,
-    disclaimer: FINANCE_DISCLAIMER,
+    lastUpdated: "2026-12-22",
+    disclaimer: "This is an educational projection using the assumptions you enter. Actual loan rates, rent and investment returns can change.",
+    formula: "Buyer equity = projected home value − remaining loan. Renter balance = invested upfront savings plus the monthly cost difference, compounded over time.",
+    assumptions: [
+      "The home loan uses a fixed rate and the tenure you enter. The year-end loan balance accounts for monthly payments.",
+      "The renter starts with the down payment and purchase costs they avoid. Each month, the difference between the buyer’s housing costs and rent is added to or drawn from that balance before investment growth.",
+      "Rent increases once a year. Monthly ownership costs stay fixed in this model. Enter estimated registration, stamp duty and other upfront expenses under purchase costs.",
+      "The projection uses the home’s estimated value before selling fees and taxes. Investment returns and home appreciation are assumptions.",
+    ],
+    faqs: [
+      { q: "Can I open the rent vs buy comparison in Excel?", a: "Yes. Download the CSV report and open it in Excel or Google Sheets. It includes your assumptions and numeric year-by-year balances for both scenarios." },
+      { q: "What if the home loan ends before my comparison horizon?", a: "The remaining loan drops to zero at the end of the loan term. The buyer then pays only the monthly ownership costs entered for the remaining years." },
+    ],
     fields: [
       { id: "price", label: "Property Price (₹)", type: "number", defaultValue: 8000000, min: 500000, step: 100000 },
       { id: "downPct", label: "Down Payment (%)", type: "number", defaultValue: 20, min: 10, max: 80, step: 5 },
-      { id: "loanRate", label: "Home Loan Rate (%)", type: "number", defaultValue: 8.75, min: 5, max: 15, step: 0.25 },
-      { id: "appreciation", label: "Annual Property Appreciation (%)", type: "number", defaultValue: 6, min: 0, max: 15, step: 0.5 },
-      { id: "monthlyRent", label: "Starting Monthly Rent (₹)", type: "number", defaultValue: 25000, min: 2000, step: 1000 },
+      { id: "loanRate", label: "Home Loan Rate (%)", type: "number", defaultValue: 8.75, min: 0, max: 25, step: 0.25 },
+      { id: "loanYears", label: "Home Loan Tenure (Years)", type: "number", defaultValue: 20, min: 1, max: 30, step: 1 },
+      { id: "purchaseCosts", label: "One-Time Purchase Costs (₹)", type: "number", defaultValue: 0, min: 0, step: 10000, help: "Include estimated stamp duty, registration and other upfront fees." },
+      { id: "ownershipCosts", label: "Monthly Ownership Costs (₹)", type: "number", defaultValue: 0, min: 0, step: 500, help: "Include maintenance and other recurring owner costs you want to compare." },
+      { id: "appreciation", label: "Annual Property Appreciation (%)", type: "number", defaultValue: 6, min: -15, max: 15, step: 0.5 },
+      { id: "monthlyRent", label: "Starting Monthly Rent (₹)", type: "number", defaultValue: 25000, min: 0, step: 1000 },
       { id: "rentHike", label: "Annual Rent Increase (%)", type: "number", defaultValue: 6, min: 0, max: 15, step: 0.5 },
-      { id: "investReturn", label: "Alternative Investment Return (%)", type: "number", defaultValue: 11, min: 3, max: 20, step: 0.5 },
+      { id: "investReturn", label: "Alternative Investment Return (%)", type: "number", defaultValue: 11, min: -15, max: 25, step: 0.5 },
       { id: "horizon", label: "Comparison Horizon (Years)", type: "number", defaultValue: 15, min: 3, max: 30, step: 1 },
     ],
     compute(v) {
       const price = num(v.price);
-      const down = (price * num(v.downPct)) / 100;
-      const loan = price - down;
+      const downPct = num(v.downPct);
+      const rate = num(v.loanRate);
+      const loanYears = Math.round(num(v.loanYears, 20));
       const horizon = Math.round(num(v.horizon, 15));
-      const emi = calcEmi(loan, num(v.loanRate), 20 * 12);
-      const rm = num(v.loanRate) / 12 / 100;
-      let loanBal = loan;
-      for (let m = 0; m < horizon * 12 && m < 240; m++) {
-        const interest = loanBal * rm;
-        loanBal = Math.max(0, loanBal + interest - emi);
-      }
-      const homeValue = price * Math.pow(1 + num(v.appreciation) / 100, horizon);
-      const buyerEquity = homeValue - loanBal;
-
+      const purchaseCosts = num(v.purchaseCosts);
+      const ownershipCosts = num(v.ownershipCosts);
+      const appreciation = num(v.appreciation);
+      const rentHike = num(v.rentHike);
+      const investReturn = num(v.investReturn);
       let rent = num(v.monthlyRent);
-      let renterCorpus = down;
-      const invM = num(v.investReturn) / 12 / 100;
-      for (let y = 0; y < horizon; y++) {
-        for (let m = 0; m < 12; m++) {
-          const diff = (y < 20 ? emi : 0) - rent;
-          renterCorpus = (renterCorpus + diff) * (1 + invM);
-        }
-        rent *= 1 + num(v.rentHike) / 100;
+      if (price <= 0 || downPct < 0 || downPct > 100 || rate < 0 || rate > 25 ||
+        loanYears < 1 || loanYears > 30 || horizon < 3 || horizon > 30 ||
+        purchaseCosts < 0 || ownershipCosts < 0 || rent < 0 ||
+        appreciation < -15 || appreciation > 15 || rentHike < 0 || rentHike > 15 ||
+        investReturn < -15 || investReturn > 25) {
+        return { metrics: [], error: "Check the amounts, rates and year ranges before comparing." };
       }
+
+      const down = price * downPct / 100;
+      const loan = price - down;
+      const loanMonths = loanYears * 12;
+      const emi = calcEmi(loan, rate, loanMonths);
+      const monthlyRate = rate / 1200;
+      const monthlyReturn = investReturn / 1200;
+      const rows: number[][] = [];
+      let loanBalance = loan;
+      let renterCorpus = down + purchaseCosts;
+      let buyerEquity = down;
+
+      for (let year = 1; year <= horizon; year++) {
+        const annualRent = rent * 12;
+        for (let month = 1; month <= 12; month++) {
+          const loanMonth = (year - 1) * 12 + month;
+          const loanPayment = Math.min(emi, loanBalance * (1 + monthlyRate));
+          loanBalance = loanMonth >= loanMonths ? 0 : Math.max(0, loanBalance * (1 + monthlyRate) - loanPayment);
+          renterCorpus = (renterCorpus + loanPayment + ownershipCosts - rent) * (1 + monthlyReturn);
+        }
+        buyerEquity = price * Math.pow(1 + appreciation / 100, year) - loanBalance;
+        rows.push([year, annualRent, loanBalance, buyerEquity, renterCorpus].map((value) => Math.round(value)));
+        rent *= 1 + rentHike / 100;
+      }
+
       return {
         metrics: [
           { label: `Buyer Net Equity (${horizon}y)`, value: formatInr(buyerEquity), highlight: buyerEquity >= renterCorpus },
-          { label: `Renter Invested Corpus (${horizon}y)`, value: formatInr(renterCorpus), highlight: renterCorpus > buyerEquity },
-          { label: "Monthly Loan EMI (20y)", value: formatInr(emi) },
+          { label: `Renter Investment Balance (${horizon}y)`, value: formatInr(renterCorpus), highlight: renterCorpus > buyerEquity },
+          { label: `Monthly Loan EMI (${loanYears}y)`, value: formatInr(emi) },
         ],
+        schedule: {
+          headers: ["Year", "Annual Rent (INR)", "Loan Balance (INR)", "Buyer Equity (INR)", "Renter Balance (INR)"],
+          rows,
+        },
+        note: "Open the CSV report in Excel or Google Sheets to compare the year-by-year figures.",
       };
     },
   },
@@ -1569,6 +1622,257 @@ export const financeTools: CalcToolDef[] = [
       };
     },
   },
+  {
+    slug: "elss-tax-saving",
+    hub: "finance",
+    ymylKind: "finance",
+    title: "ELSS Tax-Saving Mutual Fund Calculator (Section 80C)",
+    description: "Estimate Section 80C tax savings (Old Regime) and projected 3-year lock-in / long-term corpus from ELSS mutual fund investments.",
+    keywords: ["elss calculator", "section 80c tax saving calculator", "elss mutual fund return"],
+    formula: "80C Tax Saved = min(Investment, ₹1,50,000) × Slab × 1.04 (4% Cess); Corpus = P × (1 + r)^t",
+    lastUpdated: UPDATED,
+    disclaimer: "Section 80C deduction applies under the Old Tax Regime only. ELSS returns are market-linked and carry a 3-year statutory lock-in.",
+    fields: [
+      { id: "investment", label: "Annual ELSS Investment (₹)", type: "number", defaultValue: 150000, min: 500, step: 5000 },
+      {
+        id: "slab",
+        label: "Income Tax Slab (Old Regime)",
+        type: "select",
+        defaultValue: "30",
+        options: [
+          { label: "5% Slab", value: "5" },
+          { label: "20% Slab", value: "20" },
+          { label: "30% Slab", value: "30" },
+        ],
+      },
+      { id: "years", label: "Holding Period (Years, min 3)", type: "number", defaultValue: 5, min: 3, max: 40, step: 1 },
+      { id: "rate", label: "Expected Annual Return (%)", type: "number", defaultValue: 12, min: 1, max: 30, step: 0.5 },
+    ],
+    compute(v) {
+      const inv = num(v.investment, 150000);
+      const slab = num(v.slab, 30) / 100;
+      const years = Math.max(3, num(v.years, 5));
+      const r = num(v.rate, 12) / 100;
+      if (inv <= 0) return { metrics: [], error: "Enter a positive ELSS investment amount." };
+      const eligible80C = Math.min(inv, 150000);
+      const taxSaved = eligible80C * slab * 1.04;
+      const corpus = inv * Math.pow(1 + r, years);
+      return {
+        metrics: [
+          { label: "Tax Saved (u/s 80C + 4% Cess)", value: formatInr(taxSaved), highlight: true },
+          { label: "Projected Value", value: formatInr(corpus), highlight: true },
+          { label: "Effective Net Outflow", value: formatInr(Math.max(0, inv - taxSaved)) },
+        ],
+        breakdown: [
+          { label: "80C Eligible Amount (Cap ₹1.5L)", value: formatInr(eligible80C) },
+          { label: "Estimated Gain", value: formatInr(corpus - inv) },
+          { label: "Statutory Lock-In", value: "3 Years per instalment" },
+        ],
+      };
+    },
+  },
+  {
+    slug: "kvp-nsc-calculator",
+    hub: "finance",
+    ymylKind: "finance",
+    title: "Post Office KVP & NSC Maturity Calculator",
+    description: "Calculate India Post Kisan Vikas Patra (KVP) doubling/maturity or National Savings Certificate (NSC 5-Year) maturity value and interest.",
+    keywords: ["kvp calculator", "nsc calculator india post", "kisan vikas patra calculator", "post office savings calculator"],
+    formula: "Annual Compounding: Maturity = P × (1 + r)^t",
+    lastUpdated: UPDATED,
+    disclaimer: "Interest rates are notified quarterly by the Ministry of Finance. Check current India Post rate before investing.",
+    fields: [
+      {
+        id: "scheme",
+        label: "Post Office Scheme",
+        type: "select",
+        defaultValue: "nsc",
+        options: [
+          { label: "NSC (5-Year National Savings Certificate)", value: "nsc" },
+          { label: "KVP (Kisan Vikas Patra)", value: "kvp" },
+        ],
+      },
+      { id: "principal", label: "Investment Amount (₹)", type: "number", defaultValue: 100000, min: 1000, step: 1000 },
+      { id: "rate", label: "Annual Interest Rate (%)", type: "number", defaultValue: 7.7, min: 1, max: 15, step: 0.1 },
+      { id: "years", label: "Tenure (Years, e.g. 5 for NSC / 9.58 for KVP)", type: "number", defaultValue: 5, min: 1, max: 20, step: 0.25 },
+    ],
+    compute(v) {
+      const p = num(v.principal, 100000);
+      const r = num(v.rate, 7.7) / 100;
+      const t = Math.max(1, num(v.years, 5));
+      if (p < 1000) return { metrics: [], error: "Minimum investment is ₹1,000." };
+      const maturity = p * Math.pow(1 + r, t);
+      const interest = maturity - p;
+      const doubleYears = r > 0 ? Math.log(2) / Math.log(1 + r) : 0;
+      return {
+        metrics: [
+          { label: "Maturity Value", value: formatInr(maturity), highlight: true },
+          { label: "Total Interest Earned", value: formatInr(interest) },
+          { label: "Approx. Doubling Time", value: `${doubleYears.toFixed(2)} years` },
+        ],
+        breakdown: [
+          { label: "Scheme", value: String(v.scheme) === "kvp" ? "Kisan Vikas Patra (KVP)" : "National Savings Certificate (NSC)" },
+          { label: "80C Tax Benefit", value: String(v.scheme) === "nsc" ? "Eligible (Old Regime)" : "Not eligible u/s 80C" },
+        ],
+      };
+    },
+  },
+  {
+    slug: "atal-pension-yojana",
+    hub: "finance",
+    ymylKind: "finance",
+    title: "Atal Pension Yojana (APY) Contribution & Pension Calculator",
+    description: "Estimate indicative monthly APY contribution based on entry age (18–40 years) and guaranteed pension slab (₹1,000 to ₹5,000/month) after age 60.",
+    keywords: ["atal pension yojana calculator", "apy calculator", "apy monthly contribution chart"],
+    lastUpdated: UPDATED,
+    disclaimer: "Indicative contribution estimate aligned with standard PFRDA APY contribution slabs; verify exact auto-debit amount with your bank/post office.",
+    fields: [
+      { id: "age", label: "Entry Age (18 to 40 Years)", type: "number", defaultValue: 25, min: 18, max: 40, step: 1 },
+      {
+        id: "pension",
+        label: "Desired Monthly Pension at Age 60",
+        type: "select",
+        defaultValue: "5000",
+        options: [
+          { label: "₹1,000 / month", value: "1000" },
+          { label: "₹2,000 / month", value: "2000" },
+          { label: "₹3,000 / month", value: "3000" },
+          { label: "₹4,000 / month", value: "4000" },
+          { label: "₹5,000 / month", value: "5000" },
+        ],
+      },
+    ],
+    compute(v) {
+      const age = Math.round(num(v.age, 25));
+      if (age < 18 || age > 40) return { metrics: [], error: "APY entry age must be between 18 and 40 years." };
+      const pension = num(v.pension, 5000);
+      const years = 60 - age;
+      const targetCorpus = (pension / 1000) * 170000;
+      const r = 0.08 / 12;
+      const n = years * 12;
+      const monthlyContribution = (targetCorpus * r) / (Math.pow(1 + r, n) - 1);
+      const totalInvested = monthlyContribution * n;
+      return {
+        metrics: [
+          { label: "Indicative Monthly Contribution", value: formatInr(Math.round(monthlyContribution)), highlight: true },
+          { label: "Guaranteed Pension (Age 60+)", value: formatInr(pension) },
+          { label: "Nominee Corpus (Indicative)", value: formatInr(targetCorpus) },
+        ],
+        breakdown: [
+          { label: "Contribution Duration", value: `${years} years (${n} months)` },
+          { label: "Estimated Total Contribution", value: formatInr(Math.round(totalInvested)) },
+        ],
+      };
+    },
+  },
+  {
+    slug: "pay-commission-salary",
+    hub: "finance",
+    ymylKind: "finance",
+    title: "7th / 8th Pay Commission Salary & Fitment Calculator",
+    description: "Calculate Central/State Govt gross monthly salary (Basic + DA + HRA by X/Y/Z city + TA) and project 8th Pay Commission revision using a custom fitment factor.",
+    keywords: ["7th pay commission calculator", "8th pay commission salary calculator", "fitment factor calculator", "govt salary calculator india"],
+    lastUpdated: UPDATED,
+    disclaimer: "8th Pay Commission fitment factor is hypothetical/user-configured until notified by the Government of India.",
+    fields: [
+      { id: "basic", label: "Current 7th CPC Basic Pay (₹)", type: "number", defaultValue: 44900, min: 18000, step: 500 },
+      { id: "daPct", label: "Dearness Allowance — DA (%)", type: "number", defaultValue: 53, min: 0, max: 150, step: 1 },
+      {
+        id: "cityTier",
+        label: "City Classification (HRA)",
+        type: "select",
+        defaultValue: "27",
+        options: [
+          { label: "X Class Metro (27% / 30% HRA)", value: "30" },
+          { label: "Y Class City (18% / 20% HRA)", value: "20" },
+          { label: "Z Class Town (9% / 10% HRA)", value: "10" },
+        ],
+      },
+      { id: "ta", label: "Transport Allowance — TA (₹)", type: "number", defaultValue: 3600, min: 0, step: 200 },
+      { id: "fitment", label: "Projected 8th CPC Fitment Factor", type: "number", defaultValue: 1.92, min: 1, max: 4, step: 0.01 },
+    ],
+    compute(v) {
+      const basic = num(v.basic, 44900);
+      const daPct = num(v.daPct, 53);
+      const hraPct = num(v.cityTier, 30);
+      const ta = num(v.ta, 3600);
+      const fitment = Math.max(1, num(v.fitment, 1.92));
+      const da = basic * (daPct / 100);
+      const hra = basic * (hraPct / 100);
+      const taWithDa = ta * (1 + daPct / 100);
+      const currentGross = basic + da + hra + taWithDa;
+      const revisedBasic = Math.round(basic * fitment);
+      const revisedHra = revisedBasic * (hraPct / 100);
+      const revisedGross = revisedBasic + revisedHra + ta;
+      return {
+        metrics: [
+          { label: "Current 7th CPC Gross Salary", value: formatInr(currentGross), highlight: true },
+          { label: "Projected Revised Basic (8th CPC)", value: formatInr(revisedBasic), highlight: true },
+          { label: "Projected Revised Gross (0% DA)", value: formatInr(revisedGross) },
+        ],
+        breakdown: [
+          { label: "Current DA Amount", value: formatInr(da) },
+          { label: "Current HRA Amount", value: formatInr(hra) },
+          { label: "Current TA + DA on TA", value: formatInr(taWithDa) },
+        ],
+      };
+    },
+  },
+  {
+    slug: "cibil-loan-impact",
+    hub: "finance",
+    ymylKind: "finance",
+    title: "Credit Score (CIBIL) & FOIR Loan Eligibility Estimator",
+    description: "Check how your CIBIL score band and existing EMIs (FOIR) affect indicative home/personal loan eligibility and interest rate spread.",
+    keywords: ["cibil score loan impact", "credit score emi calculator", "foir loan eligibility india"],
+    lastUpdated: UPDATED,
+    disclaimer: "Educational guidance only. Actual sanction, FOIR cap, and interest spread depend on lender underwriting.",
+    fields: [
+      { id: "monthlyIncome", label: "Net Monthly Income (₹)", type: "number", defaultValue: 85000, min: 10000, step: 5000 },
+      { id: "existingEmi", label: "Existing Monthly EMIs (₹)", type: "number", defaultValue: 12000, min: 0, step: 1000 },
+      {
+        id: "cibilBand",
+        label: "Credit Score (CIBIL) Band",
+        type: "select",
+        defaultValue: "750+",
+        options: [
+          { label: "750 – 900 (Excellent)", value: "750+" },
+          { label: "700 – 749 (Good)", value: "700-749" },
+          { label: "650 – 699 (Fair)", value: "650-699" },
+          { label: "Below 650 (Needs Improvement)", value: "<650" },
+        ],
+      },
+      { id: "years", label: "Loan Tenure (Years)", type: "number", defaultValue: 15, min: 1, max: 30, step: 1 },
+    ],
+    compute(v) {
+      const income = num(v.monthlyIncome, 85000);
+      const existing = num(v.existingEmi, 12000);
+      const band = String(v.cibilBand);
+      const years = Math.max(1, num(v.years, 15));
+      const foirCap = band === "750+" ? 0.55 : band === "700-749" ? 0.5 : band === "650-699" ? 0.45 : 0.35;
+      const rate = band === "750+" ? 8.5 : band === "700-749" ? 9.0 : band === "650-699" ? 9.75 : 11.25;
+      const maxEmi = Math.max(0, income * foirCap - existing);
+      const r = rate / 1200;
+      const n = years * 12;
+      const eligibleLoan = r > 0 ? maxEmi * ((Math.pow(1 + r, n) - 1) / (r * Math.pow(1 + r, n))) : maxEmi * n;
+      return {
+        metrics: [
+          { label: "Estimated Eligible Loan", value: formatInr(eligibleLoan), highlight: true },
+          { label: "Max Affordable New EMI", value: formatInr(maxEmi) },
+          { label: "Indicative Interest Rate", value: `${rate.toFixed(2)}% p.a.` },
+        ],
+        breakdown: [
+          { label: "FOIR Limit Applied", value: `${Math.round(foirCap * 100)}% of net income` },
+          { label: "Current EMI Ratio", value: `${((existing / Math.max(1, income)) * 100).toFixed(1)}%` },
+        ],
+      };
+    },
+  },
+  ...financeExtraPack,
+  ...specializedFinanceTools,
+  ...matrixFinancePack,
+  ...exp500Finance,
+  ...topNotchFinanceTools,
 ];
 
 export const financeToolsMap = new Map(financeTools.map((t) => [t.slug, t]));

@@ -14,11 +14,12 @@ import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { TelegramIcon } from "@/components/icons/telegram-icon";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { getDictionary, t } from "@/lib/i18n/get-dictionary";
+import { EDITORIAL_PUSH_SETTINGS_PATH } from "@/lib/notifications/editorial-topics";
 import { stripLocalePrefix, withLocalePrefix } from "@/lib/i18n/config";
 
 const SOCIAL_LINKS: { label: string; href: string; Icon: ElementType }[] = [
   { label: "Twitter / X", href: SITE.sameAs[0] || "https://twitter.com/contentverse", Icon: Twitter },
-  { label: "Instagram", href: SITE.sameAs[1] || "https://www.instagram.com/contentverse", Icon: Instagram },
+  { label: "Instagram", href: SITE.sameAs[1] || "https://www.instagram.com/contentverse_india", Icon: Instagram },
   { label: "YouTube", href: SITE.sameAs[2] || "https://www.youtube.com/@contentverse", Icon: Youtube },
   { label: "GitHub", href: SITE.sameAs[3] || "https://github.com/devDhananjay/ContentVersa", Icon: Github },
 ];
@@ -146,6 +147,7 @@ export async function Footer() {
   const legal = [
     L("footer.terms", "/terms"),
     L("footer.privacy", "/privacy"),
+    { label: locale === "hi" ? "नोटिफिकेशन सेटिंग" : "Notification settings", href: withLocalePrefix(EDITORIAL_PUSH_SETTINGS_PATH, locale) },
     L("footer.cookies", "/cookies"),
     L("footer.contentPolicy", "/policy"),
     L("footer.siteMap", "/site-map"),

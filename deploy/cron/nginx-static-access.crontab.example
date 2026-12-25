@@ -1,0 +1,4 @@
+# Heal Nginx CSS/JS/upload permissions if a deploy copies a 700 project folder.
+# Keep the cron copy outside the app dir so an rsync --delete cannot remove it.
+#   install -m 755 scripts/ensure-nginx-static-access.sh /home/ec2-user/scripts/ensure-contentverse-nginx-static.sh
+*/5 * * * * CONTENTVERSE_ROOT=/home/ec2-user/ContentVersa /usr/bin/flock -n /tmp/contentverse-nginx-static.lock /bin/bash /home/ec2-user/scripts/ensure-contentverse-nginx-static.sh >> /home/ec2-user/logs/nginx-static-access.log 2>&1

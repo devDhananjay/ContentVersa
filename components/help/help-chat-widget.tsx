@@ -12,6 +12,14 @@ import {
   BookOpen,
   ExternalLink,
   Mail,
+  Copy,
+  Check,
+  RotateCcw,
+  Mic,
+  MicOff,
+  Volume2,
+  VolumeX,
+  ArrowUpRight,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -69,14 +77,39 @@ const COPY = {
   },
 } as const;
 
+type LiveQuickHint = {
+  keywords: string[];
+  label: string;
+  labelHi: string;
+  href: string;
+};
+
+const LIVE_TYPEAHEAD_HINTS: LiveQuickHint[] = [
+  { keywords: ["pdf", "compress", "merge", "split"], label: "PDF Tools", labelHi: "PDF टूल्स", href: "/tools/pdf" },
+  { keywords: ["image", "photo", "resize", "jpg", "png", "kb"], label: "Image Tools", labelHi: "इमेज टूल्स", href: "/tools/image" },
+  { keywords: ["gold", "silver", "sona", "chandi", "jewel"], label: "Gold & Silver Rates", labelHi: "सोना-चांदी भाव", href: "/goldverse" },
+  { keywords: ["sip", "emi", "tax", "salary", "ctc", "gst", "loan"], label: "Finance Calculators", labelHi: "फाइनेंस कैलकुलेटर", href: "/tools/finance" },
+  { keywords: ["resume", "cv", "job", "sarkari", "naukri"], label: "Jobs & Resume", labelHi: "जॉब्स व रिज्यूमे", href: "/jobs" },
+  { keywords: ["news", "today", "trending", "headline"], label: "Today's News", labelHi: "आज की खबरें", href: "/today" },
+  { keywords: ["write", "blog", "article", "publish"], label: "Write Article", labelHi: "लेख लिखें", href: "/dashboard/create" },
+  { keywords: ["reel", "video", "short"], label: "Reels", labelHi: "रील्स", href: "/reels" },
+];
+
 function renderInline(text: string) {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
   return parts.map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**")) {
       return (
         <strong key={i} className="font-semibold text-foreground">
           {part.slice(2, -2)}
         </strong>
+      );
+    }
+    if (part.startsWith("`") && part.endsWith("`")) {
+      return (
+        <code key={i} className="rounded bg-background/80 px-1 py-0.5 font-mono text-[12px] border border-border/50">
+          {part.slice(1, -1)}
+        </code>
       );
     }
     return <React.Fragment key={i}>{part}</React.Fragment>;
@@ -175,9 +208,36 @@ export function HelpChatWidget() {
   const [messages, setMessages] = React.useState<ChatMessage[]>([]);
   const [showNewsletter, setShowNewsletter] = React.useState(false);
   const [welcomeDone, setWelcomeDone] = React.useState(false);
+  const [copiedId, setCopiedId] = React.useState<string | null>(null);
+  const [speakingId, setSpeakingId] = React.useState<string | null>(null);
+  const [activeChip, setActiveChip] = React.useState<string | null>(null);
+  const [listening, setListening] = React.useState(false);
+  const [speechSupported, setSpeechSupported] = React.useState(false);
+  const recognitionRef = React.useRef<{ stop: () => void } | null>(null);
   const listRef = React.useRef<HTMLDivElement>(null);
-  const inputRef = React.useRef<HTMLInputElement>(null);
+  const inputRef = React.useRef<HTMLTextAreaElement>(null);
   const welcomeLoadingRef = React.useRef(false);
+
+  const liveHints = React.useMemo(() => {
+    const q = input.trim().toLowerCase();
+    if (q.length < 2) return [];
+    return LIVE_TYPEAHEAD_HINTS.filter((h) => h.keywords.some((k) => q.includes(k))).slice(0, 3);
+  }, [input]);
+
+  React.useEffect(() => {
+    if (!inputRef.current) return;
+    inputRef.current.style.height = "auto";
+    inputRef.current.style.height = `${Math.min(inputRef.current.scrollHeight, 96)}px`;
+  }, [input]);
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const w = window as unknown as {
+      SpeechRecognition?: unknown;
+      webkitSpeechRecognition?: unknown;
+    };
+    setSpeechSupported(Boolean(w.SpeechRecognition || w.webkitSpeechRecognition));
+  }, []);
 
   const t = COPY[locale];
   const hidden = pathname.startsWith("/admin");
@@ -227,6 +287,7 @@ export function HelpChatWidget() {
       ]);
       setShowNewsletter(true);
     } finally {
+      welcomeLoadingRef.current = false;
       setLoading(false);
       setWelcomeDone(true);
     }
@@ -322,6 +383,18 @@ export function HelpChatWidget() {
   );
 
   React.useEffect(() => {
+    if (open) {
+      window.dispatchEvent(new CustomEvent("contentverse:help-chat-opened"));
+    }
+  }, [open]);
+
+  React.useEffect(() => {
+    const onA11yOpen = () => setOpen(false);
+    window.addEventListener("contentverse:a11y-open", onA11yOpen);
+    return () => window.removeEventListener("contentverse:a11y-open", onA11yOpen);
+  }, []);
+
+  React.useEffect(() => {
     const onOpen = (ev: Event) => {
       const detail = (ev as CustomEvent<{ prompt?: string }>).detail;
       setOpen(true);
@@ -344,6 +417,92 @@ export function HelpChatWidget() {
     void sendMessage(input);
   };
 
+  const resetChat = () => {
+    setMessages([]);
+    setWelcomeDone(false);
+    setShowNewsletter(false);
+    setActiveChip(null);
+    welcomeLoadingRef.current = false;
+    void loadWelcome(locale);
+  };
+
+  const copyReply = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      window.setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1800);
+    } catch {
+      toast.error(locale === "hi" ? "Copy नहीं हो सका" : "Could not copy");
+    }
+  };
+
+  const toggleSpeakReply = (id: string, text: string) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      toast.error(locale === "hi" ? "Audio इस ब्राउज़र में उपलब्ध नहीं है" : "Voice playback not supported");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    if (speakingId === id) {
+      setSpeakingId(null);
+      return;
+    }
+    const clean = text.replace(/\*\*/g, "").replace(/`/g, "");
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = /[\u0900-\u097F]/.test(clean) ? "hi-IN" : "en-IN";
+    u.rate = 1.02;
+    u.onend = () => setSpeakingId(null);
+    u.onerror = () => setSpeakingId(null);
+    setSpeakingId(id);
+    window.speechSynthesis.speak(u);
+  };
+
+  const toggleVoiceInput = () => {
+    if (listening && recognitionRef.current) {
+      recognitionRef.current.stop();
+      setListening(false);
+      return;
+    }
+    const w = window as unknown as {
+      SpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        maxAlternatives: number;
+        onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+        onerror: (() => void) | null;
+        onend: (() => void) | null;
+        start: () => void;
+        stop: () => void;
+      };
+      webkitSpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        maxAlternatives: number;
+        onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+        onerror: (() => void) | null;
+        onend: (() => void) | null;
+        start: () => void;
+        stop: () => void;
+      };
+    };
+    const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!Ctor) return;
+    const rec = new Ctor();
+    rec.lang = locale === "hi" ? "hi-IN" : "en-IN";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    rec.onresult = (event) => {
+      const transcript = event.results?.[0]?.[0]?.transcript?.trim();
+      if (transcript) {
+        setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
+      }
+    };
+    rec.onerror = () => setListening(false);
+    rec.onend = () => setListening(false);
+    recognitionRef.current = rec;
+    setListening(true);
+    rec.start();
+  };
+
   if (hidden) return null;
 
   return (
@@ -353,18 +512,26 @@ export function HelpChatWidget() {
           role="dialog"
           aria-label={t.title}
           className={cn(
-            "pointer-events-auto w-[min(100vw-2rem,22rem)] sm:w-96 rounded-2xl border border-border/80",
-            "bg-card/95 backdrop-blur-xl shadow-2xl shadow-black/20",
-            "flex flex-col overflow-hidden max-h-[min(70vh,32rem)] mb-1"
+            "pointer-events-auto w-[min(calc(100vw-1.5rem),26.5rem)] sm:w-[27rem] h-[min(76dvh,38rem)]",
+            "rounded-2xl border-[1.5px] border-indigo-300/80 dark:border-indigo-400/30",
+            "bg-gradient-to-b from-[#FAF7F1] via-[#F6F2E9] to-[#EFEAE0] dark:from-[#181A24] dark:via-[#14151D] dark:to-[#101118] text-foreground",
+            "shadow-[0_24px_64px_-12px_rgba(24,24,32,0.24)] dark:shadow-[0_24px_64px_-12px_rgba(0,0,0,0.85)]",
+            "flex flex-col overflow-clip mb-2"
           )}
         >
-          <header className="flex items-start justify-between gap-2 border-b border-border/60 px-4 py-3 bg-primary/5">
+          <header className="flex items-start justify-between gap-2 border-b border-border/80 px-4 py-3 bg-gradient-to-r from-[hsl(var(--saffron)/0.14)] via-[hsl(var(--primary)/0.05)] to-transparent">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <BookOpen className="h-4 w-4 text-primary shrink-0" />
+                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary/15 text-primary shrink-0">
+                  <BookOpen className="h-3.5 w-3.5" />
+                </span>
                 <p className="font-semibold text-sm truncate">{t.title}</p>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  Live
+                </span>
               </div>
-              <p className="text-[11px] text-muted-foreground mt-0.5">{t.subtitle}</p>
+              <p className="text-[11px] text-muted-foreground mt-1">{t.subtitle}</p>
               <Link
                 href="/ai"
                 className="mt-1 inline-flex text-[11px] font-medium text-primary hover:underline"
@@ -373,7 +540,7 @@ export function HelpChatWidget() {
               </Link>
             </div>
             <div className="flex items-center gap-1 shrink-0">
-              <div className="flex rounded-lg border border-border/60 overflow-hidden text-[10px] font-semibold">
+              <div className="flex rounded-lg border border-border/70 bg-background/70 overflow-hidden text-[10px] font-semibold">
                   <button
                     type="button"
                     onClick={() => {
@@ -406,6 +573,17 @@ export function HelpChatWidget() {
                 variant="ghost"
                 size="icon"
                 className="h-8 w-8"
+                aria-label={locale === "hi" ? "नई चैट" : "New chat"}
+                title={locale === "hi" ? "नई चैट" : "New chat"}
+                onClick={resetChat}
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
                 aria-label={t.close}
                 onClick={() => setOpen(false)}
               >
@@ -429,7 +607,43 @@ export function HelpChatWidget() {
                   )}
                 >
                   <p className="whitespace-pre-wrap">{renderInline(msg.content)}</p>
-                  {msg.role === "assistant" && sourceBadge(msg.source, locale)}
+                  {msg.role === "assistant" && (
+                    <div className="flex items-center justify-between gap-2 mt-1.5">
+                      <div>{sourceBadge(msg.source, locale)}</div>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => toggleSpeakReply(msg.id, msg.content)}
+                          className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] text-muted-foreground hover:bg-background/80 hover:text-foreground transition-colors"
+                          aria-label={speakingId === msg.id ? "Stop reading" : "Read aloud"}
+                        >
+                          {speakingId === msg.id ? (
+                            <VolumeX className="h-3 w-3 text-primary" />
+                          ) : (
+                            <Volume2 className="h-3 w-3" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void copyReply(msg.id, msg.content)}
+                          className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] text-muted-foreground hover:bg-background/80 hover:text-foreground transition-colors"
+                          aria-label={locale === "hi" ? "जवाब कॉपी करें" : "Copy reply"}
+                        >
+                          {copiedId === msg.id ? (
+                            <>
+                              <Check className="h-3 w-3 text-emerald-500" />
+                              <span>Copied</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3 w-3" />
+                              <span>Copy</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                   {msg.links && msg.links.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 mt-2">
                       {msg.links.map((link) => (
@@ -449,9 +663,16 @@ export function HelpChatWidget() {
               </div>
             ))}
             {loading && (
-              <div className="flex items-center gap-2 text-xs text-muted-foreground px-1">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                {t.thinking}
+              <div className="flex justify-start">
+                <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-md bg-muted/70 px-3 py-2 text-xs text-muted-foreground">
+                  <Sparkles className="h-3.5 w-3.5 text-primary animate-pulse" />
+                  <span>{t.thinking}</span>
+                  <span className="inline-flex gap-0.5">
+                    <span className="h-1 w-1 rounded-full bg-primary/70 animate-bounce [animation-delay:0ms]" />
+                    <span className="h-1 w-1 rounded-full bg-primary/70 animate-bounce [animation-delay:150ms]" />
+                    <span className="h-1 w-1 rounded-full bg-primary/70 animate-bounce [animation-delay:300ms]" />
+                  </span>
+                </div>
               </div>
             )}
             {showNewsletter && !loading && messages.some((m) => m.id === "welcome") && (
@@ -459,43 +680,118 @@ export function HelpChatWidget() {
             )}
           </div>
 
-          <div className="border-t border-border/60 px-3 py-2">
+          <div className="border-t border-border/70 bg-background/60 px-3 py-2.5">
             <div className="flex flex-wrap gap-1.5 mb-2">
-              {HELP_SUGGESTIONS.map((s) => (
-                <button
-                  key={s.label}
-                  type="button"
-                  disabled={loading}
-                  className="rounded-full border border-dashed border-border/70 bg-muted/30 px-2.5 py-1 text-[11px] hover:border-primary/40 transition-colors disabled:opacity-50"
-                  onClick={() => {
-                    if (s.href) {
-                      setOpen(false);
-                      window.location.href = s.href;
-                      return;
-                    }
-                    if (s.query) void sendMessage(s.query);
-                  }}
-                >
-                  {locale === "hi" ? s.labelHi : s.label}
-                </button>
-              ))}
+              <button
+                type="button"
+                disabled={loading}
+                aria-pressed={activeChip === "summarize"}
+                className={cn(
+                  "rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all disabled:opacity-50",
+                  activeChip === "summarize"
+                    ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                    : "border-border/80 bg-background/85 text-foreground hover:border-primary/50 hover:bg-primary/5"
+                )}
+                onClick={() => {
+                  setActiveChip("summarize");
+                  const title = typeof document !== "undefined" ? document.title : pathname;
+                  void sendMessage(
+                    locale === "hi"
+                      ? `इस पेज (${title}) का संक्षिप्त सार बताएं`
+                      : `Summarize what I can do on this page: ${title} (${pathname})`
+                  );
+                }}
+              >
+                {locale === "hi" ? "✨ इस पेज का सार" : "✨ Summarize page"}
+              </button>
+              {HELP_SUGGESTIONS.map((s) => {
+                const isSelected = activeChip === s.label;
+                return (
+                  <button
+                    key={s.label}
+                    type="button"
+                    disabled={loading}
+                    aria-pressed={isSelected}
+                    className={cn(
+                      "rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all disabled:opacity-50",
+                      isSelected
+                        ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                        : "border-border/80 bg-background/85 text-foreground hover:border-primary/50 hover:bg-primary/5"
+                    )}
+                    onClick={() => {
+                      setActiveChip(s.label);
+                      if (s.href) {
+                        setOpen(false);
+                        window.location.href = s.href;
+                        return;
+                      }
+                      const q = locale === "hi" ? (s.queryHi ?? s.query) : s.query;
+                      if (q) void sendMessage(q);
+                    }}
+                  >
+                    {locale === "hi" ? s.labelHi : s.label}
+                  </button>
+                );
+              })}
             </div>
 
-            <form onSubmit={onSubmit} className="flex gap-2">
-              <input
+            {liveHints.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 mb-2">
+                <span className="text-[10px] font-medium text-muted-foreground">
+                  {locale === "hi" ? "तुरंत खोलें:" : "Quick jump:"}
+                </span>
+                {liveHints.map((h) => (
+                  <Link
+                    key={h.href}
+                    href={h.href}
+                    onClick={() => setOpen(false)}
+                    className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary hover:bg-primary/15 transition-colors"
+                  >
+                    {locale === "hi" ? h.labelHi : h.label}
+                    <ArrowUpRight className="h-3 w-3" />
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            <form
+              onSubmit={onSubmit}
+              className="flex items-end gap-1.5 rounded-2xl border border-input bg-background/95 p-1.5 shadow-sm transition-all focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/20"
+            >
+              <textarea
                 ref={inputRef}
-                type="text"
+                rows={1}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    void sendMessage(input);
+                  }
+                }}
                 placeholder={t.placeholder}
                 maxLength={500}
                 disabled={loading}
-                className="flex-1 min-w-0 h-9 rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex-1 min-w-0 max-h-24 resize-none bg-transparent px-2 py-1.5 text-sm leading-snug outline-none placeholder:text-muted-foreground/75"
               />
+              {speechSupported && (
+                <Button
+                  type="button"
+                  size="icon"
+                  variant={listening ? "destructive" : "ghost"}
+                  className="h-8 w-8 shrink-0 rounded-xl"
+                  disabled={loading}
+                  onClick={toggleVoiceInput}
+                  aria-label={locale === "hi" ? "बोलकर पूछें" : "Voice input"}
+                >
+                  {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                </Button>
+              )}
               <Button
                 type="submit"
                 size="icon"
-                className="h-9 w-9 shrink-0"
+                variant="gradient"
+                className="h-8 w-8 shrink-0 rounded-xl shadow-sm"
                 disabled={loading || !input.trim()}
                 aria-label={t.send}
               >
@@ -506,6 +802,10 @@ export function HelpChatWidget() {
                 )}
               </Button>
             </form>
+            <div className="mt-1 flex items-center justify-between px-1 text-[10px] text-muted-foreground/75">
+              <span>{locale === "hi" ? "Enter से भेजें · Shift+Enter नई लाइन" : "Enter to send · Shift+Enter new line"}</span>
+              {input.length > 0 && <span>{input.length}/500</span>}
+            </div>
           </div>
         </div>
       )}

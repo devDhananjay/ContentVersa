@@ -43,7 +43,7 @@ export default async function DocversePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(hubJsonLd) }}
       />
       <PageBack href="/tools" label="India Tools" />
-      <ToolWorkspaceHeader title="DocVerse" description={description} category="India Tools" icon={<Files />} />
+      <ToolWorkspaceHeader title="DocVerse" description={description} category="India Tools" icon={<Files />} visitorPath={DOCVERSE_PATH} />
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Document and text tools</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

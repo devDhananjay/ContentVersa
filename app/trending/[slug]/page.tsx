@@ -15,6 +15,9 @@ import {
   TrendBriefing,
   TrendBriefingFallback,
 } from "@/components/trending/trend-briefing";
+import { ContentRecommendations } from "@/components/seo/content-recommendations";
+import { getContentRecommendations } from "@/lib/seo/content-recommendations";
+import { getRecommendationOptions } from "@/lib/seo/content-recommendation-flags";
 import { BandAd } from "@/components/ads/band-ad";
 import { HubAdSense } from "@/components/ads/hub-adsense";
 import { MultiplexAd } from "@/components/ads/multiplex-ad";
@@ -56,9 +59,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function TrendingTopicPage({ params }: Props) {
   const { slug } = await params;
-  const [resolved, hub] = await Promise.all([
+  const [resolved, hub, { disabledPaths, fallbackLinks }] = await Promise.all([
     resolveTrendingTopic(slug),
     getTrendingHub(),
+    getRecommendationOptions(),
   ]);
 
   const isSpike = resolved?.kind === "spike";
@@ -69,6 +73,12 @@ export default async function TrendingTopicPage({ params }: Props) {
   const traffic = trend?.traffic || "";
   const newsItems = trend?.newsItems || (isNews ? resolved.newsItems : []);
   const briefingInput = { title, traffic, newsItems };
+  const laneId = isNews ? resolved.laneId : undefined;
+  const recommendations = getContentRecommendations({
+    title,
+    categories: laneId ? [laneId] : [],
+    relatedHeadlines: newsItems.map((item) => item.title),
+  }, disabledPaths);
   const others = hub.spikes
     .filter((t) => t.slug !== (trend?.slug || slug))
     .slice(0, 8);
@@ -171,6 +181,8 @@ export default async function TrendingTopicPage({ params }: Props) {
       <Suspense fallback={<TrendBriefingFallback trend={briefingInput} />}>
         <TrendBriefing trend={briefingInput} />
       </Suspense>
+
+      <ContentRecommendations links={recommendations} fallbackLinks={fallbackLinks} source="trending-story" className="rounded-2xl border p-4 sm:p-5" />
 
       {newsItems.length ? (
         <section className="space-y-4">

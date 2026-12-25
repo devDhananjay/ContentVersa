@@ -1,4 +1,9 @@
 import { formatInr, formatPct } from "./finance-rules";
+import { businessExtraPack } from "./packs/finance-business-tools";
+import { specializedBusinessTools } from "./packs/specialized-indian-tools";
+import { matrixBusinessPack } from "./packs/converter-calculator-matrix";
+import { exp500Business } from "./packs/expansion-500-pack";
+import { topNotchBusinessTools } from "./packs/top-notch-missing-tools";
 import type { CalcToolDef, VerseToolMeta } from "./verse-types";
 
 export const BUSINESS_TOOLS_PATH = "/tools/business";
@@ -583,10 +588,15 @@ export const businessInteractiveTools: BusinessInteractiveTool[] = [
 
 export const allBusinessToolsMeta: VerseToolMeta[] = [
   ...businessCalcTools,
+  ...businessExtraPack,
+  ...specializedBusinessTools,
+  ...matrixBusinessPack,
+  ...exp500Business,
+  ...topNotchBusinessTools,
   ...businessInteractiveTools,
 ];
 
-export const businessCalcMap = new Map(businessCalcTools.map((t) => [t.slug, t]));
+export const businessCalcMap = new Map([...businessCalcTools, ...businessExtraPack, ...specializedBusinessTools, ...matrixBusinessPack, ...exp500Business, ...topNotchBusinessTools].map((t) => [t.slug, t]));
 export const businessInteractiveMap = new Map(businessInteractiveTools.map((t) => [t.slug, t]));
 
 export const existingBusinessLinks = [

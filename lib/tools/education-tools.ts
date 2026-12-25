@@ -1,4 +1,9 @@
 import type { CalcField, CalcOutput, CalcToolDef, VerseToolMeta } from "./verse-types";
+import { unitMathPackEducation } from "./packs/unit-math-tools";
+import { educationExtraPack } from "./packs/india-daily-health-tools";
+import { matrixEducationPack } from "./packs/converter-calculator-matrix";
+import { exp500Education } from "./packs/expansion-500-pack";
+import { topNotchEducationTools } from "./packs/top-notch-missing-tools";
 
 export const EDUCATION_TOOLS_PATH = "/tools/education";
 const UPDATED = "2026-12-10";
@@ -175,6 +180,34 @@ export const educationCalcTools: CalcToolDef[] = [
       };
     },
   },
+  {
+    slug: "exam-rank-percentile",
+    hub: "education",
+    title: "NEET / JEE / CUET Percentile to Rank Estimator",
+    description: "Estimate an indicative All-India Rank range from your exam percentile and total appeared candidates.",
+    keywords: ["percentile to rank calculator", "jee rank predictor", "neet percentile rank estimator", "cuet percentile calculator"],
+    lastUpdated: UPDATED,
+    disclaimer: "Statistical approximation only: Rank ≈ ((100 - Percentile) / 100) × Total Candidates + 1. Official NTA/exam ranks depend on tie-breaking rules and multi-session normalization.",
+    fields: [
+      { id: "percentile", label: "Your Percentile (0 – 100)", type: "number", defaultValue: 96.5, min: 0, max: 100, step: 0.01 },
+      { id: "candidates", label: "Total Appeared Candidates", type: "number", defaultValue: 1200000, min: 100, step: 10000 },
+    ],
+    compute(v) {
+      const p = num(v.percentile, 96.5);
+      const total = Math.max(100, num(v.candidates, 1200000));
+      if (p < 0 || p > 100) return { metrics: [], error: "Percentile must be between 0 and 100." };
+      const estRank = Math.max(1, Math.round(((100 - p) / 100) * total) + 1);
+      const low = Math.max(1, Math.round(estRank * 0.9));
+      const high = Math.max(estRank, Math.round(estRank * 1.1));
+      return {
+        metrics: [
+          { label: "Estimated Indicative Rank", value: `#${estRank.toLocaleString("en-IN")}`, highlight: true },
+          { label: "Likely Rank Band (±10%)", value: `#${low.toLocaleString("en-IN")} – #${high.toLocaleString("en-IN")}` },
+          { label: "Candidates Ahead (Approx.)", value: (estRank - 1).toLocaleString("en-IN") },
+        ],
+      };
+    },
+  },
 ];
 
 export interface EducationInteractiveTool extends VerseToolMeta {
@@ -226,10 +259,15 @@ export const educationInteractiveTools: EducationInteractiveTool[] = [
 
 export const allEducationToolsMeta: VerseToolMeta[] = [
   ...educationCalcTools,
+  ...unitMathPackEducation,
+  ...educationExtraPack,
+  ...matrixEducationPack,
+  ...exp500Education,
+  ...topNotchEducationTools,
   ...educationInteractiveTools,
 ];
 
-export const educationCalcMap = new Map(educationCalcTools.map((t) => [t.slug, t]));
+export const educationCalcMap = new Map([...educationCalcTools, ...unitMathPackEducation, ...educationExtraPack, ...matrixEducationPack, ...exp500Education, ...topNotchEducationTools].map((t) => [t.slug, t]));
 
 export const existingEducationLinks = [
   { title: "Word & Reading Time Counter", path: "/tools/docverse/word-counter", description: "Count essay words, reading & speaking time" },

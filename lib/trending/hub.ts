@@ -53,6 +53,7 @@ export type ResolvedTrendingTopic =
       title: string;
       slug: string;
       publishedAt?: string;
+      laneId?: string;
       newsItems: TrendNewsItem[];
     };
 
@@ -169,10 +170,6 @@ function toHubNews(
   return out;
 }
 
-function allNewsItems(data: TrendingHubData): HubNewsItem[] {
-  return [...data.news, ...data.lanes.flatMap((l) => l.items)];
-}
-
 export async function getTrendingHub(): Promise<TrendingHubData> {
   if (hubCache && Date.now() - hubCache.ts < HUB_TTL_MS) {
     return hubCache.data;
@@ -188,18 +185,31 @@ export async function getTrendingHub(): Promise<TrendingHubData> {
   ]);
 
   const usedSlugs = new Set(spikes.map((s) => s.slug));
-  const news = toHubNews(headlines, spikes, usedSlugs);
+  const seenTitles = new Set<string>(
+    spikes.map((s) => s.title.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 48))
+  );
+  const dedupeItems = (items: HubNewsItem[]) =>
+    items.filter((item) => {
+      const key = item.title.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 48);
+      if (!key || seenTitles.has(key)) return false;
+      seenTitles.add(key);
+      return true;
+    });
+
+  const news = dedupeItems(toHubNews(headlines, spikes, usedSlugs));
 
   const lanes: HubTopicLane[] = TRENDING_TOPIC_LANES.map((lane, i) => ({
     id: lane.id,
     title: lane.title,
     description: lane.description,
-    items: toHubNews(
-      laneHeadlines[i] ?? [],
-      spikes,
-      usedSlugs,
-      lane.title,
-      lane.id
+    items: dedupeItems(
+      toHubNews(
+        laneHeadlines[i] ?? [],
+        spikes,
+        usedSlugs,
+        lane.title,
+        lane.id
+      )
     ),
   }));
 
@@ -228,9 +238,9 @@ export async function resolveTrendingTopic(
     }
   })().normalize("NFC");
 
-  const news =
-    allNewsItems(hub).find((n) => n.slug === decoded || n.slug === slug) ??
-    null;
+  const matchesSlug = (item: HubNewsItem) => item.slug === decoded || item.slug === slug;
+  const lane = hub.lanes.find(({ items }) => items.some(matchesSlug));
+  const news = hub.news.find(matchesSlug) ?? lane?.items.find(matchesSlug);
   if (news) {
     const newsItems: TrendNewsItem[] = news.link
       ? [
@@ -246,6 +256,7 @@ export async function resolveTrendingTopic(
       title: news.title,
       slug: news.slug,
       publishedAt: news.publishedAt,
+      laneId: lane?.id,
       newsItems,
     };
   }

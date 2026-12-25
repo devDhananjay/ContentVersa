@@ -406,8 +406,10 @@ export function parseSeriesList(raw: any): CricketSeries[] {
     const monthLabel = block?.date ?? "";
     for (const s of block?.series ?? []) {
       if (!s?.id) continue;
+      const start = Number(s.startDt ?? 0);
       const end = Number(s.endDt ?? 0);
-      if (end && end < now - 7 * 86400000) continue;
+      if (end && end < now - 3 * 86400000) continue;
+      if (!end && start && start < now - 60 * 86400000) continue;
       series.push({
         id: s.id,
         name: s.name ?? "",
@@ -422,11 +424,14 @@ export function parseSeriesList(raw: any): CricketSeries[] {
     }
   }
 
-  return series.slice(0, 20);
+  return series
+    .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime())
+    .slice(0, 20);
 }
 
 export function parseSchedule(raw: any): ScheduleDay[] {
   const days: ScheduleDay[] = [];
+  const cutoffMs = Date.now() - 12 * 3600 * 1000;
 
   for (const block of raw?.matchScheduleMap ?? []) {
     const wrapper = block?.scheduleAdWrapper;
@@ -438,6 +443,8 @@ export function parseSchedule(raw: any): ScheduleDay[] {
       const seriesId = series?.seriesId ?? 0;
       for (const info of series?.matchInfo ?? []) {
         if (!info?.matchId) continue;
+        const startMs = info.startDate ? Number(info.startDate) : 0;
+        if (startMs && startMs < cutoffMs) continue;
         matches.push({
           id: info.matchId,
           seriesId: info.seriesId ?? seriesId,
@@ -464,7 +471,13 @@ export function parseSchedule(raw: any): ScheduleDay[] {
     }
   }
 
-  return days.slice(0, 7);
+  return days
+    .sort((a, b) => {
+      const am = a.matches[0]?.startDate ? new Date(a.matches[0].startDate).getTime() : 0;
+      const bm = b.matches[0]?.startDate ? new Date(b.matches[0].startDate).getTime() : 0;
+      return am - bm;
+    })
+    .slice(0, 7);
 }
 
 export function parseRankings(raw: any): PlayerRanking[] {

@@ -40,7 +40,8 @@ export function VisitorCountBadge({
   size?: "sm" | "md";
 }) {
   const count = useVisitorCount();
-  const display = count === null ? "…" : formatNumber(count);
+  if (count === null) return null;
+  const display = formatNumber(count);
   const noun = count === 1 ? "visitor" : "visitors";
 
   return (

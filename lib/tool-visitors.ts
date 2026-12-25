@@ -19,42 +19,24 @@ export async function recordToolVisit(input: {
 }) {
   const toolPath = normalizeToolPath(input.toolPath);
   if (!toolPath || !isValidVisitorKey(input.visitorKey) || !isDatabaseConfigured()) {
-    return { uniqueVisitors: 0, isNew: false, toolPath: toolPath ?? input.toolPath };
+    throw new Error("Tool visitor recording is unavailable");
   }
 
-  try {
-    const existing = await prisma.toolVisitor.findUnique({
-      where: {
-        toolPath_visitorKey: { toolPath, visitorKey: input.visitorKey },
-      },
-      select: { id: true },
-    });
-
-    if (!existing) {
-      await prisma.toolVisitor.create({
-        data: { toolPath, visitorKey: input.visitorKey },
-      });
-      const uniqueVisitors = await prisma.toolVisitor.count({ where: { toolPath } });
-      return { uniqueVisitors, isNew: true, toolPath };
-    }
-
+  const visitor = { toolPath, visitorKey: input.visitorKey };
+  const inserted = await prisma.toolVisitor.createMany({ data: visitor, skipDuplicates: true });
+  const isNew = inserted.count > 0;
+  if (!isNew) {
     await prisma.toolVisitor.update({
-      where: { toolPath_visitorKey: { toolPath, visitorKey: input.visitorKey } },
+      where: { toolPath_visitorKey: visitor },
       data: { visits: { increment: 1 } },
     });
-    const uniqueVisitors = await prisma.toolVisitor.count({ where: { toolPath } });
-    return { uniqueVisitors, isNew: false, toolPath };
-  } catch {
-    return { uniqueVisitors: 0, isNew: false, toolPath };
   }
+  const uniqueVisitors = await prisma.toolVisitor.count({ where: { toolPath } });
+  return { uniqueVisitors, isNew, toolPath };
 }
 
 export async function getToolVisitorCount(toolPath: string): Promise<number> {
   const path = normalizeToolPath(toolPath);
-  if (!path || !isDatabaseConfigured()) return 0;
-  try {
-    return await prisma.toolVisitor.count({ where: { toolPath: path } });
-  } catch {
-    return 0;
-  }
+  if (!path || !isDatabaseConfigured()) throw new Error("Tool visitor count is unavailable");
+  return prisma.toolVisitor.count({ where: { toolPath: path } });
 }

@@ -2,6 +2,13 @@
 # Start Next standalone with build/.env loaded (PM2 does not load .env automatically).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+# Heal Nginx CSS/JS/upload access before serving. Do not block startup on this:
+# a failed heal should be loud, while a 502 from refusing to boot is worse.
+if [[ -f "$ROOT/scripts/ensure-nginx-static-access.sh" ]]; then
+  bash "$ROOT/scripts/ensure-nginx-static-access.sh" || echo "WARNING: nginx static access check failed" >&2
+fi
+
 cd "$ROOT/build"
 
 if [[ -f .env ]]; then
@@ -25,7 +32,7 @@ fi
 _node_opts="${NODE_OPTIONS:-}"
 case " ${_node_opts} " in
   *" --max-old-space-size="*) ;;
-  *) _node_opts="${_node_opts} --max-old-space-size=384" ;;
+  *) _node_opts="${_node_opts} --max-old-space-size=320" ;;
 esac
 export NODE_OPTIONS="$(echo "${_node_opts}" | xargs)"
 

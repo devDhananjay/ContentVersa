@@ -5,7 +5,6 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { SessionProvider } from "@/components/auth/use-session";
 import { BookmarkStatusProvider } from "@/components/blog/bookmark-status-provider";
 import { SiteHeader } from "@/components/site/site-header";
-import { ChristmasSiteDecor } from "@/components/site/christmas-site-decor";
 import { Footer } from "@/components/site/footer";
 import { MobileNav } from "@/components/site/mobile-nav";
 import { AppEffects } from "@/components/app-effects";
@@ -84,8 +83,6 @@ export default async function RootLayout({
           */}
           <div id="site-content" className="flex min-h-screen flex-col min-w-0 w-full max-w-full">
             <SiteHeader />
-            {/* Christmas snow site-wide; swap for New Year style later */}
-            <ChristmasSiteDecor />
             <main
               id="main-content"
               tabIndex={-1}

@@ -68,7 +68,8 @@ try {
 
 Upload the complete build directory together. Configure environment variables outside the release.
 Use NODE_ENV=production node server.js from inside build (default port 3000).
-Run the public release check after restarting the service.
+After restart, run scripts/ensure-nginx-static-access.sh and the public release check.
+HTML 200 is not enough: CSS and JS must also return 200.
 
 Requires Node.js 20+.
 `);

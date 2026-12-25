@@ -54,6 +54,120 @@
       "regex": "^(?!/_next)/goldverse/hallmark(?:/)?$"
     },
     {
+      "source": "/about-us",
+      "destination": "/about",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/about-us(?:/)?$"
+    },
+    {
+      "source": "/contact-us",
+      "destination": "/contact",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/contact-us(?:/)?$"
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/privacy",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/privacy-policy(?:/)?$"
+    },
+    {
+      "source": "/blog",
+      "destination": "/blogs",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/blog(?:/)?$"
+    },
+    {
+      "source": "/hindi",
+      "destination": "/hi",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/hindi(?:/)?$"
+    },
+    {
+      "source": "/exams",
+      "destination": "/examverse",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/exams(?:/)?$"
+    },
+    {
+      "source": "/admit-card",
+      "destination": "/sarkari-tracker",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/admit-card(?:/)?$"
+    },
+    {
+      "source": "/sarkari-result",
+      "destination": "/sarkari-tracker",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/sarkari-result(?:/)?$"
+    },
+    {
+      "source": "/gold-rate",
+      "destination": "/gold-rate-today",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/gold-rate(?:/)?$"
+    },
+    {
+      "source": "/panchang",
+      "destination": "/dailyverse",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/panchang(?:/)?$"
+    },
+    {
+      "source": "/weather",
+      "destination": "/dailyverse",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/weather(?:/)?$"
+    },
+    {
+      "source": "/cricket",
+      "destination": "/sports",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/cricket(?:/)?$"
+    },
+    {
+      "source": "/nifty",
+      "destination": "/finance",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/nifty(?:/)?$"
+    },
+    {
+      "source": "/write-for-us",
+      "destination": "/write",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/write-for-us(?:/)?$"
+    },
+    {
+      "source": "/rss",
+      "destination": "/news-feed.xml",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/rss(?:/)?$"
+    },
+    {
+      "source": "/feed",
+      "destination": "/news-feed.xml",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/feed(?:/)?$"
+    },
+    {
+      "source": "/login",
+      "destination": "/auth/sign-in",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/login(?:/)?$"
+    },
+    {
+      "source": "/signup",
+      "destination": "/auth/sign-up",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/signup(?:/)?$"
+    },
+    {
+      "source": "/docverse",
+      "destination": "/documentverse",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/docverse(?:/)?$"
+    },
+    {
       "source": "/goldverse/huid",
       "destination": "/huid-verification",
       "statusCode": 308,
@@ -82,6 +196,36 @@
       "destination": "/cineverse/movie/:id",
       "statusCode": 308,
       "regex": "^(?!/_next)/movie(?:/([^/]+?))(?:/)?$"
+    },
+    {
+      "source": "/bhashaverse",
+      "destination": "/languageverse",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/bhashaverse(?:/)?$"
+    },
+    {
+      "source": "/hi/bhashaverse",
+      "destination": "/hi/languageverse",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/hi/bhashaverse(?:/)?$"
+    },
+    {
+      "source": "/tools/finance/cagr-investment-return",
+      "destination": "/tools/finance/cagr",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/tools/finance/cagr-investment-return(?:/)?$"
+    },
+    {
+      "source": "/tools/text/hindi-voice-typing",
+      "destination": "/tools/text/voice-to-text",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/tools/text/hindi-voice-typing(?:/)?$"
+    },
+    {
+      "source": "/hi/tools/text/hindi-voice-typing",
+      "destination": "/hi/tools/text/voice-to-text",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/hi/tools/text/hindi-voice-typing(?:/)?$"
     },
     {
       "source": "/blog/sip-calculator-india-guide",
@@ -346,10 +490,20 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://pagead2.googlesyndication.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://partner.googleadservices.com https://ep2.adtrafficquality.google; connect-src 'self' https: wss:; frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://ep2.adtrafficquality.google; worker-src 'self' blob:; media-src 'self' blob: https:; manifest-src 'self'"
+          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://checkout.razorpay.com https://www.googletagmanager.com https://www.google-analytics.com https://pagead2.googlesyndication.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://partner.googleadservices.com https://ep2.adtrafficquality.google; connect-src 'self' blob: data: https: wss:; frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://www.googletagmanager.com https://pagead2.googlesyndication.com https://ep2.adtrafficquality.google; worker-src 'self' blob:; media-src 'self' blob: https:; manifest-src 'self'"
         }
       ],
       "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+    },
+    {
+      "source": "/firebase-messaging-sw.js",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' https://www.gstatic.com; connect-src 'self' https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com"
+        }
+      ],
+      "regex": "^/firebase-messaging-sw\\.js(?:/)?$"
     }
   ],
   "rewrites": {
@@ -1000,6 +1154,14 @@
         "nxtPfilename": "nxtPfilename"
       },
       "namedRegex": "^/uploads/(?<nxtPfilename>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/yojanaverse/[scheme]",
+      "regex": "^/yojanaverse/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPscheme": "nxtPscheme"
+      },
+      "namedRegex": "^/yojanaverse/(?<nxtPscheme>[^/]+?)(?:/)?$"
     }
   ],
   "staticRoutes": [
@@ -1088,6 +1250,18 @@
       "namedRegex": "^/admin/monetization(?:/)?$"
     },
     {
+      "page": "/admin/notifications",
+      "regex": "^/admin/notifications(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/notifications(?:/)?$"
+    },
+    {
+      "page": "/admin/page-visits",
+      "regex": "^/admin/page\\-visits(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/page\\-visits(?:/)?$"
+    },
+    {
       "page": "/admin/profitability",
       "regex": "^/admin/profitability(?:/)?$",
       "routeKeys": {},
@@ -1130,6 +1304,12 @@
       "namedRegex": "^/admin/settings/exam\\-presets(?:/)?$"
     },
     {
+      "page": "/admin/site-map",
+      "regex": "^/admin/site\\-map(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/admin/site\\-map(?:/)?$"
+    },
+    {
       "page": "/admin/telegram-share",
       "regex": "^/admin/telegram\\-share(?:/)?$",
       "routeKeys": {},
@@ -1166,10 +1346,22 @@
       "namedRegex": "^/ai(?:/)?$"
     },
     {
+      "page": "/ai/playground",
+      "regex": "^/ai/playground(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/ai/playground(?:/)?$"
+    },
+    {
       "page": "/apple-icon.png",
       "regex": "^/apple\\-icon\\.png(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/apple\\-icon\\.png(?:/)?$"
+    },
+    {
+      "page": "/auth/forgot-password",
+      "regex": "^/auth/forgot\\-password(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/auth/forgot\\-password(?:/)?$"
     },
     {
       "page": "/auth/sign-in",
@@ -1182,12 +1374,6 @@
       "regex": "^/auth/sign\\-up(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/auth/sign\\-up(?:/)?$"
-    },
-    {
-      "page": "/bhashaverse",
-      "regex": "^/bhashaverse(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/bhashaverse(?:/)?$"
     },
     {
       "page": "/blogs",
@@ -1322,6 +1508,18 @@
       "namedRegex": "^/dashboard/settings(?:/)?$"
     },
     {
+      "page": "/disclaimer",
+      "regex": "^/disclaimer(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/disclaimer(?:/)?$"
+    },
+    {
+      "page": "/dmca",
+      "regex": "^/dmca(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dmca(?:/)?$"
+    },
+    {
       "page": "/documentverse",
       "regex": "^/documentverse(?:/)?$",
       "routeKeys": {},
@@ -1364,6 +1562,12 @@
       "namedRegex": "^/gameverse(?:/)?$"
     },
     {
+      "page": "/gold-rate-today",
+      "regex": "^/gold\\-rate\\-today(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/gold\\-rate\\-today(?:/)?$"
+    },
+    {
       "page": "/goldverse",
       "regex": "^/goldverse(?:/)?$",
       "routeKeys": {},
@@ -1374,6 +1578,12 @@
       "regex": "^/goldverse/calculators(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/goldverse/calculators(?:/)?$"
+    },
+    {
+      "page": "/grievance",
+      "regex": "^/grievance(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/grievance(?:/)?$"
     },
     {
       "page": "/guides",
@@ -1436,6 +1646,12 @@
       "namedRegex": "^/jobs/tools(?:/)?$"
     },
     {
+      "page": "/languageverse",
+      "regex": "^/languageverse(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/languageverse(?:/)?$"
+    },
+    {
       "page": "/leaderboard",
       "regex": "^/leaderboard(?:/)?$",
       "routeKeys": {},
@@ -1472,10 +1688,22 @@
       "namedRegex": "^/news(?:/)?$"
     },
     {
+      "page": "/news-feed.xml",
+      "regex": "^/news\\-feed\\.xml(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/news\\-feed\\.xml(?:/)?$"
+    },
+    {
       "page": "/news-sitemap.xml",
       "regex": "^/news\\-sitemap\\.xml(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/news\\-sitemap\\.xml(?:/)?$"
+    },
+    {
+      "page": "/newsletter",
+      "regex": "^/newsletter(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/newsletter(?:/)?$"
     },
     {
       "page": "/policy",
@@ -1532,10 +1760,28 @@
       "namedRegex": "^/salaryverse(?:/)?$"
     },
     {
+      "page": "/sarkari-tracker",
+      "regex": "^/sarkari\\-tracker(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/sarkari\\-tracker(?:/)?$"
+    },
+    {
       "page": "/search",
       "regex": "^/search(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/search(?:/)?$"
+    },
+    {
+      "page": "/shaadiverse",
+      "regex": "^/shaadiverse(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/shaadiverse(?:/)?$"
+    },
+    {
+      "page": "/silver-rate-today",
+      "regex": "^/silver\\-rate\\-today(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/silver\\-rate\\-today(?:/)?$"
     },
     {
       "page": "/site-map",
@@ -1584,6 +1830,12 @@
       "regex": "^/theme\\-preview(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/theme\\-preview(?:/)?$"
+    },
+    {
+      "page": "/today",
+      "regex": "^/today(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/today(?:/)?$"
     },
     {
       "page": "/tools",
@@ -1662,6 +1914,12 @@
       "regex": "^/tools/pdf(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/tools/pdf(?:/)?$"
+    },
+    {
+      "page": "/tools/resume-maker",
+      "regex": "^/tools/resume\\-maker(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/tools/resume\\-maker(?:/)?$"
     },
     {
       "page": "/tools/seo",

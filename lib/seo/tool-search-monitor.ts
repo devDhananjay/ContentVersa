@@ -12,6 +12,7 @@ import {
 import { buildToolsSitemapEntries } from "@/lib/data/sitemap-urls";
 import { isDatabaseConfigured, prisma } from "@/lib/prisma";
 import { SITE } from "@/lib/seo";
+import { getTopToolQueries, type ToolSearchQuery } from "@/lib/seo/tool-query-coverage";
 
 const REPORT_KEY = "seo.tools.search-monitor.v1";
 const ROW_LIMIT = 5_000;
@@ -20,6 +21,12 @@ const MIN_IMPRESSION_GAIN = 10;
 
 type Metrics = Omit<SearchRow, "keys">;
 type ToolMetrics = Metrics & { path: string };
+type ToolCoverage = {
+  path: string;
+  metrics: Metrics | null;
+  previousMetrics?: Metrics | null;
+  queries?: ToolSearchQuery[];
+};
 
 type Opportunity = ToolMetrics & {
   query: string;
@@ -32,12 +39,15 @@ type SearchReport = {
   generatedAt: string;
   site: Metrics | null;
   period: ReturnType<typeof searchReportWindow>;
+  previousPeriod?: SearchRange;
   trendPeriod: ReturnType<typeof searchReportWindow>;
   comparisonPeriod: ReturnType<typeof searchReportWindow>;
   pages: ToolMetrics[];
   opportunities: Opportunity[];
   eligiblePages?: number;
   pagesWithData?: number;
+  coverage?: ToolCoverage[];
+  queryDataAvailable?: boolean;
 };
 
 export async function getToolSearchMonitorReport() {
@@ -143,25 +153,46 @@ export async function refreshToolSearchMonitor() {
     if (!lock?.locked) return { status: "running" } as const;
 
     const period = searchReportWindow();
+    const previousPeriod = searchReportWindow(28, 28);
     const trendPeriod = searchReportWindow(7);
     const comparisonPeriod = searchReportWindow(7, 7);
-    const [siteRows, toolRows, current, prior] = await Promise.all([
+    const [siteRows, toolRows, current, prior, queryRows, previousToolRows] = await Promise.all([
       querySearchConsole(property, { ...period, rowLimit: 1 }),
       querySearchConsole(property, { ...period, pageFilter, dimensions: ["page"], rowLimit: ROW_LIMIT }),
       querySearchConsole(property, { ...trendPeriod, pageFilter, dimensions: ["page", "query"], rowLimit: ROW_LIMIT }),
       querySearchConsole(property, { ...comparisonPeriod, pageFilter, dimensions: ["page", "query"], rowLimit: ROW_LIMIT }),
+      querySearchConsole(property, { ...period, pageFilter, dimensions: ["page", "query"], rowLimit: ROW_LIMIT }).catch((error) => {
+        console.error("[tool SEO query coverage]", error);
+        return null;
+      }),
+      querySearchConsole(property, { ...previousPeriod, pageFilter, dimensions: ["page"], rowLimit: ROW_LIMIT }).catch((error) => {
+        console.error("[tool SEO comparison coverage]", error);
+        return null;
+      }),
     ]);
     const matchingPages = toolPageMetrics(toolRows, allowed);
-    const pages = matchingPages.slice(0, 25);
+    const pagesByPath = new Map(matchingPages.map(({ path, ...metrics }) => [path, metrics]));
+    const previousByPath = new Map(toolPageMetrics(previousToolRows ?? [], allowed)
+      .map(({ path, ...metrics }) => [path, metrics]));
+    const queriesByPath = getTopToolQueries(queryRows ?? [], allowed);
+    const coverage = [...new Set([...pagesByPath.keys(), ...allowed.values()])].map((path) => ({
+      path,
+      metrics: pagesByPath.get(path) ?? null,
+      previousMetrics: previousByPath.get(path) ?? null,
+      queries: queriesByPath.get(path),
+    }));
     const site = siteRows.at(0);
     const report: SearchReport = {
       property,
       generatedAt: new Date().toISOString(),
       site: site ? { impressions: site.impressions, clicks: site.clicks, ctr: site.ctr, position: site.position } : null,
       period,
+      previousPeriod: previousToolRows === null ? undefined : previousPeriod,
       trendPeriod,
       comparisonPeriod,
-      pages,
+      pages: matchingPages.slice(0, 25),
+      coverage,
+      queryDataAvailable: queryRows !== null,
       opportunities: findOpportunities(current, prior, allowed),
       eligiblePages: allowed.size,
       pagesWithData: matchingPages.length,
@@ -172,6 +203,13 @@ export async function refreshToolSearchMonitor() {
       create: { key: REPORT_KEY, valueJson: report },
       update: { valueJson: report },
     });
-    return { status: "updated", pages: pages.length, opportunities: report.opportunities.length } as const;
+    return {
+      status: "updated",
+      pages: coverage.length,
+      pagesWithData: matchingPages.length,
+      pagesWithQueries: queriesByPath.size,
+      pagesWithPreviousMetrics: previousByPath.size,
+      opportunities: report.opportunities.length,
+    } as const;
   }, { timeout: 20_000 });
 }

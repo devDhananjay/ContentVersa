@@ -9,9 +9,19 @@ const globalForPrisma = globalThis as unknown as { prisma: PrismaClient | undefi
 // Log level only — do not use this to gate queries (env may load after first import).
 const hasDbAtBoot = !!process.env.DATABASE_URL;
 
+function buildPooledDatabaseUrl(rawUrl: string | undefined): string | undefined {
+  if (!rawUrl?.trim()) return undefined;
+  if (/[?&]connection_limit=/.test(rawUrl)) return rawUrl;
+  const sep = rawUrl.includes("?") ? "&" : "?";
+  return `${rawUrl}${sep}connection_limit=10&pool_timeout=20`;
+}
+
+const pooledDatabaseUrl = buildPooledDatabaseUrl(process.env.DATABASE_URL);
+
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
+    ...(pooledDatabaseUrl ? { datasources: { db: { url: pooledDatabaseUrl } } } : {}),
     log: hasDbAtBoot
       ? process.env.NODE_ENV === "development"
         ? ["warn", "error"]

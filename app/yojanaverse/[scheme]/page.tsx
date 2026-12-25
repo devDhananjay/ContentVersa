@@ -33,7 +33,7 @@ export default async function YojanaSchemePage({ params }: SchemePageProps) {
 
   const locale = await getRequestLocale();
   return (
-    <div className="container max-w-3xl space-y-6 py-8 md:py-10">
+    <div className="mx-auto w-[calc(100%-2rem)] space-y-6 py-7 sm:w-[calc(100%-3rem)] lg:w-[85%] lg:py-9">
       <PageBack
         href={`${withLocalePrefix("/yojanaverse", locale)}#scheme-finder`}
         label={locale === "hi" ? "सभी योजनाएँ" : "All schemes"}

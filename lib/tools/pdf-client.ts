@@ -117,7 +117,9 @@ export async function compressPdf(file: File): Promise<{
   return { bytes, before, after: bytes.byteLength };
 }
 
-export async function imagesToPdf(files: File[]): Promise<Uint8Array> {
+export type ImagePdfPageSize = "image" | "a4-portrait" | "a4-landscape";
+
+export async function imagesToPdf(files: File[], pageSize: ImagePdfPageSize = "image"): Promise<Uint8Array> {
   if (!files.length) throw new Error("Add at least one JPG or PNG image.");
   if (files.length > PDF_MAX_FILES) {
     throw new Error(`Max ${PDF_MAX_FILES} images at once.`);
@@ -133,12 +135,17 @@ export async function imagesToPdf(files: File[]): Promise<Uint8Array> {
     const image = isPng
       ? await out.embedPng(bytes)
       : await out.embedJpg(bytes);
-    const page = out.addPage([image.width, image.height]);
-    page.drawImage(image, {
-      x: 0,
-      y: 0,
-      width: image.width,
-      height: image.height,
+    const pageDimensions: [number, number] = pageSize === "image"
+      ? [image.width, image.height]
+      : pageSize === "a4-portrait" ? [595.28, 841.89] : [841.89, 595.28];
+    const [width, height] = pageDimensions;
+    const margin = pageSize === "image" ? 0 : 18;
+    const scale = Math.min((width - 2 * margin) / image.width, (height - 2 * margin) / image.height);
+    const scaled = image.scale(scale);
+    out.addPage(pageDimensions).drawImage(image, {
+      x: (width - scaled.width) / 2,
+      y: (height - scaled.height) / 2,
+      ...scaled,
     });
   }
   return out.save({ useObjectStreams: true });

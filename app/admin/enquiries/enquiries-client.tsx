@@ -25,23 +25,6 @@ export function EnquiriesClient({
   const [digestSubject, setDigestSubject] = useState("");
   const [digestBody, setDigestBody] = useState("");
 
-  function loadWeeklyExamTemplate() {
-    setDigestTopic("exam_alerts");
-    setDigestSubject("Weekly Exam Digest: UPSC CDS I & NDA I 2027 Deadline (22 Dec 2026)");
-    setDigestBody(
-      [
-        "ContentVerse India Weekly Exam Digest",
-        "",
-        "1. UPSC CDS (I) 2027 & NDA & NA (I) 2027 — Applications close 22 Dec 2026, 6:00 PM IST.",
-        "Official Notices: https://www.upsc.gov.in/active-examinations/",
-        "Apply Portal: https://upsconline.nic.in/",
-        "Prepare exact photo (20-200 KB) & triple signature (20-100 KB) + checklist: https://contentverse.co.in/tools/docverse/exam-documents",
-        "",
-        "Note: Always confirm final dates and eligibility directly on the official commission portal.",
-      ].join("\n"),
-    );
-  }
-
   const filtered = enquiries.filter((e) => statusFilter === "all" || e.status === statusFilter);
   const activeSubs = subscriptions.filter((s) => s.active);
 
@@ -62,7 +45,7 @@ export function EnquiriesClient({
         </CardHeader>
         <CardContent className="space-y-4">
           {filtered.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No business enquiries recorded yet.</p>
+            <p className="text-sm text-muted-foreground">{enquiries.length ? "No enquiries match this status filter." : "No business enquiries have been submitted yet."}</p>
           ) : (
             filtered.map((item) => (
               <form
@@ -113,14 +96,17 @@ export function EnquiriesClient({
 
       <Card>
         <CardHeader>
-          <CardTitle>Opted-in Alert Subscribers ({activeSubs.length} active / {subscriptions.length} total) &amp; Digest Dispatch</CardTitle>
+          <CardTitle>Email alert subscribers ({activeSubs.length} active / {subscriptions.length} loaded)</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
+          <p className="text-sm text-muted-foreground">{smtpConfigured ? "Email settings are present; sending success is checked when you send." : "Email settings are missing. Configure SMTP before sending."} This sends email, not browser push.</p>
           <form
             className="grid gap-3 sm:grid-cols-2"
             onSubmit={(e) => {
               e.preventDefault();
               const fd = new FormData(e.currentTarget);
+              const test = String(fd.get("testEmail") || "").trim();
+              if (!window.confirm(test ? `Send a test email only to ${test}?` : `Send this email to active ${digestTopic.replaceAll("_", " ")} subscribers?`)) return;
               start(async () => {
                 const res = await dispatchAlertDigestAction(fd);
                 setMsg(res.message);
@@ -137,7 +123,7 @@ export function EnquiriesClient({
               <option value="exam_alerts">Exam Alerts ({activeSubs.filter((s) => s.topic === "exam_alerts").length} active)</option>
               <option value="gold_price_alerts">Gold Alerts ({activeSubs.filter((s) => s.topic === "gold_price_alerts").length} active)</option>
             </GlassSelect>
-            <Input name="testEmail" type="email" placeholder="Optional staging test email (sends only here)" />
+            <label className="space-y-1 text-sm"><span>Test recipient (optional)</span><Input name="testEmail" type="email" placeholder="you@example.com" /><span className="text-xs text-muted-foreground">If filled, only this address receives the email.</span></label>
             <Input
               name="subject"
               value={digestSubject}
@@ -156,10 +142,8 @@ export function EnquiriesClient({
               required
             />
             <div className="sm:col-span-2 flex flex-wrap gap-2">
-              <Button type="submit" disabled={pending}>{pending ? "Dispatching..." : "Send alert digest"}</Button>
-              <Button type="button" variant="outline" onClick={loadWeeklyExamTemplate}>
-                Load Weekly Exam Digest Template
-              </Button>
+              <Button type="submit" disabled={pending || !smtpConfigured}>{pending ? "Dispatching..." : "Send email digest"}</Button>
+
             </div>
           </form>
         </CardContent>

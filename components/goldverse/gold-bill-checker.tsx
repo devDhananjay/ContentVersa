@@ -107,7 +107,23 @@ export function GoldBillChecker({ initialMode = "bill" }: { initialMode?: Mode }
       if (sp.get("mode") === "compare") setMode("compare");
       if (sp.get("purity")) setPurity(sp.get("purity")!);
       if (sp.get("city")) setCityName(sp.get("city")!);
-      setRatePerGram(numParam(sp, "rate", 7400));
+      if (sp.get("rate")) {
+        setRatePerGram(numParam(sp, "rate", 7400));
+      } else {
+        // Auto-fill today's live 22K rate when no explicit ?rate= param is provided.
+        fetch("/api/goldverse/gold-price")
+          .then((r) => (r.ok ? r.json() : null))
+          .then((snap: GoldPriceSnapshot | null) => {
+            const lead = snap?.rates?.[0];
+            if (!lead?.gold22k) return;
+            const live22kPerGram = Math.round(lead.gold22k / 10);
+            setLiveSnapshot(snap);
+            setRatePerGram(live22kPerGram);
+            if (!sp.get("aRate")) setQuoteA((q) => ({ ...q, ratePerGram: live22kPerGram }));
+            if (!sp.get("bRate")) setQuoteB((q) => ({ ...q, ratePerGram: live22kPerGram }));
+          })
+          .catch(() => {});
+      }
       setWeight(numParam(sp, "weight", 10));
       if (sp.get("mm") === "perGram" || sp.get("mm") === "pct") setMakingMode(sp.get("mm") as MakingMode);
       setMakingVal(numParam(sp, "mv", 12));

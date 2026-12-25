@@ -1,5 +1,6 @@
 "use client";
 
+import { Switch } from "@/components/ui/switch";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,53 +32,65 @@ export function ToolsControlClient({
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState("");
   const [ruleMsg, setRuleMsg] = useState("");
+  const [disabledHubs, setDisabledHubs] = useState(initialFlags.disabledHubs);
+  const [disabledSlugs, setDisabledSlugs] = useState(initialFlags.disabledSlugs.join("\n"));
+  const [savedFlags, setSavedFlags] = useState(initialFlags);
+  const dirty = JSON.stringify([...disabledHubs].sort()) !== JSON.stringify([...savedFlags.disabledHubs].sort()) || disabledSlugs !== savedFlags.disabledSlugs.join("\n");
 
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader><CardTitle>Disable modules or individual tool slugs</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Tool availability</CardTitle></CardHeader>
         <CardContent>
           <form
             className="space-y-4"
             onSubmit={(e) => {
               e.preventDefault();
               const fd = new FormData(e.currentTarget);
+              disabledHubs.forEach(hub => fd.append("disabledHubs", hub));
               start(async () => {
-                const res = await saveToolFlagsAction(fd);
-                setMsg(res.message);
+                try {
+                  const res = await saveToolFlagsAction(fd);
+                  setMsg(res.message);
+                  if (res.ok) setSavedFlags({ disabledHubs, disabledSlugs: disabledSlugs.split("\n").map(v => v.trim()).filter(Boolean) });
+                } catch { setMsg("Settings could not be saved. Your changes have not been confirmed; please retry."); }
               });
             }}
           >
-            <div className="grid gap-2 sm:grid-cols-2">
+            <p className="text-sm text-muted-foreground">Enabled means visitors can use the group. Paused means the group is unavailable after you save.</p>
+            <p className="text-sm font-medium">{HUBS.filter(h => !disabledHubs.includes(h.id)).length} groups enabled · {HUBS.filter(h => disabledHubs.includes(h.id)).length} paused {dirty && <span className="text-amber-600">· Unsaved changes</span>}</p>
+            <fieldset disabled={pending} className="grid gap-3 sm:grid-cols-2">
+              <legend className="sr-only">Tool group availability</legend>
               {HUBS.map((hub) => (
-                <label key={hub.id} className="flex items-center gap-2 rounded border p-2.5 text-sm">
-                  <input
-                    type="checkbox"
-                    name="disabledHubs"
-                    value={hub.id}
-                    defaultChecked={initialFlags.disabledHubs.includes(hub.id)}
-                  />
-                  <span>Disable {hub.label}</span>
-                </label>
+                <div key={hub.id} className="flex items-center justify-between gap-3 rounded-xl border p-4 text-sm">
+                  <label htmlFor={`hub-${hub.id}`}><span className="block font-medium">{hub.label.split(" (")[0]}</span><span className="text-xs text-muted-foreground">{disabledHubs.includes(hub.id) ? "Paused" : "Enabled"}</span></label>
+                  <Switch id={`hub-${hub.id}`} checked={!disabledHubs.includes(hub.id)} onCheckedChange={enabled => { setMsg(""); setDisabledHubs(prev => enabled ? prev.filter(id => id !== hub.id) : [...prev, hub.id]); }} />
+                </div>
               ))}
-            </div>
+            </fieldset>
             <label className="block space-y-1 text-sm">
-              <span>Disabled specific tool slugs (one per line, e.g. xirr or invoice-generator)</span>
+              <span>Pause individual tools — one URL slug per line (for example: xirr)</span>
               <textarea
                 name="disabledSlugs"
                 rows={4}
-                defaultValue={initialFlags.disabledSlugs.join("\n")}
+                value={disabledSlugs}
+                onChange={e => { setDisabledSlugs(e.target.value); setMsg(""); }}
+                placeholder={"xirr\ninvoice-generator"}
                 className="w-full rounded-md border bg-background p-3 font-mono text-xs"
               />
             </label>
-            <Button type="submit" disabled={pending}>{pending ? "Saving..." : "Save feature flags"}</Button>
+            <p className="text-xs text-muted-foreground">Example: /tools/finance/xirr → enter xirr. Remove a slug from this list to enable it again. A paused group overrides individual availability.</p>
+            <div className="flex flex-wrap gap-2"><Button type="submit" disabled={pending || !dirty}>{pending ? "Saving..." : "Save availability"}</Button><Button type="button" variant="outline" disabled={pending || !dirty} onClick={() => { setDisabledHubs(savedFlags.disabledHubs); setDisabledSlugs(savedFlags.disabledSlugs.join("\n")); setMsg(""); }}>Discard changes</Button></div>
             {msg && <p role="status" className="text-sm text-muted-foreground">{msg}</p>}
           </form>
         </CardContent>
       </Card>
 
+      <details className="rounded-2xl border bg-card p-5">
+        <summary className="cursor-pointer font-semibold">Advanced: financial calculator rates</summary>
+        <p className="my-4 text-sm text-muted-foreground">These values affect calculator results across the website. Record the official source and verification date when updating them.</p>
       <Card>
-        <CardHeader><CardTitle>Configure active Financial Year calculator rules</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Financial year rules</CardTitle></CardHeader>
         <CardContent>
           <form
             className="grid gap-3 sm:grid-cols-2"
@@ -125,6 +138,7 @@ export function ToolsControlClient({
           </form>
         </CardContent>
       </Card>
+      </details>
     </div>
   );
 }

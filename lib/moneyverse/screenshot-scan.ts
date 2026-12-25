@@ -1,4 +1,4 @@
-import { callGeminiVisionJson, isGeminiConfigured } from "@/lib/ai/gemini";
+import { callGeminiVisionJson, isBackgroundGeminiEnabled, isGeminiConfigured } from "@/lib/ai/gemini";
 import { EXPENSE_CATEGORIES, PAYMENT_METHODS } from "./categories";
 import type { MoneyExpenseCategory, MoneyPaymentMethod } from "@prisma/client";
 
@@ -72,14 +72,14 @@ function normalizeMethod(value: string | undefined): MoneyPaymentMethod {
 }
 
 export function isScreenshotScanConfigured() {
-  return isGeminiConfigured();
+  return isBackgroundGeminiEnabled() && isGeminiConfigured();
 }
 
 export async function scanExpenseScreenshot(
   mimeType: string,
   base64: string
 ): Promise<ScreenshotScanResult | null> {
-  if (!isGeminiConfigured()) return null;
+  if (!isBackgroundGeminiEnabled() || !isGeminiConfigured()) return null;
 
   const parsed = await callGeminiVisionJson<RawScan>(
     SYSTEM,

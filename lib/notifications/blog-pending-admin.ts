@@ -3,6 +3,7 @@ import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email/mailer";
 import { blogPendingReviewAdminEmail } from "@/lib/email/templates";
 import { createUserNotificationsBulk } from "@/lib/notifications/create";
+import { sendSponsoredProposal } from "@/lib/notifications/send-proposal";
 import { PLATFORM_OWNER_EMAIL } from "@/lib/owner";
 
 const ADMIN_ROLES: UserRole[] = [
@@ -35,7 +36,7 @@ export async function notifyAdminsOfPendingBlog(blogId: string): Promise<void> {
 
     const admins = await prisma.user.findMany({
       where: { role: { in: ADMIN_ROLES } },
-      select: { id: true, email: true },
+      select: { id: true, email: true, role: true },
     });
 
     const byEmail = new Map<string, { id?: string; email: string }>();
@@ -88,6 +89,21 @@ export async function notifyAdminsOfPendingBlog(blogId: string): Promise<void> {
     if (payloads.length) {
       await createUserNotificationsBulk(payloads).catch((err) => {
         console.error("[blog-pending-admin] notifications failed", err);
+      });
+    }
+
+    // Automatically send sponsored proposal to the post author on pending submission.
+    const sender =
+      admins.find((a) => a.role === UserRole.SUPER_ADMIN) ??
+      admins.find((a) => a.role === UserRole.ADMIN) ??
+      admins[0];
+    if (sender && sender.id !== blog.author.id) {
+      await sendSponsoredProposal({
+        blogId: blog.id,
+        sentById: sender.id,
+        skipIfAlreadySent: true,
+      }).catch((err) => {
+        console.error("[blog-pending-admin] auto proposal failed", err);
       });
     }
   } catch (err) {

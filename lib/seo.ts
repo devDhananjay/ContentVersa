@@ -101,7 +101,7 @@ export const SITE = {
   /** Public social profiles for Organization sameAs (Knowledge Graph). */
   sameAs: [
     "https://twitter.com/contentverse",
-    "https://www.instagram.com/contentverse",
+    "https://www.instagram.com/contentverse_india",
     "https://www.youtube.com/@contentverse",
     "https://github.com/devDhananjay/ContentVersa",
     "https://t.me/+TPRn45-lJA44N2U1",

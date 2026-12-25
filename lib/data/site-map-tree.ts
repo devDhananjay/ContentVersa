@@ -125,7 +125,7 @@ export const SITE_MAP_MODULES: SiteMapModule[] = [
             href: "/goldverse",
             detail: "Gold rates & hallmark tools",
             children: [
-              { label: "316+ city gold rates", detail: "Daily 22K / 24K prices" },
+              { label: "Major city gold rates", detail: "Daily 22K / 24K prices" },
               { label: "HUID verification", href: "/huid-verification", detail: "Free BIS hallmark check" },
               { label: "Hallmark buyer guide", detail: "Spot fake gold tips" },
             ],
@@ -535,7 +535,7 @@ export const SITE_MAP_MODULES: SiteMapModule[] = [
           {
             label: "Gold rates",
             href: "/goldverse",
-            detail: "316+ Indian cities — 22K & 24K",
+            detail: "Major Indian cities — 22K & 24K",
             children: [
               { label: "City search", detail: "Find rate in your city" },
               { label: "Daily refresh", detail: "Updated market prices" },

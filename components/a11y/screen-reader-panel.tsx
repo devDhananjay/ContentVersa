@@ -8,8 +8,10 @@ import {
   Pause,
   Play,
   RotateCcw,
+  ScanLine,
   Sparkles,
   Square,
+  SunMedium,
   TextCursorInput,
   Type,
   Volume2,
@@ -21,7 +23,7 @@ import { useScreenReader } from "@/components/a11y/screen-reader-provider";
 import { A11yActionButton } from "@/components/a11y/shared/a11y-action-button";
 import { A11yPresetChip } from "@/components/a11y/shared/a11y-preset-chip";
 import { A11ySwitchRow } from "@/components/a11y/shared/a11y-switch-row";
-import { SPEECH_RATE_OPTIONS, skipToMainContent } from "@/lib/screen-reader";
+import { SPEECH_RATE_OPTIONS, TEXT_SCALE_OPTIONS, skipToMainContent } from "@/lib/screen-reader";
 import { cn } from "@/lib/utils";
 
 export function ScreenReaderPanel() {
@@ -41,6 +43,9 @@ export function ScreenReaderPanel() {
     setReadAloudOnFocus,
     setAutoReadOnNavigate,
     setSpeechRate,
+    setTextScale,
+    setReadingGuide,
+    setWarmTint,
     readMainContent,
     readSelection,
     readPageStructure,
@@ -100,7 +105,7 @@ export function ScreenReaderPanel() {
             label="Easy reading"
             hint="Spacing, focus, and calmer motion"
             onPress={applyEasyReading}
-            active={settings.readableText && settings.enhancedFocus && !settings.highlightLandmarks}
+            active={settings.readableText && settings.enhancedFocus && settings.reduceMotion}
           />
           <A11yPresetChip
             label="Listen mode"
@@ -218,6 +223,36 @@ export function ScreenReaderPanel() {
         )}
       </section>
 
+      <section aria-labelledby="sr-text-size-heading">
+        <h3
+          id="sr-text-size-heading"
+          className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2"
+        >
+          Text size
+        </h3>
+        <div className="flex gap-2">
+          {TEXT_SCALE_OPTIONS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={settings.textScale === option.value}
+              onClick={() => {
+                setTextScale(option.value);
+                announceUi(`Text size: ${option.label}`);
+              }}
+              className={cn(
+                "flex-1 rounded-lg border py-2 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                settings.textScale === option.value
+                  ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                  : "border-border/70 bg-background/70 hover:bg-muted/60"
+              )}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
       <section aria-labelledby="sr-speed-heading">
         <h3
           id="sr-speed-heading"
@@ -227,21 +262,23 @@ export function ScreenReaderPanel() {
         </h3>
         <div className="flex gap-2">
           {SPEECH_RATE_OPTIONS.map((option) => (
-            <Button
+            <button
               key={option.value}
-              onPress={() => {
+              type="button"
+              aria-pressed={settings.speechRate === option.value}
+              onClick={() => {
                 setSpeechRate(option.value);
                 announceUi(`Speed: ${option.label}`);
               }}
               className={cn(
-                "flex-1 rounded-lg border py-2 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "flex-1 rounded-lg border py-2 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                 settings.speechRate === option.value
-                  ? "border-primary bg-primary/10 text-primary"
-                  : "border-border/60 hover:bg-muted/50"
+                  ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                  : "border-border/70 bg-background/70 hover:bg-muted/60"
               )}
             >
               {option.label}
-            </Button>
+            </button>
           ))}
         </div>
       </section>
@@ -307,6 +344,28 @@ export function ScreenReaderPanel() {
             onChange={(v) => {
               setReadableText(v);
               announceToggle("Text spacing", v);
+            }}
+          />
+          <A11ySwitchRow
+            id="sr-reading-guide"
+            label="Reading ruler"
+            description="Highlights the line under your pointer"
+            icon={<ScanLine className="h-4 w-4" />}
+            isSelected={settings.readingGuide}
+            onChange={(v) => {
+              setReadingGuide(v);
+              announceToggle("Reading ruler", v);
+            }}
+          />
+          <A11ySwitchRow
+            id="sr-warm-tint"
+            label="Eye-comfort warm tint"
+            description="Soft amber filter to reduce eye strain"
+            icon={<SunMedium className="h-4 w-4" />}
+            isSelected={settings.warmTint}
+            onChange={(v) => {
+              setWarmTint(v);
+              announceToggle("Eye-comfort warm tint", v);
             }}
           />
           <A11ySwitchRow

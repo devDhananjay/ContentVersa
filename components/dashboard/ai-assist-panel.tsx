@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { isFullBlogPackage } from "@/components/dashboard/try-with-ai-button";
+import { AiPlanModal } from "@/components/ai/ai-plan-modal";
 import type { FullBlogPackage } from "@/lib/ai/full-blog-package";
 import type { AiBlogPermissionStatus } from "@/lib/auth/blog-permissions-shared";
 
@@ -60,6 +61,7 @@ export function AiAssistPanel({
   const [ideas, setIdeas] = React.useState<string[]>([]);
   const [message, setMessage] = React.useState<string | null>(null);
   const [requesting, setRequesting] = React.useState(false);
+  const [needsPayment, setNeedsPayment] = React.useState(false);
 
   const requestAccess = async () => {
     setRequesting(true);
@@ -112,6 +114,10 @@ export function AiAssistPanel({
         code?: string;
       };
       if (!res.ok) {
+        if (res.status === 402 || data.code === "PAYMENT_REQUIRED") {
+          setNeedsPayment(true);
+          throw new Error(data.error || "AI Pass (₹499) required");
+        }
         if (data.code === "AI_BLOG_FORBIDDEN") {
           throw new Error(data.error || "AI blog permission required");
         }
@@ -283,6 +289,15 @@ export function AiAssistPanel({
           );
         })}
       </div>
+
+      <AiPlanModal
+        open={needsPayment}
+        onOpenChange={setNeedsPayment}
+        onUnlocked={() => {
+          setNeedsPayment(false);
+          setMessage("₹499/month AI Pro unlocked! Click any AI action above.");
+        }}
+      />
 
       {message && (
         <p className="text-xs text-muted-foreground mt-3">{message}</p>

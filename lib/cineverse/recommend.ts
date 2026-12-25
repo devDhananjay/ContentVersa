@@ -1,4 +1,4 @@
-import { callGeminiText, isGeminiConfigured } from "@/lib/ai/gemini";
+import { callGeminiText, isBackgroundGeminiEnabled, isGeminiConfigured } from "@/lib/ai/gemini";
 import { SHOW_THIRD_PARTY_CREDITS } from "@/lib/site/third-party-credits";
 import { fetchCineverseHubData } from "./tmdb-hub";
 import type { CineMovie, CineRecommendResult } from "./types";
@@ -75,6 +75,8 @@ Reply with JSON only:
     { "id": "tmdb_id", "reason": "short reason for Indian viewer" }
   ]
 }`;
+
+  if (!isBackgroundGeminiEnabled()) return localRecommend(movies, input);
 
   const raw = await callGeminiText(
     "You recommend Indian movies and OTT titles. Output valid JSON only.",

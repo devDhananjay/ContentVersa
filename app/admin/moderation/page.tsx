@@ -38,6 +38,7 @@ export default async function ModerationPage({
         where: { status: "PENDING" },
         include: blogInclude,
         orderBy: { createdAt: "desc" },
+        take: 100,
       }),
       prisma.blog.findMany({
         where: { status: "REJECTED" },

@@ -70,6 +70,6 @@ export async function GET(req: Request) {
     const count = await getToolVisitorCount(toolPath);
     return NextResponse.json({ count, toolPath });
   } catch {
-    return NextResponse.json({ count: 0 });
+    return NextResponse.json({ ok: false }, { status: 500 });
   }
 }

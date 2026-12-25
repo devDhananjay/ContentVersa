@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { LocaleLink } from "@/components/i18n/locale-link";
 import {
   ArrowRight,
   Briefcase,
@@ -21,6 +21,8 @@ import type {
   HubTopicLane,
   HubYouTubeItem,
 } from "@/lib/trending/hub";
+import { ContentRecommendations } from "@/components/seo/content-recommendations";
+import type { ContentRecommendation } from "@/lib/seo/content-recommendations";
 import { Badge } from "@/components/ui/badge";
 import { HubAdSense } from "@/components/ads/hub-adsense";
 import { TrendThumb } from "@/components/trending/trend-thumb";
@@ -52,7 +54,7 @@ function SpikeCard({
 
   if (featured) {
     return (
-      <Link
+      <LocaleLink
         href={trend.href}
         className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border/50 bg-card/80 transition hover:border-orange-400/40"
       >
@@ -91,12 +93,12 @@ function SpikeCard({
             </ul>
           ) : null}
         </div>
-      </Link>
+      </LocaleLink>
     );
   }
 
   return (
-    <Link
+    <LocaleLink
       href={trend.href}
       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border/50 bg-card/70 transition hover:border-orange-400/40"
     >
@@ -124,13 +126,13 @@ function SpikeCard({
           </p>
         </div>
       </div>
-    </Link>
+    </LocaleLink>
   );
 }
 
 function NewsCard({ item }: { item: HubNewsItem }) {
   return (
-    <Link
+    <LocaleLink
       href={item.href}
       className="group flex h-full gap-3 rounded-2xl border border-border/50 bg-card/70 p-3.5 transition hover:border-sky-400/40 sm:p-4"
     >
@@ -154,7 +156,7 @@ function NewsCard({ item }: { item: HubNewsItem }) {
         </div>
       </div>
       <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground group-hover:text-sky-300" />
-    </Link>
+    </LocaleLink>
   );
 }
 
@@ -222,11 +224,15 @@ export function TrendingHub({
   news,
   lanes,
   youtube,
+  laneRecommendations,
+  fallbackLinks,
 }: {
   spikes: TrendItem[];
   news: HubNewsItem[];
   lanes: HubTopicLane[];
   youtube: HubYouTubeItem[];
+  laneRecommendations: Record<string, ContentRecommendation[]>;
+  fallbackLinks: ContentRecommendation[];
 }) {
   const { dict, t } = useDictionary();
   const searchesUnit = (traffic: string) =>
@@ -347,6 +353,7 @@ export function TrendingHub({
               </h2>
             </div>
             <p className="text-sm text-muted-foreground">{lane.description}</p>
+            <ContentRecommendations links={laneRecommendations[lane.id] ?? []} fallbackLinks={fallbackLinks.slice(0, 2)} source="trending-lane" compact />
             <ul className="grid gap-4 sm:grid-cols-2">
               {lane.items.map((item) => (
                 <li key={item.slug}>

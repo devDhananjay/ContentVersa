@@ -2,7 +2,7 @@ import { cache } from "react";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { DEFAULT_PAGES_HI } from "@/lib/data/site-pages-hi";
 import type { AppLocale } from "@/lib/i18n/config";
-import { CONTACT_EMAIL, LEGACY_CONTACT_EMAIL, normalizeContactEmail } from "@/lib/site-contact";
+import { CONTACT_EMAIL, LEGACY_CONTACT_EMAIL, PREVIOUS_CONTACT_EMAIL, normalizeContactEmail } from "@/lib/site-contact";
 
 export type SitePageSection = {
   heading?: string;
@@ -632,7 +632,7 @@ function normalizeSitePageSections(sections: SitePageSection[]): SitePageSection
 
 function sectionsContainLegacyEmail(sections: SitePageSection[]): boolean {
   const blob = JSON.stringify(sections);
-  return blob.includes(LEGACY_CONTACT_EMAIL);
+  return blob.includes(LEGACY_CONTACT_EMAIL) || blob.includes(PREVIOUS_CONTACT_EMAIL);
 }
 
 function mapDbRow(row: {

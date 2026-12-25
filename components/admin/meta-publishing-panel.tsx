@@ -23,6 +23,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { shouldSkipImageOptimization } from "@/lib/upload";
 import { cn } from "@/lib/utils";
+import { MetaSchedulePanel } from "@/components/admin/meta-schedule-panel";
 
 type IntegrationStatus = {
   connected: boolean;
@@ -385,6 +386,8 @@ export function MetaPublishingPanel() {
           </a>
         </p>
       </section>
+
+      <MetaSchedulePanel connected={!!integration?.connected} />
 
       <section className="rounded-2xl border bg-card p-6 space-y-4">
         <div>

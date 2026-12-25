@@ -29,6 +29,23 @@ export function makeSitePage(slug: SitePageSlug) {
     const locale = await getRequestLocale();
     const page = await getSitePageCached(slug, locale);
     if (!page) notFound();
-    return <SitePageRenderer page={page} />;
+    return (
+      <>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebPage",
+              name: page.title,
+              description: page.subtitle,
+              url: `https://contentverse.co.in/${slug}`,
+              inLanguage: locale === "hi" ? "hi-IN" : "en-IN",
+            }),
+          }}
+        />
+        <SitePageRenderer page={page} />
+      </>
+    );
   };
 }

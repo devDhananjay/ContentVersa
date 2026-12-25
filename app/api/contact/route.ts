@@ -19,7 +19,7 @@ function escapeHtml(text: string) {
     .replace(/"/g, "&quot;");
 }
 
-/** Contact form — emails writewith@contentverses.in (saved to DB as backup) */
+/** Contact form — emails support@contentverse.co.in (saved to DB as backup) */
 export async function POST(req: Request) {
   try {
     const body = Schema.parse(await req.json());

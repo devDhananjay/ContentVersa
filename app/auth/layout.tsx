@@ -4,6 +4,7 @@ import { Logo } from "@/components/site/logo";
 import { buildMetadata } from "@/lib/seo";
 import { getSiteLogoUrl } from "@/lib/branding/site-logo";
 import { getPlatformStats, platformStatItems } from "@/lib/data/platform-stats";
+import styles from "./auth-layout.module.css";
 
 export const metadata: Metadata = buildMetadata({
   title: "Sign in",
@@ -16,29 +17,31 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
   const statRows = platformStatItems(stats);
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] grid lg:grid-cols-2">
-      <div className="relative hidden lg:flex items-end p-12 bg-gradient-to-br from-neon-blue/20 via-neon-purple/20 to-neon-pink/20 overflow-hidden">
-        <div className="absolute inset-0 grid-noise opacity-30" />
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-neon-purple/30 rounded-full blur-3xl" />
-        <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-neon-blue/30 rounded-full blur-3xl" />
-        <div className="relative max-w-md">
-          <Logo src={logoSrc} size="lg" />
-          <h2 className="font-display text-4xl font-extrabold tracking-tight mt-10 leading-tight">
-            Join the next generation of <span className="text-gradient">creators.</span>
-          </h2>
-          <p className="text-muted-foreground mt-4">
-            ContentVerse India pays creators in rupees. Real audience, real ownership — no algorithm cult required.
-          </p>
-          {statRows.length > 0 && (
-            <div className="mt-8 grid grid-cols-3 gap-6">
-              {statRows.map((s) => (
-                <div key={s.label}>
-                  <div className="text-2xl font-display font-extrabold text-gradient">{s.value}</div>
-                  <div className="text-xs text-muted-foreground">{s.label}</div>
-                </div>
-              ))}
-            </div>
-          )}
+    <div className={`${styles.layout} grid lg:grid-cols-2`}>
+      <div className={`${styles.panel} relative hidden overflow-hidden px-12 py-10 lg:flex xl:px-14`}>
+        <div className={styles.panelInner}>
+          <Logo src={logoSrc} size="lg" immersive />
+          <div className={styles.scene} aria-hidden="true">
+            <div className={styles.sceneImage} />
+          </div>
+          <div>
+            <h2 className="max-w-xl font-display text-4xl font-extrabold leading-tight tracking-tight xl:text-5xl">
+              Discover more. <span className="text-violet-200">Do more.</span>
+            </h2>
+            <p className="mt-3 max-w-md text-base leading-relaxed text-white/80">
+              Use everyday tools, catch up on news and cricket, explore guides and government schemes, or share a story of your own.
+            </p>
+            {statRows.length > 0 && (
+              <dl className="mt-6 flex flex-wrap gap-x-7 gap-y-3 border-t border-white/20 pt-4">
+                {statRows.map((stat) => (
+                  <div key={stat.label} className="flex flex-col-reverse">
+                    <dt className="text-xs text-white/75">{stat.label}</dt>
+                    <dd className="font-display text-2xl font-extrabold text-violet-100">{stat.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
         </div>
       </div>
       <div className="flex flex-col">

@@ -1,4 +1,10 @@
 import type { CalcToolDef, VerseToolMeta } from "./verse-types";
+import { unitMathPackLifestyle } from "./packs/unit-math-tools";
+import { lifestyleExtraPack } from "./packs/india-daily-health-tools";
+import { specializedLifestyleTools } from "./packs/specialized-indian-tools";
+import { matrixLifestylePack } from "./packs/converter-calculator-matrix";
+import { exp500Lifestyle } from "./packs/expansion-500-pack";
+import { topNotchLifestyleTools } from "./packs/top-notch-missing-tools";
 
 export const LIFESTYLE_TOOLS_PATH = "/tools/lifestyle";
 const UPDATED = "2026-12-10";
@@ -314,6 +320,128 @@ export const lifestyleCalcTools: CalcToolDef[] = [
       };
     },
   },
+  {
+    slug: "home-renovation-estimator",
+    hub: "lifestyle",
+    title: "Paint, Tile & Concrete Estimator for Home Renovation",
+    description: "Estimate wall paint litres (2 coats), floor tile boxes (with wastage), or concrete cement-sand-aggregate quantities.",
+    keywords: ["paint calculator sq ft", "tile calculator box", "concrete cement estimator india"],
+    lastUpdated: UPDATED,
+    fields: [
+      {
+        id: "mode",
+        label: "Estimation Type",
+        type: "select",
+        defaultValue: "paint",
+        options: [
+          { label: "Wall Paint (2 Coats, ~110 sq ft/L)", value: "paint" },
+          { label: "Floor Tiles (2x2 ft box = 16 sq ft)", value: "tiles" },
+          { label: "Concrete Slab (M20 1:1.5:3 mix)", value: "concrete" },
+        ],
+      },
+      { id: "area", label: "Area in sq ft", type: "number", defaultValue: 400, min: 10, step: 10 },
+      { id: "wastage", label: "Wastage / Allowance (%)", type: "number", defaultValue: 10, min: 0, max: 30, step: 1 },
+    ],
+    compute(v) {
+      const area = Math.max(1, num(v.area, 400));
+      const mult = 1 + num(v.wastage, 10) / 100;
+      const mode = String(v.mode);
+      if (mode === "tiles") {
+        const effectiveArea = area * mult;
+        const boxes = Math.ceil(effectiveArea / 16);
+        return {
+          metrics: [
+            { label: "Tile Boxes Needed (16 sq ft/box)", value: `${boxes} boxes`, highlight: true },
+            { label: "Effective Area incl. Wastage", value: `${effectiveArea.toFixed(0)} sq ft` },
+            { label: "2×2 ft Tiles Count", value: `${boxes * 4} tiles` },
+          ],
+        };
+      }
+      if (mode === "concrete") {
+        const wetVolCuFt = area * 0.333 * mult; // ~4-inch slab
+        const dryVol = wetVolCuFt * 1.54;
+        const cementBags = Math.ceil((dryVol * (1 / 5.5)) / 1.25);
+        return {
+          metrics: [
+            { label: "Cement Bags (50 kg, 4\" slab)", value: `${cementBags} bags`, highlight: true },
+            { label: "Sand Quantity", value: `${(dryVol * (1.5 / 5.5)).toFixed(1)} cu. ft` },
+            { label: "Aggregate (Gitti)", value: `${(dryVol * (3 / 5.5)).toFixed(1)} cu. ft` },
+          ],
+        };
+      }
+      const litres = (area * 2 * mult) / 110;
+      return {
+        metrics: [
+          { label: "Paint Needed (2 Coats)", value: `${litres.toFixed(1)} Litres`, highlight: true },
+          { label: "Primer Estimate (1 Coat)", value: `${((area * mult) / 130).toFixed(1)} Litres` },
+          { label: "Suggested Pack", value: `${Math.ceil(litres / 4)} × 4L or ${Math.ceil(litres)} × 1L` },
+        ],
+      };
+    },
+  },
+  {
+    slug: "ac-inverter-backup",
+    hub: "lifestyle",
+    title: "AC Tonnage & Inverter Battery Backup Calculator",
+    description: "Find the recommended AC tonnage for your Indian room size (sq ft) or estimate inverter battery backup hours from connected watt load.",
+    keywords: ["ac tonnage calculator", "inverter battery backup calculator", "how many ah battery for home"],
+    lastUpdated: UPDATED,
+    fields: [
+      { id: "roomSqFt", label: "Room Size for AC (sq ft)", type: "number", defaultValue: 160, min: 40, max: 1200, step: 10 },
+      { id: "topFloor", label: "Top Floor / Direct Sunlight", type: "checkbox", defaultValue: false },
+      { id: "loadWatts", label: "Inverter Connected Load (Watts)", type: "number", defaultValue: 450, min: 50, max: 5000, step: 50 },
+      { id: "batteryAh", label: "Battery Capacity (Ah, 12V)", type: "number", defaultValue: 150, min: 40, max: 400, step: 10 },
+      { id: "batteries", label: "Number of 12V Batteries", type: "number", defaultValue: 1, min: 1, max: 4, step: 1 },
+    ],
+    compute(v) {
+      const sqFt = num(v.roomSqFt, 160);
+      const top = Boolean(v.topFloor);
+      const baseTons = sqFt <= 110 ? 1.0 : sqFt <= 170 ? 1.5 : sqFt <= 260 ? 2.0 : Math.ceil((sqFt / 130) * 2) / 2;
+      const acTons = top && baseTons < 2.5 ? baseTons + 0.5 : baseTons;
+      const watts = Math.max(20, num(v.loadWatts, 450));
+      const ah = Math.max(20, num(v.batteryAh, 150));
+      const count = Math.max(1, num(v.batteries, 1));
+      const usableWh = count * ah * 12 * 0.8;
+      const hours = usableWh / watts;
+      return {
+        metrics: [
+          { label: "Recommended AC Capacity", value: `${acTons.toFixed(1)} Ton`, highlight: true },
+          { label: "Estimated Inverter Backup", value: `${hours.toFixed(1)} hours`, highlight: true },
+          { label: "Usable Battery Energy (80% DoD)", value: `${Math.round(usableWh)} Wh` },
+        ],
+      };
+    },
+  },
+  {
+    slug: "pregnancy-due-date",
+    hub: "lifestyle",
+    title: "Pregnancy Due Date (EDD) & Trimester Calculator",
+    description: "Estimate your Expected Due Date (EDD), current gestational week and trimester from your Last Menstrual Period (LMP).",
+    keywords: ["pregnancy due date calculator", "edd calculator", "trimester calculator india"],
+    lastUpdated: UPDATED,
+    disclaimer: "For informational use only — not medical advice. Always confirm gestational age and due date with your obstetrician/gynaecologist via ultrasound.",
+    fields: [
+      { id: "lmp", label: "First Day of Last Period (LMP)", type: "date", defaultValue: new Date(Date.now() - 84 * 86400000).toISOString().slice(0, 10) },
+      { id: "cycle", label: "Average Cycle Length (Days)", type: "number", defaultValue: 28, min: 21, max: 40, step: 1 },
+    ],
+    compute(v) {
+      const lmpDate = new Date(String(v.lmp || ""));
+      if (Number.isNaN(lmpDate.getTime())) return { metrics: [], error: "Enter a valid LMP date." };
+      const cycleAdj = num(v.cycle, 28) - 28;
+      const edd = new Date(lmpDate.getTime() + (280 + cycleAdj) * 86400000);
+      const diffDays = Math.max(0, Math.floor((Date.now() - lmpDate.getTime()) / 86400000));
+      const weeks = Math.floor(diffDays / 7);
+      const remDays = diffDays % 7;
+      const trimester = weeks < 13 ? "1st Trimester" : weeks < 28 ? "2nd Trimester" : "3rd Trimester";
+      return {
+        metrics: [
+          { label: "Estimated Due Date (EDD)", value: edd.toLocaleDateString("en-IN", { dateStyle: "medium" }), highlight: true },
+          { label: "Current Gestational Age", value: `${weeks}w ${remDays}d` },
+          { label: "Current Stage", value: trimester },
+        ],
+      };
+    },
+  },
 ];
 
 export interface LifestyleInteractiveTool extends VerseToolMeta {
@@ -379,5 +507,5 @@ export const lifestyleInteractiveTools: LifestyleInteractiveTool[] = [
   },
 ];
 
-export const allLifestyleToolsMeta: VerseToolMeta[] = [...lifestyleCalcTools, ...lifestyleInteractiveTools];
-export const lifestyleCalcMap = new Map(lifestyleCalcTools.map((t) => [t.slug, t]));
+export const allLifestyleToolsMeta: VerseToolMeta[] = [...lifestyleCalcTools, ...unitMathPackLifestyle, ...lifestyleExtraPack, ...specializedLifestyleTools, ...matrixLifestylePack, ...exp500Lifestyle, ...topNotchLifestyleTools, ...lifestyleInteractiveTools];
+export const lifestyleCalcMap = new Map([...lifestyleCalcTools, ...unitMathPackLifestyle, ...lifestyleExtraPack, ...specializedLifestyleTools, ...matrixLifestylePack, ...exp500Lifestyle, ...topNotchLifestyleTools].map((t) => [t.slug, t]));

@@ -15,13 +15,14 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: "Database not configured" }, { status: 503 });
     }
     const { searchParams } = new URL(req.url);
-    const status = searchParams.get("status") as
-      | "DRAFT"
-      | "READY"
-      | "PUBLISHED"
-      | null;
+    const rawStatus = searchParams.get("status");
+    const allowedStatuses = ["DRAFT", "READY", "PUBLISHED"] as const;
+    if (rawStatus && !allowedStatuses.includes(rawStatus as (typeof allowedStatuses)[number])) {
+      return NextResponse.json({ error: "Invalid status filter" }, { status: 400 });
+    }
+    const status = (rawStatus || undefined) as "DRAFT" | "READY" | "PUBLISHED" | undefined;
     const rows = await listHiTranslationQueue({
-      status: status || undefined,
+      status,
       limit: 150,
     });
     return NextResponse.json({ data: rows });

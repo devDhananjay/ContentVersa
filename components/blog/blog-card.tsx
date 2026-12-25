@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Clock, Eye, Heart, MessageCircle } from "lucide-react";
@@ -28,7 +29,11 @@ export function BlogCard({
 }: BlogCardProps) {
   const category = CATEGORIES.find((c) => c.slug === blog.category);
   const coverSrc = resolveBlogCoverImage(blog.coverImage);
-  const coverUnoptimized = shouldSkipImageOptimization(coverSrc);
+  const [imgSrc, setImgSrc] = React.useState(coverSrc);
+  React.useEffect(() => {
+    setImgSrc(coverSrc);
+  }, [coverSrc]);
+  const coverUnoptimized = shouldSkipImageOptimization(imgSrc);
 
   if (variant === "featured") {
     return (
@@ -37,13 +42,14 @@ export function BlogCard({
       >
         <Link href={`/blog/${blog.slug}`} className="absolute inset-0 block">
           <Image
-            src={coverSrc}
+            src={imgSrc}
             alt={blog.title}
             fill
             priority
             sizes="(min-width: 1024px) 50vw, 100vw"
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             unoptimized={coverUnoptimized}
+            onError={() => setImgSrc("/og-default.jpg")}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/10" />
           <div className="absolute top-4 left-4 flex gap-2">
@@ -86,7 +92,7 @@ export function BlogCard({
       >
         <Link href={`/blog/${blog.slug}`} className="relative shrink-0">
           <div className="relative h-24 w-24 md:h-28 md:w-28 overflow-hidden rounded-xl">
-            <Image src={coverSrc} alt={blog.title} fill sizes="120px" className="object-cover" unoptimized={coverUnoptimized} />
+            <Image src={imgSrc} alt={blog.title} fill sizes="120px" className="object-cover" unoptimized={coverUnoptimized} onError={() => setImgSrc("/og-default.jpg")} />
           </div>
         </Link>
         <div className="flex-1 min-w-0">
@@ -126,7 +132,7 @@ export function BlogCard({
         className="group flex items-start gap-3 p-3 rounded-xl hover:bg-muted/40 transition-colors"
       >
         <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg">
-          <Image src={coverSrc} alt={blog.title} fill sizes="64px" className="object-cover" unoptimized={coverUnoptimized} />
+          <Image src={imgSrc} alt={blog.title} fill sizes="64px" className="object-cover" unoptimized={coverUnoptimized} onError={() => setImgSrc("/og-default.jpg")} />
         </div>
         <div className="min-w-0 flex-1">
           <h4 className="font-medium text-sm line-clamp-2 leading-snug group-hover:text-foreground">
@@ -149,12 +155,13 @@ export function BlogCard({
       <Link href={`/blog/${blog.slug}`} className="block">
         <div className="relative aspect-[16/10] overflow-hidden">
           <Image
-            src={coverSrc}
+            src={imgSrc}
             alt={blog.title}
             fill
             sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw"
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
             unoptimized={coverUnoptimized}
+            onError={() => setImgSrc("/og-default.jpg")}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
           <div className="absolute top-3 left-3 flex gap-2">

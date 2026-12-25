@@ -108,7 +108,8 @@ export async function middleware(req: NextRequest) {
 
   if (!user) {
     const url = new URL(locale === "hi" ? "/hi/auth/sign-in" : "/auth/sign-in", redirectBase(req));
-    url.searchParams.set("next", pathname);
+    const notificationSettings = stripped === "/dashboard/settings" && req.nextUrl.searchParams.get("section") === "notifications";
+    url.searchParams.set("next", notificationSettings ? `${pathname}?section=notifications#contentverse-notifications` : pathname);
     return NextResponse.redirect(url);
   }
 

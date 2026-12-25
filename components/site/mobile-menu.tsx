@@ -1,7 +1,7 @@
 "use client";
 
 import { Content } from "@radix-ui/react-dialog";
-import { Bell, ChevronRight, CloudSun, Compass, LayoutDashboard, LogIn, LogOut, PenSquare, Settings, Shield, X } from "lucide-react";
+import { Bell, ChevronRight, CloudSun, Compass, LayoutDashboard, LogIn, LogOut, PenSquare, Search, Settings, Shield, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useSession } from "@/components/auth/use-session";
 import { useSignOut } from "@/components/auth/sign-out-button";
@@ -20,7 +20,7 @@ const standaloneLinks = NAV_TOP_LINKS.filter((link) =>
   !NAV_DROPDOWNS.some((group) => group.items.some((item) => item.href === link.href))
 );
 
-function MobileMenuLink({ link }: { link: NavLinkItem }) {
+function MobileMenuLink({ link, destination = link.href }: { link: NavLinkItem; destination?: string }) {
   const pathname = usePathname();
   const { t } = useDictionary();
   const key = NAV_ITEM_I18N[link.href]?.label;
@@ -30,8 +30,8 @@ function MobileMenuLink({ link }: { link: NavLinkItem }) {
   return (
     <DialogClose asChild>
       <LocaleLink
-        href={link.href}
-        prefetch
+        href={destination}
+        prefetch={false}
         aria-current={active ? "page" : undefined}
         className={cn(
           "flex min-h-11 items-center gap-3 rounded-xl px-2.5 py-1.5 text-sm font-medium transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
@@ -56,14 +56,16 @@ export function SiteMobileMenu() {
 
   return (
     <DialogPortal>
-      <DialogOverlay className="z-[70] bg-foreground/25 dark:bg-black/55 xl:hidden data-[state=closed]:animate-none motion-reduce:animate-none" />
+      <DialogOverlay className="z-[70] bg-slate-950/15 backdrop-blur-[7px] dark:bg-black/30 xl:hidden animate-none" />
       <Content
         aria-describedby={undefined}
-        className="site-mobile-menu glass-menu fixed z-[71] flex min-h-0 flex-col overflow-hidden rounded-3xl text-foreground xl:hidden motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0"
+        className="site-mobile-menu fixed z-[71] flex min-h-0 flex-col overflow-hidden rounded-3xl border text-foreground xl:hidden"
       >
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b px-4 py-2.5">
-          <DialogTitle className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
-            <Compass aria-hidden="true" className="size-5 text-foreground" />
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-foreground/10 px-4 py-3">
+          <DialogTitle className="flex items-center gap-2.5 font-display text-xl font-bold tracking-tight">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+              <Compass aria-hidden="true" className="size-5" />
+            </span>
             {t("nav.menu")}
           </DialogTitle>
           <DialogClose asChild>
@@ -74,7 +76,7 @@ export function SiteMobileMenu() {
         </div>
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3.5 py-3.5">
-          <div className="flex items-center justify-between gap-2 rounded-2xl border bg-card/60 px-2.5 py-1.5">
+          <div className="flex items-center justify-between gap-2 site-mobile-menu-surface rounded-2xl border px-2.5 py-1.5">
             <span className="min-w-0 text-sm font-semibold">{t("nav.language")}</span>
             <div className="flex shrink-0 items-center gap-1">
               <NavLocaleToggle className="[&_button]:min-h-9 [&_button]:min-w-9" />
@@ -85,15 +87,16 @@ export function SiteMobileMenu() {
           <DialogClose asChild>
             <LocaleLink
               href="/search"
-              className="flex min-h-11 items-center rounded-2xl border bg-card/60 px-3 text-sm font-medium"
+              className="flex min-h-11 items-center gap-2.5 site-mobile-menu-surface rounded-2xl border px-3 text-sm font-medium hover:bg-foreground/5"
             >
+              <Search aria-hidden="true" className="size-4 text-muted-foreground" />
               {t("common.search")}
             </LocaleLink>
           </DialogClose>
 
           <div className="grid grid-cols-2 gap-2">
             <DialogClose asChild>
-              <Button asChild variant="outline" className="h-auto min-h-11 min-w-0 whitespace-normal px-2 text-center">
+              <Button asChild variant="outline" className="site-mobile-menu-surface h-auto min-h-11 min-w-0 whitespace-normal px-2 text-center">
                 <LocaleLink href={user || loading ? "/dashboard" : "/auth/sign-in"}>
                   {user || loading ? <LayoutDashboard aria-hidden="true" className="size-4 shrink-0 text-foreground" /> : <LogIn aria-hidden="true" className="size-4 shrink-0 text-foreground" />}
                   {user || loading ? t("nav.dashboard") : t("auth.signIn")}
@@ -110,12 +113,18 @@ export function SiteMobileMenu() {
             </DialogClose>
           </div>
 
+          {user && isAdminRole(user.role) && (
+            <div className="rounded-2xl border border-orange-500/20 bg-orange-500/5 p-1">
+              <MobileMenuLink destination="/admin?view=sections" link={{ href: "/admin", label: t("auth.adminView"), icon: Shield }} />
+            </div>
+          )}
+
           {NAV_DROPDOWNS.map((group) => (
             <section key={group.id} aria-labelledby={`mobile-menu-${group.id}`}>
               <h3 id={`mobile-menu-${group.id}`} className="mb-1.5 px-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {NAV_GROUP_I18N[group.id] ? t(NAV_GROUP_I18N[group.id], group.label) : group.label}
               </h3>
-              <div className="rounded-2xl border bg-card/60 p-1">
+              <div className="site-mobile-menu-surface rounded-2xl border p-1">
                 {group.items.map((link) => <MobileMenuLink key={link.href} link={link} />)}
                 {group.id === "explore" && standaloneLinks.map((link) => <MobileMenuLink key={link.href} link={link} />)}
                 {group.id === "verse" && <MobileMenuLink link={{ href: "/tools/weather", label: t("nav.weather"), icon: CloudSun }} />}
@@ -128,10 +137,9 @@ export function SiteMobileMenu() {
               <h3 id="mobile-menu-account" className="mb-1.5 px-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {t("dashboard.account")}
               </h3>
-              <div className="rounded-2xl border bg-card/60 p-1">
+              <div className="site-mobile-menu-surface rounded-2xl border p-1">
                 <MobileMenuLink link={{ href: "/dashboard/notifications", label: t("dashboard.notifications"), icon: Bell }} />
                 <MobileMenuLink link={{ href: "/dashboard/settings", label: t("auth.settings"), icon: Settings }} />
-                {isAdminRole(user.role) && <MobileMenuLink link={{ href: "/admin", label: t("auth.adminView"), icon: Shield }} />}
                 <Button variant="ghost" className="min-h-11 w-full justify-start gap-3 px-2.5 text-destructive hover:text-destructive" disabled={signingOut} onClick={() => void signOut()}>
                   <span aria-hidden="true" className="glass-option-icon size-7 bg-destructive/10 text-destructive"><LogOut /></span>
                   {t("auth.signOut")}

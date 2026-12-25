@@ -1,4 +1,4 @@
-import { callGeminiText, isGeminiConfigured } from "@/lib/ai/gemini";
+import { callGeminiText, isBackgroundGeminiEnabled, isGeminiConfigured } from "@/lib/ai/gemini";
 import { SITE } from "@/lib/seo";
 import {
   CV_AI_MODES,
@@ -160,7 +160,7 @@ export async function respondToCvAiChat(input: {
     }
   }
 
-  if (isGeminiConfigured()) {
+  if (isBackgroundGeminiEnabled() && isGeminiConfigured()) {
     const history = (input.history ?? []).slice(-8);
     const transcript = history
       .map((m) => `${m.role === "user" ? "User" : "Assistant"}: ${sanitizeBoundaryText(m.content)}`)

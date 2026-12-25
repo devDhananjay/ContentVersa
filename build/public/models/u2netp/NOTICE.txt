@@ -1,0 +1,10 @@
+U²-Net-p by Xuebin Qin, Zichen Zhang, Chenyang Huang, Masood Dehghan,
+Osmar R. Zaïane, and Martin Jägersand.
+https://github.com/xuebinqin/U-2-Net
+
+ONNX export from https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx
+Used without modification under the Apache License 2.0.
+
+Qin et al., “U²-Net: Going Deeper with Nested U-Structure for Salient
+Object Detection,” Pattern Recognition 106 (2020), 107404.
+https://doi.org/10.1016/j.patcog.2020.107404

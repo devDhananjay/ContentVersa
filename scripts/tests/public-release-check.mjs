@@ -61,6 +61,11 @@ for (const path of full ? utilityCohort : core) {
       for (const [, src] of text.matchAll(/<script\b[^>]*\bsrc="(\/_next\/static\/[^"]+\.js)"/gi)) {
         assets.add(src);
       }
+      for (const [, href] of text.matchAll(/<link\b[^>]*\bhref="(\/_next\/static\/[^"]+\.css)"/gi)) {
+        assets.add(href);
+      }
+      const upload = text.match(/\/uploads\/[A-Za-z0-9._-]+\.(?:avif|gif|jpe?g|png|webp)/i)?.[0];
+      if (upload) assets.add(upload);
     }
   } catch (error) {
     log("page", path, { error: error.message }, false);
@@ -94,8 +99,15 @@ if (full) {
     try {
       const { response, text, ttfbMs } = await fetchText(path);
       const contentType = response.headers.get("content-type") || "";
+      const isCss = path.endsWith(".css");
+      const isUpload = path.startsWith("/uploads/");
+      const typeOk = isCss
+        ? /text\/css/i.test(contentType)
+        : isUpload
+          ? /^image\//i.test(contentType)
+          : /(?:java|ecma)script/i.test(contentType);
       log("asset", path, { status: response.status, ttfbMs, contentType },
-        response.status === 200 && /(?:java|ecma)script/i.test(contentType) && text.length > 0);
+        response.status === 200 && typeOk && text.length > 0);
     } catch (error) {
       log("asset", path, { error: error.message }, false);
     }

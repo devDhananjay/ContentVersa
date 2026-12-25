@@ -3,9 +3,37 @@
 import * as React from "react";
 import { Users } from "lucide-react";
 import { cn, formatNumber } from "@/lib/utils";
+import { getVisitorClientKey, saveVisitorClientKey } from "@/components/site/visitor-client-key";
 
-const CLIENT_KEY = "cv_site_vid";
+const visits = new Map<string, Promise<number>>();
 const recorded = new Set<string>();
+
+function recordVisit(path: string) {
+  const pending = visits.get(path);
+  if (pending) return pending;
+
+  const alreadyRecorded = recorded.has(path);
+  const request = alreadyRecorded
+    ? fetch(`/api/tools/visit?path=${encodeURIComponent(path)}`, { cache: "no-store" })
+    : fetch("/api/tools/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ toolPath: path, clientKey: getVisitorClientKey() }),
+      });
+
+  const visit = request.then(async (response) => {
+    if (!response.ok) throw new Error("Could not load tool visitor count");
+    const data: { uniqueVisitors?: number; count?: number; visitorKey?: string } = await response.json();
+    if (typeof data.visitorKey === "string") saveVisitorClientKey(data.visitorKey);
+    const count = alreadyRecorded ? data.count : data.uniqueVisitors;
+    if (typeof count !== "number") throw new Error("Missing tool visitor count");
+    recorded.add(path);
+    return count;
+  }).finally(() => visits.delete(path));
+
+  visits.set(path, visit);
+  return visit;
+}
 
 /**
  * Per-tool unique visitors: shows "{Tool name} · N visitors".
@@ -22,52 +50,19 @@ export function ToolVisitorCount({
   className?: string;
   size?: "sm" | "md";
 }) {
-  const [count, setCount] = React.useState<number | null>(null);
+  const [result, setResult] = React.useState<{ path: string; count: number | null }>();
 
   React.useEffect(() => {
-    if (!path || typeof window === "undefined") return;
-
-    let clientKey: string | undefined;
-    try {
-      clientKey = localStorage.getItem(CLIENT_KEY) ?? undefined;
-    } catch {
-      clientKey = undefined;
-    }
-
-    const already = recorded.has(path);
-    if (already) {
-      fetch(`/api/tools/visit?path=${encodeURIComponent(path)}`, { credentials: "include" })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data: { count?: number } | null) => {
-          if (typeof data?.count === "number") setCount(data.count);
-          else setCount(0);
-        })
-        .catch(() => setCount(0));
-      return;
-    }
-    recorded.add(path);
-
-    fetch("/api/tools/visit", {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ toolPath: path, ...(clientKey ? { clientKey } : {}) }),
-    })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: { uniqueVisitors?: number; visitorKey?: string } | null) => {
-        if (typeof data?.visitorKey === "string") {
-          try {
-            localStorage.setItem(CLIENT_KEY, data.visitorKey);
-          } catch {
-            /* private mode */
-          }
-        }
-        setCount(typeof data?.uniqueVisitors === "number" ? data.uniqueVisitors : 0);
-      })
-      .catch(() => setCount(0));
+    let active = true;
+    recordVisit(path).then(
+      (count) => { if (active) setResult({ path, count }); },
+      () => { if (active) setResult({ path, count: null }); },
+    );
+    return () => { active = false; };
   }, [path]);
 
-  const display = count === null ? "…" : formatNumber(count);
+  const count = result?.path === path ? result.count : undefined;
+  const display = count === undefined ? "…" : count === null ? "—" : formatNumber(count);
   const noun = count === 1 ? "visitor" : "visitors";
 
   return (

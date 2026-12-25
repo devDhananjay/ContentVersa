@@ -3,6 +3,9 @@ import { z } from "zod";
 import { runAiAssist, buildPlaceholderImageUrl, type AiAction } from "@/lib/ai/assist";
 import { BlogGenerationError } from "@/lib/ai/generate-full-blog";
 import { requireUser } from "@/lib/auth";
+import { resolveUserId } from "@/lib/auth/resolve-user-id";
+import { isAdminRole } from "@/lib/auth/roles";
+import { AI_PASS_PRICE_INR, hasAiPass } from "@/lib/payments/razorpay";
 import {
   getBlogPermissionsForSession,
   isAiBlogWriteAction,
@@ -50,6 +53,21 @@ export async function POST(req: Request) {
     const session = await requireUser();
     const body = await req.json();
     const parsed = Schema.parse(body);
+
+    if (!isAdminRole(session.role)) {
+      const userId = await resolveUserId(session);
+      const unlocked = userId ? await hasAiPass(userId) : false;
+      if (!unlocked) {
+        return NextResponse.json(
+          {
+            error: `AI Writing Assist & AI Article Generation requires the ₹${AI_PASS_PRICE_INR} AI Pass. Manual writing is always free.`,
+            code: "PAYMENT_REQUIRED",
+            priceInr: AI_PASS_PRICE_INR,
+          },
+          { status: 402 }
+        );
+      }
+    }
 
     if (isAiBlogWriteAction(parsed.action)) {
       const perms = await getBlogPermissionsForSession(session);

@@ -2,11 +2,20 @@ import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
+import {
+  RECOMMENDATION_BUCKET_PREFIX, RECOMMENDATION_SOURCES, RECOMMENDATION_VIEW_SLUG,
+  type RecommendationBucket, type RecommendationSource,
+} from "@/lib/analytics/content-recommendations";
+import { CONTENT_RECOMMENDATION_TARGETS } from "@/lib/seo/content-recommendations";
+import { TOOLS_DIRECTORY_RECOMMENDATION } from "@/lib/seo/popular-tool-recommendations";
+import { directoryTools } from "@/lib/tools/directory";
 import { checkRateLimitAsync } from "@/lib/tools/rate-limit";
 
 const analyticsEventSchema = z.object({
   event: z.enum([
     "module_view",
+    "content_recommendation_view",
+    "content_recommendation_click",
     "tool_view",
     "tool_start",
     "tool_success",
@@ -75,6 +84,30 @@ interface DailyToolBucket {
   zeroResultSearches: number;
 }
 
+const recommendationDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" });
+const sourceSchema = z.enum(RECOMMENDATION_SOURCES);
+const recommendationTargets = new Set([
+  ...CONTENT_RECOMMENDATION_TARGETS.map(({ href }) => href.slice(1)),
+  ...directoryTools.map(({ path }) => path.slice(1)),
+  TOOLS_DIRECTORY_RECOMMENDATION.href.slice(1),
+]);
+
+async function recordRecommendation(source: RecommendationSource, event: "impressions" | "clicks") {
+  const key = RECOMMENDATION_BUCKET_PREFIX + recommendationDay.format(Date.now());
+  await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${key}, 0))`;
+    const previous = await tx.siteSetting.findUnique({ where: { key }, select: { valueJson: true } });
+    const bucket = (previous?.valueJson ?? {}) as RecommendationBucket;
+    const counts = bucket[source] ?? { impressions: 0, clicks: 0 };
+    const valueJson = { ...bucket, [source]: { ...counts, [event]: counts[event] + 1 } };
+    await tx.siteSetting.upsert({
+      where: { key },
+      create: { key, valueJson },
+      update: { valueJson },
+    });
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
+}
+
 export async function POST(req: NextRequest) {
   const ip =
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
@@ -103,6 +136,21 @@ export async function POST(req: NextRequest) {
   }
 
   const { event, tool_slug, duration_ms } = parsed.data;
+  if (event === "content_recommendation_view" || event === "content_recommendation_click") {
+    const source = sourceSchema.safeParse(parsed.data.module_hub);
+    const isView = event === "content_recommendation_view";
+    const validTarget = isView ? tool_slug === RECOMMENDATION_VIEW_SLUG : recommendationTargets.has(tool_slug);
+    if (!source.success || !validTarget) {
+      return NextResponse.json({ ok: false, error: "Invalid recommendation payload" }, { status: 400 });
+    }
+    try {
+      await recordRecommendation(source.data, isView ? "impressions" : "clicks");
+      return NextResponse.json({ ok: true, persisted: true });
+    } catch (error) {
+      console.error("[analytics content recommendation]", error);
+      return NextResponse.json({ ok: true, persisted: false });
+    }
+  }
   const dateKey = new Date().toISOString().slice(0, 10);
   const settingKey = `analytics.tools.daily.${dateKey}`;
 

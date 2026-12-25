@@ -59,8 +59,8 @@ export const textverseTools = {
     keywords: "hindi voice typing english speech to text hindi text to speech हिंदी वॉइस टाइपिंग बोलना लिखना हिंदी स्पीच टू टेक्स्ट",
   },
   "letter-application-maker": {
-    title: "Leave Application, Formal Letter & Hindi Application Maker",
-    description: "Generate ready-to-use English leave applications, bank/office formal letters and Hindi आवेदन पत्र templates.",
+    title: "Leave Application Generator — English & Hindi Letters",
+    description: "Write a leave application in English or Hindi. Fill in the dates and reason, then copy or download it. Includes templates for bank and office letters.",
     guide: "Choose a template, enter recipient, dates and reason, then copy or download as .TXT.",
     example: "Create a clean two-day leave application in English or Hindi in seconds.",
     keywords: "leave application generator hindi letter generator formal letter application writing आवेदन पत्र छुट्टी का पत्र हिन्दी आवेदन औपचारिक पत्र",

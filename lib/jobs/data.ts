@@ -82,7 +82,7 @@ export const getGovtJobsCached = cache(
         count: portals.length,
         source: "portals",
         error: isQuotaOrRateLimitError(message)
-          ? "Live listing feed hit its monthly limit — use official commission portals below until the feed renews."
+          ? "Live aggregator feed is temporarily unavailable — use the verified official commission portals below."
           : sanitizePublicError(message),
       };
     }

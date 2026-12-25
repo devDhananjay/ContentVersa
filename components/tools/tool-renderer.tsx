@@ -13,6 +13,7 @@ import { PpfCalculatorTool } from "./ppf-calculator-tool";
 import { GstCalculatorTool } from "./gst-calculator-tool";
 import { FuelPriceTool } from "./fuel-price-tool";
 import { SilverRateTool } from "./silver-rate-tool";
+import type { SilverPriceSnapshot } from "@/lib/goldverse/silver-price";
 import { WeatherTool } from "./weather-tool";
 import { CurrencyConverterTool } from "./currency-converter-tool";
 import { AgeCalculatorTool } from "./age-calculator-tool";
@@ -78,7 +79,16 @@ const TOOL_COMPONENTS: Record<ToolSlug, React.ComponentType> = {
   "epf-calculator": EpfCalculatorTool,
 };
 
-export function ToolRenderer({ slug }: { slug: ToolSlug }) {
+export function ToolRenderer({
+  slug,
+  initialSilver,
+}: {
+  slug: ToolSlug;
+  initialSilver?: SilverPriceSnapshot;
+}) {
+  if (slug === "silver-rate") {
+    return <SilverRateTool initial={initialSilver} />;
+  }
   const Component = TOOL_COMPONENTS[slug];
   return <Component />;
 }

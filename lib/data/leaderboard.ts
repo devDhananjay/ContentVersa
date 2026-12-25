@@ -49,6 +49,13 @@ export async function getLeaderboard(limit = 20): Promise<LeaderboardEntry[]> {
   const users = await prisma.user.findMany({
     where: {
       banned: false,
+      email: {
+        notIn: [
+          "kanhanatureoil@gmail.com",
+          "dpconsteel001@gmail.com",
+          "tahira4213@gmail.com",
+        ],
+      },
       blogs: { some: { status: "PUBLISHED" } },
     },
     include: {

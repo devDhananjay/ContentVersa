@@ -15,7 +15,7 @@ const NEVER_CACHE_PREFIXES = [
 
 const OFFLINE_SAFE_TOOL_PREFIXES = [
   "/documentverse",
-  "/bhashaverse",
+  "/languageverse",
   "/examverse",
   "/salaryverse",
   "/businessverse",

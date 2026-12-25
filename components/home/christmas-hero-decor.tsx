@@ -63,28 +63,6 @@ export function ChristmasHeroDecor({ className }: { className?: string }) {
           <StarOrnament className="h-11 w-11 drop-shadow-md" />
         </div>
       </div>
-      {createPortal(
-        <div
-          aria-hidden="true"
-          data-cv-festive="christmas-santa"
-          className="pointer-events-none fixed bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] right-[max(1rem,env(safe-area-inset-right,0px))] z-20 rounded-full bg-black/10 p-1 dark:bg-black/35 dark:ring-2 dark:ring-amber-300/40 sm:right-[4%] print:hidden"
-        >
-          <PremiumSanta className="size-20 drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)] sm:size-32 lg:size-40" />
-          <svg className="absolute -inset-[12%] h-[124%] w-[124%] motion-reduce:hidden" viewBox="0 0 160 180" data-cv-santa-snow="">
-            {[12, 29, 45, 66, 83, 109, 131, 148].map((x, index) => (
-              <circle
-                key={x}
-                className="cv-santa-snowflake"
-                cx={x}
-                cy={0}
-                r={index % 2 === 0 ? 2.3 : 1.4}
-                style={{ animationDelay: `-${index * 0.62}s` }}
-              />
-            ))}
-          </svg>
-        </div>,
-        document.body
-      )}
     </>
   );
 }

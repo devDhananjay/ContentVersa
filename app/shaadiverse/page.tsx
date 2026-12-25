@@ -23,7 +23,7 @@ export default function ShaadiVersePage() {
     <div className="container max-w-6xl space-y-6 py-6 md:py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured) }} />
       <PageBack href="/tools/all" label="All tools" />
-      <ToolWorkspaceHeader title={title} description={description} category="ShaadiVerse" icon={<Heart />} path={BIODATA_PATH} />
+      <ToolWorkspaceHeader title={title} description={description} category="ShaadiVerse" icon={<Heart />} path={BIODATA_PATH} visitorPath={BIODATA_PATH} />
       <BiodataMaker />
       <section aria-labelledby="biodata-format" className="space-y-4 rounded-2xl border bg-card p-5 sm:p-6">
         <h2 id="biodata-format" className="font-display text-2xl font-semibold">Marriage biodata format with photo</h2>

@@ -151,7 +151,7 @@ export function ContentVerseAiHub() {
 
   return (
     <div className="space-y-8">
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {CV_AI_MODES.map((m) => {
           const Icon = m.icon;
           const active = m.id === mode.id;
@@ -162,20 +162,22 @@ export function ContentVerseAiHub() {
               type="button"
               onClick={() => selectMode(m.id)}
               className={cn(
-                "rounded-2xl border p-4 text-left transition-colors",
+                "group rounded-2xl border p-4 text-left transition-all duration-200 hover:-translate-y-0.5",
                 active
-                  ? "border-violet-400/50 bg-violet-500/15 shadow-[0_0_32px_-12px_rgba(167,139,250,0.55)]"
-                  : "border-border/50 bg-muted/10 hover:border-violet-500/30 hover:bg-violet-500/5"
+                  ? "border-[hsl(var(--saffron)/0.55)] bg-gradient-to-br from-[#FAF7F1] to-[#F3ECE0] dark:from-[#1E1F2B] dark:to-[#15161F] shadow-md"
+                  : "border-border/70 bg-card/70 hover:border-[hsl(var(--saffron)/0.35)] hover:bg-card"
               )}
             >
-              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-violet-700 dark:text-violet-300">
-                <Icon className="h-3.5 w-3.5" />
+              <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[hsl(var(--accent))] dark:text-[hsl(var(--saffron))]">
+                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[hsl(var(--saffron)/0.14)]">
+                  <Icon className="h-3.5 w-3.5" />
+                </span>
                 {m.shortTitle}
               </span>
-              <p className="mt-1.5 font-display text-base font-semibold tracking-tight">
+              <p className="mt-2 font-display text-base font-semibold tracking-tight text-foreground">
                 {card.title}
               </p>
-              <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+              <p className="mt-1 line-clamp-2 text-xs text-muted-foreground leading-relaxed">
                 {card.description}
               </p>
             </button>
@@ -183,10 +185,10 @@ export function ContentVerseAiHub() {
         })}
       </div>
 
-      <section className="overflow-hidden rounded-3xl border border-violet-500/25 bg-gradient-to-br from-violet-950/40 via-background to-background">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/40 px-5 py-4">
+      <section className="overflow-hidden rounded-3xl border-[1.5px] border-border/80 bg-gradient-to-br from-[#FAF7F1] via-card to-card dark:from-[#181924] dark:via-card dark:to-card shadow-[0_18px_44px_-18px_rgba(24,24,32,0.18)]">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/60 bg-gradient-to-r from-[hsl(var(--saffron)/0.1)] to-transparent px-5 py-4">
           <div>
-            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-violet-700 dark:text-violet-300">
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[hsl(var(--accent))] dark:text-[hsl(var(--saffron))]">
               <Sparkles className="h-3.5 w-3.5" />
               ContentVerse India AI · {modeUi.title}
             </p>

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { trafficModuleName } from "@/lib/analytics/public-traffic-path";
 import { getAdminPublicTraffic } from "@/lib/data/admin-public-traffic";
 import { formatAdminDate } from "@/lib/admin/list-filters";
+import { RecommendationReport } from "./recommendation-report";
 import { PublicTrafficFilters } from "./public-traffic-filters";
 
 const REPORT_PATH = "/admin/page-visits";
@@ -59,8 +60,9 @@ export async function PublicTrafficReport({ params }: { params: Record<string, s
   const today = dateIst.format(now);
   const yesterday = dateIst.format(now - DAY_MS);
   const weekStart = dateIst.format(now - 6 * DAY_MS);
+  const tenDaysStart = dateIst.format(now - 9 * DAY_MS);
   const to = typeof params.to === "string" && params.to ? params.to : today;
-  const from = typeof params.from === "string" && params.from ? params.from : yesterday;
+  const from = typeof params.from === "string" && params.from ? params.from : tenDaysStart;
   const start = parseDate(from);
   const end = parseDate(to);
   const invalid = !start || !end || from > to || to > today || end.getTime() - start.getTime() >= 366 * DAY_MS;
@@ -88,6 +90,7 @@ export async function PublicTrafficReport({ params }: { params: Record<string, s
     { label: "Yesterday", start: yesterday, end: yesterday },
     { label: "Today", start: today, end: today },
     { label: "Last 7 days", start: weekStart, end: today },
+    { label: "Last 10 days", start: tenDaysStart, end: today },
   ].map((preset) => ({
     label: preset.label,
     href: link({ from: preset.start, to: preset.end }),
@@ -159,6 +162,8 @@ export async function PublicTrafficReport({ params }: { params: Record<string, s
                   label: dateLabel.format(new Date(row.label ?? "")),
                 }))} />
             </div>
+
+            <RecommendationReport from={from} to={to} />
 
             <TrafficTable heading="Pages by views" label="Page" empty="No page traffic recorded for these filters."
               rows={report.pages.map((row) => ({

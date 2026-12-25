@@ -82,6 +82,11 @@ class TextToSpeechEngine {
 
   setSpeechRate(rate: number) {
     this.options.rate = rate;
+    if (isSpeechApiAvailable() && this.speaking && !this.paused && this.queue.length > 0) {
+      this.sessionId += 1;
+      window.speechSynthesis.cancel();
+      this.speakNext();
+    }
   }
 
   getSpeechRate() {

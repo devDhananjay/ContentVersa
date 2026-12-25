@@ -267,6 +267,9 @@ export function Hero({ trendingContent }: Props) {
               <span className="block text-balance text-gradient">
                 ContentVerse India
               </span>
+              <span className="sr-only">
+                {" "}— Live India News, Gold Rate, Sarkari Updates and Free Tools
+              </span>
             </h1>
 
             <div className="h-px w-10 origin-center bg-gradient-to-r from-transparent via-primary/55 to-transparent" />

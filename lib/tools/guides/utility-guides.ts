@@ -1305,13 +1305,13 @@ export const UTILITY_GUIDES: Partial<Record<string, ToolGuide>> = {
       {
         heading: "How to convert images to PDF",
         paragraphs: [
-          "Add your JPG or PNG images, arrange them in the order you want the pages to appear and press “Create PDF & download”. The tool builds a single PDF with one image per page and downloads it as images.pdf.",
+          "Add your JPG or PNG photos and use the up and down buttons to set the page order. Choose the original image size or A4 portrait or landscape, then select “Create PDF & download”.",
           "Before converting, make sure each photo is upright and cropped to the document so the text is large and readable. Crop away tables, fingers and backgrounds to reduce the file size.",
         ],
         bullets: [
           "Supported formats: JPG and PNG",
-          "Image order is page order",
-          "Each file can be up to 25 MB",
+          "Reorder photos before converting",
+          "Combine up to 20 photos, up to 25 MB each",
         ],
       },
       {
@@ -1337,7 +1337,7 @@ export const UTILITY_GUIDES: Partial<Record<string, ToolGuide>> = {
         heading: "Step-by-step: from phone photo to a clean PDF",
         paragraphs: [
           "First, photograph or scan every page and delete blurred or duplicate shots. Second, rotate any sideways photo in your gallery app so it is upright. Third, crop each page so that only the document is visible. Fourth, add the images to the tool in the order you want the pages to appear. Finally, press “Create PDF & download” and open the file once to check the order, orientation and readability.",
-          "If a page is in the wrong place, clear the list and add the images again in the correct order. It takes a minute and is safer than trying to fix the order afterwards.",
+          "If a page is in the wrong place, use the up and down buttons to move the photo and generate the PDF again.",
         ],
         bullets: [
           "Delete blurry and duplicate photos before you start",
@@ -1402,7 +1402,7 @@ export const UTILITY_GUIDES: Partial<Record<string, ToolGuide>> = {
       },
       {
         q: "Can I choose the order of pages?",
-        a: "Yes. The order of the images you add is the order of the pages in the PDF.",
+        a: "Yes. Move any photo up or down before conversion. The final list order is the order of the PDF pages.",
       },
       {
         q: "Are my images uploaded?",
@@ -1417,8 +1417,8 @@ export const UTILITY_GUIDES: Partial<Record<string, ToolGuide>> = {
         a: "iPhones may save pictures as HEIC. Export the photo as JPG, or set the camera format to “Most Compatible”, because the tool accepts only JPG and PNG.",
       },
       {
-        q: "How can I fix a wrong page order?",
-        a: "Clear the list and add the images again in the correct order, because the order of adding is the page order.",
+        q: "Can I make an A4 PDF from photos?",
+        a: "Yes. Select A4 portrait or landscape to fit each photo on an A4 page while keeping its proportions. Choose original image size to keep pages sized to their photos.",
       },
       {
         q: "Can I convert a photo of a document that is sideways?",

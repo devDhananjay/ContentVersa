@@ -1,3 +1,4 @@
+import { AdminPageGuide } from "@/components/admin/page-guide";
 import Link from "next/link";
 import { ArrowLeft, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,12 +24,14 @@ export default async function AdminEnquiriesPage() {
         </Link>
         <h1 className="flex items-center gap-3 font-display text-3xl font-extrabold tracking-tight">
           <MailCheck className="h-8 w-8 text-primary" />
-          Enquiries &amp; alert subscribers
+          Business enquiries &amp; email alerts
         </h1>
         <p className="mt-1 text-muted-foreground">
           Review School ERP / sponsorship enquiries, record follow-ups, and dispatch opted-in alert digests.
         </p>
       </div>
+
+      <AdminPageGuide summary="Business enquiries and email subscriptions are separate from browser push notifications." steps={[{"title": "Enquiries", "description": "Review the request, update its status and save internal follow-up notes."}, {"title": "Follow-up email", "description": "An email is sent only when Send follow-up email is checked."}, {"title": "Alert digest", "description": "Choose a topic and write the email. A test address sends only to that address."}]} links={[{"href": "/admin/notifications", "label": "Browser push report"}]} />
       <EnquiriesClient
         enquiries={enquiries}
         subscriptions={subscriptions}

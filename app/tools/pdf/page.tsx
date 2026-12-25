@@ -40,7 +40,7 @@ export default function PdfToolsHubPage() {
   return (
     <VerseHubPage
       title="PDF Tools"
-      description="Organize pages, add watermarks and page numbers, scan documents to PDF, extract text, or merge, split and compress PDFs."
+      description="Convert photos to PDF, organize pages, add watermarks and page numbers, scan documents, or merge, split and compress PDFs."
       basePath={DOCVERSE_PATH}
       tools={docPdfSlugs.map((slug) => ({ slug, ...docverseTools[slug] }))}
       extraLinks={existingPdfTools}

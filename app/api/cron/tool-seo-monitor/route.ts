@@ -9,7 +9,7 @@ export async function POST(req: Request) {
 
   try {
     const result = await refreshToolSearchMonitor();
-    const status = result.status === "database-unavailable" || result.status === "no-tools" ? 503 : 200;
+    const status = result.status === "updated" || result.status === "running" ? 200 : 503;
     return NextResponse.json(result, { status });
   } catch (error) {
     console.error("[cron tool-seo-monitor]", error);

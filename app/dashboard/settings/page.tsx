@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useSession } from "@/components/auth/use-session";
+import { EditorialPush } from "@/components/notifications/editorial-push";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { ReferralCard } from "@/components/engagement/referral-card";
 import { VidyoraPartnerAd } from "@/components/partners/vidyora-partner-ad";
@@ -97,6 +98,11 @@ export default function SettingsPage() {
   React.useEffect(() => {
     setNotifs(loadNotifPrefs());
   }, []);
+
+  React.useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("section") !== "notifications") return;
+    document.getElementById("contentverse-notifications")?.scrollIntoView();
+  }, [sessionLoading]);
 
   const initials = (name || username || "YOU")
     .split(/\s+/)
@@ -327,8 +333,10 @@ export default function SettingsPage() {
           </div>
         </section>
 
+        <EditorialPush mode="settings" />
+
         <section className="rounded-2xl border bg-card p-6">
-          <h2 className="font-display text-xl font-bold mb-5">Notifications</h2>
+          <h2 className="font-display text-xl font-bold mb-5">Creator notifications</h2>
           <p className="text-xs text-muted-foreground mb-3">
             Saved on this device for now.
           </p>

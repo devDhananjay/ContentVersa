@@ -278,7 +278,7 @@ export const existingPdfTools = [
   { title: "Merge PDF", path: "/tools/merge-pdf" },
   { title: "Split PDF", path: "/tools/split-pdf" },
   { title: "Compress PDF", path: "/tools/compress-pdf" },
-  { title: "Images to PDF", path: "/tools/images-to-pdf" },
+  { title: "Photo to PDF Converter", path: "/tools/images-to-pdf" },
 ];
 
 export const examDocumentSources = [

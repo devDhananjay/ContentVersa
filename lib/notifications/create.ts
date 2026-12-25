@@ -1,6 +1,6 @@
 import { NotificationType, Prisma } from "@prisma/client";
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
-import { sendPushToUser } from "@/lib/notifications/push";
+import { sendPushToUser, sendPushToUsersBulk } from "@/lib/notifications/push";
 import { sendEmail } from "@/lib/email/mailer";
 import {
   notificationEmail,
@@ -94,7 +94,7 @@ export async function createUserNotification(payload: NotificationPayload) {
 
 export async function createUserNotificationsBulk(
   payloads: NotificationPayload[],
-  { sendPush = true }: { sendPush?: boolean } = {}
+  { sendPush = true, sendEmail = true }: { sendPush?: boolean; sendEmail?: boolean } = {}
 ) {
   if (!isDatabaseConfigured() || payloads.length === 0) return 0;
 
@@ -111,15 +111,29 @@ export async function createUserNotificationsBulk(
     const result = await prisma.notification.createMany({ data });
     created += result.count;
 
-    for (const p of slice) {
-      if (sendPush) {
-        void sendPushToUser(p.userId, {
-          title: p.title,
-          body: p.message,
-          link: p.link ?? undefined,
-        });
+    if (sendPush && slice.length > 0) {
+      const sample = slice[0]!;
+      const sameBroadcast = slice.every(
+        (p) => p.title === sample.title && p.message === sample.message && p.link === sample.link
+      );
+      if (sameBroadcast) {
+        await sendPushToUsersBulk(
+          slice.map((p) => p.userId),
+          { title: sample.title, body: sample.message, link: sample.link ?? undefined },
+          sample.type === NotificationType.LIVE_NEWS ? "news" : "account"
+        );
+      } else {
+        for (const p of slice) {
+          await sendPushToUser(p.userId, {
+            title: p.title,
+            body: p.message,
+            link: p.link ?? undefined,
+          });
+        }
       }
-      void emailUserForNotification(p.userId, p);
+    }
+    for (const p of slice) {
+      if (sendEmail) void emailUserForNotification(p.userId, p);
     }
   }
 

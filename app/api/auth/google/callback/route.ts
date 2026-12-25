@@ -8,12 +8,49 @@ import {
 } from "@/lib/auth/google";
 import { persistGoogleUser } from "@/lib/auth/google-user";
 import { isDatabaseConfigured } from "@/lib/prisma";
-import { signSession, setSessionCookie, type SessionUser } from "@/lib/auth";
+import { signSession, setSessionCookie, getCurrentUser, type SessionUser } from "@/lib/auth";
+import { resolveSessionRole } from "@/lib/auth/resolve-session-role";
 import { getAppUrl } from "@/lib/app-url";
+import {
+  ADSENSE_OAUTH_STATE_COOKIE,
+  ADSENSE_OAUTH_STATE_PREFIX,
+  saveAdSenseRefreshToken,
+} from "@/lib/adsense/reporting";
 
 export const runtime = "nodejs";
 
 const OAUTH_STATE_COOKIE = "cv_oauth_state";
+
+async function handleAdSenseCallback(code: string | null, stateParam: string, oauthError: string | null) {
+  const destination = new URL("/admin/monetization", getAppUrl());
+  const jar = await cookies();
+  const expected = jar.get(ADSENSE_OAUTH_STATE_COOKIE)?.value;
+  jar.delete(ADSENSE_OAUTH_STATE_COOKIE);
+
+  const user = await getCurrentUser();
+  const role = user && (await resolveSessionRole(user));
+  if (!user || (role !== "ADMIN" && role !== "SUPER_ADMIN")) {
+    destination.searchParams.set("adsense", "admin_required");
+    return NextResponse.redirect(destination);
+  }
+  if (!expected || stateParam !== `${ADSENSE_OAUTH_STATE_PREFIX}${expected}`) {
+    destination.searchParams.set("adsense", "state_mismatch");
+    return NextResponse.redirect(destination);
+  }
+  if (oauthError || !code) {
+    destination.searchParams.set("adsense", oauthError === "access_denied" ? "access_denied" : "missing_code");
+    return NextResponse.redirect(destination);
+  }
+
+  try {
+    const result = await saveAdSenseRefreshToken(code, user.sub);
+    destination.searchParams.set("adsense", result.ok ? "connected" : "connection_failed");
+  } catch (error) {
+    console.error("[adsense-oauth] connection failed:", error instanceof Error ? error.message : "unknown error");
+    destination.searchParams.set("adsense", "connection_failed");
+  }
+  return NextResponse.redirect(destination);
+}
 
 function fail(reason: string) {
   const url = new URL("/auth/sign-in", getAppUrl());
@@ -73,6 +110,10 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const code = searchParams.get("code");
   const stateParam = searchParams.get("state");
+
+  if (stateParam?.startsWith(ADSENSE_OAUTH_STATE_PREFIX)) {
+    return handleAdSenseCallback(code, stateParam, searchParams.get("error"));
+  }
 
   if (!code || !stateParam) return fail("missing_code");
 

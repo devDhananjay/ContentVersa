@@ -25,7 +25,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="flex flex-col min-h-[calc(100vh-4rem)]">
       <AdminViewBanner pendingCount={pendingCount} pendingReelCount={pendingReelCount} />
-      <div className="flex flex-1">
+      <div className="flex flex-1 flex-col lg:flex-row">
         <AdminSidebar pendingCount={pendingCount} pendingReelCount={pendingReelCount} />
         <div className="flex-1 min-w-0">{children}</div>
       </div>

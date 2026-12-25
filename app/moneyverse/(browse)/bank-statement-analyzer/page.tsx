@@ -46,7 +46,7 @@ export default async function BankStatementAnalyzerPage() {
 
       <PageBack href="/moneyverse" label={t(dict, "nav.moneyverse")} />
 
-      <ToolWorkspaceHeader title="Bank Statement Analyzer for India" description={lead} category="MoneyVerse" icon={<FileSearch />} path="/moneyverse/bank-statement-analyzer" />
+      <ToolWorkspaceHeader title="Bank Statement Analyzer for India" description={lead} category="MoneyVerse" icon={<FileSearch />} path="/moneyverse/bank-statement-analyzer" visitorPath="/moneyverse/bank-statement-analyzer" />
 
       <article className="max-w-3xl space-y-4 text-sm leading-relaxed text-muted-foreground md:text-base">
         {paragraphs.map((p) => (

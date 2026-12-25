@@ -30,7 +30,7 @@ export function EditorialClient({
 
       <Card>
         <CardHeader>
-          <CardTitle>Add content brief / editorial pipeline item</CardTitle>
+          <CardTitle>Plan an article</CardTitle>
         </CardHeader>
         <CardContent>
           <form
@@ -46,9 +46,9 @@ export function EditorialClient({
               });
             }}
           >
-            <Input name="title" placeholder="Article / Guide Title" required />
-            <Input name="topicCluster" placeholder="Topic Cluster (e.g. docverse-exam, bizverse-gst)" required />
-            <Input name="targetKeyword" placeholder="Primary Target Keyword" required />
+            <label className="space-y-1 text-sm"><span className="block">Article / Guide Title</span><Input name="title" placeholder="Article / Guide Title" required /></label>
+            <label className="space-y-1 text-sm"><span className="block">Topic Cluster (e.g. docverse-exam, bizverse-gst)</span><Input name="topicCluster" placeholder="Topic Cluster (e.g. docverse-exam, bizverse-gst)" required /></label>
+            <label className="space-y-1 text-sm"><span className="block">Primary Target Keyword</span><Input name="targetKeyword" placeholder="Primary Target Keyword" required /></label>
             <GlassSelect name="searchIntent" defaultValue="informational" className="h-10 px-3 text-sm">
               <option value="informational">Informational intent</option>
               <option value="transactional">Transactional / Tool intent</option>
@@ -57,9 +57,9 @@ export function EditorialClient({
             <GlassSelect name="stage" defaultValue="Draft" className="h-10 px-3 text-sm">
               {EDITORIAL_STAGES.map((s) => <option key={s} value={s}>{s}</option>)}
             </GlassSelect>
-            <Input name="assignedAuthor" placeholder="Author / Reviewer Name" required />
-            <Input name="targetDate" type="date" defaultValue={new Date().toISOString().slice(0, 10)} required />
-            <Input name="notes" placeholder="Editorial / source notes (optional)" />
+            <label className="space-y-1 text-sm"><span className="block">Author / Reviewer Name</span><Input name="assignedAuthor" placeholder="Author / Reviewer Name" required /></label>
+            <label className="space-y-1 text-sm"><span className="block">Due date</span><Input name="targetDate" type="date" defaultValue={new Date().toISOString().slice(0, 10)} required /></label>
+            <label className="space-y-1 text-sm"><span className="block">Editorial / source notes (optional)</span><Input name="notes" placeholder="Editorial / source notes (optional)" /></label>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" name="sourceVerified" /> Primary / official sources verified
             </label>
@@ -74,7 +74,7 @@ export function EditorialClient({
       </Card>
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-4">
+        <CardHeader className="flex flex-wrap items-center justify-between gap-4">
           <CardTitle>Content calendar &amp; workflow ({filtered.length})</CardTitle>
           <GlassSelect value={stageFilter} onChange={(e) => setStageFilter(e.target.value)} className="h-9 px-3 text-xs">
             <option value="ALL">All stages</option>
@@ -83,7 +83,7 @@ export function EditorialClient({
         </CardHeader>
         <CardContent>
           {filtered.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No editorial workflow entries recorded yet.</p>
+            <p className="text-sm text-muted-foreground">{items.length ? "No entries match this stage. Choose All stages to see your content plan." : "No content plans yet. Add a title, author and due date above."}</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
@@ -116,7 +116,9 @@ export function EditorialClient({
                           variant="ghost"
                           size="sm"
                           onClick={() => start(async () => {
-                            await deleteSettingKeyAction("editorial.item.", item.id);
+                            if (!window.confirm(`Remove the planning record for “${item.title}”? The article itself will remain unchanged.`)) return;
+                            const res = await deleteSettingKeyAction("editorial.item.", item.id);
+                            setMsg(res.ok ? "Planning record removed." : "Could not remove the record.");
                           })}
                         >
                           Remove
@@ -137,7 +139,7 @@ export function EditorialClient({
         </CardHeader>
         <CardContent className="space-y-4">
           <form
-            className="grid gap-3 sm:grid-cols-[1fr_1fr_auto_auto_auto]"
+            className="grid gap-3 lg:grid-cols-[1fr_1fr_auto_auto_auto]"
             onSubmit={(e) => {
               e.preventDefault();
               const fd = new FormData(e.currentTarget);
@@ -149,11 +151,11 @@ export function EditorialClient({
               });
             }}
           >
-            <Input name="source" placeholder="/old-path" required />
-            <Input name="destination" placeholder="/new-canonical-path" required />
+            <label className="space-y-1 text-sm"><span className="block">/old-path</span><Input name="source" placeholder="/old-path" required /></label>
+            <label className="space-y-1 text-sm"><span className="block">/new-canonical-path</span><Input name="destination" placeholder="/new-canonical-path" required /></label>
             <GlassSelect name="code" defaultValue="301" className="h-10 px-2 text-sm">
-              <option value="301">301</option>
-              <option value="302">302</option>
+              <option value="301">301 · Permanent</option>
+              <option value="302">302 · Temporary</option>
             </GlassSelect>
             <label className="flex items-center gap-1.5 text-xs">
               <input type="checkbox" name="active" defaultChecked /> Active
@@ -165,7 +167,7 @@ export function EditorialClient({
               {redirects.map((r) => (
                 <li key={r.id} className="flex items-center justify-between rounded border px-3 py-2">
                   <span><code>{r.source}</code> → <code>{r.destination}</code> ({r.code}, {r.active ? "active" : "paused"})</span>
-                  <Button type="button" variant="ghost" size="sm" onClick={() => start(async () => { await deleteSettingKeyAction("seo.redirect.", r.id); })}>
+                  <Button type="button" variant="ghost" size="sm" onClick={() => start(async () => { if (!window.confirm(`Remove redirect ${r.source} → ${r.destination}?`)) return; const res = await deleteSettingKeyAction("seo.redirect.", r.id); setMsg(res.ok ? "Redirect removed." : "Could not remove the redirect."); })}>
                     Delete
                   </Button>
                 </li>

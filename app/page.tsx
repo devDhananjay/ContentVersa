@@ -59,15 +59,16 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
+  const toolCount = getUnifiedToolCatalog().filter((e) => !e.id.startsWith("hub-")).length;
   return buildMetadata({
     title:
       locale === "hi"
-        ? "ContentVerse India — भारतीय गाइड्स, समझाने वाले लेख और कहानियाँ"
-        : "ContentVerse India — original Indian guides, explainers and stories",
+        ? `ContentVerse — आज की खबरें, गोल्ड रेट, सरकारी अपडेट्स और ${toolCount}+ मुफ़्त टूल्स`
+        : `ContentVerse — Live India News, Gold Rate, Sarkari Updates & ${toolCount}+ Free Tools`,
     description:
       locale === "hi"
-        ? "पैसे, योजनाएँ, नौकरियाँ और रोज़मर्रा के कैसे-करें — मूल भारतीय गाइड्स और मुफ़्त कैलकुलेटर्स।"
-        : "Original Indian guides, explainers and stories on money, schemes, jobs, and everyday how-tos — with free calculators as supporting tools.",
+        ? `आज की ताज़ा खबरें, 22K/24K गोल्ड व सिल्वर रेट, सरकारी अपडेट्स, भारतीय गाइड्स और ${toolCount}+ मुफ़्त कैलकुलेटर, PDF व इमेज टूल्स।`
+        : `Live India news, today's 22K/24K gold & silver rates, sarkari updates, Indian guides, and ${toolCount}+ free calculators, PDF & image tools on ContentVerse.`,
     path: withLocalePrefix("/", locale),
     keywords: [
       "ContentVerse India",

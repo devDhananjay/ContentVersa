@@ -12,8 +12,12 @@ import {
   type HelpLink,
 } from "@/lib/help/chat-knowledge";
 import { SITE_MAP_NAV } from "@/lib/data/site-map-tree";
-import { recommendToolsForTask } from "@/lib/tools/task-intent";
-import { localeFromPathname } from "@/lib/i18n/config";
+import { recommendToolsForTask, stripTaskFillers } from "@/lib/tools/task-intent";
+import { searchToolCatalog } from "@/lib/tools/catalog";
+import { getFinanceTickerData } from "@/lib/finance/yahoo";
+import { getGoldPriceSnapshot } from "@/lib/goldverse/gold-price";
+import { fetchIndiaTrends } from "@/lib/trending/google-trends";
+import { localeFromPathname, withLocalePrefix } from "@/lib/i18n/config";
 
 export type HelpChatMessage = {
   role: "user" | "assistant";
@@ -27,31 +31,67 @@ export type HelpChatResult = {
 };
 
 function extractSearchTerm(query: string): string {
-  return query
+  const stripped = stripTaskFillers(query)
     .replace(
-      /^(show|find|search|latest|trending|articles?|blogs?|about|on|read|me|kuch|koi|dikhao|batao|par|ke bare)\s+/gi,
+      /^(show|find|search|latest|trending|articles?|blogs?|news|about|on|read|me|kuch|koi|dikhao|batao|par|ke bare)\s+/gi,
       ""
     )
-    .replace(/\s+(articles?|blogs?|par|ke bare|mein|me)$/gi, "")
+    .replace(/\s+(articles?|blogs?|news|par|ke bare|mein|me)$/gi, "")
     .trim();
+  return stripped || query.trim();
 }
 
 function buildSearchReply(
   query: string,
   locale: "en" | "hi"
 ): HelpChatResult | null {
+  if (/^(latest|today'?s?|top|breaking|show|find)?\s*(india\s*)?(news|headlines|खबर|खबरें|समाचार)\s*$/i.test(query.trim())) {
+    return {
+      reply:
+        locale === "hi"
+          ? "ताज़ा खबरें और ट्रेंडिंग स्टोरीज यहाँ देखें:"
+          : "Check today's top headlines & trending stories:",
+      source: "search",
+      links: [
+        { label: locale === "hi" ? "आज की खबरें" : "Today's News", href: "/today" },
+        { label: locale === "hi" ? "ट्रेंडिंग" : "Trending", href: "/trending" },
+        { label: locale === "hi" ? "ब्लॉग्स" : "Explore Blogs", href: "/blogs" },
+      ],
+    };
+  }
+
   const term = extractSearchTerm(query);
   if (!term || term.length < 2) return null;
 
-  const blogs = searchBlogs(term).slice(0, 4);
+  const wantsNews = /\b(news|article|articles|blog|blogs|headline)\b|खबर|लेख|ब्लॉग/i.test(query);
+  const tools = wantsNews
+    ? []
+    : searchToolCatalog(term, 3)
+        .filter((t) => t.status === "active")
+        .slice(0, 2);
+  const blogs = searchBlogs(term).slice(0, 3);
   const categories = CATEGORIES.filter(
     (c) =>
       c.name.toLowerCase().includes(term.toLowerCase()) ||
       c.slug.toLowerCase().includes(term.toLowerCase())
-  ).slice(0, 3);
+  ).slice(0, 2);
 
-  if (blogs.length === 0 && categories.length === 0) {
-    if (/trending|latest|popular/.test(term.toLowerCase())) {
+  if (tools.length === 0 && blogs.length === 0 && categories.length === 0) {
+    if (wantsNews) {
+      return {
+        reply:
+          locale === "hi"
+            ? `"${term}" की ताज़ा खबरें यहाँ देखें:`
+            : `Browse latest news & stories for "${term}":`,
+        source: "search",
+        links: [
+          { label: locale === "hi" ? "आज की खबरें" : "Today's News", href: "/today" },
+          { label: locale === "hi" ? "ट्रेंडिंग" : "Trending", href: "/trending" },
+          { label: locale === "hi" ? "ब्लॉग्स" : "Explore Blogs", href: "/blogs" },
+        ],
+      };
+    }
+    if (/trending|latest|popular|ट्रेंडिंग|ब्लॉग|लेख|ताज़ा/.test(term.toLowerCase())) {
       return {
         reply:
           locale === "hi"
@@ -65,26 +105,22 @@ function buildSearchReply(
   }
 
   const links: HelpLink[] = [
-    ...blogs.map((b) => ({ label: b.title, href: `/blogs/${b.slug}` })),
+    ...tools.map((t) => ({
+      label: `Tool: ${t.shortName || t.name}`,
+      href: withLocalePrefix(t.path, locale),
+    })),
+    ...blogs.map((b) => ({
+      label: b.title.length > 48 ? `${b.title.slice(0, 45)}…` : b.title,
+      href: `/blogs/${b.slug}`,
+    })),
     ...categories.map((c) => ({ label: c.name, href: `/categories/${c.slug}` })),
-  ];
+  ].slice(0, 4);
 
-  if (locale === "hi") {
-    const titles = blogs.map((b) => `• ${b.title}`).join("\n");
-    return {
-      reply: blogs.length
-        ? `"${term}" से जुड़े लेख:\n${titles}\n\nनीचे links पर tap करें।`
-        : `"${term}" category मिली — नीचे link खोलें।`,
-      source: "search",
-      links,
-    };
-  }
-
-  const titles = blogs.map((b) => `• ${b.title}`).join("\n");
   return {
-    reply: blogs.length
-      ? `Articles matching "${term}":\n${titles}\n\nTap a link below to read.`
-      : `Found categories for "${term}" — open a link below.`,
+    reply:
+      locale === "hi"
+        ? `"${term}" के लिए सबसे अच्छे रिजल्ट — खोलने के लिए tap करें:`
+        : `Top matches for "${term}" — tap to open:`,
     source: "search",
     links,
   };
@@ -131,7 +167,14 @@ async function askGemini(
     ? `${transcript}\nUser: ${message}`
     : message;
 
-  return callGeminiText(helpSystemPrompt(pagePath, locale), user, 320);
+  try {
+    return await Promise.race([
+      callGeminiText(helpSystemPrompt(pagePath, locale), user, 320),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 6000)),
+    ]);
+  } catch {
+    return null;
+  }
 }
 
 const WELCOME_GEMINI_SYSTEM = `You are ContentVerse India Help greeting a new website visitor.
@@ -142,33 +185,9 @@ No markdown headers. You may use **bold** sparingly. Do not invent features.`;
 
 export async function generateWelcomeMessage(
   locale: "en" | "hi" = "en",
-  pagePath?: string
+  _pagePath?: string
 ): Promise<HelpChatResult> {
   const fallback = staticWelcome(locale);
-
-  if (isGeminiConfigured()) {
-    const prompt =
-      locale === "hi"
-        ? "नए visitor को ContentVerse India पर स्वागत करो। Hello और Namaste दोनों बोलो। पूरा जवाब हिंदी (देवनागरी) में लिखो।"
-        : "Greet a new visitor landing on ContentVerse India. Start with Hello! Write the entire reply in English only.";
-    const system =
-      locale === "hi"
-        ? `${WELCOME_GEMINI_SYSTEM}\nCRITICAL: Write ONLY in Hindi (Devanagari). Start with Hello! and Namaste!`
-        : `${WELCOME_GEMINI_SYSTEM}\nCRITICAL: Write ONLY in English. You may say Namaste once as a greeting.`;
-    const ai = await callGeminiText(
-      `${system}\nPage: ${pagePath || "/"}`,
-      prompt,
-      400
-    );
-    if (ai && ai.length >= 80) {
-      return {
-        reply: ai,
-        source: "gemini",
-        links: fallback.links,
-      };
-    }
-  }
-
   return { reply: fallback.reply, source: "local", links: fallback.links };
 }
 
@@ -193,6 +212,158 @@ export async function respondToHelpChat(opts: {
 
   const locale = detectLocale(message);
   const linkLocale = opts.pagePath && localeFromPathname(opts.pagePath) === "hi" ? "hi" : locale;
+
+  if (/summarize what i can do on this page|इस पेज .* संक्षिप्त सार/i.test(message)) {
+    const p = opts.pagePath || "/";
+    const isHi = locale === "hi";
+    if (p.startsWith("/tools")) {
+      return {
+        reply: isHi
+          ? "यहाँ **500+ फ्री ऑनलाइन टूल्स** हैं — PDF, Image, Finance (SIP/EMI/Tax), India Utilities और AI। ऊपर search करें या नीचे category खोलें।"
+          : "You're in **Tools** — 500+ free browser-first utilities for PDF, Image, Finance (SIP/EMI/Tax), and India calculators.",
+        source: "local",
+        links: [
+          { label: "All Tools", href: "/tools" },
+          { label: "PDF Tools", href: "/tools/pdf" },
+          { label: "Finance Calculators", href: "/tools/finance" },
+        ],
+      };
+    }
+    if (p.startsWith("/finance") || p.startsWith("/goldverse")) {
+      return {
+        reply: isHi
+          ? "यहाँ **लाइव मार्केट, स्टॉक वॉचलिस्ट, और गोल्ड-सिल्वर रेट्स** देख सकते हैं, साथ ही EMI/SIP/Tax कैलकुलेटर भी उपयोग कर सकते हैं।"
+          : "Track **live Nifty/Sensex, stock watchlists, and Gold/Silver rates** here, or jump straight to SIP, EMI, and Tax calculators.",
+        source: "local",
+        links: [
+          { label: "Finance Hub", href: "/finance" },
+          { label: "Gold & Silver", href: "/goldverse" },
+          { label: "SIP Calculator", href: "/tools/finance/sip-calculator" },
+        ],
+      };
+    }
+    if (p.startsWith("/blogs") || p.startsWith("/today") || p.startsWith("/trending")) {
+      return {
+        reply: isHi
+          ? "यहाँ **ताज़ा खबरें, ट्रेंडिंग स्टोरीज़ और क्रिएटर ब्लॉग्स** पढ़ सकते हैं — और अपना लेख भी पब्लिश कर सकते हैं।"
+          : "Read **latest India headlines, trending stories, and creator blogs** here — or publish your own article in minutes.",
+        source: "local",
+        links: [
+          { label: "Today's News", href: "/today" },
+          { label: "Explore Blogs", href: "/blogs" },
+          { label: "Write Article", href: "/dashboard/create" },
+        ],
+      };
+    }
+    return {
+      reply: isHi
+        ? "**ContentVerse India** पर आप ताज़ा खबरें पढ़ सकते हैं, 500+ फ्री टूल्स (PDF, Image, Finance) इस्तेमाल कर सकते हैं, Gold/Stock ट्रैक कर सकते हैं, और अपना ब्लॉग लिख सकते हैं।"
+        : "On **ContentVerse India**, you can read live India news, use 500+ free tools (PDF, Image, Finance), track Gold & Stocks, and publish your own articles.",
+      source: "local",
+      links: [
+        { label: "Today's News", href: "/today" },
+        { label: "500+ Tools", href: "/tools" },
+        { label: "Gold & Silver", href: "/goldverse" },
+        { label: "Write Article", href: "/dashboard/create" },
+      ],
+    };
+  }
+
+  if (
+    /(trending|viral|ट्रेंडिंग).*(keyword|keywords|topic|topics|india|today|now|आज|टॉप)|(top\s*\d*\s*trending|what'?s trending)/i.test(
+      message
+    ) &&
+    !/\b(blog|blogs|article|articles)\b|ब्लॉग|लेख/i.test(message)
+  ) {
+    try {
+      const trends = await Promise.race([
+        fetchIndiaTrends(),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500)),
+      ]);
+      if (trends?.length) {
+        const top5 = trends.slice(0, 5);
+        const lines = top5
+          .map((t, idx) => `${idx + 1}. **${t.title}**${t.traffic ? ` (${t.traffic})` : ""}`)
+          .join("\n");
+        return {
+          reply:
+            locale === "hi"
+              ? `🔥 **आज के टॉप 5 ट्रेंडिंग कीवर्ड (India):**\n${lines}`
+              : `🔥 **Top 5 Trending Keywords in India Today:**\n${lines}`,
+          source: "local",
+          links: [
+            ...top5.slice(0, 3).map((t) => ({ label: t.title, href: t.href })),
+            { label: locale === "hi" ? "सभी ट्रेंड्स देखें" : "All Trending Topics", href: "/trending" },
+          ],
+        };
+      }
+    } catch {
+      // Fall through
+    }
+  }
+
+  if (/nifty|sensex|निफ्टी|सेंसेक्स/i.test(message) && !/alert|watchlist|अलर्ट/i.test(message)) {
+    try {
+      const ticker = await Promise.race([
+        getFinanceTickerData(),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500)),
+      ]);
+      if (ticker?.nifty && ticker?.sensex) {
+        const fmt = (n: number) =>
+          n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+        const pct = (p: number) => `${p >= 0 ? "+" : ""}${p.toFixed(2)}%`;
+        const top = ticker.topGainers?.[0];
+        const topLine = top
+          ? `\n• **Top Gainer:** ${top.symbol.replace(".NS", "")} (₹${fmt(top.price)}, ${pct(top.changePercent)})`
+          : "";
+        return {
+          reply:
+            locale === "hi"
+              ? `📊 **लाइव मार्केट अपडेट:**\n• **Nifty 50:** ${fmt(ticker.nifty.price)} (${pct(ticker.nifty.changePercent)})\n• **Sensex:** ${fmt(ticker.sensex.price)} (${pct(ticker.sensex.changePercent)})${topLine}`
+              : `📊 **Live Market Snapshot:**\n• **Nifty 50:** ${fmt(ticker.nifty.price)} (${pct(ticker.nifty.changePercent)})\n• **Sensex:** ${fmt(ticker.sensex.price)} (${pct(ticker.sensex.changePercent)})${topLine}`,
+          source: "local",
+          links: [
+            { label: locale === "hi" ? "Finance Hub खोलें" : "Open Finance Hub", href: "/finance" },
+            { label: locale === "hi" ? "Stock Watchlist" : "Stock Watchlist", href: "/finance" },
+          ],
+        };
+      }
+    } catch {
+      // Fall through to standard FAQ/search
+    }
+  }
+
+  if (
+    /(gold|sona|सोने|सोना).*(rate|price|today|bhav|भाव|कीमत)|(rate|price|bhav|भाव|कीमत).*(gold|sona|सोने|सोना)/i.test(
+      message
+    ) &&
+    !/loan|making|wastage|emi|calculator|कैलकुलेटर/i.test(message)
+  ) {
+    try {
+      const gold = await Promise.race([
+        getGoldPriceSnapshot(),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500)),
+      ]);
+      const lead = gold?.rates?.[0];
+      if (lead) {
+        const fmt = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
+        return {
+          reply:
+            locale === "hi"
+              ? `🪙 **आज का गोल्ड रेट (${lead.city}, प्रति 10 ग्राम):**\n• **24K Gold:** ${fmt(lead.gold24k)}\n• **22K Gold:** ${fmt(lead.gold22k)}`
+              : `🪙 **Today's Gold Rate (${lead.city}, per 10g):**\n• **24K Gold:** ${fmt(lead.gold24k)}\n• **22K Gold:** ${fmt(lead.gold22k)}`,
+          source: "local",
+          links: [
+            { label: locale === "hi" ? "सभी शहरों के रेट" : "City-wise Gold Rates", href: "/goldverse" },
+            { label: locale === "hi" ? "ज्वैलरी बिल कैलकुलेटर" : "Jewellery Bill Calculator", href: "/goldverse/calculators/compare-jeweller-quotes" },
+          ],
+        };
+      }
+    } catch {
+      // Fall through
+    }
+  }
+
   const toolRecommendation = recommendToolsForTask(message, linkLocale);
   if (toolRecommendation) {
     return {

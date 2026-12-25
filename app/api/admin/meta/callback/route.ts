@@ -9,7 +9,7 @@ import {
   fetchInstagramProfile,
   fetchUserPages,
 } from "@/lib/meta/graph";
-import { saveMetaIntegration } from "@/lib/meta/store";
+import { getMetaIntegration, saveMetaIntegration } from "@/lib/meta/store";
 
 const STATE_COOKIE = "cv_meta_oauth_state";
 
@@ -57,8 +57,13 @@ export async function GET(req: Request) {
       );
     }
 
-    const page =
-      pages.find((p) => p.instagram_business_account?.id) ?? pages[0];
+    const current = await getMetaIntegration();
+    const page = current
+      ? pages.find((p) => p.id === current.pageId)
+      : pages.find((p) => p.instagram_business_account?.id) ?? pages[0];
+    if (!page || (current && (page.instagram_business_account?.id ?? null) !== (current.igUserId ?? null))) {
+      throw new Error("Reconnect with an account that manages the configured ContentVerse Page and Instagram account.");
+    }
     const igUserId = page.instagram_business_account?.id ?? null;
     let igUsername: string | null = null;
 
@@ -75,6 +80,7 @@ export async function GET(req: Request) {
       pageId: page.id,
       pageName: page.name,
       pageAccessToken: page.access_token,
+      userAccessToken: userToken,
       igUserId,
       igUsername,
       connectedAt: new Date().toISOString(),

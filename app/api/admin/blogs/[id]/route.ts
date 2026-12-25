@@ -294,6 +294,12 @@ export async function PATCH(
       await connectTags(blog.id, parsed.tags);
     }
 
+    if (becomingPublished) {
+      void import("@/lib/notifications/blog-published").then(({ dispatchBlogPublishedNotifications }) =>
+        dispatchBlogPublishedNotifications(blog.id)
+      );
+    }
+
     revalidatePath("/admin/blogs");
     revalidatePath(`/admin/blogs/${blog.id}`);
     revalidatePath("/dashboard/blogs");

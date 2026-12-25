@@ -36,6 +36,7 @@ const LINKEDIN_KEEPER = "/blog/linkedin-profile-india-job-seekers-2026-checklist
 export const CONTENT_REDIRECTS: ContentRedirect[] = [
   { source: "/bhashaverse", destination: "/languageverse" },
   { source: "/hi/bhashaverse", destination: "/hi/languageverse" },
+  { source: "/tools/finance/cagr-investment-return", destination: "/tools/finance/cagr" },
   { source: "/tools/text/hindi-voice-typing", destination: "/tools/text/voice-to-text" },
   { source: "/hi/tools/text/hindi-voice-typing", destination: "/hi/tools/text/voice-to-text" },
   // SIP cluster

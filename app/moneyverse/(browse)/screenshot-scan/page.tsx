@@ -47,7 +47,7 @@ export default async function ScreenshotScanOcrPage() {
 
       <PageBack href="/moneyverse" label={t(dict, "nav.moneyverse")} />
 
-      <ToolWorkspaceHeader title="Screenshot Scan (OCR) for UPI expenses" description={lead} category="MoneyVerse" icon={<ScanLine />} path="/moneyverse/screenshot-scan" />
+      <ToolWorkspaceHeader title="Screenshot Scan (OCR) for UPI expenses" description={lead} category="MoneyVerse" icon={<ScanLine />} path="/moneyverse/screenshot-scan" visitorPath="/moneyverse/screenshot-scan" />
 
       <article className="max-w-3xl space-y-4 text-sm leading-relaxed text-muted-foreground md:text-base">
         {paragraphs.map((p) => (

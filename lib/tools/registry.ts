@@ -49,6 +49,7 @@ export type ToolDef = {
   description: string;
   keywords: string[];
   badge?: string;
+  lastModified?: string;
 };
 
 export const TOOLS_HUB_PATH = "/tools";
@@ -214,26 +215,26 @@ export const TOOL_REGISTRY: ToolDef[] = [
   },
   {
     slug: "nearby-schools",
-    title: "Nearby Schools Finder India",
+    title: "Schools Near Me — Find Schools by City in India",
     shortTitle: "Nearby Schools",
-    description: "Find schools near any location or city across India.",
+    description: "Search for schools in an Indian city or use your current location. Browse nearby results and open a school on the map.",
     keywords: ["schools near me", "nearby schools india", "find school"],
     badge: "Maps",
   },
   {
     slug: "nearby-atms",
-    title: "Nearby ATMs Finder India",
+    title: "ATMs Near Me — Find Nearby ATMs in India",
     shortTitle: "Nearby ATMs",
-    description: "Find cash ATMs near you or around any Indian city.",
+    description: "Find ATMs near your current location or search an Indian city. View nearby cash machines on the map and open directions.",
     keywords: ["atm near me", "nearby atm india", "find atm"],
     badge: "Maps",
   },
   {
     slug: "rto-finder",
-    title: "RTO Code Finder — Vehicle Registration Office India",
-    shortTitle: "RTO Finder",
+    title: "RTO Code Finder India — Search by Code, City or State",
+    shortTitle: "RTO Code Finder",
     description:
-      "Search 1,200+ RTO codes by city or state with office address across India.",
+      "Look up an Indian vehicle registration code like MH12 by code, city or state. See the matching Regional Transport Office and its listed address.",
     keywords: ["rto code finder", "rto office india", "vehicle rto code", "mh12 rto", "bareilly rto"],
     badge: "Vehicle",
   },
@@ -461,11 +462,12 @@ export const TOOL_REGISTRY: ToolDef[] = [
   },
   {
     slug: "images-to-pdf",
-    title: "Images to PDF Converter Free — JPG PNG India",
-    shortTitle: "Images to PDF",
+    title: "Photo to PDF Converter — JPG, PNG & A4",
+    shortTitle: "Photo to PDF",
     description:
-      "Preview JPG or PNG images, combine them into a single PDF, and check the finished document before sharing. Free and works in your browser.",
-    keywords: ["jpg to pdf", "png to pdf", "images to pdf converter free"],
+      "Combine up to 20 JPG or PNG photos into one PDF. Reorder pages, choose original size or A4 portrait or landscape, and preview the PDF in your browser.",
+    keywords: ["photo to pdf converter", "jpg to pdf", "png to pdf", "a4 photo to pdf"],
+    lastModified: "2026-12-22",
     badge: "PDF",
   },
 ];

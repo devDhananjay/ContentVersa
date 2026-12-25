@@ -6,6 +6,7 @@ import { Suspense, type ReactNode } from "react";
 import { Clock, Eye, MessageCircle, Heart, BadgeCheck } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { ListenAudioButton } from "@/components/ui/listen-audio-button";
 import { AuthorActions } from "@/components/blog/author-actions";
 import { TipCreator } from "@/components/blog/tip-creator";
 import { FollowButton } from "@/components/profile/follow-button";
@@ -20,6 +21,10 @@ import { FloatingActions } from "@/components/blog/floating-actions";
 import { NewsIn60Short } from "@/components/blog/news-in-60-short";
 import { ArticleFeedback } from "@/components/blog/article-feedback";
 import { RecommendedBlogs } from "@/components/blog/recommended-blogs";
+import { ContentRecommendations } from "@/components/seo/content-recommendations";
+import { CommunityJoinCta } from "@/components/seo/community-join-cta";
+import { getContentRecommendations } from "@/lib/seo/content-recommendations";
+import { getRecommendationOptions } from "@/lib/seo/content-recommendation-flags";
 import { MultiplexAd } from "@/components/ads/multiplex-ad";
 import { TrackBlogRead } from "@/components/blog/track-reading";
 import { renderMarkdown, extractTOC } from "@/components/blog/markdown";
@@ -37,6 +42,7 @@ import {
 } from "@/lib/utils";
 import { blogCanonicalUrl, buildMetadata, articleJsonLd, SITE } from "@/lib/seo";
 import { isIndexableArticle, isToiNewsBriefing } from "@/lib/seo/crawl-policy";
+import { stripSourcePromoBoilerplate } from "@/lib/seo/news-promo-filter";
 import { getReviewedArticleSearchCopy } from "@/lib/seo/article-search-copy";
 import { redirectTargetFromCanonical } from "@/lib/seo/content-redirects";
 import { CATEGORIES } from "@/lib/data/categories";
@@ -72,12 +78,16 @@ import { markdownToPlainText } from "@/lib/ai/article-summary";
 export const dynamic = "force-dynamic";
 
 function articleDescription(metaDescription: string | null, excerpt: string | null, content: string): string {
-  const summary = metaDescription?.trim() || excerpt?.trim();
-  if (summary) return summary.replace(/\s+/g, " ");
+  const summary = (metaDescription?.trim() || excerpt?.trim() || "").replace(/\s+/g, " ");
+  if (summary.length >= 90) {
+    return summary.length <= 165 ? summary : `${summary.slice(0, 161).replace(/\s+\S*$/, "")}…`;
+  }
   const text = markdownToPlainText(content)
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/\s+/g, " ");
-  return text.length <= 160 ? text : `${text.slice(0, 161).replace(/\s+\S*$/, "")}…`;
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!text) return summary;
+  return text.length <= 160 ? text : `${text.slice(0, 156).replace(/\s+\S*$/, "")}…`;
 }
 
 export async function generateMetadata({
@@ -190,12 +200,23 @@ export default async function BlogPage({
   const isToiBriefing = Boolean(blog.metaKeywords?.includes("toi-rewrite"));
   const isUsefulNews = Boolean(blog.metaKeywords?.includes(USEFUL_NEWS_KEYWORD));
   const rawBody = localized.content;
-  const bodyContent = isToiBriefing
-    ? dedupeBriefingParagraphs(rawBody)
-    : rawBody;
+  const bodyContent = stripSourcePromoBoilerplate(
+    isToiBriefing ? dedupeBriefingParagraphs(rawBody) : rawBody
+  );
   const usefulSections = isUsefulNews ? parseUsefulNewsSections(bodyContent) : null;
   const toc = extractTOC(bodyContent);
   const url = `${SITE.url}${withLocalePrefix(`/blog/${blog.slug}`, locale)}`;
+
+  const { disabledPaths, fallbackLinks } = await getRecommendationOptions();
+  const contextualLinks = getContentRecommendations(
+    {
+      title: blog.title,
+      summary: blog.excerpt,
+      categories: blog.category ? [blog.category] : [],
+    },
+    new Set(disabledPaths),
+    4
+  );
 
   const engagement =
     isPublic && isDatabaseConfigured() && blog.id
@@ -409,6 +430,13 @@ export default async function BlogPage({
                   <Clock className="h-3 w-3" />
                   <span className="font-medium">{blog.readingTime} min read</span>
                   <span aria-hidden>·</span>
+                  <ListenAudioButton
+                    text={`${blog.title}. ${blog.content.replace(/[#*_`>\[\]()!-]+/g, " ").slice(0, 3500)}`}
+                    lang={/[\u0900-\u097F]/.test(blog.title) ? "hi-IN" : "en-IN"}
+                    label={/[\u0900-\u097F]/.test(blog.title) ? "लेख सुनें" : "Listen"}
+                    className="h-7 px-2 text-xs"
+                  />
+                  <span aria-hidden>·</span>
                   <Eye className="h-3 w-3" /> {formatNumber(blog.views)}
                   <span aria-hidden>·</span>
                   <Heart className="h-3 w-3" /> {formatNumber(blog.likes)}
@@ -584,6 +612,17 @@ export default async function BlogPage({
               </div>
             )}
 
+            <ContentRecommendations
+              links={contextualLinks}
+              fallbackLinks={fallbackLinks}
+              source={isToiBriefing ? "news-story" : "article"}
+              className="mt-8"
+            />
+
+            <div className="mt-6">
+              <CommunityJoinCta compact />
+            </div>
+
             <div className="mt-10 p-6 rounded-3xl border bg-card">
               <AuthorActions
                 id={blog.author.id}
@@ -597,6 +636,7 @@ export default async function BlogPage({
                 layout="card"
                 avatarSize="lg"
                 showFollow={!isOwnArticle}
+                showEditorialReview={!isToiBriefing}
                 publishedLabel={formatIstDateTime(blog.publishedAt)}
                 updatedLabel={
                   blog.updatedAt &&
@@ -664,7 +704,16 @@ export default async function BlogPage({
           <StickyWhatsAppShare url={url} title={localized.title} />
         ) : null}
 
-        {isPublic ? <ArticleNextSteps category={blog.category} isNews={isToiBriefing} locale={locale} /> : null}
+        {isPublic ? (
+          <ArticleNextSteps
+            isNews={isToiBriefing || isUsefulNews}
+            context={{
+              title: blog.title,
+              summary: blog.excerpt,
+              categories: [blog.category ?? "", blog.metaKeywords?.match(/\btoi-feed:([a-z0-9_-]+)\b/i)?.[1] ?? ""],
+            }}
+          />
+        ) : null}
         <Suspense fallback={null}>
           <RecommendedBlogs slug={slug} />
         </Suspense>

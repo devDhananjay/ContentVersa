@@ -5,7 +5,14 @@ import { AdminBlogsTable } from "@/components/admin/admin-blogs-table";
 import { getAdminBlogs, getAdminBlogsByStatus } from "@/lib/data/admin-data";
 
 export default async function AdminBlogsPage() {
-  const [all, byStatus] = await Promise.all([getAdminBlogs("ALL"), getAdminBlogsByStatus()]);
+  const byStatus = await getAdminBlogsByStatus();
+  const all = [
+    ...byStatus.pending,
+    ...byStatus.published,
+    ...byStatus.rejected,
+    ...byStatus.draft,
+    ...byStatus.archived,
+  ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
   return (
     <div className="container py-8 max-w-6xl">

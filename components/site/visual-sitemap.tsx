@@ -14,7 +14,6 @@ import {
   ExternalLink,
 } from "lucide-react";
 import {
-  SITE_MAP_ADMIN,
   SITE_MAP_FOOTER,
   SITE_MAP_MODULES,
   SITE_MAP_NAV,
@@ -197,7 +196,7 @@ function TreeItem({
   );
 }
 
-function ModuleCard({
+export function ModuleCard({
   module,
   showConnector = true,
 }: {
@@ -355,12 +354,6 @@ export function VisualSitemap() {
             <ModuleCard key={mod.id} module={mod} showConnector={false} />
           ))}
         </div>
-      </div>
-
-      {/* ─── Admin ─── */}
-      <SectionConnector label="Admin Panel · Staff only" colorClass="border-red-400/40" />
-      <div className="max-w-5xl mx-auto w-full">
-        <ModuleCard module={SITE_MAP_ADMIN} showConnector={false} />
       </div>
 
       {/* ─── Footer ─── */}

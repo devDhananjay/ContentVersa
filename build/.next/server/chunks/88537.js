@@ -1,0 +1,1 @@
+"use strict";exports.id=88537,exports.ids=[88537],exports.modules={88537:(a,b,c)=>{c.d(b,{buildHreflangAlternates:()=>f});var d=c(57600),e=c(60790);function f(a){let b=d.CT.url.replace(/\/$/,""),c=("/"===a?"":a.startsWith("/")?a:`/${a}`)||"/",f=`${b}${"/"===c?"/":c}`;return{languages:{"en-IN":f,"hi-IN":`${b}${(0,e.withLocalePrefix)(c,"hi")}`,"x-default":f}}}}};

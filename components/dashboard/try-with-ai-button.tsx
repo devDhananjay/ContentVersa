@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AiPlanModal } from "@/components/ai/ai-plan-modal";
 import { cn } from "@/lib/utils";
 import type { FullBlogPackage } from "@/lib/ai/full-blog-package";
 
@@ -33,6 +34,7 @@ export function TryWithAiButton({
   size = "sm",
 }: Props) {
   const [loading, setLoading] = React.useState(false);
+  const [planOpen, setPlanOpen] = React.useState(false);
 
   const run = async () => {
     setLoading(true);
@@ -46,7 +48,12 @@ export function TryWithAiButton({
         result?: string | string[] | FullBlogPackage;
         blog?: FullBlogPackage;
         error?: string;
+        code?: string;
       };
+      if (res.status === 402 || data.code === "PAYMENT_REQUIRED") {
+        setPlanOpen(true);
+        return;
+      }
       if (!res.ok) throw new Error(data.error || "AI failed");
 
       if (action === "generate-from-title" && data.blog) {
@@ -67,24 +74,31 @@ export function TryWithAiButton({
   };
 
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      size={size}
-      disabled={disabled || loading}
-      onClick={run}
-      className={cn(
-        "h-auto py-1 px-2 text-xs gap-1 text-neon-purple hover:text-neon-purple hover:bg-neon-purple/10",
-        className
-      )}
-    >
-      {loading ? (
-        <Loader2 className="h-3 w-3 animate-spin" />
-      ) : (
-        <Sparkles className="h-3 w-3" />
-      )}
-      {label}
-    </Button>
+    <>
+      <Button
+        type="button"
+        variant="ghost"
+        size={size}
+        disabled={disabled || loading}
+        onClick={run}
+        className={cn(
+          "h-auto py-1 px-2 text-xs gap-1 text-neon-purple hover:text-neon-purple hover:bg-neon-purple/10",
+          className
+        )}
+      >
+        {loading ? (
+          <Loader2 className="h-3 w-3 animate-spin" />
+        ) : (
+          <Sparkles className="h-3 w-3" />
+        )}
+        {label}
+      </Button>
+      <AiPlanModal
+        open={planOpen}
+        onOpenChange={setPlanOpen}
+        onUnlocked={() => void run()}
+      />
+    </>
   );
 }
 

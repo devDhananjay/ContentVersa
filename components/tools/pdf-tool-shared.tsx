@@ -1,12 +1,14 @@
 "use client";
 
 import { useLocale } from "@/components/i18n/use-dictionary";
+import { usePathname } from "next/navigation";
 import * as React from "react";
-import { FileUp, X } from "lucide-react";
+import { ArrowDown, ArrowUp, FileUp, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { PDF_MAX_BYTES, formatBytes } from "@/lib/tools/pdf-client";
+import { clearWorkflowFile, readWorkflowFile, type StoredFileWorkflow } from "@/lib/tools/workflow-handoff";
 import { DocumentPreview, DocumentPreviews } from "./document-preview";
 
 export function PdfPrivacyNote() {
@@ -22,10 +24,12 @@ export function PdfPrivacyNote() {
 export function FileList({
   files,
   onRemove,
+  onMove,
   disabled,
 }: {
   files: File[];
   onRemove: (index: number) => void;
+  onMove?: (from: number, to: number) => void;
   disabled?: boolean;
 }) {
   const hi = useLocale() === "hi";
@@ -41,15 +45,37 @@ export function FileList({
             {f.name}{" "}
             <span className="text-muted-foreground">({formatBytes(f.size)})</span>
           </span>
-          <button
-            type="button"
-            disabled={disabled}
-            aria-label={hi ? `${f.name} हटाएँ` : `Remove ${f.name}`}
-            onClick={() => onRemove(i)}
-            className="grid size-11 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-muted hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <div className="flex shrink-0 items-center">
+            {onMove && files.length > 1 && (
+              <>
+                <Button
+                  type="button" variant="ghost" size="icon"
+                  disabled={disabled || i === 0}
+                  aria-label={hi ? `${f.name} ऊपर ले जाएँ` : `Move ${f.name} up`}
+                  onClick={() => onMove(i, i - 1)}
+                >
+                  <ArrowUp className="size-4" aria-hidden="true" />
+                </Button>
+                <Button
+                  type="button" variant="ghost" size="icon"
+                  disabled={disabled || i === files.length - 1}
+                  aria-label={hi ? `${f.name} नीचे ले जाएँ` : `Move ${f.name} down`}
+                  onClick={() => onMove(i, i + 1)}
+                >
+                  <ArrowDown className="size-4" aria-hidden="true" />
+                </Button>
+              </>
+            )}
+            <button
+              type="button"
+              disabled={disabled}
+              aria-label={hi ? `${f.name} हटाएँ` : `Remove ${f.name}`}
+              onClick={() => onRemove(i)}
+              className="grid size-11 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-muted hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </li>
       ))}
     </ul>
@@ -63,6 +89,7 @@ export function PdfFilePicker({
   setFiles,
   label,
   hint,
+  reorderable = false,
   disabled,
 }: {
   accept: string;
@@ -71,11 +98,28 @@ export function PdfFilePicker({
   setFiles: React.Dispatch<React.SetStateAction<File[]>>;
   label: string;
   hint?: string;
+  reorderable?: boolean;
   disabled?: boolean;
 }) {
   const hi = useLocale() === "hi";
+  const pathname = usePathname();
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [drag, setDrag] = React.useState(false);
+  const [handoff, setHandoff] = React.useState<StoredFileWorkflow | null>(null);
+
+  React.useEffect(() => {
+    if (files.length > 0 || disabled) {
+      setHandoff(null);
+      return;
+    }
+    let cancelled = false;
+    void readWorkflowFile(accept, pathname).then((found) => {
+      if (!cancelled) setHandoff(found);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [accept, disabled, files.length, pathname]);
 
   const add = (list: FileList | File[] | null) => {
     if (!list || disabled) return;
@@ -140,10 +184,55 @@ export function PdfFilePicker({
           e.target.value = "";
         }}
       />
+      {handoff && files.length === 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/25 bg-primary/5 px-3.5 py-2.5 text-xs">
+          <span className="inline-flex min-w-0 items-center gap-2 text-foreground">
+            <Sparkles className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+            <span className="truncate">
+              {hi
+                ? `पिछले टूल की फ़ाइल उपलब्ध है: ${handoff.name} (${formatBytes(handoff.size)})`
+                : `Continue with ${handoff.name} (${formatBytes(handoff.size)}) from previous tool`}
+            </span>
+          </span>
+          <div className="flex shrink-0 items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="h-8 text-xs"
+              onClick={() => {
+                const file = new File([handoff.blob], handoff.name, { type: handoff.type });
+                add([file]);
+                setHandoff(null);
+              }}
+            >
+              {hi ? "इस फ़ाइल का उपयोग करें" : "Use this file"}
+            </Button>
+            <button
+              type="button"
+              aria-label={hi ? "खारिज करें" : "Dismiss"}
+              onClick={() => {
+                setHandoff(null);
+                void clearWorkflowFile();
+              }}
+              className="rounded p-1 text-muted-foreground hover:text-foreground"
+            >
+              <X className="size-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
       <FileList
         files={files}
         disabled={disabled}
         onRemove={(index) => setFiles((prev) => prev.filter((_, i) => i !== index))}
+        onMove={reorderable ? (from, to) => setFiles((prev) => {
+          if (to < 0 || to >= prev.length || from < 0 || from >= prev.length) return prev;
+          const next = [...prev];
+          const [file] = next.splice(from, 1);
+          next.splice(to, 0, file);
+          return next;
+        }) : undefined}
       />
       <DocumentPreviews files={files} />
     </div>

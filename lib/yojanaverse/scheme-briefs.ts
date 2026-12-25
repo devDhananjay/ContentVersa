@@ -1,13 +1,29 @@
-type SchemeBrief = {
+export type SchemeQuestion = { question: string; answer: string; source?: { href: string; label: string } };
+
+export type SchemeBrief = {
   overview: string;
   beforeYouStart: string;
-  faq: { question: string; answer: string };
+  faq: SchemeQuestion;
+  exclusions?: string[];
+  applyUrl?: string;
+  assistedApplyUrl?: string;
+  statusUrl?: string;
 };
 
 export const SCHEME_BRIEFS = {
   "cm-kamal-yojana": {
     overview: "CM Kamal Yojana (मुख्यमंत्री कर्मशील आत्मनिर्भर महिला लाभ योजना) is a Uttar Pradesh government programme that helps eligible women start self-employment or a small business.",
-    beforeYouStart: "Check that your name matches across Aadhaar and voter records and that your own bank account is Aadhaar-linked for DBT. If you're using a Form 6 reference, update your application with your EPIC number once it is issued.",
+    beforeYouStart: "Keep the mobile number registered with your Aadhaar ready for OTP verification. Compare your Aadhaar and voter details and confirm with your bank that your own account can receive direct benefit transfers (DBT).",
+    exclusions: [
+      "The applicant or her husband pays income tax.",
+      "The applicant or a family member works for a central or state government, a government undertaking or a local body.",
+      "The applicant works in a government department on a contract, outsourced or honorarium basis.",
+      "The applicant or her husband holds an elected post, except a gram panchayat member seat.",
+      "Another woman in the applicant's family has already applied under the scheme.",
+    ],
+    applyUrl: "https://cmkamal.up.gov.in/Apply/Aavedan.aspx",
+    assistedApplyUrl: "https://cmkamal.up.gov.in/Apply/Aavedan.aspx?mode=anya",
+    statusUrl: "https://cmkamal.up.gov.in/Status.aspx",
     faq: {
       question: "When are the two ₹10,000 payments made?",
       answer: "The first payment follows eligibility checks and district approval. The second follows confirmation of training for your chosen business. Verified prior training can also qualify under the scheme rules.",
@@ -166,11 +182,11 @@ export const SCHEME_BRIEFS = {
     },
   },
   "standup-india": {
-    overview: "Stand-Up India financed eligible first-time enterprises led by women or Scheduled Caste and Scheduled Tribe entrepreneurs. The Department of Financial Services records the original scheme as operational through 31 March 2025.",
-    beforeYouStart: "For a new project, check current notices from the Department of Financial Services and ask the bank which entrepreneurship credit programmes it accepts today. Use the original programme details as reference.",
+    overview: "Stand-Up India supports new enterprises led by eligible women and Scheduled Caste or Scheduled Tribe entrepreneurs. In November 2026, the Union Cabinet approved continuation through 31 March 2031.",
+    beforeYouStart: "Check with a participating bank about current applications. Have a project cost estimate and proposed contribution ready so the bank can assess the financing needed.",
     faq: {
-      question: "Can I still apply under the original Stand-Up India window?",
-      answer: "The department lists that window as ended. Confirm any new or successor programme through an official announcement before paying anyone or preparing an application.",
+      question: "Does the extension mean I can submit an application today?",
+      answer: "Ask your bank whether it has opened intake under the extended scheme and which channel to use. The Cabinet release announces the extension and loan terms.",
     },
   },
   "pmegp": {

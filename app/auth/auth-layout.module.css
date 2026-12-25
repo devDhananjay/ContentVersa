@@ -1,0 +1,83 @@
+.layout {
+  min-height: calc(100svh - var(--site-header-offset));
+}
+
+.panel {
+  isolation: isolate;
+  background: linear-gradient(145deg, #21182e 0%, #302044 56%, #3a2645 100%);
+  color: #fffafc;
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -20%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 26% 28%, #805ab456, transparent 45%),
+    radial-gradient(ellipse at 76% 80%, #b7647952, transparent 47%);
+}
+
+.panelInner {
+  display: grid;
+  align-content: center;
+  gap: clamp(1.6rem, 3.7vh, 3rem);
+  width: min(100%, 42rem);
+  margin-inline: auto;
+}
+
+.scene {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 25rem;
+  overflow: hidden;
+  border: 1px solid #e9d6ff40;
+  border-radius: 1.5rem;
+  background: linear-gradient(135deg, #55416e, #291c39);
+  box-shadow: 0 24px 46px #10081e59;
+}
+
+.sceneImage {
+  position: absolute;
+  inset: 0;
+  background: url("/images/auth-creator-studio.webp") center 44% / cover no-repeat;
+}
+
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(160deg, #efd6ff12, transparent 50%, #28162d2b);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel::before {
+    animation: studioGlow 12s ease-in-out infinite alternate;
+  }
+
+  .scene {
+    animation: studioEnter 650ms ease-out both;
+  }
+
+  .sceneImage {
+    animation: studioDrift 12s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes studioGlow {
+  to { transform: translate(4%, -4%) scale(1.12); }
+}
+
+@keyframes studioEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes studioDrift {
+  from { transform: scale(1.015); }
+  to { transform: scale(1.065) translate(-0.75%, 0.5%); }
+}

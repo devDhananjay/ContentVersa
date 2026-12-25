@@ -11,6 +11,12 @@ import {
   type RelatedHubId,
 } from "@/lib/seo/related-hubs";
 
+const RELATED_NEWS: Partial<Record<RelatedHubId, { category: string; en: string; hi: string }>> = {
+  finance: { category: "business", en: "Read business news", hi: "कारोबार की ख़बरें पढ़ें" },
+  sports: { category: "sports", en: "Read sports news", hi: "खेल की ख़बरें पढ़ें" },
+  cineverse: { category: "entertainment", en: "Read entertainment news", hi: "मनोरंजन की ख़बरें पढ़ें" },
+};
+
 type Props = {
   current: RelatedHubId;
   title?: string;
@@ -29,7 +35,8 @@ export function RelatedHubs({
   contained = false,
   multiplex = true,
 }: Props) {
-  const { t } = useDictionary();
+  const { t, locale } = useDictionary();
+  const relatedNews = RELATED_NEWS[current];
   const links = getRelatedHubLinks(current);
   if (links.length === 0) return null;
   const heading = title ?? t("hubs.relatedTitle");
@@ -41,6 +48,16 @@ export function RelatedHubs({
     >
       <h2 className="font-display text-lg font-bold mb-4">{heading}</h2>
       <div className="flex flex-wrap gap-2">
+        {relatedNews && (
+          <LocaleLink
+            href={`/news?category=${relatedNews.category}`}
+            prefetch={false}
+            className="inline-flex items-center gap-1.5 rounded-full border bg-background px-3.5 py-1.5 text-sm font-medium hover:border-primary/40"
+          >
+            {locale === "hi" ? relatedNews.hi : relatedNews.en}
+            <ArrowRight className="size-3.5 opacity-60" aria-hidden />
+          </LocaleLink>
+        )}
         {links.map((link) => (
           <LocaleLink
             key={link.href}

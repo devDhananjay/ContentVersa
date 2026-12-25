@@ -38,6 +38,9 @@ type ScreenReaderContextValue = {
   setReadAloudOnFocus: (enabled: boolean) => void;
   setAutoReadOnNavigate: (enabled: boolean) => void;
   setSpeechRate: (rate: number) => void;
+  setTextScale: (scale: 1 | 1.15 | 1.3) => void;
+  setReadingGuide: (enabled: boolean) => void;
+  setWarmTint: (enabled: boolean) => void;
   readMainContent: () => boolean;
   readSelection: () => boolean;
   readFocusedElement: (element: Element | null) => boolean;
@@ -138,6 +141,21 @@ export function ScreenReaderProvider({ children }: { children: ReactNode }) {
     [updateSettings]
   );
 
+  const setTextScale = useCallback(
+    (textScale: 1 | 1.15 | 1.3) => updateSettings((prev) => ({ ...prev, textScale })),
+    [updateSettings]
+  );
+
+  const setReadingGuide = useCallback(
+    (readingGuide: boolean) => updateSettings((prev) => ({ ...prev, readingGuide })),
+    [updateSettings]
+  );
+
+  const setWarmTint = useCallback(
+    (warmTint: boolean) => updateSettings((prev) => ({ ...prev, warmTint })),
+    [updateSettings]
+  );
+
   const readMainContent = useCallback(() => {
     clearContentCache();
     return textToSpeech.speakMainContent(pathname);
@@ -201,6 +219,9 @@ export function ScreenReaderProvider({ children }: { children: ReactNode }) {
       settings.reduceMotion ||
       settings.readAloudOnFocus ||
       settings.autoReadOnNavigate ||
+      settings.textScale !== 1 ||
+      settings.readingGuide ||
+      settings.warmTint ||
       speaking,
     [settings, speaking]
   );
@@ -221,6 +242,9 @@ export function ScreenReaderProvider({ children }: { children: ReactNode }) {
       setReadAloudOnFocus,
       setAutoReadOnNavigate,
       setSpeechRate,
+      setTextScale,
+      setReadingGuide,
+      setWarmTint,
       readMainContent,
       readSelection,
       readFocusedElement,
@@ -245,6 +269,9 @@ export function ScreenReaderProvider({ children }: { children: ReactNode }) {
       setReadAloudOnFocus,
       setAutoReadOnNavigate,
       setSpeechRate,
+      setTextScale,
+      setReadingGuide,
+      setWarmTint,
       readMainContent,
       readSelection,
       readFocusedElement,
@@ -261,7 +288,48 @@ export function ScreenReaderProvider({ children }: { children: ReactNode }) {
   return (
     <ScreenReaderContext.Provider value={value}>
       <ScreenReaderListener />
+      <ReadingVisualOverlays readingGuide={settings.readingGuide} warmTint={settings.warmTint} />
       {children}
     </ScreenReaderContext.Provider>
+  );
+}
+
+function ReadingVisualOverlays({
+  readingGuide,
+  warmTint,
+}: {
+  readingGuide: boolean;
+  warmTint: boolean;
+}) {
+  const [guideY, setGuideY] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!readingGuide) {
+      setGuideY(null);
+      return;
+    }
+    const onMove = (e: PointerEvent) => setGuideY(e.clientY);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, [readingGuide]);
+
+  return (
+    <>
+      {warmTint && (
+        <div
+          aria-hidden="true"
+          data-a11y-exclude
+          className="pointer-events-none fixed inset-0 z-[57] bg-amber-300/[0.11] dark:bg-amber-400/[0.08] mix-blend-multiply dark:mix-blend-screen"
+        />
+      )}
+      {readingGuide && guideY !== null && (
+        <div
+          aria-hidden="true"
+          data-a11y-exclude
+          style={{ top: Math.max(0, guideY - 22) }}
+          className="pointer-events-none fixed inset-x-0 z-[58] h-11 border-y-2 border-primary/45 bg-primary/[0.06]"
+        />
+      )}
+    </>
   );
 }

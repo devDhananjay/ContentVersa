@@ -194,8 +194,12 @@ npx prisma db push
 # App restart (standalone build use ho raha hai)
 cp -f .env build/.env
 rsync -a node_modules/.prisma/ build/node_modules/.prisma/
+bash scripts/ensure-nginx-static-access.sh
 pm2 restart next-app
+node scripts/tests/public-release-check.mjs https://contentverse.co.in
 ```
+
+Mac se `rsync -a` project root copy mat karo. Local folder `700` ho to Nginx CSS/JS/uploads `403` de deta hai. Deploy ke baad HTML `200` kaafi nahi; CSS aur JS bhi `200` hone chahiye.
 
 **Note:** EC2 par `npm run build` RAM/disk kam hone se fail ho sakta hai.  
 Better flow (Mac par build, server par sirf restart):
@@ -272,6 +276,7 @@ ContentVerse/
 | Upload **413** on production | Nginx default 1MB — copy `deploy/nginx/upload-limit.conf` to `/etc/nginx/conf.d/` then `sudo nginx -t && sudo systemctl reload nginx` |
 | Cover image **404** (`/uploads/...`) | Standalone Next only serves build-time `public` files. On EC2: set `UPLOAD_DIR=/home/ec2-user/ContentVersa/data/uploads`, add nginx `location ^~ /uploads/` (see `deploy/nginx/uploads-static.conf`), `pm2 restart next-app` after deploy |
 | Site **502** / PM2 `errored` | Do **not** symlink `build/public/uploads` → `data/uploads` (causes ELOOP). Use `UPLOAD_DIR` only; keep `build/public/uploads` as an empty folder. Remove `data/uploads/uploads` if it exists. |
+| Pages open but unstyled / **You are offline** | Nginx cannot read CSS/JS. Run `bash scripts/ensure-nginx-static-access.sh`, then confirm `/_next/static/css/*.css` returns 200. Keep `.env` at 600. |
 
 ---
 

@@ -25,6 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
     titleKey: "seo.huidTitle",
     titleEn: "HUID Verification Online — Verify BIS Gold Hallmark India",
     titleHi: "HUID Verification Online — Verify BIS Gold Hallmark India",
+    bilingualIndex: false,
     descriptionKey: "seo.huidDesc",
     descriptionEn:
       "Free online HUID verification for gold jewellery in India. Check BIS Hallmark Unique ID — verify purity, jeweller, weight and marking date. 3 free checks per account.",
@@ -67,7 +68,7 @@ export default async function HuidVerificationPage() {
         }
       />
       <ToolVisitorCount name="HUID Verification" path="/huid-verification" />
-      <ToolSearchPerformance path={withLocalePrefix(HUID_VERIFICATION_PATH, locale)} />
+      <ToolSearchPerformance path={HUID_VERIFICATION_PATH} />
 
       <HuidVerifyPanel signInNext={`${HUID_VERIFICATION_PATH}#huid-verify`} />
 

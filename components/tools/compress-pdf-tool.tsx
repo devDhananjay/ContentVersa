@@ -14,6 +14,7 @@ import {
   formatBytes,
   PDF_MAX_BYTES,
 } from "@/lib/tools/pdf-client";
+import { saveWorkflowFile } from "@/lib/tools/workflow-handoff";
 
 const analytics = { tool_slug: "compress-pdf", module_hub: "tools", format: "pdf" };
 
@@ -56,10 +57,15 @@ export function CompressPdfTool() {
       const { bytes, before, after } = await compressPdf(file);
       const smaller = after < before;
       const meetsTarget = targetBytes === undefined || after <= targetBytes;
+      const outName = file.name.replace(/\.pdf$/i, "") + "-compressed.pdf";
+      const outBlob = smaller ? new Blob([new Uint8Array(bytes)], { type: "application/pdf" }) : undefined;
+      if (outBlob) {
+        void saveWorkflowFile(outBlob, { name: outName, type: "application/pdf", sourcePath: "/tools/compress-pdf" });
+      }
       const downloaded = smaller && meetsTarget && await downloadCompressedPdf(bytes, file.name);
       setResult({
         before, after, targetBytes, downloaded,
-        preview: smaller ? new Blob([new Uint8Array(bytes)], { type: "application/pdf" }) : undefined,
+        preview: outBlob,
         fallback: smaller && !meetsTarget ? { bytes, filename: file.name } : undefined,
       });
       const originalFits = targetBytes !== undefined && before <= targetBytes;

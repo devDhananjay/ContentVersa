@@ -24,6 +24,8 @@ export type ToolAnalyticsEvent =
   | "file_downloaded"
   | "related_tool_clicked"
   | "article_viewed"
+  | "content_recommendation_view"
+  | "content_recommendation_click"
   | "favorite_added"
   | "tool_favourited"
   | "business_enquiry_submitted"
@@ -37,6 +39,8 @@ export type ToolAnalyticsEvent =
   | "user_returned";
 
 const SERVER_AGGREGATED_EVENTS = new Set<ToolAnalyticsEvent>([
+  "content_recommendation_view",
+  "content_recommendation_click",
   "module_view",
   "tool_view",
   "tool_start",

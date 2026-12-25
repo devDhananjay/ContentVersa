@@ -37,14 +37,19 @@ export function SportsBlogSection({ blogs }: SportsBlogSectionProps) {
           ))}
         </div>
       ) : (
-        <div className="rounded-2xl border border-dashed p-10 text-center">
-          <PenLine className="h-8 w-8 mx-auto text-muted-foreground mb-3" />
-          <p className="text-muted-foreground mb-4">
-            No sports blogs yet. Be the first to write about cricket!
+        <div className="rounded-2xl border border-dashed p-8 text-center space-y-3">
+          <PenLine className="h-7 w-7 mx-auto text-muted-foreground" />
+          <p className="text-sm text-muted-foreground">
+            Explore live cricket match schedules, NRR calculators, and India sports briefings.
           </p>
-          <Link href="/dashboard/create">
-            <Button variant="gradient">Write a sports blog</Button>
-          </Link>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Link href="/tools/lifestyle/cricket-net-run-rate">
+              <Button variant="outline" size="sm">Cricket NRR Calculator</Button>
+            </Link>
+            <Link href="/news">
+              <Button variant="gradient" size="sm">India Sports News</Button>
+            </Link>
+          </div>
         </div>
       )}
     </section>

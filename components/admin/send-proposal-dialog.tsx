@@ -102,7 +102,7 @@ export function SendProposalDialog({
             </div>
             <div className="flex flex-wrap gap-2">
               <Badge variant="secondary" className="gap-1">
-                <Mail className="h-3 w-3" /> From writewith@contentverses.in
+                <Mail className="h-3 w-3" /> From support@contentverse.co.in
               </Badge>
               <Badge variant="outline">Status unchanged</Badge>
             </div>

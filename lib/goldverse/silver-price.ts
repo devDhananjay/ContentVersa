@@ -40,6 +40,10 @@ export async function getSilverPriceSnapshot(): Promise<SilverPriceSnapshot> {
     const usdInr = inr.regularMarketPrice;
     if (usdPerOz && usdInr && usdPerOz > 0 && usdInr > 0) {
       const perGram = Math.round(((usdPerOz * usdInr) / TROY_OZ_GRAMS) * 100) / 100;
+      if (!Number.isFinite(perGram) || perGram < 45 || perGram > 3500) {
+        console.warn(`[goldverse] Sanity check rejected anomalous silver rate: ${perGram}/g`);
+        throw new Error("Silver rate failed sanity check");
+      }
       const nowIso = new Date().toISOString();
       const rawTime = (silver as { regularMarketTime?: unknown }).regularMarketTime;
       const marketTime =

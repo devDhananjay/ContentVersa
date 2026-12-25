@@ -56,14 +56,17 @@ export async function saveToolFlagsAction(form: FormData) {
   if (!user) return { ok: false, message: "Admin access required." };
   if (!isDatabaseConfigured()) return { ok: false, message: "Database not configured." };
 
-  const disabledHubs = form.getAll("disabledHubs").map(String);
+  const disabledHubs = [...new Set(form.getAll("disabledHubs").map(String))];
+  const allowedHubs = new Set(["docverse", "text", "finance", "business", "education", "developer", "seo", "india", "lifestyle", "social", "media"]);
+  if (disabledHubs.some(hub => !allowedHubs.has(hub))) return { ok: false, message: "Unknown tool group. Refresh the page and retry." };
   const disabledSlugs = String(form.get("disabledSlugs") || "").split("\n").map((s) => s.trim()).filter(Boolean);
+  if (disabledSlugs.some(slug => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))) return { ok: false, message: "Enter only a tool slug, such as xirr, on each line. Do not enter a full URL." };
   await writeSettingJson("platform.tools.flags", { disabledHubs, disabledSlugs }, user.sub, "update_tool_flags");
   revalidatePath("/admin/tools-control");
   revalidatePath("/tools");
   revalidatePath("/tools/docverse");
   revalidatePath("/tools/text");
-  return { ok: true, message: "Tool feature flags updated." };
+  return { ok: true, message: "Tool availability saved." };
 }
 
 export async function saveFinanceRulesAction(form: FormData) {

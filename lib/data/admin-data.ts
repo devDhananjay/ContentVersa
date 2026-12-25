@@ -268,11 +268,24 @@ export async function getAdminUsers(): Promise<AdminUserRow[]> {
   if (!isDatabaseConfigured()) return [];
 
   const users = await prisma.user.findMany({
-    include: {
-      profile: true,
+    select: {
+      id: true,
+      email: true,
+      name: true,
+      username: true,
+      image: true,
+      role: true,
+      banned: true,
+      banReason: true,
+      warnings: true,
+      createdAt: true,
+      canWriteBlogs: true,
+      aiBlogPermission: true,
+      profile: { select: { isVerified: true } },
       _count: { select: { blogs: true, followers: true, pushTokens: true } },
     },
     orderBy: { createdAt: "desc" },
+    take: 500,
   });
 
   return users.map((u) => ({
@@ -313,11 +326,24 @@ export async function getAdminUserDetail(userId: string): Promise<AdminUserDetai
     include: {
       profile: true,
       blogs: {
-        include: {
-          author: true,
-          category: true,
+        select: {
+          id: true,
+          slug: true,
+          title: true,
+          excerpt: true,
+          coverImage: true,
+          status: true,
+          views: true,
+          likesCount: true,
+          commentsCount: true,
+          readingTime: true,
+          createdAt: true,
+          publishedAt: true,
+          scheduledFor: true,
+          category: { select: { name: true, slug: true } },
         },
         orderBy: { createdAt: "desc" },
+        take: 100,
       },
       _count: {
         select: { blogs: true, followers: true, following: true, pushTokens: true },
@@ -379,21 +405,47 @@ export async function getAdminUserDetail(userId: string): Promise<AdminUserDetai
   };
 }
 
-export async function getAdminBlogs(status?: BlogStatus | "ALL"): Promise<AdminBlogRow[]> {
+export async function getAdminBlogs(
+  status?: BlogStatus | "ALL",
+  limit = 150
+): Promise<AdminBlogRow[]> {
   if (!isDatabaseConfigured()) return [];
 
   // Discover feed shadow rows (discover-*) stay ARCHIVED for engagement only —
-  // keep them out of admin lists so they don't clutter Archived / moderation.
+  // only filter them out when querying ARCHIVED or ALL so PUBLISHED/PENDING use fast index scans.
+  const excludeDiscover = !status || status === "ALL" || status === "ARCHIVED";
   const blogs = await prisma.blog.findMany({
     where: {
-      slug: { not: { startsWith: "discover-" } },
+      ...(excludeDiscover ? { slug: { not: { startsWith: "discover-" } } } : {}),
       ...(status && status !== "ALL" ? { status } : {}),
     },
-    include: {
-      author: { include: { profile: true } },
-      category: true,
+    select: {
+      id: true,
+      slug: true,
+      title: true,
+      excerpt: true,
+      coverImage: true,
+      status: true,
+      views: true,
+      likesCount: true,
+      commentsCount: true,
+      readingTime: true,
+      createdAt: true,
+      publishedAt: true,
+      scheduledFor: true,
+      author: {
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          username: true,
+          image: true,
+        },
+      },
+      category: { select: { name: true, slug: true } },
     },
     orderBy: { createdAt: "desc" },
+    take: Math.min(Math.max(limit, 1), 300),
   });
 
   return blogs.map((b) => mapBlogRow(b));
@@ -450,11 +502,11 @@ export async function getAdminBlogsByStatus() {
   }
 
   const [pending, published, rejected, draft, archived] = await Promise.all([
-    getAdminBlogs("PENDING"),
-    getAdminBlogs("PUBLISHED"),
-    getAdminBlogs("REJECTED"),
-    getAdminBlogs("DRAFT"),
-    getAdminBlogs("ARCHIVED"),
+    getAdminBlogs("PENDING", 100),
+    getAdminBlogs("PUBLISHED", 100),
+    getAdminBlogs("REJECTED", 50),
+    getAdminBlogs("DRAFT", 50),
+    getAdminBlogs("ARCHIVED", 50),
   ]);
 
   return { pending, published, rejected, draft, archived };

@@ -6,6 +6,7 @@ import * as React from "react";
 import { useLocale } from "@/components/i18n/use-dictionary";
 import { PdfFilePicker, PdfToolCard } from "@/components/tools/pdf-tool-shared";
 import { downloadPdfBytes, mergePdfs } from "@/lib/tools/pdf-client";
+import { saveWorkflowFile } from "@/lib/tools/workflow-handoff";
 
 export function MergePdfTool() {
   const hi = useLocale() === "hi";
@@ -21,7 +22,9 @@ export function MergePdfTool() {
     try {
       await waitForToolPaint();
       const bytes = await mergePdfs(files);
-      setResult(new Blob([new Uint8Array(bytes)], { type: "application/pdf" }));
+      const outBlob = new Blob([new Uint8Array(bytes)], { type: "application/pdf" });
+      setResult(outBlob);
+      void saveWorkflowFile(outBlob, { name: "merged.pdf", type: "application/pdf", sourcePath: "/tools/merge-pdf" });
       await downloadPdfBytes(bytes, "merged.pdf");
     } catch (e) {
       setError(hi ? "PDF नहीं जुड़ीं। बिना पासवर्ड वाली वैध फ़ाइलें चुनें और आकार सीमा जाँचें।" : e instanceof Error ? e.message : "Merge failed");

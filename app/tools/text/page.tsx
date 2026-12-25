@@ -53,7 +53,7 @@ export default async function TextVerseDirectory() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(hubJsonLd) }}
       />
       <PageBack href="/tools" label="India Tools" />
-      <ToolWorkspaceHeader title="TextVerse" description={description} category="India Tools" icon={<Type />} />
+      <ToolWorkspaceHeader title="TextVerse" description={description} category="India Tools" icon={<Type />} visitorPath={TEXTVERSE_PATH} />
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="TextVerse directory">
         {entries.map(({ path, title, description }) => {
           const visual = resolveHubVisual(path);

@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { HeroVideoBackground } from "@/components/home/hero-video-background";
-import { ChristmasHeroDecor } from "@/components/home/christmas-hero-decor";
 import { AmbientPageBackground } from "@/components/site/ambient-page-background";
 import { isHomeHeroVideoEnabled } from "@/lib/site/home-hero-video";
 import { cn } from "@/lib/utils";
@@ -39,8 +38,6 @@ export function HomeHeroShell({ children }: { children: React.ReactNode }) {
       >
         {children}
       </div>
-      {/* After content in DOM so Safari does not bury the layer under <video> compositing */}
-      <ChristmasHeroDecor />
     </div>
   );
 }
