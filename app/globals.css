@@ -1323,6 +1323,75 @@ html.sr-read-aloud-focus :focus-visible {
     color: hsl(var(--foreground));
   }
 
+  .site-mobile-tabs {
+    width: min(100%, 28rem);
+  }
+
+  .site-mobile-tab {
+    min-height: 3.125rem;
+  }
+
+  @media (max-width: 767px) {
+    html[data-mobile-dock-compact] .site-mobile-tabs {
+      width: min(100%, 16.5rem);
+      border-radius: 9999px;
+      padding-block: 0.125rem;
+    }
+
+    html[data-mobile-dock-compact] .site-mobile-tab {
+      min-height: 2.75rem;
+    }
+
+    html[data-mobile-dock-compact] .site-mobile-tab-icon {
+      width: 2rem;
+    }
+
+    html[data-mobile-dock-compact] .site-mobile-tab-label,
+    html[data-mobile-dock-compact] .site-versie-caption,
+    html[data-mobile-dock-compact] .site-versie-canvas,
+    html[data-mobile-dock-compact] .site-whatsapp-expanded {
+      display: none;
+    }
+
+    html[data-mobile-dock-compact] [data-sticky-whatsapp],
+    html[data-mobile-dock-compact] .site-floating-actions {
+      bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    html[data-mobile-dock-compact] [data-sticky-whatsapp] {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+
+    html[data-mobile-dock-compact] .site-mobile-whatsapp-compact {
+      display: inline-flex;
+    }
+
+    html[data-mobile-dock-compact] .site-versie-mascot {
+      bottom: 0;
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+
+    html[data-mobile-dock-compact] .site-versie-small-icon {
+      display: flex;
+    }
+
+    html[data-mobile-dock-compact] .site-floating-actions {
+      gap: 0.75rem;
+    }
+  }
+
+  @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+    .site-mobile-tabs { transition: width 180ms ease, border-radius 180ms ease, padding 180ms ease; }
+    .site-mobile-tab { transition: min-height 180ms ease, color 150ms ease, background-color 150ms ease; }
+    .site-floating-actions { transition: bottom 180ms ease, gap 180ms ease; }
+    .site-versie-mascot { transition: width 180ms ease, height 180ms ease, transform 150ms ease; }
+  }
+
   @media (min-width: 640px) {
     .site-card-header {
       padding: 1.5rem;

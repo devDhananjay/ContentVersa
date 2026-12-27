@@ -13,7 +13,7 @@ export function FloatingActionDock() {
   return (
     <div
       className={cn(
-        "fixed z-[60] pointer-events-none flex flex-col items-center gap-6 print:hidden md:flex-row md:items-end md:gap-2.5",
+        "site-floating-actions fixed z-[60] pointer-events-none flex flex-col items-center gap-6 print:hidden md:flex-row md:items-end md:gap-2.5",
         "bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] right-[max(1rem,env(safe-area-inset-right,0px))]",
         "sm:right-[max(1.25rem,env(safe-area-inset-right,0px))]",
         "md:bottom-6 md:right-6"

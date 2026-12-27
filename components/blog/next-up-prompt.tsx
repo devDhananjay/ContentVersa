@@ -50,7 +50,7 @@ export function NextUpPrompt({
       const scale =
         (prompt as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom || 1;
       const mobile = !window.matchMedia("(min-width: 768px)").matches;
-      let width = mobile ? lastAnchor.width : Math.min(lastAnchor.width, 280 * scale);
+      let width = mobile ? Math.min(240 * scale, vw - 16) : Math.min(lastAnchor.width, 280 * scale);
       let left = mobile
         ? lastAnchor.left
         : lastAnchor.left + (lastAnchor.width - width) / 2;

@@ -17,6 +17,7 @@ import {
   Sparkles,
   Volume2,
   VolumeX,
+  WandSparkles,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -412,7 +413,7 @@ export function HomeVersieBuddy() {
             onMouseEnter={handleCartoonHover}
             aria-label="Ask Versie AI"
             aria-haspopup="dialog"
-            className="pointer-events-auto relative bottom-1 h-28 w-28 sm:h-36 sm:w-36 md:bottom-auto lg:h-40 lg:w-40 rounded-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-transform motion-safe:hover:scale-105 active:scale-95"
+            className="site-versie-mascot pointer-events-auto relative bottom-1 h-28 w-28 sm:h-36 sm:w-36 md:bottom-auto lg:h-40 lg:w-40 rounded-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-transform motion-safe:hover:scale-105 active:scale-95"
           >
             <LazyVersie3DCanvas
               engine={badgeEngine}
@@ -422,11 +423,14 @@ export function HomeVersieBuddy() {
               quality="balanced"
               interactiveOrbit={false}
               maxFps={30}
-              className="h-full w-full pointer-events-none"
+              className="site-versie-canvas h-full w-full pointer-events-none"
             />
+            <span className="site-versie-small-icon hidden size-full items-center justify-center rounded-full border border-border bg-background text-[hsl(var(--saffron))] shadow-md" aria-hidden="true">
+              <WandSparkles className="size-5" />
+            </span>
           </button>
 
-          <div className="relative -mt-5 flex h-11 items-center md:-mt-6">
+          <div className="site-versie-caption relative -mt-5 flex h-11 items-center md:-mt-6">
             <button
               type="button"
               onClick={openVersieModal}
