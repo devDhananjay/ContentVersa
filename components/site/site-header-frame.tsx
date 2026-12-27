@@ -20,17 +20,18 @@ export function SiteHeaderFrame({
   const [scrolled, setScrolled] = React.useState(false);
   const isHome = pathname === "/";
   const { resolvedTheme } = useTheme();
+  const immersiveEnabled = isHome && isHomeHeroVideoEnabled() && resolvedTheme !== "light";
   // Immersive (white-on-video) header only exists in dark mode with the hero
   // video enabled. Light mode keeps the normal paper header over the aurora.
-  const immersive =
-    isHome && !scrolled && isHomeHeroVideoEnabled() && resolvedTheme !== "light";
+  const immersive = immersiveEnabled && !scrolled;
 
   React.useEffect(() => {
+    if (!immersiveEnabled) return;
     const onScroll = () => setScrolled(window.scrollY > 56);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [pathname]);
+  }, [immersiveEnabled]);
 
   return (
     <div

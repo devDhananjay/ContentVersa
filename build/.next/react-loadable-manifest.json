@@ -62,7 +62,7 @@
   "app/tools/docverse/subject-mask.ts -> onnxruntime-web/wasm": {
     "id": 70320,
     "files": [
-      "static/chunks/70320.3115f8b1f0c67e12.js"
+      "static/chunks/70320.c59841889ed0f196.js"
     ]
   },
   "app/tools/education/education-tool-client.tsx -> @/components/tools/global1000/education-renderer": {
@@ -78,9 +78,9 @@
     ]
   },
   "app/tools/finance/finance-calc-client.tsx -> @/components/tools/global1000/finance-renderer": {
-    "id": 25006,
+    "id": 2625,
     "files": [
-      "static/chunks/2625.ec18b166c7c74c03.js"
+      "static/chunks/2625.50e61bd8be924ae5.js"
     ]
   },
   "app/tools/india/india-tool-client.tsx -> @/components/tools/global1000/india-renderer": {
@@ -171,14 +171,14 @@
   "components/site/floating-action-dock.tsx -> @/components/home/home-versie-buddy": {
     "id": 65503,
     "files": [
-      "static/chunks/63581-c955d7d379ba599c.js",
+      "static/chunks/63581-e944c272460ece6c.js",
       "static/chunks/65503.17d22033377a547d.js"
     ]
   },
   "components/tools/pdf-page-preview.tsx -> pdfjs-dist/legacy/build/pdf.mjs": {
     "id": 89139,
     "files": [
-      "static/chunks/51fb665c.337c3c343745a6c2.js",
+      "static/chunks/51fb665c.9f46464b74cd756b.js",
       "static/chunks/15376.3038bea37a5b16bc.js"
     ]
   },

@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS "MarriageBiodata" (
+  "userId" TEXT PRIMARY KEY REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+  "details" JSONB NOT NULL,
+  "template" TEXT NOT NULL,
+  "photo" TEXT,
+  "updatedAt" TIMESTAMP(3) NOT NULL
+);

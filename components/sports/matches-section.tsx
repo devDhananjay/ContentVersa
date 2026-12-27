@@ -1,10 +1,12 @@
 "use client";
 
-import { CalendarDays, History, Radio } from "lucide-react";
-import { useDictionary } from "@/components/i18n/use-dictionary";
+import { CalendarDays, History, Radio, Trophy } from "lucide-react";
+import { useDictionary, useLocale } from "@/components/i18n/use-dictionary";
 import { CompactMatchCard } from "@/components/sports/compact-match-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { SportMatch } from "@/lib/sports/types";
+import { isIplMatch } from "@/lib/sports/home-matches";
+import { cricketMatchHref } from "@/lib/sports/public-presentation";
 import { useLiveScores } from "./live-scores-provider";
 
 interface MatchesSectionProps {
@@ -12,6 +14,7 @@ interface MatchesSectionProps {
   initialUpcoming: SportMatch[];
   initialRecent: SportMatch[];
   previewLimit?: number;
+  showIpl?: boolean;
 }
 
 export function MatchesSection({
@@ -19,8 +22,10 @@ export function MatchesSection({
   initialUpcoming,
   initialRecent,
   previewLimit,
+  showIpl,
 }: MatchesSectionProps) {
   const { t } = useDictionary();
+  const locale = useLocale();
   const { live, upcoming, recent } = useLiveScores()?.lists
     ?? { live: initialLive, upcoming: initialUpcoming, recent: initialRecent };
 
@@ -29,6 +34,12 @@ export function MatchesSection({
     { value: "upcoming", label: t("hubs.matchesUpcoming"), matches: upcoming, empty: t("hubs.matchesEmptyUpcoming"), icon: CalendarDays },
     { value: "recent", label: t("hubs.matchesResults"), matches: recent, empty: t("hubs.matchesEmptyResults"), icon: History },
   ];
+  if (showIpl) {
+    lists.push({
+      value: "ipl", label: "IPL", matches: [...live, ...upcoming, ...recent].filter(isIplMatch), icon: Trophy,
+      empty: locale === "hi" ? "फ़ीड में अभी कोई IPL मैच उपलब्ध नहीं है।" : "No IPL matches are available in the current feed.",
+    });
+  }
 
   return (
     <Tabs defaultValue="live" className="min-w-0">
@@ -45,7 +56,7 @@ export function MatchesSection({
       </TabsList>
       {lists.map(({ value, matches, empty }) => (
         <TabsContent key={value} value={value} className="mt-3">
-          <MatchCarousel matches={matches.slice(0, previewLimit ?? matches.length)} empty={empty} />
+          <MatchCarousel matches={value === "ipl" ? matches : matches.slice(0, previewLimit ?? matches.length)} empty={empty} />
         </TabsContent>
       ))}
     </Tabs>
@@ -70,7 +81,7 @@ function MatchCarousel({
   return (
     <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide snap-x snap-mandatory">
       {matches.map((match) => (
-        <CompactMatchCard key={match.id} match={match} />
+        <CompactMatchCard key={cricketMatchHref(match) === "/sports" ? match.id : cricketMatchHref(match)} match={match} />
       ))}
     </div>
   );

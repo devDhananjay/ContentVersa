@@ -9,6 +9,7 @@ import { getEditorialPushRegistration, hasEditorialPushSubscription, prepareEdit
 import { stripLocalePrefix } from "@/lib/i18n/config";
 import { EDITORIAL_PUSH_LABELS, EDITORIAL_PUSH_TOPICS, type EditorialPushTopic } from "@/lib/notifications/editorial-topics";
 import { reportPushOptIn } from "@/lib/notifications/opt-in-client";
+import { BIODATA_PATH } from "@/lib/tools/document-builders";
 import { cn } from "@/lib/utils";
 
 const laterKey = "cv.push.ask-again";
@@ -32,7 +33,7 @@ export function EditorialPush({ mode }: { mode: "prompt" | "settings" | "sports"
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
-  const promptPage = route !== "/sports" && !publicSettings
+  const promptPage = route !== "/sports" && route !== BIODATA_PATH && !publicSettings
     && !/^\/(admin|dashboard|auth|seller|checkout)(\/|$)/.test(route);
 
   useEffect(() => {

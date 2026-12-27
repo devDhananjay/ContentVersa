@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import {
   ArrowRight, BookOpen, Briefcase, Calculator, Clapperboard, CloudSun, Compass,
-  FileText, GraduationCap, Landmark, ShieldCheck, Sparkles, TrainFront, Trophy,
+  FileText, GraduationCap, Image, Landmark, ShieldCheck, Sparkles, TrainFront, Trophy,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -19,6 +19,7 @@ function recommendationIcon(href: string): LucideIcon {
   if (/cyber/.test(href)) return ShieldCheck;
   if (/exam/.test(href)) return GraduationCap;
   if (/jobs|resume|business/.test(href)) return Briefcase;
+  if (/compress-image/.test(href)) return Image;
   if (/document|docverse|pdf/.test(href)) return FileText;
   if (/finance|money|salary|tax|emi|sip|gst|gold|huid/.test(href)) return Calculator;
   if (/yojana/.test(href)) return Landmark;
@@ -52,6 +53,7 @@ export function ContentRecommendations({
   const element = useRef<HTMLElement>(null);
   const seen = useRef(new Set<string>());
   const isFallback = links.length === 0;
+  const newsChips = compact && source === "news-desk";
   const displayedLinks = isFallback ? fallbackLinks : links;
   const key = displayedLinks.map(({ href }) => href).join("|");
   const heading = isFallback
@@ -110,22 +112,29 @@ export function ContentRecommendations({
         <h2 className="mb-3 font-display text-xl font-bold tracking-tight">{heading}</h2>
       )}
       <ul className={compact ? "flex flex-wrap gap-2" : "grid gap-2 sm:grid-cols-3"}>
-        {displayedLinks.map((link) => (
-          <li key={link.href}>
-            <LocaleLink
-              href={link.href}
-              prefetch={false}
-              onClick={() => trackToolEvent("content_recommendation_click", {
-                tool_slug: link.href.slice(1),
-                module_hub: source,
-              })}
-              className="group flex h-full items-center justify-between gap-3 rounded-xl border border-border/70 bg-card px-4 py-3 text-sm font-medium transition-colors hover:border-primary/50"
-            >
-              {locale === "hi" ? link.hi : link.en}
-              <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-primary" />
-            </LocaleLink>
-          </li>
-        ))}
+        {displayedLinks.map((link) => {
+          const Icon = recommendationIcon(link.href);
+          return (
+            <li key={link.href}>
+              <LocaleLink
+                href={link.href}
+                prefetch={false}
+                onClick={() => trackToolEvent("content_recommendation_click", {
+                  tool_slug: link.href.slice(1),
+                  module_hub: source,
+                })}
+                className={cn("group flex h-full items-center border border-border/70 bg-card font-medium transition-colors hover:border-primary/50",
+                  newsChips
+                    ? "min-h-9 gap-1.5 rounded-full px-2.5 py-1.5 text-xs"
+                    : "justify-between gap-3 rounded-xl px-4 py-3 text-sm")}
+              >
+                {newsChips && <Icon aria-hidden="true" className="size-3.5 shrink-0 text-primary" />}
+                {locale === "hi" ? link.hi : link.en}
+                <ArrowRight aria-hidden="true" className={cn("shrink-0 text-primary", newsChips ? "size-3" : "size-4")} />
+              </LocaleLink>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );

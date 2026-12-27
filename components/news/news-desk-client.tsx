@@ -128,7 +128,8 @@ export function NewsDeskClient({ desk, initialCategory = "all", recommendations 
       <div className="mb-3">
         <SiteVoiceSearch
           size="bar"
-          placeholder={t("news.searchPlaceholder", "Search news… or tap the mic")}
+          inputClassName="py-0 max-md:placeholder-shown:pb-0.5 max-md:placeholder:text-[12px]"
+          placeholder={t("news.searchPlaceholder", "Search news…")}
           searchPath="/news"
           navigateOnSubmit={false}
           navigateOnVoice={false}

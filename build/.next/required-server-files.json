@@ -186,7 +186,7 @@
         "transform": "lodash/{{member}}"
       }
     },
-    "outputFileTracingRoot": "/Users/meondev/Desktop/ContentVerse",
+    "outputFileTracingRoot": "/private/tmp/cv-biodata-qa.myeMUVGS",
     "experimental": {
       "useSkewCookie": false,
       "cacheLife": {
@@ -379,7 +379,7 @@
       "pdf-parse"
     ],
     "turbopack": {
-      "root": "/Users/meondev/Desktop/ContentVerse"
+      "root": "/private/tmp/cv-biodata-qa.myeMUVGS"
     },
     "_originalRewrites": {
       "beforeFiles": [
@@ -745,7 +745,7 @@
       }
     ]
   },
-  "appDir": "/Users/meondev/Desktop/ContentVerse",
+  "appDir": "/private/tmp/cv-biodata-qa.myeMUVGS",
   "relativeAppDir": "",
   "files": [
     ".next/routes-manifest.json",

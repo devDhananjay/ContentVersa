@@ -1,30 +1,34 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { ComboBox, Input, ListBox, ListBoxItem, Popover } from "react-aria-components";
-import type { LucideIcon } from "lucide-react";
+import { Button, ComboBox, Input, ListBox, ListBoxItem, Popover } from "react-aria-components";
+import { ChevronDown, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { inputClassName } from "./input";
 import { OptionIcon } from "./option-icon";
 
-type GlassSuggestionsProps = Pick<ComponentProps<"input">, "id" | "name" | "placeholder" | "autoComplete" | "required"> & {
+type GlassSuggestionsProps = Pick<ComponentProps<"input">, "id" | "name" | "placeholder" | "autoComplete" | "required" | "maxLength" | "onBlur" | "aria-describedby"> & {
   label: string;
   value: string;
   onChange: (value: string) => void;
   suggestions: readonly string[];
   icon: LucideIcon;
+  inputStyle?: string;
+  invalid?: boolean;
+  showTrigger?: boolean;
 };
 
 export function GlassSuggestions({
-  label, value, onChange, suggestions, icon: Icon, name, required, ...inputProps
+  label, value, onChange, suggestions, icon: Icon, name, required, inputStyle, invalid, showTrigger, ...inputProps
 }: GlassSuggestionsProps) {
   return (
     <ComboBox
       aria-label={label}
       name={name}
       isRequired={required}
+      isInvalid={invalid}
       allowsCustomValue
-      menuTrigger="focus"
+      menuTrigger={showTrigger ? "input" : "focus"}
       inputValue={value}
       onInputChange={onChange}
       onSelectionChange={(key) => {
@@ -34,7 +38,13 @@ export function GlassSuggestions({
       className="relative"
     >
       <Icon aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-      <Input {...inputProps} className={cn(inputClassName, "pl-9")} />
+      <Input {...inputProps} className={cn(inputStyle ?? inputClassName, "pl-9", showTrigger && "pr-10")} />
+      {showTrigger && (
+        <Button type="button" aria-label={`Suggestions for ${label}`}
+          className="absolute inset-y-0 right-0 grid w-10 place-items-center rounded-r-xl text-muted-foreground hover:bg-muted/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+          <ChevronDown className="size-4" aria-hidden="true" />
+        </Button>
+      )}
       <Popover
         className="glass-menu z-[70] max-h-64 w-[var(--trigger-width)] overflow-y-auto rounded-2xl p-1.5 text-popover-foreground"
         offset={6}

@@ -48,7 +48,7 @@ export interface VerseModuleMeta {
 }
 
 export const VERSE_MODULES: VerseModuleMeta[] = [
-  { id: "shaadiverse", name: "ShaadiVerse", shortTag: "Marriage biodata", description: "Create a marriage biodata with templates, a photo and PDF export", href: BIODATA_PATH },
+  { id: "shaadiverse", name: "ShaadiVerse", shortTag: "Marriage biodata", description: "Create, save and edit a marriage biodata with photo templates and A4 PDF export", href: BIODATA_PATH },
   { id: "imageverse", name: "ImageVerse", shortTag: "Images & Photo", description: "Compress, resize, crop, convert, passport & EXIF tools", href: "/tools/image" },
   { id: "pdfverse", name: "PDFVerse", shortTag: "PDF & Docs", description: "Merge, split, compress, organize, stamp & extract PDFs", href: "/tools/pdf" },
   { id: "formverse", name: "FormVerse", shortTag: "Govt & Exams", description: "CDS/NDA/SSC/UPSC photo, signature, checklist & age tools", href: "/tools/docverse/exam-documents" },

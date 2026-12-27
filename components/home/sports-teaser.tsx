@@ -39,7 +39,7 @@ export async function SportsTeaser({ data }: { data: SportsTeaserData & { recent
           </LocaleLink>
         </div>
         <div className="min-w-0 space-y-6 p-4 sm:p-6">
-          <MatchesSection initialLive={data.live} initialUpcoming={data.upcoming} initialRecent={data.recent} previewLimit={4} />
+          <MatchesSection initialLive={data.live} initialUpcoming={data.upcoming} initialRecent={data.recent} previewLimit={4} showIpl />
           <RotatingCricketNews initialItems={data.news} />
         </div>
       </div>

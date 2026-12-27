@@ -24,7 +24,7 @@ import { StayEngagedStrip } from "@/components/home/stay-engaged-strip";
 import { JobsResultsSection } from "@/components/home/jobs-results-section";
 import { ReelsStripSection } from "@/components/reels/reels-strip-section";
 import { LiveNewsSection } from "@/components/home/live-news-section";
-import { IndiaLiveScore } from "@/components/home/india-live-score";
+import { HomeLiveScore } from "@/components/home/home-live-score";
 import { LiveNewsReturnScroll } from "@/components/home/live-news-return-scroll";
 import { TrendingSearchesSection } from "@/components/home/trending-searches-section";
 import { getHomeArticleCandidates, selectHomeArticles } from "@/lib/data/home-data";
@@ -200,7 +200,7 @@ export default async function HomePage() {
     <>
       <SiteJsonLd />
       <ScrollProgress />
-      <IndiaLiveScore />
+      <HomeLiveScore />
       <Suspense fallback={null}>
         <HomeSection data={Promise.all([articleSections, liveNews, reading])}>
           {([{ editorPicks }, news, resume]) => (

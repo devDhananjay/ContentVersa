@@ -1403,8 +1403,8 @@ html.sr-read-aloud-focus :focus-visible {
   }
 
   @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
-    .site-mobile-tabs { transition: width 180ms ease, border-radius 180ms ease, padding 180ms ease; }
-    .site-mobile-tab { transition: min-height 180ms ease, color 150ms ease, background-color 150ms ease; }
+    .site-mobile-tab-icon { transition: color 150ms ease, background-color 150ms ease, transform 150ms ease; }
+    .site-mobile-tab:active .site-mobile-tab-icon { transform: scale(0.92); }
     .site-floating-actions { transition: bottom 180ms ease, gap 180ms ease; }
     .site-versie-mascot { transition: width 180ms ease, height 180ms ease, transform 150ms ease; }
   }
