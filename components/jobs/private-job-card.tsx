@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { PrivateJob } from "@/lib/jobs/types";
@@ -63,7 +63,7 @@ export function PrivateJobCard({ job, className }: { job: PrivateJob; className?
               {isInternal ? (
                 <Link href={job.applyUrl}>
                   Apply
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               ) : (
                 <a href={job.applyUrl} target="_blank" rel="noopener noreferrer">

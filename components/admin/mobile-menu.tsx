@@ -3,7 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ArrowUpRight, ChevronRight, LayoutGrid, Shield, X } from "lucide-react";
+import { ArrowRight, ChevronRight, LayoutGrid, Shield, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { isAdminNavActive, type AdminNavItem } from "@/lib/admin/nav";
 import { cn } from "@/lib/utils";
@@ -144,7 +144,7 @@ export function MobileAdminMenu({ nav }: { nav: AdminNavItem[] }) {
           <footer className="shrink-0 border-t bg-background px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
             <Dialog.Close asChild>
               <Link href="/dashboard" prefetch={false} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border bg-card text-sm font-semibold hover:bg-muted">
-                Creator dashboard <ArrowUpRight aria-hidden="true" className="size-4" />
+                Creator dashboard <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
             </Dialog.Close>
           </footer>

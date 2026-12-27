@@ -2,7 +2,6 @@
 
 import {
   ArrowRight,
-  ArrowUpRight,
   BookOpen,
   BriefcaseBusiness,
   Calculator,
@@ -214,10 +213,10 @@ export function AudienceEntryPoints({
                       />
                     )}
                     <span className="min-w-0 break-words">{label[locale]}</span>
-                    <ArrowUpRight
+                    <ArrowRight
                       aria-hidden="true"
                       className={cn(
-                        "ml-auto size-3.5 shrink-0 text-foreground transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5",
+                        "ml-auto size-3.5 shrink-0 text-foreground transition group-hover:translate-x-0.5",
                         featured && "hidden sm:block",
                       )}
                     />

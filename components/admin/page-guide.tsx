@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Info } from "lucide-react";
+import { ArrowRight, Info } from "lucide-react";
 
 export function AdminPageGuide({ summary, steps, links = [] }: {
   summary: string;
@@ -11,6 +11,6 @@ export function AdminPageGuide({ summary, steps, links = [] }: {
     <dl className="mt-5 grid gap-4 md:grid-cols-3">{steps.map(step => <div key={step.title} className="border-l-2 border-primary/20 pl-3">
       <dt className="text-sm font-semibold">{step.title}</dt><dd className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.description}</dd>
     </div>)}</dl>
-    {links.length > 0 && <nav aria-label="Related admin pages" className="mt-5 flex flex-wrap gap-2">{links.map(link => <Link prefetch={false} key={link.href} href={link.href} className="inline-flex items-center gap-1 rounded-lg border px-3 py-2 text-sm hover:bg-muted">{link.label}<ArrowUpRight aria-hidden="true" className="size-3.5" /></Link>)}</nav>}
+    {links.length > 0 && <nav aria-label="Related admin pages" className="mt-5 flex flex-wrap gap-2">{links.map(link => <Link prefetch={false} key={link.href} href={link.href} className="inline-flex items-center gap-1 rounded-lg border px-3 py-2 text-sm hover:bg-muted">{link.label}<ArrowRight aria-hidden="true" className="size-3.5" /></Link>)}</nav>}
   </section>;
 }

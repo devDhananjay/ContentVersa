@@ -52,6 +52,7 @@ export default async function BusinessToolPage({ params }: Props) {
       hubTitle="BizVerse Business Tools"
       hubPath={BUSINESS_TOOLS_PATH}
       related={related}
+      moreRelated={allBusinessToolsMeta}
     >
       <BusinessToolClient slug={slug} />
       {slug === "marketplace-seller-profit" && (

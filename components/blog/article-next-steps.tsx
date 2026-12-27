@@ -13,7 +13,8 @@ export async function ArticleNextSteps({ context, isNews }: {
       links={recommendations}
       fallbackLinks={fallbackLinks}
       source={isNews ? "news-story" : "article"}
-      className="mt-10 rounded-3xl border bg-card p-5 md:p-6"
+      premium
+      className="mt-10"
     />
   );
 }

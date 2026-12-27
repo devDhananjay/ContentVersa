@@ -42,6 +42,7 @@ export default async function FinanceToolPage({ params }: Props) {
       hubTitle="MoneyVerse Calculators"
       hubPath={FINANCE_TOOLS_PATH}
       related={related}
+      moreRelated={allFinanceToolsMeta}
     >
       {rules && <p className="rounded-lg border bg-muted/30 px-3.5 py-2 text-xs text-muted-foreground">
         Active rule version: <strong className="text-foreground">{rules.label}</strong> (effective {rules.effectiveFrom}, verified{" "}

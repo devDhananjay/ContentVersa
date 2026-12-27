@@ -4,7 +4,7 @@ import { Logo } from "./logo";
 import { FooterVisitorCount } from "./footer-visitor-count";
 import { getSiteLogoUrl } from "@/lib/branding/site-logo";
 import {
-  ArrowUpRight, BadgeCheck, Building2, Calculator, CloudSun, Compass, FileText, Github,
+  ArrowRight, BadgeCheck, Building2, Calculator, CloudSun, Compass, FileText, Github,
   Instagram, Landmark, Mail, Megaphone, PenTool, ShieldCheck, Twitter, Wrench, Youtube,
   type LucideIcon,
 } from "lucide-react";
@@ -61,7 +61,7 @@ const footerIcons: Record<string, LucideIcon> = {
 
 function FooterLink({ href, label }: { href: string; label: string }) {
   const path = stripLocalePrefix(href);
-  const Icon = footerIcons[path] ?? navIcons.get(path) ?? ArrowUpRight;
+  const Icon = footerIcons[path] ?? navIcons.get(path) ?? ArrowRight;
 
   return (
     <Link

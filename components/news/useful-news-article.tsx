@@ -1,7 +1,10 @@
 import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
 import {
-  ArrowUpRight,
+  PremiumSuggestionHeader, premiumArrow, premiumCard, premiumIcon, premiumPanel,
+} from "@/components/blog/premium-suggestion-panel";
+import {
+  ArrowRight,
   BadgeCheck,
   CircleHelp,
   Landmark,
@@ -217,21 +220,21 @@ export function UsefulNewsArticle({
       {tools.length > 0 && (
         <section
           id={slugify("Related tools")}
-          className="scroll-mt-28 rounded-[1.5rem] border border-border/70 bg-card p-5 md:p-6"
+          className={`scroll-mt-28 ${premiumPanel}`}
         >
-          <p className="mb-3 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-            <Wrench className="h-3.5 w-3.5" aria-hidden />
-            Related tools
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {tools.map((tool) => (
+          <PremiumSuggestionHeader title="Related tools" icon={Wrench} />
+          <div className="grid gap-3 p-4 sm:grid-cols-2 sm:p-6">
+            {tools.map((tool, index) => (
               <Link
                 key={tool.href}
                 href={tool.href}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-background px-3.5 py-2 text-sm font-medium text-foreground shadow-[var(--v2-shadow-sm)] transition-colors hover:border-primary/40 hover:text-primary"
+                className={`${premiumCard} min-h-16 ${tools.length % 2 === 1 && index === tools.length - 1 ? "sm:col-span-2" : ""}`}
               >
-                {tool.label}
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                <span className={premiumIcon} aria-hidden="true">
+                  <Wrench className="size-[18px]" />
+                </span>
+                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{tool.label}</span>
+                <ArrowRight className={premiumArrow} aria-hidden />
               </Link>
             ))}
           </div>

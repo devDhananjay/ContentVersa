@@ -1,7 +1,31 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ArrowRight } from "lucide-react";
+import {
+  ArrowRight, BookOpen, Briefcase, Calculator, Clapperboard, CloudSun, Compass,
+  FileText, GraduationCap, Landmark, ShieldCheck, Sparkles, TrainFront, Trophy,
+  type LucideIcon,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import {
+  PremiumSuggestionHeader, premiumArrow, premiumCard, premiumIcon, premiumPanel,
+} from "@/components/blog/premium-suggestion-panel";
+
+function recommendationIcon(href: string): LucideIcon {
+  if (/weather/.test(href)) return CloudSun;
+  if (/sports|cricket/.test(href)) return Trophy;
+  if (/cineverse|movies/.test(href)) return Clapperboard;
+  if (/train|pnr|travel/.test(href)) return TrainFront;
+  if (/cyber/.test(href)) return ShieldCheck;
+  if (/exam/.test(href)) return GraduationCap;
+  if (/jobs|resume|business/.test(href)) return Briefcase;
+  if (/document|docverse|pdf/.test(href)) return FileText;
+  if (/finance|money|salary|tax|emi|sip|gst|gold|huid/.test(href)) return Calculator;
+  if (/yojana/.test(href)) return Landmark;
+  if (href === "/ai") return Sparkles;
+  if (href.startsWith("/guides")) return BookOpen;
+  return Compass;
+}
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { useLocale } from "@/components/i18n/use-dictionary";
 import { trackToolEvent } from "@/lib/analytics/tool-events";
@@ -14,12 +38,14 @@ export function ContentRecommendations({
   fallbackLinks,
   source,
   compact = false,
+  premium = false,
   className,
 }: {
   links: ContentRecommendation[];
   fallbackLinks: ContentRecommendation[];
   source: RecommendationSource;
   compact?: boolean;
+  premium?: boolean;
   className?: string;
 }) {
   const locale = useLocale();
@@ -47,6 +73,35 @@ export function ContentRecommendations({
   }, [key, source]);
 
   if (!displayedLinks.length) return null;
+  if (premium && !compact) {
+    return (
+      <nav ref={element} aria-label={heading} data-recommendations={source} data-recommendation-kind={isFallback ? "popular" : "topic"} className={cn(premiumPanel, className)}>
+        <PremiumSuggestionHeader title={heading} icon={Compass} hi={locale === "hi"} />
+        <ul className={cn("grid gap-3 p-4 sm:p-6", displayedLinks.length >= 3 ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2")}>
+          {displayedLinks.map((link, index) => {
+            const Icon = recommendationIcon(link.href);
+            return (
+              <li key={link.href} className={cn("min-w-0", displayedLinks.length === 1 && "sm:col-span-full", displayedLinks.length === 3 && index === 2 && "sm:col-span-2 lg:col-span-1")}>
+                <LocaleLink
+                  href={link.href}
+                  prefetch={false}
+                  onClick={() => trackToolEvent("content_recommendation_click", {
+                    tool_slug: link.href.slice(1),
+                    module_hub: source,
+                  })}
+                  className={`${premiumCard} min-h-[5.25rem]`}
+                >
+                  <span className={premiumIcon} aria-hidden="true"><Icon className="size-[18px]" /></span>
+                  <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{locale === "hi" ? link.hi : link.en}</span>
+                  <ArrowRight aria-hidden="true" className={premiumArrow} />
+                </LocaleLink>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    );
+  }
   return (
     <nav ref={element} aria-label={heading} data-recommendations={source} data-recommendation-kind={isFallback ? "popular" : "topic"} className={className}>
       {compact ? (

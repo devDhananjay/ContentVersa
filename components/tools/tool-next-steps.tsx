@@ -1,9 +1,16 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Compass } from "lucide-react";
 import Link from "next/link";
 import { toolDirectoryHref } from "@/lib/data/sitemap-urls";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { getUnifiedToolCatalog } from "@/lib/tools/catalog";
 import { getDisabledToolPaths, getToolFlags } from "@/lib/tools/feature-flags";
+import {
+  PremiumSuggestionHeader,
+  premiumArrow,
+  premiumCard,
+  premiumIcon,
+  premiumPanel,
+} from "@/components/blog/premium-suggestion-panel";
 import { ToolRelatedIcon } from "./tool-related-links";
 
 const workflows = [
@@ -51,21 +58,35 @@ export async function ToolNextSteps({ path }: { path: string }) {
     .slice(0, 3);
 
   if (!suggestions.length) return null;
+  const heading = hi ? "इसके बाद क्या करें" : "What to do next";
   return (
-    <section className="space-y-3" aria-labelledby="tool-next-steps">
-      <h2 id="tool-next-steps" className="font-display text-xl font-semibold tracking-tight">
-        {hi ? "इसके बाद क्या करें" : "What to do next"}
-      </h2>
-      <ul className="grid gap-2 sm:grid-cols-3">
+    <section className={premiumPanel} aria-labelledby="tool-next-steps">
+      <PremiumSuggestionHeader
+        title={heading}
+        icon={Compass}
+        hi={hi}
+        eyebrow={hi ? "अगला कदम" : "Next workflow"}
+      />
+      <ul className="grid gap-3 p-4 sm:grid-cols-3 sm:p-6">
         {suggestions.map((tool) => (
           <li key={tool.path} className="min-w-0">
-            <Link href={toolDirectoryHref(tool.path, locale)} prefetch={false} className="group flex h-full items-start gap-3 rounded-2xl border border-border/80 bg-card p-3.5 transition-colors hover:border-foreground/30 hover:bg-muted/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-foreground" aria-hidden="true"><ToolRelatedIcon href={tool.path} className="size-4" /></span>
-              <span className="min-w-0 flex-1 text-sm font-semibold leading-snug [overflow-wrap:anywhere]">
-                {(hi && tool.hindiAliases?.[0]) || tool.shortName}
-                {tool.authRequired && <span className="mt-1 block text-xs font-normal text-muted-foreground">{hi ? "लॉगिन ज़रूरी" : "Sign-in required"}</span>}
+            <Link
+              href={toolDirectoryHref(tool.path, locale)}
+              prefetch={false}
+              className={`${premiumCard} min-h-[5.25rem]`}
+            >
+              <span className={premiumIcon} aria-hidden="true">
+                <ToolRelatedIcon href={tool.path} className="size-[18px]" />
               </span>
-              <ArrowRight className="mt-2 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
+              <span className="min-w-0 flex-1 text-sm font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">
+                {(hi && tool.hindiAliases?.[0]) || tool.shortName}
+                {tool.authRequired && (
+                  <span className="mt-1 block text-xs font-normal text-muted-foreground">
+                    {hi ? "लॉगिन ज़रूरी" : "Sign-in required"}
+                  </span>
+                )}
+              </span>
+              <ArrowRight className={premiumArrow} aria-hidden="true" />
             </Link>
           </li>
         ))}

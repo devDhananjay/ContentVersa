@@ -3,7 +3,6 @@
 import * as React from "react";
 import {
   ArrowRight,
-  ArrowUpRight,
   BookOpen,
   Briefcase,
   Eye,
@@ -226,7 +225,7 @@ function Frame({ mode, accent }: { mode: Mode; accent: Accent }) {
                   <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary/10 text-primary">
                     <m.icon className="h-5 w-5" />
                   </span>
-                  <ArrowUpRight className="h-4 w-4 text-muted-foreground transition group-hover:text-foreground" />
+                  <ArrowRight className="h-4 w-4 text-muted-foreground transition group-hover:text-foreground" />
                 </div>
                 <div className="relative mt-8">
                   <p

@@ -19,7 +19,7 @@ import {
   MicOff,
   Volume2,
   VolumeX,
-  ArrowUpRight,
+  ArrowRight,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -815,7 +815,7 @@ export function HelpChatWidget() {
                     className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary hover:bg-primary/15 transition-colors"
                   >
                     {locale === "hi" ? h.labelHi : h.label}
-                    <ArrowUpRight className="h-3 w-3" />
+                    <ArrowRight className="h-3 w-3" />
                   </Link>
                 ))}
               </div>

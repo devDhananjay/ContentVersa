@@ -17,6 +17,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { withLocalePrefix, type AppLocale } from "@/lib/i18n/config";
 import { SITE } from "@/lib/seo";
 import { getToolFlags, isToolActiveInFlags } from "@/lib/tools/feature-flags";
+import {
+  MAX_ADDITIONAL_RELATED_TOOLS,
+  MAX_RELATED_TOOLS,
+  selectRelatedTools,
+} from "@/lib/tools/select-related-tools";
+import { ToolDetailedGuide } from "./tool-detailed-guide";
+import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { resolveHubVisual } from "@/lib/tools/verse-icons";
 import type { VerseToolMeta } from "@/lib/tools/verse-types";
 
@@ -25,6 +32,7 @@ export async function VerseToolShell({
   hubTitle,
   hubPath,
   related,
+  moreRelated,
   children,
   locale = "en",
 }: {
@@ -32,6 +40,7 @@ export async function VerseToolShell({
   hubTitle: string;
   hubPath: string;
   related: Array<{ slug: string; title: string }>;
+  moreRelated?: Array<{ slug: string; title: string }>;
   children: React.ReactNode;
   locale?: AppLocale;
 }) {
@@ -39,9 +48,48 @@ export async function VerseToolShell({
   if (!isToolActiveInFlags(flags, tool.hub, tool.slug)) {
     notFound();
   }
-  const activeRelated = related
-    .filter((r) => isToolActiveInFlags(flags, tool.hub, r.slug))
-    .map((r) => ({ slug: r.slug, title: r.title }));
+  // ORIGINAL FULL TOOL SUGGESTIONS — saved for restoration after increasing server RAM.
+  // To restore: replace the limited selection below with the commented code,
+  // and replace the current <RelatedToolsNav> with the commented one below.
+  // For Business and Finance, the original pages showed only their curated lists.
+  // To show every tool there too, pass moreRelated (the full category list) as related.
+  //
+  // const activeRelated = related
+  //   .filter((r) => isToolActiveInFlags(flags, tool.hub, r.slug))
+  //   .map((r) => ({ slug: r.slug, title: r.title }));
+  //
+  // <RelatedToolsNav hubTitle={hubTitle} hubPath={hubPath} items={activeRelated} />
+
+  const availableRelated = related.filter((r) =>
+    isToolActiveInFlags(flags, tool.hub, r.slug)
+  );
+  const totalLimit = MAX_RELATED_TOOLS + MAX_ADDITIONAL_RELATED_TOOLS;
+  let selectedRelated: typeof availableRelated;
+  if (moreRelated) {
+    // Preserve the curated suggestions used by Business and Finance.
+    const seen = new Set([tool.slug, ...availableRelated.map((r) => r.slug)]);
+    const extra = moreRelated.filter((r) => {
+      if (seen.has(r.slug) || !isToolActiveInFlags(flags, tool.hub, r.slug)) return false;
+      seen.add(r.slug);
+      return true;
+    });
+    const primary = availableRelated.slice(0, totalLimit);
+    selectedRelated = [
+      ...primary,
+      ...selectRelatedTools(tool, extra, totalLimit - primary.length),
+    ];
+  } else {
+    selectedRelated = selectRelatedTools(tool, availableRelated, totalLimit);
+  }
+  const activeRelated = selectedRelated.slice(0, MAX_RELATED_TOOLS).map((r) => ({
+    slug: r.slug,
+    title: r.title,
+  }));
+  const additionalRelated = selectedRelated.slice(MAX_RELATED_TOOLS).map((r) => ({
+    slug: r.slug,
+    title: r.title,
+  }));
+  const detailLocale = locale === "hi" ? "hi" : await getRequestLocale();
   const hi = locale === "hi";
   const toolsLabel = hi ? "टूल्स" : "Tools";
   const toolsPath = withLocalePrefix("/tools", locale);
@@ -188,6 +236,13 @@ export async function VerseToolShell({
         </section>
       ) : null}
 
+      <ToolDetailedGuide
+        tool={tool}
+        hubTitle={hubTitle}
+        hubPath={hubPath}
+        locale={detailLocale}
+      />
+
       {tool.adEligible !== false && <HubAdSense className="!px-0" />}
 
       {effectiveFaqs.length ? (
@@ -223,7 +278,13 @@ export async function VerseToolShell({
         </section>
       ) : null}
 
-      <RelatedToolsNav hubTitle={hubTitle} hubPath={hubPath} items={activeRelated} />
+      <RelatedToolsNav
+        hubTitle={hubTitle}
+        hubPath={hubPath}
+        items={activeRelated}
+        additionalItems={additionalRelated}
+        showViewAll
+      />
       {(() => {
         const cluster = getTopicClusterForTool(tool.slug);
         return cluster ? <TopicClusterLinks cluster={cluster} currentHref={`${hubPath}/${tool.slug}`} /> : null;

@@ -1,11 +1,18 @@
 import Link from "next/link";
 import {
   ArrowRight, BookOpen, ClipboardList, Files, GraduationCap, ImageDown,
-  Minimize2, PenLine, SlidersHorizontal, type LucideIcon,
+  Minimize2, PenLine, SlidersHorizontal, Sparkles, type LucideIcon,
 } from "lucide-react";
 import type { ToolGuideRelated } from "@/lib/tools/tool-guide-types";
 import { getToolBySlug } from "@/lib/tools/registry";
 import { resolveHubVisual } from "@/lib/tools/verse-icons";
+import {
+  PremiumSuggestionHeader,
+  premiumArrow,
+  premiumCard,
+  premiumIcon,
+  premiumPanel,
+} from "@/components/blog/premium-suggestion-panel";
 import { ToolIcon } from "./tool-icon";
 
 const linkIcons: Readonly<Record<string, LucideIcon>> = {
@@ -42,22 +49,22 @@ export function ToolRelatedLinks({
   if (!links.length) return null;
 
   return (
-    <nav aria-label={title} className="space-y-4 rounded-3xl border border-border/80 bg-card p-4 sm:p-6">
-      <h2 className="font-display text-xl font-semibold tracking-tight sm:text-2xl">{title}</h2>
-      <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+    <nav aria-label={title} className={premiumPanel}>
+      <PremiumSuggestionHeader title={title} icon={Sparkles} />
+      <ul className="grid gap-3 p-4 sm:grid-cols-2 sm:p-6 lg:grid-cols-4">
         {links.map(({ href, label }) => (
           <li key={href} className="min-w-0">
             <Link
               href={hrefFor(href)}
               prefetch={false}
               onClick={onLinkClick ? () => onLinkClick(href) : undefined}
-              className="group flex h-full min-h-16 items-center gap-3 rounded-2xl border border-border/80 bg-background px-3 py-2.5 transition-colors hover:border-foreground/35 hover:bg-muted/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+              className={`${premiumCard} min-h-[5.25rem]`}
             >
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary" aria-hidden="true">
+              <span className={premiumIcon} aria-hidden="true">
                 <ToolRelatedIcon href={href} className="size-[18px]" />
               </span>
-              <span className="min-w-0 flex-1 text-sm font-semibold leading-snug [overflow-wrap:anywhere]">{label}</span>
-              <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none motion-reduce:transition-none" aria-hidden="true" />
+              <span className="min-w-0 flex-1 text-sm font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">{label}</span>
+              <ArrowRight className={premiumArrow} aria-hidden="true" />
             </Link>
           </li>
         ))}

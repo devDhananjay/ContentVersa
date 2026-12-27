@@ -1,4 +1,6 @@
+import { BookOpen } from "lucide-react";
 import { BlogCard } from "@/components/blog/blog-card";
+import { PremiumSuggestionHeader, premiumPanel } from "@/components/blog/premium-suggestion-panel";
 import { NextUpPrompt } from "@/components/blog/next-up-prompt";
 import { getPersonalizedRecommendations } from "@/lib/data/reading-history";
 import { getCurrentUser } from "@/lib/auth";
@@ -23,17 +25,19 @@ export async function RecommendedBlogs({ slug }: { slug: string }) {
     : null;
 
   return (
-    <section className="mt-20">
-      <h2 className="font-display text-3xl font-extrabold tracking-tight mb-2">
-        Blogs you may like
-      </h2>
-      <p className="text-muted-foreground mb-8">
-        Based on what you&apos;ve been reading — keep the streak going
-      </p>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        {recommended.slice(0, 3).map((b, i) => (
-          <BlogCard key={b.id} blog={b} index={i} />
-        ))}
+    <section className="mt-12 sm:mt-16" aria-label="Blogs you may like">
+      <div className={premiumPanel}>
+        <PremiumSuggestionHeader
+          title="Blogs you may like"
+          description="Based on what you've been reading — keep the streak going"
+          icon={BookOpen}
+          eyebrow="Continue reading"
+        />
+        <div className="grid grid-cols-1 gap-4 p-4 sm:p-6 md:grid-cols-3">
+          {recommended.slice(0, 3).map((b, i) => (
+            <BlogCard key={b.id} blog={b} index={i} variant="recommended" />
+          ))}
+        </div>
       </div>
       <NextUpPrompt next={next} />
     </section>

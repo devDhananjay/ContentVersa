@@ -29,6 +29,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useDictionary } from "@/components/i18n/use-dictionary";
 import { tf } from "@/lib/i18n/get-dictionary";
+import {
+  premiumArrow,
+  premiumCard,
+  premiumIcon,
+} from "@/components/blog/premium-suggestion-panel";
 
 const FEATURED_GUIDE_PATHS = [
   ...TOP_30_GUIDE_PATHS,
@@ -64,11 +69,11 @@ export function GuideSectionCard({ section }: { section: GuideSection }) {
     <LocaleLink
       href={guideSectionPath(section.slug)}
       prefetch={false}
-      className="group flex flex-col rounded-3xl border border-border/60 bg-card p-4 text-foreground shadow-sm transition hover:border-primary/30 hover:bg-card sm:p-5"
+      className={`${premiumCard} flex-col items-stretch gap-0 p-4 sm:p-5`}
     >
       <div className="flex items-start gap-3">
         <span
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary"
+          className={`${premiumIcon} size-11`}
           aria-hidden
         >
           <Icon className="h-5 w-5" />
@@ -77,7 +82,7 @@ export function GuideSectionCard({ section }: { section: GuideSection }) {
           <Badge variant="neon" className="w-fit">
             {section.badge}
           </Badge>
-          <h3 className="mt-2 font-display text-lg font-bold tracking-tight text-foreground group-hover:text-primary">
+          <h3 className="mt-2 font-display text-lg font-bold tracking-tight text-foreground transition-colors group-hover:text-[#94601f] dark:group-hover:text-[#f0c992]">
             {section.shortTitle}
           </h3>
           <p className="mt-1 text-xs font-medium text-muted-foreground">
@@ -85,18 +90,18 @@ export function GuideSectionCard({ section }: { section: GuideSection }) {
           </p>
         </div>
       </div>
-      <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
+      <p className="mt-3 flex-1 text-sm font-normal leading-relaxed text-muted-foreground">
         {section.description}
       </p>
-      <ul className="mt-4 space-y-1.5 border-t border-border/50 pt-3">
+      <ul className="mt-4 space-y-1.5 border-t border-[#ece4d8] pt-3 dark:border-white/10">
         {guides.map((g) => (
-          <li key={g.slug} className="truncate text-xs text-foreground/80">
+          <li key={g.slug} className="truncate text-xs font-medium text-foreground/80">
             {g.shortTitle}
           </li>
         ))}
       </ul>
-      <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">
-        {t("guidesUi.openSection")} <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+      <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#94601f] dark:text-[#e8bf87]">
+        {t("guidesUi.openSection")} <ArrowRight aria-hidden="true" className={premiumArrow} />
       </span>
     </LocaleLink>
   );
@@ -113,10 +118,10 @@ export function GuideArticleList({ section }: { section: GuideSection }) {
           key={guide.slug}
           href={guideArticlePath(guide)}
           prefetch
-          className="flex gap-3 rounded-2xl border border-border/60 bg-card p-4 text-foreground shadow-sm transition hover:border-foreground/20 hover:bg-card sm:p-5"
+          className={`${premiumCard} items-start gap-3.5 p-4 sm:p-5`}
         >
           <span
-            className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-muted/40 text-foreground"
+            className={`${premiumIcon} mt-0.5`}
             aria-hidden
           >
             <Icon className="h-4 w-4" />
@@ -126,17 +131,18 @@ export function GuideArticleList({ section }: { section: GuideSection }) {
               <Badge variant="secondary">
                 {tf(dict, "guidesUi.minRead", { n: guide.readingMinutes })}
               </Badge>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs font-normal text-muted-foreground">
                 {tf(dict, "guidesUi.updated", { date: guide.updatedLabel })}
               </span>
             </div>
-            <h3 className="mt-2 font-display text-lg font-bold tracking-tight text-foreground">
+            <h3 className="mt-2 font-display text-lg font-bold tracking-tight text-foreground transition-colors group-hover:text-[#94601f] dark:group-hover:text-[#f0c992]">
               {guide.title}
             </h3>
-            <p className="mt-1.5 text-sm text-muted-foreground">
+            <p className="mt-1.5 text-sm font-normal text-muted-foreground">
               {guide.description}
             </p>
           </span>
+          <ArrowRight aria-hidden="true" className={`${premiumArrow} mt-1`} />
         </Link>
       ))}
     </div>

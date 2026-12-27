@@ -585,6 +585,7 @@ export default async function BlogPage({
                   links={contextualLinks}
                   fallbackLinks={fallbackLinks}
                   source="news-story"
+                  premium
                   className="mt-7"
                 />
               </>
@@ -636,6 +637,7 @@ export default async function BlogPage({
                 links={contextualLinks}
                 fallbackLinks={fallbackLinks}
                 source={isToiBriefing ? "news-story" : "article"}
+                premium
                 className="mt-8"
               />
             )}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Bookmark, Search, X } from "lucide-react";
+import { ArrowRight, Bookmark, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { LocaleLink } from "@/components/i18n/locale-link";
@@ -186,7 +186,7 @@ export function UniversalToolSearch({ available, onVisit, savedPaths, onToggleSa
                         <span className="block text-sm font-semibold">{item.name}</span>
                         <span className="block truncate text-xs text-muted-foreground">{item.description}</span>
                       </span>
-                      <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-primary" />
+                      <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-primary" />
                     </LocaleLink>
                     {isStorableToolPath(item.path) && (
                       <button

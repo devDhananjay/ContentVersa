@@ -1694,6 +1694,12 @@
       "namedRegex": "^/news(?:/)?$"
     },
     {
+      "page": "/news/preview",
+      "regex": "^/news/preview(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/news/preview(?:/)?$"
+    },
+    {
       "page": "/news-feed.xml",
       "regex": "^/news\\-feed\\.xml(?:/)?$",
       "routeKeys": {},

@@ -132,7 +132,7 @@ export default async function LocalNewsPreview({ searchParams }: {
             midAd={<ArticleAdSlot preview />}
           />
           <NewsReadingLinks articles={moreNews} related={false} />
-          <ContentRecommendations links={tools} fallbackLinks={[]} source="news-story" className="mt-7" />
+          <ContentRecommendations links={tools} fallbackLinks={[]} source="news-story" premium className="mt-7" />
         </article>
       ) : (
         <p role="status" className="text-muted-foreground">

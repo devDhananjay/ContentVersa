@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Bell, X } from "lucide-react";
+import { ArrowRight, Bell, X } from "lucide-react";
 import { useSession } from "@/components/auth/use-session";
 import { getFirebaseMessagingApp } from "@/lib/firebase-config-client";
 import { getEditorialPushRegistration, getPublicPushRegistration, getPushRegistration } from "@/lib/firebase-messaging";
@@ -99,7 +99,7 @@ export function PushForeground() {
             <span className="block text-base font-semibold leading-snug">{message.title}</span>
             {message.body && <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{message.body}</span>}
           </span>
-          <ArrowUpRight aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+          <ArrowRight aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
         </a>
       </div>
       <button type="button" aria-label="Dismiss notification" className="grid size-10 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground" onClick={dismiss}>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import {
-  ArrowUpRight,
+  ArrowRight,
   FileSearch,
   FileText,
   Landmark,
@@ -100,7 +100,7 @@ export function AiModulesShowcase() {
           className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card px-3.5 py-1.5 text-xs font-semibold hover:border-primary/50 transition-colors"
         >
           Launch Versie 3D Studio
-          <ArrowUpRight className="h-3.5 w-3.5" />
+          <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
 
@@ -131,7 +131,7 @@ export function AiModulesShowcase() {
               </div>
               <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[hsl(var(--accent))] dark:text-[hsl(var(--saffron))]">
                 Open module
-                <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
               </span>
             </Link>
           );

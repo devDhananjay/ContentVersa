@@ -182,7 +182,7 @@ export default async function TrendingTopicPage({ params }: Props) {
         <TrendBriefing trend={briefingInput} />
       </Suspense>
 
-      <ContentRecommendations links={recommendations} fallbackLinks={fallbackLinks} source="trending-story" className="rounded-2xl border p-4 sm:p-5" />
+      <ContentRecommendations links={recommendations} fallbackLinks={fallbackLinks} source="trending-story" premium />
 
       {newsItems.length ? (
         <section className="space-y-4">
