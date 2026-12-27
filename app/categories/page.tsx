@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Metadata } from "next";
+import { LayoutGrid } from "lucide-react";
 import { CATEGORIES, categoryPageHref } from "@/lib/data/categories";
 import { getCategoriesWithCountsHybrid } from "@/lib/data/blog-db";
 import { BandAd } from "@/components/ads/band-ad";
@@ -37,7 +38,8 @@ export default async function CategoriesIndex() {
     <div className="container py-12 md:py-20">
       <PageBack href="/" label={t(dict, "common.home")} className="mb-6" />
       <div className="text-center max-w-3xl mx-auto mb-12">
-        <span className="text-sm font-semibold uppercase tracking-widest text-neon-cyan">
+        <span className="inline-flex items-center gap-1.5 text-sm font-semibold uppercase tracking-widest text-neon-cyan">
+          <LayoutGrid className="size-4" aria-hidden="true" />
           {t(dict, "hubs.categoriesBadge")}
         </span>
         <h1 className="font-display text-4xl md:text-6xl font-extrabold tracking-tight mt-3">

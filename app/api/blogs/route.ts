@@ -261,7 +261,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, blog: { id: blog.id, slug: blog.slug, status: blog.status } });
   } catch (err) {
     if (err instanceof z.ZodError) {
-      const first = err.errors[0];
+      const first = err.issues[0];
       const message = first
         ? `${first.path.length ? `${first.path.join(".")}: ` : ""}${first.message}`
         : "Invalid input";

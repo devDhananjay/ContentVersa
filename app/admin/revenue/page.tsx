@@ -1,4 +1,4 @@
-import { DollarSign, TrendingUp, Wallet, CreditCard } from "lucide-react";
+import { ArrowRight, DollarSign, TrendingUp, Wallet, CreditCard, BarChart2, Settings2 } from "lucide-react";
 import { StatCard } from "@/components/dashboard/stat-card";
 import Link from "next/link";
 import { AdminPageGuide } from "@/components/admin/page-guide";
@@ -18,13 +18,21 @@ export default async function AdminRevenuePage() {
 
   return (
     <div className="container py-8 max-w-6xl">
-      <div className="mb-8">
-        <h1 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight">
-          Recorded revenue
-        </h1>
-        <p className="text-muted-foreground mt-1">
-          Money recorded in the platform ledger, grouped by source. All amounts are in INR.
-        </p>
+      <div className="mb-8 flex items-start gap-3.5 rounded-[1.5rem] border border-[#e5d9c7] bg-gradient-to-r from-[hsl(var(--saffron)/0.14)] via-[#faf7f1] to-card p-5 shadow-sm sm:p-6 dark:border-white/10 dark:via-card">
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#20212b] text-[#f4c98d] shadow-md dark:bg-[#f0c992] dark:text-[#20212b]" aria-hidden="true">
+          <Wallet className="size-5" />
+        </span>
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#94601f] dark:text-[#e8bf87]">
+            Platform ledger
+          </p>
+          <h1 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight">
+            Recorded revenue
+          </h1>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            Money recorded in the platform ledger, grouped by source. All amounts are in INR.
+          </p>
+        </div>
       </div>
 
       <AdminPageGuide summary="This report reads the platform revenue ledger. It does not automatically represent your AdSense balance or money received in the bank." steps={[
@@ -74,8 +82,11 @@ export default async function AdminRevenuePage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="rounded-2xl border bg-card p-6">
-          <h2 className="font-display text-xl font-bold mb-5">Revenue breakdown (30d)</h2>
+        <div className="rounded-2xl border border-[#e5d9c7] bg-card p-6 shadow-sm dark:border-white/10">
+          <h2 className="flex items-center gap-2 font-display text-xl font-bold mb-5">
+            <BarChart2 className="size-5 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+            Revenue breakdown (30d)
+          </h2>
           {!revenue.available ? <p className="text-sm text-muted-foreground">Breakdown unavailable.</p> : revenue.breakdown.every((s) => s.amount === 0) ? (
             <p className="text-sm text-muted-foreground py-8 text-center">
               No revenue recorded in the last 30 days yet.
@@ -98,10 +109,15 @@ export default async function AdminRevenuePage() {
           )}
         </div>
 
-        <div className="rounded-2xl border bg-card p-6 space-y-4">
-          <h2 className="font-display text-xl font-bold">Manage income settings</h2>
+        <div className="rounded-2xl border border-[#e5d9c7] bg-card p-6 space-y-4 shadow-sm dark:border-white/10">
+          <h2 className="flex items-center gap-2 font-display text-xl font-bold">
+            <Settings2 className="size-5 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+            Manage income settings
+          </h2>
           <p className="text-sm text-muted-foreground">Use the connected settings page to save ad configuration. This report is read-only.</p>
-          <Link className="inline-flex rounded-lg border px-4 py-2 text-sm font-medium hover:bg-muted" href="/admin/monetization">Open AdSense settings</Link>
+          <Link className="inline-flex items-center gap-1.5 rounded-lg border px-4 py-2 text-sm font-medium hover:bg-muted" href="/admin/monetization">
+            Open AdSense settings <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
           <p className="text-sm text-muted-foreground">Revenue entries may include manually recorded amounts. Confirm settlements with the payment provider before treating them as cash received.</p>
         </div>
       </div>

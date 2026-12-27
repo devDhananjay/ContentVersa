@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isToolActive } from "@/lib/tools/feature-flags";
-import { extractSelectablePdfText } from "@/lib/tools/pdf-extract-engine";
+import { extractSelectablePdfText, PdfInputError } from "@/lib/tools/pdf-extract-engine";
 import { checkRateLimitAsync, clientIpFromRequest } from "@/lib/tools/rate-limit";
 
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -37,12 +37,12 @@ export async function POST(req: Request) {
   const startedAt = performance.now();
 
   try {
-    const formData = await req.formData();
-    const file = formData.get("file");
-    if (!(file instanceof File)) {
+    const formData = await req.formData().catch(() => null);
+    const file = formData?.get("file");
+    if (!(file instanceof File) || !file.size) {
       return NextResponse.json({ error: "Choose a PDF file." }, { status: 400 });
     }
-    if (!file.size || file.size > MAX_BYTES) {
+    if (file.size > MAX_BYTES) {
       return NextResponse.json({ error: "Choose a PDF up to 10 MB." }, { status: 413 });
     }
     const header = await file.slice(0, 5).text();
@@ -66,9 +66,10 @@ export async function POST(req: Request) {
       },
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "The PDF could not be processed.";
-    const status = /password|pages|corrupted/i.test(message) ? 422 : 500;
-    return NextResponse.json({ error: message }, { status });
+    if (err instanceof PdfInputError) {
+      return NextResponse.json({ error: err.message }, { status: 422 });
+    }
+    return NextResponse.json({ error: "The PDF could not be processed." }, { status: 500 });
   } finally {
     activeExtractions -= 1;
   }

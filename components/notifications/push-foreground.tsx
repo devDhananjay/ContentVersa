@@ -3,8 +3,18 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Bell, X } from "lucide-react";
 import { useSession } from "@/components/auth/use-session";
+import { useLocale } from "@/components/i18n/use-dictionary";
 import { getFirebaseMessagingApp } from "@/lib/firebase-config-client";
-import { getEditorialPushRegistration, getPublicPushRegistration, getPushRegistration } from "@/lib/firebase-messaging";
+import {
+  getEditorialPushRegistration,
+  getFirebaseDeviceToken,
+  getPublicPushRegistration,
+  getPushRegistration,
+  savePublicPush,
+  updateEditorialPush,
+} from "@/lib/firebase-messaging";
+
+const TOKEN_REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 function reportPushEvent(id: string | undefined, event: "received" | "opened") {
   if (!id) return;
@@ -18,9 +28,47 @@ function reportPushEvent(id: string | undefined, event: "received" | "opened") {
 
 export function PushForeground() {
   const { user } = useSession();
+  const locale = useLocale();
   const userId = user?.sub;
   const [messages, setMessages] = useState<{ title: string; body?: string; href: string; deliveryId?: string }[]>([]);
   const [message] = messages;
+
+  // Silently re-sync FCM tokens on mobile/desktop when permission is already granted,
+  // so rotated/expired mobile tokens don't stay deleted from the server.
+  useEffect(() => {
+    if (typeof window === "undefined" || !("Notification" in window) || Notification.permission !== "granted") {
+      return;
+    }
+    let cancelled = false;
+    async function refreshTokens() {
+      const now = Date.now();
+      const editorial = getEditorialPushRegistration();
+      if (editorial && now - editorial.refreshedAt > TOKEN_REFRESH_INTERVAL_MS) {
+        await updateEditorialPush(editorial.channels, locale, false).catch(() => {});
+      }
+      if (cancelled) return;
+
+      const pub = getPublicPushRegistration();
+      if (pub && now - pub.refreshedAt > TOKEN_REFRESH_INTERVAL_MS) {
+        await savePublicPush(pub.topic, locale, false).catch(() => {});
+      }
+      if (cancelled || !userId) return;
+
+      const savedUserToken = getPushRegistration(userId);
+      if (savedUserToken) {
+        const { token } = await getFirebaseDeviceToken(false);
+        if (!cancelled && token && token !== savedUserToken) {
+          await fetch("/api/notifications/push-token", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ token }),
+          }).catch(() => {});
+        }
+      }
+    }
+    void refreshTokens();
+    return () => { cancelled = true; };
+  }, [locale, userId]);
 
   useEffect(() => {
     const container = navigator.serviceWorker;

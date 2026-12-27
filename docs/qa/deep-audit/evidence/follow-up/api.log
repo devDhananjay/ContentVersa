@@ -1,0 +1,17 @@
+✔ PDF extraction preserves selectable text and original page order (310.44875ms)
+✔ multipart wrapping preserves a valid PDF at the 10 MiB upload limit (820.484333ms)
+✔ PDF extraction distinguishes empty, invalid, corrupt and unsupported PDFs (1049.947792ms)
+✔ site search returns the expected catalog path and an empty-query response (176.391208ms)
+✔ /api/tools/ifsc validates its public input (3.072083ms)
+✔ /api/tools/pincode validates its public input (4.70175ms)
+✔ /api/tools/currency?amount=-1 validates its public input (3.497958ms)
+✔ /api/tools/holidays?year=invalid validates its public input (3.037125ms)
+✔ download access grants three guest exports and gives a sign-in response on the fourth (48.997792ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3020.482958

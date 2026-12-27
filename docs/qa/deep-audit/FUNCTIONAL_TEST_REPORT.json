@@ -1,0 +1,758 @@
+{
+  "totals": {
+    "tools": 5035,
+    "hubs": 14,
+    "caseTemplates": 11,
+    "enginesPassed": 4525,
+    "browserFixturesCompleted": 169,
+    "browserFixturesForReview": 0,
+    "toolsFullyVerified": 0,
+    "fullAcceptancePercent": 0,
+    "routesAttempted": 10473,
+    "routePass": 10433,
+    "routeFail": 3,
+    "routeBlocked": 0,
+    "routeRedirectReview": 37,
+    "redirectsVerified": 37,
+    "searchQueriesExecuted": 5035,
+    "searchOutsideTop12": 0,
+    "apiAssertionsPassed": 16,
+    "marketFailureAssertionsPassed": 1,
+    "routeTtfbMs": {
+      "median": 142,
+      "p95": 411
+    }
+  },
+  "browserWorkflows": {
+    "/tools/merge-pdf": {
+      "status": "Browser fixture passed",
+      "detail": "Two PDFs exported as one four-page document in selected order."
+    },
+    "/tools/split-pdf": {
+      "status": "Browser fixture passed",
+      "detail": "Pages 2–3 exported as two pages in order."
+    },
+    "/tools/images-to-pdf": {
+      "status": "Browser fixture passed",
+      "detail": "A JPG and PNG produced a two-page PDF."
+    },
+    "/tools/docverse/jpg-to-png": {
+      "status": "Browser fixture passed",
+      "detail": "Downloaded PNG was checked by file signature and decoded dimensions."
+    },
+    "/tools/docverse/png-to-jpg": {
+      "status": "Browser fixture passed",
+      "detail": "Downloaded JPG was checked by file signature and decoded dimensions."
+    },
+    "/tools/docverse/jpg-to-webp": {
+      "status": "Browser fixture passed",
+      "detail": "Downloaded WEBP was checked by file signature and decoded dimensions."
+    },
+    "/tools/docverse/webp-to-jpg": {
+      "status": "Browser fixture passed",
+      "detail": "Downloaded JPG was checked by file signature and decoded dimensions."
+    },
+    "/tools/docverse/svg-to-png": {
+      "status": "Browser fixture passed",
+      "detail": "Downloaded PNG was checked by file signature and decoded dimensions."
+    },
+    "/tools/docverse/rotate-pdf": {
+      "status": "Browser fixture passed",
+      "detail": "Export verified using individual PDF page widths and rotation from a three-page fixture."
+    },
+    "/tools/docverse/remove-pdf-pages": {
+      "status": "Browser fixture passed",
+      "detail": "Export verified using individual PDF page widths and rotation from a three-page fixture."
+    },
+    "/tools/docverse/extract-pdf-pages": {
+      "status": "Browser fixture passed",
+      "detail": "Export verified using individual PDF page widths and rotation from a three-page fixture."
+    },
+    "/tools/docverse/pdf-page-numbers": {
+      "status": "Browser fixture passed",
+      "detail": "Three pages preserved and the exported PDF contains text resources on every page after stamping."
+    },
+    "/tools/docverse/pdf-watermark": {
+      "status": "Browser fixture passed",
+      "detail": "Three pages preserved and the exported PDF contains text resources on every page after stamping."
+    },
+    "/tools/docverse/document-validator": {
+      "status": "Browser fixture passed",
+      "detail": "A 1,025-byte PDF failed at 1 KiB and passed immediately when the limit changed to 2 KiB."
+    },
+    "/tools/uuid-generator": {
+      "status": "Browser fixture passed",
+      "detail": "Generated ten distinct UUID v4 strings and verified version and variant bits."
+    },
+    "/tools/english-hindi-translator": {
+      "status": "Browser fixture passed",
+      "detail": "Client fell back to the tool API on provider failure and rendered a mocked Hindi translation."
+    },
+    "/moneyverse": {
+      "status": "Browser fixture passed",
+      "detail": "Mocked signed-in summary recovered from an API failure, ignored a stale month, and refreshed the selected month after a budget change."
+    },
+    "/tools/nearby-places": {
+      "status": "Browser fixture passed",
+      "detail": "Verified places request category, result and provider failure with mock data."
+    },
+    "/tools/nearby-hotels": {
+      "status": "Browser fixture passed",
+      "detail": "Verified hotels request category, result and provider failure with mock data."
+    },
+    "/tools/nearby-restaurants": {
+      "status": "Browser fixture passed",
+      "detail": "Verified restaurants request category, result and provider failure with mock data."
+    },
+    "/tools/nearby-hospitals": {
+      "status": "Browser fixture passed",
+      "detail": "Verified hospitals request category, result and provider failure with mock data."
+    },
+    "/tools/nearby-schools": {
+      "status": "Browser fixture passed",
+      "detail": "Verified schools request category, result and provider failure with mock data."
+    },
+    "/tools/nearby-atms": {
+      "status": "Browser fixture passed",
+      "detail": "Verified atms request category, result and provider failure with mock data."
+    },
+    "/tools/geo-location": {
+      "status": "Browser fixture passed",
+      "detail": "Rendered a synthetic provider result and cleared it on API failure."
+    },
+    "/tools/ifsc-finder": {
+      "status": "Browser fixture passed",
+      "detail": "Rendered a synthetic provider result and cleared it on API failure."
+    },
+    "/tools/pincode-finder": {
+      "status": "Browser fixture passed",
+      "detail": "Rendered a synthetic provider result and cleared it on API failure."
+    },
+    "/tools/currency-converter": {
+      "status": "Browser fixture passed",
+      "detail": "Rendered a synthetic provider result and cleared it on API failure."
+    },
+    "/tools/weather": {
+      "status": "Browser fixture passed",
+      "detail": "Displayed synthetic city conditions and a forecast, then cleared results after a provider error."
+    },
+    "/tools/fuel-price": {
+      "status": "Browser fixture passed",
+      "detail": "Rendered a synthetic petrol price and source date, then cleared the price for an unmatched city."
+    },
+    "/tools/india/sunrise-sunset-aqi": {
+      "status": "Browser fixture passed",
+      "detail": "A date change updated the local solar calculation. Synthetic AQI success and official-link fallback both rendered."
+    },
+    "/goldverse": {
+      "status": "Browser fixture passed",
+      "detail": "Opened the jewellery bill calculator from its GoldVerse card. The local hub also exposed the buyer checklist."
+    },
+    "/huid-verification": {
+      "status": "Browser fixture passed",
+      "detail": "Checked the signed-out sign-in route and verified input normalization, provider-error feedback and retry with synthetic quota and HUID responses."
+    },
+    "/goldverse/calculators/jewellery-price-bill": {
+      "status": "Browser fixture passed",
+      "detail": "Verified the bill model total for a 10 g fixture, ₹100/g base and 0 making or stone charges."
+    },
+    "/goldverse/calculators/compare-jeweller-quotes": {
+      "status": "Browser fixture passed",
+      "detail": "Changed both synthetic quotes and verified that lowering the first rate selected the expected cheaper quote."
+    },
+    "/tools/silver-rate": {
+      "status": "Browser fixture passed",
+      "detail": "The weight calculator matched a synthetic price per gram and showed the indicative benchmark label."
+    },
+    "/jobs/tools/typing-speed-test": {
+      "status": "Browser fixture passed",
+      "detail": "Completed the Hindi sample at 100% displayed accuracy and checked that local score history survived reload."
+    },
+    "/languageverse": {
+      "status": "Browser fixture passed",
+      "detail": "Opened the /tools/english-hindi-translator workflow using its hub card and verified the destination at mobile width."
+    },
+    "/businessverse": {
+      "status": "Browser fixture passed",
+      "detail": "Opened the /tools/business/marketplace-seller-payout workflow using its hub card and verified the destination at mobile width."
+    },
+    "/documentverse": {
+      "status": "Browser fixture passed",
+      "detail": "Opened the /tools/docverse/compress-image-20kb workflow using its hub card and verified the destination at mobile width."
+    },
+    "/examverse": {
+      "status": "Browser fixture passed",
+      "detail": "Opened the /tools/docverse/exam-documents workflow using its hub card and verified the destination at mobile width."
+    },
+    "/salaryverse": {
+      "status": "Browser fixture passed",
+      "detail": "Opened the /tools/finance/salary-hike workflow using its hub card and verified the destination at mobile width."
+    },
+    "/travelverse": {
+      "status": "Browser fixture passed",
+      "detail": "Opened the /tools/rto-finder workflow using its hub card and verified the destination at mobile width."
+    },
+    "/dailyverse": {
+      "status": "Browser fixture passed",
+      "detail": "Moved the daily dashboard forward one date and back, checking both transitions."
+    },
+    "/gameverse": {
+      "status": "Browser fixture passed",
+      "detail": "Opened brain teasers and verified a reveal/hide cycle on the first card at mobile width."
+    },
+    "/yojanaverse": {
+      "status": "Browser fixture passed",
+      "detail": "Filtered the local scheme catalog, saved a known result and verified the saved filter after reload."
+    },
+    "/tools/seo/utm-builder": {
+      "status": "Browser fixture passed",
+      "detail": "Tagged URL retained existing params and used the new source, medium and campaign."
+    },
+    "/tools/seo/robots-sitemap-generator": {
+      "status": "Browser fixture passed",
+      "detail": "Generated a robots rule and parsed a valid sitemap containing an escaped URL."
+    },
+    "/tools/seo/schema-markup-generator": {
+      "status": "Browser fixture passed",
+      "detail": "Edited article JSON-LD and parsed its expected title and URL."
+    },
+    "/tools/seo/content-seo-analyzer": {
+      "status": "Browser fixture passed",
+      "detail": "Detected headings and missing image alt text in synthetic HTML."
+    },
+    "/jobs/tools/practice-quiz-interview": {
+      "status": "Browser fixture passed",
+      "detail": "Selected known incorrect and correct answers and verified feedback plus score recalculation."
+    },
+    "/tools/business/spreadsheet-csv-cleaner": {
+      "status": "Browser fixture passed",
+      "detail": "Trimmed and deduplicated two synthetic CSV rows and checked downloadable output."
+    },
+    "/tools/business/digital-khata-ledger": {
+      "status": "Browser fixture passed",
+      "detail": "Recorded a synthetic ledger entry and verified it was retained on browser reload."
+    },
+    "/tools/business/email-signature-cheque": {
+      "status": "Browser fixture passed",
+      "detail": "Updated a synthetic payee and verified the formatted amount in digits and words."
+    },
+    "/tools/business/product-label-business-card": {
+      "status": "Browser fixture passed",
+      "detail": "Rendered and downloaded a valid branded product label PNG."
+    },
+    "/tools/business/salary-rent-receipt": {
+      "status": "Browser fixture passed",
+      "detail": "Updated a synthetic salary slip and verified the browser print integration."
+    },
+    "/tools/lifestyle/wellness-trackers": {
+      "status": "Browser fixture passed",
+      "detail": "Recorded synthetic water intake, reloaded and read the entry in the exported JSON."
+    },
+    "/tools/business/sku-listing-helper": {
+      "status": "Browser fixture passed",
+      "detail": "Generated two predictable SKU variants and updated the title counter."
+    },
+    "/tools/business/hsn-sac-finder": {
+      "status": "Browser fixture passed",
+      "detail": "Matched the reference table by code and recovered from an unmatched filter. Rates and classifications require independent official validation."
+    },
+    "/tools/education/attendance-calculator": {
+      "status": "Browser fixture passed",
+      "detail": "Hindi inputs, validation, and CSV export agreed that 70 of 100 classes needs 20 consecutive classes to reach 75%."
+    },
+    "/tools/education/scientific-unit-calc": {
+      "status": "Browser fixture passed",
+      "detail": "Verified a 30-degree sine result and Celsius-to-Fahrenheit conversion."
+    },
+    "/tools/lifestyle/clock-timer-timezone": {
+      "status": "Browser fixture passed",
+      "detail": "Started the stopwatch, observed elapsed time, paused and reset it on mobile."
+    },
+    "/tools/docverse/exam-documents": {
+      "status": "Browser fixture passed",
+      "detail": "The default exam preset persisted its checklist and exported a calendar event. Live notice and per-preset file limits require independent checks."
+    },
+    "/tools/developer/encoding-hash-tools": {
+      "status": "Browser fixture passed",
+      "detail": "Round-tripped UTF-8 text with the Base64 encoder and decoder."
+    },
+    "/tools/barcode-generator": {
+      "status": "Browser fixture passed",
+      "detail": "Generated CODE128 SVG for an edited ASCII SKU and parsed the text and bars from the download."
+    },
+    "/cyberverse": {
+      "status": "Browser fixture passed",
+      "detail": "Checked valid and invalid synthetic UPI formats in the local defensive checker."
+    },
+    "/tools/india/govt-services-guide": {
+      "status": "Browser fixture passed",
+      "detail": "Filtered the local STD reference by a known code and verified its expected city."
+    },
+    "/tools/social/url-shortener-qr": {
+      "status": "Browser fixture passed",
+      "detail": "Submitted a synthetic URL, verified generated local short path and checked the API error state."
+    },
+    "/tools/social/whatsapp-tools": {
+      "status": "Browser fixture passed",
+      "detail": "Generated the correct encoded WhatsApp link with a synthetic phone value. The link was never opened."
+    },
+    "/tools/social/creator-tools": {
+      "status": "Browser fixture passed",
+      "detail": "Edited creator name and topic and verified the generated bio and description."
+    },
+    "/tools/developer/json-tools": {
+      "status": "Browser fixture passed",
+      "detail": "Formatted valid JSON, checked output, and verified that invalid JSON showed an error."
+    },
+    "/tools/developer/design-css-tools": {
+      "status": "Browser fixture passed",
+      "detail": "Downloaded the 32×32 favicon and verified PNG signature and dimensions."
+    },
+    "/tools/developer/programming-tools": {
+      "status": "Browser fixture passed",
+      "detail": "Regex tester matched two expected numbers in a controlled input."
+    },
+    "/tools/education/school-document-maker": {
+      "status": "Browser fixture passed",
+      "detail": "Created and verified a downloadable PDF from a synthetic school template."
+    },
+    "/tools/education/school-erp-enquiry": {
+      "status": "Browser fixture passed",
+      "detail": "Checked the consent gate, verified submitted fields with a synthetic endpoint and observed confirmation without creating a real lead."
+    },
+    "/tools/education/study-exam-planner": {
+      "status": "Browser fixture passed",
+      "detail": "Created a timetable block and flipped a user-created flashcard. Reload persistence remains a separate check."
+    },
+    "/tools/qr-generator": {
+      "status": "Browser fixture passed",
+      "detail": "An edited text value produced a different 280×280 PNG and clearing the input hid the download."
+    },
+    "/tools/business/upi-qr-generator": {
+      "status": "Browser fixture passed",
+      "detail": "Rejected invalid VPA format and generated a PNG for a synthetic VPA and fixed amount without initiating payment."
+    },
+    "/tools/text/letter-application-maker": {
+      "status": "Browser fixture passed",
+      "detail": "Entered subject and sender, then checked both values in the exported letter."
+    },
+    "/tools/text/kruti-dev-unicode": {
+      "status": "Browser fixture passed",
+      "detail": "Converted a common legacy-encoded Hindi word and round-tripped it with the swap control."
+    },
+    "/tools/lifestyle/online-notepad": {
+      "status": "Browser fixture passed",
+      "detail": "Preserved a Hindi and emoji note after reload and downloaded the original text."
+    },
+    "/tools/lifestyle/daily-planner-todo": {
+      "status": "Browser fixture passed",
+      "detail": "Created and completed an item, then confirmed checked state after reload."
+    },
+    "/tools/lifestyle/smart-calculator": {
+      "status": "Browser fixture passed",
+      "detail": "Verified operator precedence and committed the result via keyboard Enter."
+    },
+    "/tools/text/character-limits": {
+      "status": "Browser fixture passed",
+      "detail": "Counted a combined Hindi character and emoji, reported an overrun, then reset."
+    },
+    "/tools/media/video-thumbnail-extractor": {
+      "status": "Browser fixture passed",
+      "detail": "Recorded a synthetic 160×100 WebM, extracted a frame and verified its PNG size."
+    },
+    "/tools/text/voice-to-text": {
+      "status": "Browser fixture passed",
+      "detail": "A simulated Hindi browser speech result appeared in the editor and the stop control returned it to idle."
+    },
+    "/tools/developer/security-diff-sandbox": {
+      "status": "Browser fixture passed",
+      "detail": "Compared two benign JSON inputs and checked that the changed property appeared in the diff."
+    },
+    "/tools/media/subtitle-converter": {
+      "status": "Browser fixture passed",
+      "detail": "Downloaded SRT as WEBVTT with the cue text and millisecond timestamps preserved."
+    },
+    "/tools/docverse/text-to-pdf": {
+      "status": "Browser fixture passed",
+      "detail": "Blank body was rejected and plain text exported as a valid one-page A4 PDF."
+    },
+    "/tools/docverse/pdf-metadata-size": {
+      "status": "Browser fixture passed",
+      "detail": "Added a title locally and verified all three original pages and dimensions after export."
+    },
+    "/tools/docverse/pdf-text-extract": {
+      "status": "Browser fixture passed",
+      "detail": "The real local API extracted selectable text from a synthetic PDF and the download contained that text."
+    },
+    "/tools/docverse/pdf-preview": {
+      "status": "Browser fixture passed",
+      "detail": "Opened a local preview and verified that the downloaded copy preserved the uploaded bytes."
+    },
+    "/tools/docverse/pdf-form-filler": {
+      "status": "Browser fixture passed",
+      "detail": "Edited a named AcroForm text field and checkbox, then reopened the downloaded PDF to check both values."
+    },
+    "/tools/docverse/compare-pdfs": {
+      "status": "Browser fixture passed",
+      "detail": "Compared two selectable PDFs using the real local API and verified the removed and added lines."
+    },
+    "/tools/docverse/crop-image": {
+      "status": "Browser fixture passed",
+      "detail": "Cropped a 420×540 upload to a square and verified the downloaded image dimensions."
+    },
+    "/tools/docverse/scan-to-pdf": {
+      "status": "Browser fixture passed",
+      "detail": "Two synthetic scans produced a two-page PDF that could be reopened."
+    },
+    "/tools/docverse/remove-background": {
+      "status": "Browser fixture passed",
+      "detail": "Removed a solid edge background while retaining the opaque foreground in the exported PNG."
+    },
+    "/tools/docverse/image-color-palette": {
+      "status": "Browser fixture passed",
+      "detail": "Uploaded a synthetic image and sampled its known foreground HEX value."
+    },
+    "/tools/docverse/bulk-image-resizer": {
+      "status": "Browser fixture passed",
+      "detail": "Resized two files to 200×100 and verified real ZIP signatures and each separate output image."
+    },
+    "/tools/docverse/stamp-size-photo": {
+      "status": "Browser fixture passed",
+      "detail": "Generated a stamp-size JPEG using the default centimetre size and DPI."
+    },
+    "/tools/docverse/handwritten-declaration-resizer": {
+      "status": "Browser fixture passed",
+      "detail": "Rendered the preset-size preview and blocked the download of an intentionally undersized synthetic image."
+    },
+    "/tools/docverse/thumb-impression-resizer": {
+      "status": "Browser fixture passed",
+      "detail": "Rendered the preset-size preview and blocked the download of an intentionally undersized synthetic image."
+    },
+    "/tools/docverse/grayscale-dpi-aspect": {
+      "status": "Browser fixture passed",
+      "detail": "Verified downloadable JPEG dimensions and checked the expected image effect on a synthetic color fixture."
+    },
+    "/tools/docverse/pixelate-image": {
+      "status": "Browser fixture passed",
+      "detail": "Verified downloadable JPEG dimensions and checked the expected image effect on a synthetic color fixture."
+    },
+    "/tools/docverse/signature-cropper": {
+      "status": "Browser fixture passed",
+      "detail": "Selected a wider 2:1 crop and verified the exported signature image ratio and JPEG signature."
+    },
+    "/tools/docverse/image-collage": {
+      "status": "Browser fixture passed",
+      "detail": "Exported two uploaded files as one JPEG and verified a combined image wider than a single source."
+    },
+    "/tools/docverse/image-exif-metadata": {
+      "status": "Browser fixture passed",
+      "detail": "Downloaded a re-encoded clean copy whose dimensions matched the original upload."
+    },
+    "/tools/docverse/signature-background-cleaner": {
+      "status": "Browser fixture passed",
+      "detail": "Downloaded a cleaned synthetic image and checked its original dimensions."
+    },
+    "/tools/docverse/id-card-print-layout": {
+      "status": "Browser fixture passed",
+      "detail": "A synthetic image produced one valid print-sheet PDF page."
+    },
+    "/tools/docverse/redact-image": {
+      "status": "Browser fixture passed",
+      "detail": "Drew a mask over a synthetic image. The output PNG had opaque black pixels inside the mask and retained the source color outside."
+    },
+    "/tools/docverse/aadhaar-masking": {
+      "status": "Browser fixture passed",
+      "detail": "Drew a mask over a synthetic image. The output PNG had opaque black pixels inside the mask and retained the source color outside."
+    },
+    "/tools/seo/meta-serp-preview": {
+      "status": "Browser fixture passed",
+      "detail": "Generated HTML preserved quotes, angle brackets and ampersands in titles, descriptions and canonical URLs."
+    },
+    "/tools/text/placeholder-text": {
+      "status": "Browser fixture passed",
+      "detail": "Generated exactly two paragraphs from the selected count."
+    },
+    "/tools/text/password-generator": {
+      "status": "Browser fixture passed",
+      "detail": "Generated two distinct 24-character passwords and checked the selected default character classes."
+    },
+    "/tools/docverse/heic-to-jpg": {
+      "status": "Browser fixture passed",
+      "detail": "Converted an actual 192×192 HEIC into a valid JPEG in WebKit."
+    },
+    "/tools/lifestyle/mm-to-inches-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 25.4 → 1, reverse 1 → 25.4, zero → 0. Independent expected values: 1 and 25.4."
+    },
+    "/tools/lifestyle/cm-to-inches-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 2.54 → 1, reverse 1 → 2.54, zero → 0. Independent expected values: 1 and 2.54."
+    },
+    "/tools/lifestyle/cm-to-feet-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 30.48 → 1, reverse 1 → 30.48, zero → 0. Independent expected values: 1 and 30.48."
+    },
+    "/tools/lifestyle/meters-to-feet-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 0.3048 → 1, reverse 1 → 0.3048, zero → 0. Independent expected values: 1 and 0.3048."
+    },
+    "/tools/lifestyle/meters-to-yards-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 0.9144 → 1, reverse 1 → 0.9144, zero → 0. Independent expected values: 1 and 0.9144."
+    },
+    "/tools/lifestyle/km-to-miles-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1.609344 → 1, reverse 1 → 1.6093, zero → 0. Independent expected values: 1 and 1.609344."
+    },
+    "/tools/lifestyle/km-to-nautical-miles-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1.852 → 1, reverse 1 → 1.852, zero → 0. Independent expected values: 1 and 1.852."
+    },
+    "/tools/lifestyle/sq-mm-to-sq-inch-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 645.16 → 0.999998, reverse 1 → 645.16129, zero → 0. Independent expected values: 1 and 645.16."
+    },
+    "/tools/lifestyle/sq-cm-to-sq-inch-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 6.4516 → 1, reverse 1 → 6.4516, zero → 0. Independent expected values: 1 and 6.4516."
+    },
+    "/tools/lifestyle/sq-meter-to-sq-foot-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 0.09290304 → 1, reverse 1 → 0.093, zero → 0. Independent expected values: 1 and 0.09290304."
+    },
+    "/tools/lifestyle/sq-meter-to-sq-yard-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 0.83612736 → 1, reverse 1 → 0.8361, zero → 0. Independent expected values: 1 and 0.83612736."
+    },
+    "/tools/lifestyle/sq-km-to-acres-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 0.0040468564224 → 1, reverse 1 → 0.004047, zero → 0. Independent expected values: 1 and 0.0040468564224."
+    },
+    "/tools/lifestyle/sq-miles-to-sq-km-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1 → 2.59, reverse 2.589988110336 → 1, zero → 0. Independent expected values: 2.589988110336 and 1."
+    },
+    "/tools/lifestyle/ml-to-us-fl-oz-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 29.5735295625 → 1, reverse 1 → 29.5735, zero → 0. Independent expected values: 1 and 29.5735295625."
+    },
+    "/tools/lifestyle/ml-to-us-tbsp-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 14.78676478125 → 1, reverse 1 → 14.787, zero → 0. Independent expected values: 1 and 14.78676478125."
+    },
+    "/tools/lifestyle/ml-to-us-cup-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 236.5882365 → 1, reverse 1 → 236.5884, zero → 0. Independent expected values: 1 and 236.5882365."
+    },
+    "/tools/lifestyle/liter-to-us-gallon-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 3.785411784 → 1, reverse 1 → 3.7854, zero → 0. Independent expected values: 1 and 3.785411784."
+    },
+    "/tools/lifestyle/liter-to-us-quart-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 0.946352946 → 1, reverse 1 → 0.9464, zero → 0. Independent expected values: 1 and 0.946352946."
+    },
+    "/tools/lifestyle/liter-to-us-pint-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 0.473176473 → 1, reverse 1 → 0.4732, zero → 0. Independent expected values: 1 and 0.473176473."
+    },
+    "/tools/lifestyle/liter-to-uk-gallon-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 4.54609 → 1, reverse 1 → 4.5461, zero → 0. Independent expected values: 1 and 4.54609."
+    },
+    "/tools/lifestyle/cubic-meter-to-cubic-foot-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 0.028316846592 → 1, reverse 1 → 0.028, zero → 0. Independent expected values: 1 and 0.028316846592."
+    },
+    "/tools/lifestyle/cubic-meter-to-cubic-yard-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 0.764554857984 → 1, reverse 1 → 0.7646, zero → 0. Independent expected values: 1 and 0.764554857984."
+    },
+    "/tools/lifestyle/mg-to-grains-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 64.79891 → 1, reverse 1 → 64.79874, zero → 0. Independent expected values: 1 and 64.79891."
+    },
+    "/tools/lifestyle/grams-to-pounds-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 453.59237 → 1, reverse 1 → 453.59291, zero → 0. Independent expected values: 1 and 453.59237."
+    },
+    "/tools/lifestyle/kg-to-ounces-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 0.028349523125 → 1, reverse 1 → 0.028, zero → 0. Independent expected values: 1 and 0.028349523125."
+    },
+    "/tools/lifestyle/kg-to-stone-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 6.35029318 → 1, reverse 1 → 6.3503, zero → 0. Independent expected values: 1 and 6.35029318."
+    },
+    "/tools/lifestyle/kg-to-us-short-ton-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 907.18474 → 1, reverse 1 → 907.18582, zero → 0. Independent expected values: 1 and 907.18474."
+    },
+    "/tools/lifestyle/pascal-to-bar-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 100000 → 1, reverse 1 → 100000, zero → 0. Independent expected values: 1 and 100000."
+    },
+    "/tools/lifestyle/pascal-to-atm-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 101325 → 0.9999967, reverse 1 → 101325.3353869, zero → 0. Independent expected values: 1 and 101325."
+    },
+    "/tools/lifestyle/kpa-to-bar-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 100 → 1, reverse 1 → 100, zero → 0. Independent expected values: 1 and 100."
+    },
+    "/tools/lifestyle/joule-to-wh-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 3600 → 1.000008, reverse 1 → 3599.9712, zero → 0. Independent expected values: 1 and 3600."
+    },
+    "/tools/lifestyle/lpm-to-m3-hr-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1000 → 60, reverse 60 → 1000, zero → 0. Independent expected values: 60 and 1000."
+    },
+    "/tools/lifestyle/g-cm3-to-kg-m3-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1 → 1000, reverse 1000 → 1, zero → 0. Independent expected values: 1000 and 1."
+    },
+    "/tools/lifestyle/mb-to-mib-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1.048576 → 1, reverse 1 → 1.0486, zero → 0. Independent expected values: 1 and 1.048576."
+    },
+    "/tools/lifestyle/gb-to-gib-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1.073741824 → 1, reverse 1 → 1.0737, zero → 0. Independent expected values: 1 and 1.073741824."
+    },
+    "/tools/lifestyle/tb-to-tib-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1.099511627776 → 1, reverse 1 → 1.0995, zero → 0. Independent expected values: 1 and 1.099511627776."
+    },
+    "/tools/lifestyle/rad-to-degrees-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 3.141592653589793 → 180, reverse 180 → 3.1416, zero → 0. Independent expected values: 180 and 3.141592653589793."
+    },
+    "/tools/lifestyle/gradian-to-degrees-cross": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 100 → 90, reverse 90 → 100, zero → 0. Independent expected values: 90 and 100."
+    },
+    "/tools/lifestyle/calorie-th-to-joule-exact": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 10 → 41.84, reverse 41.84 → 10, zero → 0. Independent expected values: 41.84 and 10."
+    },
+    "/tools/lifestyle/erg-to-joule-cgs": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 10 → 1, reverse 1 → 10, zero → 0. Independent expected values: 1 and 10."
+    },
+    "/tools/lifestyle/electronvolt-kev-to-joule": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1 → 0.16022, reverse 0.1602176634 → 1, zero → 0. Independent expected values: 0.1602176634 and 1."
+    },
+    "/tools/lifestyle/foot-pound-energy-to-joule": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1 → 1.3558, reverse 1.355817948 → 1, zero → 0. Independent expected values: 1.355817948 and 1."
+    },
+    "/tools/lifestyle/megawatt-hour-to-gigajoule": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1 → 3.6, reverse 3.6 → 1, zero → 0. Independent expected values: 3.6 and 1."
+    },
+    "/tools/lifestyle/ton-of-tnt-to-gigajoule": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1 → 4.184, reverse 4.184 → 1, zero → 0. Independent expected values: 4.184 and 1."
+    },
+    "/tools/lifestyle/ton-refrigeration-to-btu-hr": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1 → 12000, reverse 12000 → 1, zero → 0. Independent expected values: 12000 and 1."
+    },
+    "/tools/lifestyle/torr-to-pascal-vacuum": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 760 → 101325.024, reverse 101325 → 760, zero → 0. Independent expected values: 101325 and 760."
+    },
+    "/tools/lifestyle/dyne-to-newton-force": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1 → 10, reverse 10 → 1, zero → 0. Independent expected values: 10 and 1."
+    },
+    "/tools/lifestyle/kilogram-force-to-newton": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1 → 9.8067, reverse 9.80665 → 1, zero → 0. Independent expected values: 9.80665 and 1."
+    },
+    "/tools/lifestyle/liter-sec-to-m3-hr-flow": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 10 → 36, reverse 36 → 10, zero → 0. Independent expected values: 36 and 10."
+    },
+    "/tools/lifestyle/uk-gpm-to-lpm-flow": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1 → 4.546, reverse 4.54609 → 1, zero → 0. Independent expected values: 4.54609 and 1."
+    },
+    "/tools/lifestyle/stokes-to-mm2-sec-visc": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 10 → 10, reverse 10 → 10, zero → 0. Independent expected values: 10 and 10."
+    },
+    "/tools/lifestyle/poise-to-pa-s-visc": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 10 → 1, reverse 1 → 10, zero → 0. Independent expected values: 1 and 10."
+    },
+    "/tools/lifestyle/henry-to-millihenry": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1 → 1000, reverse 1000 → 1, zero → 0. Independent expected values: 1000 and 1."
+    },
+    "/tools/lifestyle/farad-to-microfarad": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1 → 1000, reverse 1000 → 1, zero → 0. Independent expected values: 1000 and 1."
+    },
+    "/tools/lifestyle/ohm-cm-to-ohm-m-resistivity": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 100 → 1, reverse 1 → 100, zero → 0. Independent expected values: 1 and 100."
+    },
+    "/tools/lifestyle/mho-to-siemens-conductance": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1 → 1, reverse 1 → 1, zero → 0. Independent expected values: 1 and 1."
+    },
+    "/tools/lifestyle/gbps-to-gbytes-sec": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 8 → 1, reverse 1 → 8, zero → 0. Independent expected values: 1 and 8."
+    },
+    "/tools/lifestyle/tbps-to-gb-sec": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1 → 125, reverse 125 → 1, zero → 0. Independent expected values: 125 and 1."
+    },
+    "/tools/lifestyle/kib-to-kb-decimal": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1 → 1.024, reverse 1.024 → 1, zero → 0. Independent expected values: 1.024 and 1."
+    },
+    "/tools/lifestyle/bits-to-bytes-unit": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1 → 8, reverse 8 → 1, zero → 0. Independent expected values: 8 and 1."
+    },
+    "/tools/lifestyle/nibble-to-bits-unit": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 2 → 8, reverse 8 → 2, zero → 0. Independent expected values: 8 and 2."
+    },
+    "/tools/lifestyle/arcminute-to-degree": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 60 → 1, reverse 1 → 59.99988, zero → 0. Independent expected values: 1 and 60."
+    },
+    "/tools/lifestyle/revolution-to-radian": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1 → 6.2832, reverse 6.283185307179586 → 1, zero → 0. Independent expected values: 6.283185307179586 and 1."
+    },
+    "/tools/lifestyle/mph-to-meters-sec": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1 → 0.447, reverse 0.44704 → 1, zero → 0. Independent expected values: 0.44704 and 1."
+    },
+    "/tools/lifestyle/rpm-to-hz-frequency": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 60 → 1, reverse 1 → 59.9999, zero → 0. Independent expected values: 1 and 60."
+    },
+    "/tools/lifestyle/ghz-to-mhz-frequency": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1 → 1000, reverse 1000 → 1, zero → 0. Independent expected values: 1000 and 1."
+    },
+    "/tools/lifestyle/wavelength-hz-to-khz": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1 → 1000, reverse 1000 → 1, zero → 0. Independent expected values: 1000 and 1."
+    },
+    "/tools/lifestyle/surface-tension-mnm-to-dyne": {
+      "status": "Browser fixture passed",
+      "detail": "Forward 1 → 1, reverse 1 → 1, zero → 0. Independent expected values: 1 and 1."
+    }
+  },
+  "routeEvidence": "ROUTE_RESULTS.jsonl",
+  "searchEvidence": "SEARCH_DISCOVERY.jsonl"
+}

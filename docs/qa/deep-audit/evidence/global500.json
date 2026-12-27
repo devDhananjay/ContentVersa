@@ -1,0 +1,11 @@
+{
+  "totalTools": 500,
+  "calcPassed": 360,
+  "calcTotal": 360,
+  "interPassed": 140,
+  "interTotal": 140,
+  "accuracyPassed": 11,
+  "accuracyTotal": 11,
+  "bugsFound": 0,
+  "bySeverity": {}
+}

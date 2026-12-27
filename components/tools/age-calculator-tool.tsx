@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { calculateAge } from "@/lib/tools/age";
+import { calculateAge, localCalendarDate } from "@/lib/tools/age";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,6 +10,7 @@ export function AgeCalculatorTool() {
   const today = new Date().toISOString().slice(0, 10);
   const [dob, setDob] = React.useState("2000-01-01");
   const [asOf, setAsOf] = React.useState(today);
+  React.useEffect(() => setAsOf(localCalendarDate()), []);
 
   const result = React.useMemo(() => calculateAge(dob, asOf), [dob, asOf]);
 

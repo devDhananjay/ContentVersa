@@ -1,0 +1,454 @@
+{
+  "/tools/merge-pdf": {
+    "status": "Browser fixture passed",
+    "detail": "Two PDFs exported as one four-page document in selected order."
+  },
+  "/tools/split-pdf": {
+    "status": "Browser fixture passed",
+    "detail": "Pages 2–3 exported as two pages in order."
+  },
+  "/tools/images-to-pdf": {
+    "status": "Browser fixture passed",
+    "detail": "A JPG and PNG produced a two-page PDF."
+  },
+  "/tools/docverse/jpg-to-png": {
+    "status": "Browser fixture passed",
+    "detail": "Downloaded PNG was checked by file signature and decoded dimensions."
+  },
+  "/tools/docverse/png-to-jpg": {
+    "status": "Browser fixture passed",
+    "detail": "Downloaded JPG was checked by file signature and decoded dimensions."
+  },
+  "/tools/docverse/jpg-to-webp": {
+    "status": "Browser fixture passed",
+    "detail": "Downloaded WEBP was checked by file signature and decoded dimensions."
+  },
+  "/tools/docverse/webp-to-jpg": {
+    "status": "Browser fixture passed",
+    "detail": "Downloaded JPG was checked by file signature and decoded dimensions."
+  },
+  "/tools/docverse/svg-to-png": {
+    "status": "Browser fixture passed",
+    "detail": "Downloaded PNG was checked by file signature and decoded dimensions."
+  },
+  "/tools/docverse/rotate-pdf": {
+    "status": "Browser fixture passed",
+    "detail": "Export verified using individual PDF page widths and rotation from a three-page fixture."
+  },
+  "/tools/docverse/remove-pdf-pages": {
+    "status": "Browser fixture passed",
+    "detail": "Export verified using individual PDF page widths and rotation from a three-page fixture."
+  },
+  "/tools/docverse/extract-pdf-pages": {
+    "status": "Browser fixture passed",
+    "detail": "Export verified using individual PDF page widths and rotation from a three-page fixture."
+  },
+  "/tools/docverse/pdf-page-numbers": {
+    "status": "Browser fixture passed",
+    "detail": "Three pages preserved and the exported PDF contains text resources on every page after stamping."
+  },
+  "/tools/docverse/pdf-watermark": {
+    "status": "Browser fixture passed",
+    "detail": "Three pages preserved and the exported PDF contains text resources on every page after stamping."
+  },
+  "/tools/docverse/document-validator": {
+    "status": "Browser fixture passed",
+    "detail": "A 1,025-byte PDF failed at 1 KiB and passed immediately when the limit changed to 2 KiB."
+  },
+  "/tools/uuid-generator": {
+    "status": "Browser fixture passed",
+    "detail": "Generated ten distinct UUID v4 strings and verified version and variant bits."
+  },
+  "/tools/english-hindi-translator": {
+    "status": "Browser fixture passed",
+    "detail": "Client fell back to the tool API on provider failure and rendered a mocked Hindi translation."
+  },
+  "/moneyverse": {
+    "status": "Browser fixture passed",
+    "detail": "Mocked signed-in summary recovered from an API failure, ignored a stale month, and refreshed the selected month after a budget change."
+  },
+  "/tools/nearby-places": {
+    "status": "Browser fixture passed",
+    "detail": "Verified places request category, result and provider failure with mock data."
+  },
+  "/tools/nearby-hotels": {
+    "status": "Browser fixture passed",
+    "detail": "Verified hotels request category, result and provider failure with mock data."
+  },
+  "/tools/nearby-restaurants": {
+    "status": "Browser fixture passed",
+    "detail": "Verified restaurants request category, result and provider failure with mock data."
+  },
+  "/tools/nearby-hospitals": {
+    "status": "Browser fixture passed",
+    "detail": "Verified hospitals request category, result and provider failure with mock data."
+  },
+  "/tools/nearby-schools": {
+    "status": "Browser fixture passed",
+    "detail": "Verified schools request category, result and provider failure with mock data."
+  },
+  "/tools/nearby-atms": {
+    "status": "Browser fixture passed",
+    "detail": "Verified atms request category, result and provider failure with mock data."
+  },
+  "/tools/geo-location": {
+    "status": "Browser fixture passed",
+    "detail": "Rendered a synthetic provider result and cleared it on API failure."
+  },
+  "/tools/ifsc-finder": {
+    "status": "Browser fixture passed",
+    "detail": "Rendered a synthetic provider result and cleared it on API failure."
+  },
+  "/tools/pincode-finder": {
+    "status": "Browser fixture passed",
+    "detail": "Rendered a synthetic provider result and cleared it on API failure."
+  },
+  "/tools/currency-converter": {
+    "status": "Browser fixture passed",
+    "detail": "Rendered a synthetic provider result and cleared it on API failure."
+  },
+  "/tools/weather": {
+    "status": "Browser fixture passed",
+    "detail": "Displayed synthetic city conditions and a forecast, then cleared results after a provider error."
+  },
+  "/tools/fuel-price": {
+    "status": "Browser fixture passed",
+    "detail": "Rendered a synthetic petrol price and source date, then cleared the price for an unmatched city."
+  },
+  "/tools/india/sunrise-sunset-aqi": {
+    "status": "Browser fixture passed",
+    "detail": "A date change updated the local solar calculation. Synthetic AQI success and official-link fallback both rendered."
+  },
+  "/goldverse": {
+    "status": "Browser fixture passed",
+    "detail": "Opened the jewellery bill calculator from its GoldVerse card. The local hub also exposed the buyer checklist."
+  },
+  "/huid-verification": {
+    "status": "Browser fixture passed",
+    "detail": "Checked the signed-out sign-in route and verified input normalization, provider-error feedback and retry with synthetic quota and HUID responses."
+  },
+  "/goldverse/calculators/jewellery-price-bill": {
+    "status": "Browser fixture passed",
+    "detail": "Verified the bill model total for a 10 g fixture, ₹100/g base and 0 making or stone charges."
+  },
+  "/goldverse/calculators/compare-jeweller-quotes": {
+    "status": "Browser fixture passed",
+    "detail": "Changed both synthetic quotes and verified that lowering the first rate selected the expected cheaper quote."
+  },
+  "/tools/silver-rate": {
+    "status": "Browser fixture passed",
+    "detail": "The weight calculator matched a synthetic price per gram and showed the indicative benchmark label."
+  },
+  "/jobs/tools/typing-speed-test": {
+    "status": "Browser fixture needs review",
+    "detail": "TimeoutError: locator.click: Timeout 7500ms exceeded."
+  },
+  "/languageverse": {
+    "status": "Browser fixture passed",
+    "detail": "Opened the /tools/english-hindi-translator workflow using its hub card and verified the destination at mobile width."
+  },
+  "/businessverse": {
+    "status": "Browser fixture passed",
+    "detail": "Opened the /tools/business/marketplace-seller-payout workflow using its hub card and verified the destination at mobile width."
+  },
+  "/documentverse": {
+    "status": "Browser fixture passed",
+    "detail": "Opened the /tools/docverse/compress-image-20kb workflow using its hub card and verified the destination at mobile width."
+  },
+  "/examverse": {
+    "status": "Browser fixture passed",
+    "detail": "Opened the /tools/docverse/exam-documents workflow using its hub card and verified the destination at mobile width."
+  },
+  "/salaryverse": {
+    "status": "Browser fixture passed",
+    "detail": "Opened the /tools/finance/salary-hike workflow using its hub card and verified the destination at mobile width."
+  },
+  "/travelverse": {
+    "status": "Browser fixture passed",
+    "detail": "Opened the /tools/rto-finder workflow using its hub card and verified the destination at mobile width."
+  },
+  "/dailyverse": {
+    "status": "Browser fixture passed",
+    "detail": "Moved the daily dashboard forward one date and back, checking both transitions."
+  },
+  "/gameverse": {
+    "status": "Browser fixture passed",
+    "detail": "Opened brain teasers and verified a reveal/hide cycle on the first card at mobile width."
+  },
+  "/yojanaverse": {
+    "status": "Browser fixture needs review",
+    "detail": "TimeoutError: locator.waitFor: Timeout 7500ms exceeded."
+  },
+  "/tools/seo/utm-builder": {
+    "status": "Browser fixture passed",
+    "detail": "Tagged URL retained existing params and used the new source, medium and campaign."
+  },
+  "/tools/seo/robots-sitemap-generator": {
+    "status": "Browser fixture passed",
+    "detail": "Generated a robots rule and parsed a valid sitemap containing an escaped URL."
+  },
+  "/tools/seo/schema-markup-generator": {
+    "status": "Browser fixture passed",
+    "detail": "Edited article JSON-LD and parsed its expected title and URL."
+  },
+  "/tools/seo/content-seo-analyzer": {
+    "status": "Browser fixture passed",
+    "detail": "Detected headings and missing image alt text in synthetic HTML."
+  },
+  "/jobs/tools/practice-quiz-interview": {
+    "status": "Browser fixture passed",
+    "detail": "Selected known incorrect and correct answers and verified feedback plus score recalculation."
+  },
+  "/tools/business/spreadsheet-csv-cleaner": {
+    "status": "Browser fixture passed",
+    "detail": "Trimmed and deduplicated two synthetic CSV rows and checked downloadable output."
+  },
+  "/tools/business/digital-khata-ledger": {
+    "status": "Browser fixture passed",
+    "detail": "Recorded a synthetic ledger entry and verified it was retained on browser reload."
+  },
+  "/tools/business/email-signature-cheque": {
+    "status": "Browser fixture passed",
+    "detail": "Updated a synthetic payee and verified the formatted amount in digits and words."
+  },
+  "/tools/business/product-label-business-card": {
+    "status": "Browser fixture passed",
+    "detail": "Rendered and downloaded a valid branded product label PNG."
+  },
+  "/tools/business/salary-rent-receipt": {
+    "status": "Browser fixture passed",
+    "detail": "Updated a synthetic salary slip and verified the browser print integration."
+  },
+  "/tools/lifestyle/wellness-trackers": {
+    "status": "Browser fixture passed",
+    "detail": "Recorded synthetic water intake, reloaded and read the entry in the exported JSON."
+  },
+  "/tools/business/sku-listing-helper": {
+    "status": "Browser fixture passed",
+    "detail": "Generated two predictable SKU variants and updated the title counter."
+  },
+  "/tools/business/hsn-sac-finder": {
+    "status": "Browser fixture passed",
+    "detail": "Matched the reference table by code and recovered from an unmatched filter. Rates and classifications require independent official validation."
+  },
+  "/tools/education/attendance-calculator": {
+    "status": "Browser fixture needs review",
+    "detail": "TimeoutError: locator.fill: Timeout 7500ms exceeded."
+  },
+  "/tools/education/scientific-unit-calc": {
+    "status": "Browser fixture passed",
+    "detail": "Verified a 30-degree sine result and Celsius-to-Fahrenheit conversion."
+  },
+  "/tools/lifestyle/clock-timer-timezone": {
+    "status": "Browser fixture needs review",
+    "detail": "TimeoutError: locator.waitFor: Timeout 7500ms exceeded."
+  },
+  "/tools/docverse/exam-documents": {
+    "status": "Browser fixture needs review",
+    "detail": "TimeoutError: locator.check: Timeout 7500ms exceeded."
+  },
+  "/tools/developer/encoding-hash-tools": {
+    "status": "Browser fixture passed",
+    "detail": "Round-tripped UTF-8 text with the Base64 encoder and decoder."
+  },
+  "/tools/barcode-generator": {
+    "status": "Browser fixture passed",
+    "detail": "Generated CODE128 SVG for an edited ASCII SKU and parsed the text and bars from the download."
+  },
+  "/cyberverse": {
+    "status": "Browser fixture passed",
+    "detail": "Checked valid and invalid synthetic UPI formats in the local defensive checker."
+  },
+  "/tools/india/govt-services-guide": {
+    "status": "Browser fixture passed",
+    "detail": "Filtered the local STD reference by a known code and verified its expected city."
+  },
+  "/tools/social/url-shortener-qr": {
+    "status": "Browser fixture passed",
+    "detail": "Submitted a synthetic URL, verified generated local short path and checked the API error state."
+  },
+  "/tools/social/whatsapp-tools": {
+    "status": "Browser fixture passed",
+    "detail": "Generated the correct encoded WhatsApp link with a synthetic phone value. The link was never opened."
+  },
+  "/tools/social/creator-tools": {
+    "status": "Browser fixture passed",
+    "detail": "Edited creator name and topic and verified the generated bio and description."
+  },
+  "/tools/developer/json-tools": {
+    "status": "Browser fixture passed",
+    "detail": "Formatted valid JSON, checked output, and verified that invalid JSON showed an error."
+  },
+  "/tools/developer/design-css-tools": {
+    "status": "Browser fixture passed",
+    "detail": "Downloaded the 32×32 favicon and verified PNG signature and dimensions."
+  },
+  "/tools/developer/programming-tools": {
+    "status": "Browser fixture passed",
+    "detail": "Regex tester matched two expected numbers in a controlled input."
+  },
+  "/tools/education/school-document-maker": {
+    "status": "Browser fixture passed",
+    "detail": "Created and verified a downloadable PDF from a synthetic school template."
+  },
+  "/tools/education/school-erp-enquiry": {
+    "status": "Browser fixture passed",
+    "detail": "Checked the consent gate, verified submitted fields with a synthetic endpoint and observed confirmation without creating a real lead."
+  },
+  "/tools/education/study-exam-planner": {
+    "status": "Browser fixture passed",
+    "detail": "Created a timetable block and flipped a user-created flashcard. Reload persistence remains a separate check."
+  },
+  "/tools/qr-generator": {
+    "status": "Browser fixture passed",
+    "detail": "An edited text value produced a different 280×280 PNG and clearing the input hid the download."
+  },
+  "/tools/business/upi-qr-generator": {
+    "status": "Browser fixture passed",
+    "detail": "Rejected invalid VPA format and generated a PNG for a synthetic VPA and fixed amount without initiating payment."
+  },
+  "/tools/text/letter-application-maker": {
+    "status": "Browser fixture passed",
+    "detail": "Entered subject and sender, then checked both values in the exported letter."
+  },
+  "/tools/text/kruti-dev-unicode": {
+    "status": "Browser fixture passed",
+    "detail": "Converted a common legacy-encoded Hindi word and round-tripped it with the swap control."
+  },
+  "/tools/lifestyle/online-notepad": {
+    "status": "Browser fixture passed",
+    "detail": "Preserved a Hindi and emoji note after reload and downloaded the original text."
+  },
+  "/tools/lifestyle/daily-planner-todo": {
+    "status": "Browser fixture passed",
+    "detail": "Created and completed an item, then confirmed checked state after reload."
+  },
+  "/tools/lifestyle/smart-calculator": {
+    "status": "Browser fixture passed",
+    "detail": "Verified operator precedence and committed the result via keyboard Enter."
+  },
+  "/tools/text/character-limits": {
+    "status": "Browser fixture passed",
+    "detail": "Counted a combined Hindi character and emoji, reported an overrun, then reset."
+  },
+  "/tools/media/video-thumbnail-extractor": {
+    "status": "Browser fixture passed",
+    "detail": "Recorded a synthetic 160×100 WebM, extracted a frame and verified its PNG size."
+  },
+  "/tools/text/voice-to-text": {
+    "status": "Browser fixture passed",
+    "detail": "A simulated Hindi browser speech result appeared in the editor and the stop control returned it to idle."
+  },
+  "/tools/developer/security-diff-sandbox": {
+    "status": "Browser fixture passed",
+    "detail": "Compared two benign JSON inputs and checked that the changed property appeared in the diff."
+  },
+  "/tools/media/subtitle-converter": {
+    "status": "Browser fixture passed",
+    "detail": "Downloaded SRT as WEBVTT with the cue text and millisecond timestamps preserved."
+  },
+  "/tools/docverse/text-to-pdf": {
+    "status": "Browser fixture passed",
+    "detail": "Blank body was rejected and plain text exported as a valid one-page A4 PDF."
+  },
+  "/tools/docverse/pdf-metadata-size": {
+    "status": "Browser fixture passed",
+    "detail": "Added a title locally and verified all three original pages and dimensions after export."
+  },
+  "/tools/docverse/pdf-text-extract": {
+    "status": "Browser fixture passed",
+    "detail": "The real local API extracted selectable text from a synthetic PDF and the download contained that text."
+  },
+  "/tools/docverse/pdf-preview": {
+    "status": "Browser fixture needs review",
+    "detail": "TimeoutError: locator.waitFor: Timeout 7500ms exceeded."
+  },
+  "/tools/docverse/pdf-form-filler": {
+    "status": "Browser fixture passed",
+    "detail": "Edited a named AcroForm text field and checkbox, then reopened the downloaded PDF to check both values."
+  },
+  "/tools/docverse/compare-pdfs": {
+    "status": "Browser fixture passed",
+    "detail": "Compared two selectable PDFs using the real local API and verified the removed and added lines."
+  },
+  "/tools/docverse/crop-image": {
+    "status": "Browser fixture passed",
+    "detail": "Cropped a 420×540 upload to a square and verified the downloaded image dimensions."
+  },
+  "/tools/docverse/scan-to-pdf": {
+    "status": "Browser fixture passed",
+    "detail": "Two synthetic scans produced a two-page PDF that could be reopened."
+  },
+  "/tools/docverse/remove-background": {
+    "status": "Browser fixture passed",
+    "detail": "Removed a solid edge background while retaining the opaque foreground in the exported PNG."
+  },
+  "/tools/docverse/image-color-palette": {
+    "status": "Browser fixture passed",
+    "detail": "Uploaded a synthetic image and sampled its known foreground HEX value."
+  },
+  "/tools/docverse/bulk-image-resizer": {
+    "status": "Browser fixture passed",
+    "detail": "Resized two files to 200×100 and verified real ZIP signatures and each separate output image."
+  },
+  "/tools/docverse/stamp-size-photo": {
+    "status": "Browser fixture passed",
+    "detail": "Generated a stamp-size JPEG using the default centimetre size and DPI."
+  },
+  "/tools/docverse/handwritten-declaration-resizer": {
+    "status": "Browser fixture passed",
+    "detail": "Rendered the preset-size preview and blocked the download of an intentionally undersized synthetic image."
+  },
+  "/tools/docverse/thumb-impression-resizer": {
+    "status": "Browser fixture passed",
+    "detail": "Rendered the preset-size preview and blocked the download of an intentionally undersized synthetic image."
+  },
+  "/tools/docverse/grayscale-dpi-aspect": {
+    "status": "Browser fixture passed",
+    "detail": "Verified downloadable JPEG dimensions and checked the expected image effect on a synthetic color fixture."
+  },
+  "/tools/docverse/pixelate-image": {
+    "status": "Browser fixture passed",
+    "detail": "Verified downloadable JPEG dimensions and checked the expected image effect on a synthetic color fixture."
+  },
+  "/tools/docverse/signature-cropper": {
+    "status": "Browser fixture passed",
+    "detail": "Selected a wider 2:1 crop and verified the exported signature image ratio and JPEG signature."
+  },
+  "/tools/docverse/image-collage": {
+    "status": "Browser fixture passed",
+    "detail": "Exported two uploaded files as one JPEG and verified a combined image wider than a single source."
+  },
+  "/tools/docverse/image-exif-metadata": {
+    "status": "Browser fixture passed",
+    "detail": "Downloaded a re-encoded clean copy whose dimensions matched the original upload."
+  },
+  "/tools/docverse/signature-background-cleaner": {
+    "status": "Browser fixture passed",
+    "detail": "Downloaded a cleaned synthetic image and checked its original dimensions."
+  },
+  "/tools/docverse/id-card-print-layout": {
+    "status": "Browser fixture passed",
+    "detail": "A synthetic image produced one valid print-sheet PDF page."
+  },
+  "/tools/docverse/redact-image": {
+    "status": "Browser fixture needs review",
+    "detail": "TimeoutError: locator.click: Timeout 7500ms exceeded."
+  },
+  "/tools/docverse/aadhaar-masking": {
+    "status": "Browser fixture passed",
+    "detail": "Drew a mask over a synthetic image. The output PNG had opaque black pixels inside the mask and retained the source color outside."
+  },
+  "/tools/seo/meta-serp-preview": {
+    "status": "Browser fixture passed",
+    "detail": "Generated HTML preserved quotes, angle brackets and ampersands in titles, descriptions and canonical URLs."
+  },
+  "/tools/text/placeholder-text": {
+    "status": "Browser fixture needs review",
+    "detail": "TimeoutError: page.goto: Timeout 35000ms exceeded."
+  },
+  "/tools/text/password-generator": {
+    "status": "Browser fixture needs review",
+    "detail": "TimeoutError: page.goto: Timeout 35000ms exceeded."
+  }
+}

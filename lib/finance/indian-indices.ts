@@ -28,8 +28,9 @@ async function fetchWithCookies(
   headers: Record<string, string>
 ): Promise<Response> {
   const jar = new Map<string, string>();
+  const signal = AbortSignal.timeout(2_500);
 
-  const warmup = await fetch(warmupUrl, { headers, redirect: "follow" });
+  const warmup = await fetch(warmupUrl, { headers, redirect: "follow", signal });
   for (const cookie of warmup.headers.getSetCookie?.() ?? []) {
     const [pair] = cookie.split(";");
     const [name, ...rest] = pair.split("=");
@@ -40,6 +41,7 @@ async function fetchWithCookies(
   return fetch(apiUrl, {
     headers: cookieHeader ? { ...headers, Cookie: cookieHeader } : headers,
     cache: "no-store",
+    signal,
   });
 }
 

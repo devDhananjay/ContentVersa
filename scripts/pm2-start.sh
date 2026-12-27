@@ -39,4 +39,8 @@ export NODE_OPTIONS="$(echo "${_node_opts}" | xargs)"
 # Keep a Node crash from writing a large core file on the shared EC2 volume.
 ulimit -c 0
 
+if [[ -x .runtime/bin/node ]]; then
+  exec .runtime/bin/node server.js
+fi
+
 exec node server.js

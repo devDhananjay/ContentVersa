@@ -1,0 +1,18 @@
+{
+  "/tools/merge-pdf": {
+    "status": "Browser fixture passed",
+    "detail": "Two PDFs exported as one four-page document in selected order."
+  },
+  "/tools/docverse/pdf-text-extract": {
+    "status": "Browser fixture passed",
+    "detail": "The real local API extracted selectable text from a synthetic PDF and the download contained that text."
+  },
+  "/tools/docverse/pdf-preview": {
+    "status": "Browser fixture passed",
+    "detail": "Opened a local preview and verified that the downloaded copy preserved the uploaded bytes."
+  },
+  "/tools/docverse/pdf-form-filler": {
+    "status": "Browser fixture passed",
+    "detail": "Edited a named AcroForm text field and checkbox, then reopened the downloaded PDF to check both values."
+  }
+}

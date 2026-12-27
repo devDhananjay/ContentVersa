@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { isAdminRole } from "@/lib/auth/roles";
-import { Users2, FileText, Eye, Globe, CheckCircle2, AlertTriangle, Search, Download } from "lucide-react";
+import { Users2, FileText, Eye, Globe, CheckCircle2, AlertTriangle, Search, Download, BarChart3, Wrench } from "lucide-react";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { TrafficChart } from "@/components/admin/traffic-chart";
 import { getPlatformAnalytics, getToolIntelligenceSummary } from "@/lib/data/admin-platform-stats";
@@ -19,13 +19,21 @@ export default async function AdminAnalyticsPage() {
 
   return (
     <div className="container py-8 max-w-6xl">
-      <div className="mb-8">
-        <h1 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight">
-          Traffic & tool usage
-        </h1>
-        <p className="text-muted-foreground mt-1">
-          Growth, traffic and content performance at the platform level.
-        </p>
+      <div className="mb-8 flex items-start gap-3.5 rounded-[1.5rem] border border-[#e5d9c7] bg-gradient-to-r from-[hsl(var(--saffron)/0.14)] via-[#faf7f1] to-card p-5 shadow-sm sm:p-6 dark:border-white/10 dark:via-card">
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#20212b] text-[#f4c98d] shadow-md dark:bg-[#f0c992] dark:text-[#20212b]" aria-hidden="true">
+          <BarChart3 className="size-5" />
+        </span>
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#94601f] dark:text-[#e8bf87]">
+            Platform analytics
+          </p>
+          <h1 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight">
+            Traffic &amp; tool usage
+          </h1>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            Growth, traffic and content performance at the platform level.
+          </p>
+        </div>
       </div>
 
       <AdminPageGuide summary="Use traffic to understand audience growth and tool events to spot usability problems." steps={[{"title": "Visitors", "description": "Distinct browser visitor IDs in the stated period; one person can use several browsers."}, {"title": "Page views", "description": "Recorded public page loads, including guests. Repeat views are counted."}, {"title": "Tool events", "description": "Starts, completions and failures are events, not unique people."}]} links={[{"href": "/admin/page-visits", "label": "Traffic by page & module"}, {"href": "/admin/notifications", "label": "Push delivery report"}]} />

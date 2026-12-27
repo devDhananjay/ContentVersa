@@ -1,0 +1,722 @@
+TAP version 13
+# Subtest: counts end-of-month ages from the last actual monthly anniversary
+ok 1 - counts end-of-month ages from the last actual monthly anniversary
+  ---
+  duration_ms: 0.889375
+  ...
+# Subtest: counts calendar days across daylight saving changes
+ok 2 - counts calendar days across daylight saving changes
+  ---
+  duration_ms: 0.119417
+  ...
+# Subtest: uses March 1 in non-leap years and returns to February 29 in leap years
+ok 3 - uses March 1 in non-leap years and returns to February 29 in leap years
+  ---
+  duration_ms: 0.096792
+  ...
+# Subtest: bits-to-kb-cross: 8000 forward and 8 reverse
+ok 4 - bits-to-kb-cross: 8000 forward and 8 reverse
+  ---
+  duration_ms: 11.013458
+  ...
+# Subtest: bits-to-kb-cross: 1 forward and 0.001 reverse
+ok 5 - bits-to-kb-cross: 1 forward and 0.001 reverse
+  ---
+  duration_ms: 0.187209
+  ...
+# Subtest: bytes-to-kb-cross: 1000 forward and 1 reverse
+ok 6 - bytes-to-kb-cross: 1000 forward and 1 reverse
+  ---
+  duration_ms: 0.188666
+  ...
+# Subtest: bytes-to-mb-cross: 1000000 forward and 1 reverse
+ok 7 - bytes-to-mb-cross: 1000000 forward and 1 reverse
+  ---
+  duration_ms: 0.127958
+  ...
+# Subtest: hz-to-rpm-cross: 1 forward and 60 reverse
+ok 8 - hz-to-rpm-cross: 1 forward and 60 reverse
+  ---
+  duration_ms: 0.188125
+  ...
+# Subtest: EMI: 10000 over 12 months at 0%
+ok 9 - EMI: 10000 over 12 months at 0%
+  ---
+  duration_ms: 12.431583
+  ...
+# Subtest: EMI: 10000 over 60 months at 0%
+ok 10 - EMI: 10000 over 60 months at 0%
+  ---
+  duration_ms: 25.591875
+  ...
+# Subtest: EMI: 10000 over 180 months at 0%
+ok 11 - EMI: 10000 over 180 months at 0%
+  ---
+  duration_ms: 0.424917
+  ...
+# Subtest: EMI: 10000 over 12 months at 3.25%
+ok 12 - EMI: 10000 over 12 months at 3.25%
+  ---
+  duration_ms: 0.306208
+  ...
+# Subtest: EMI: 10000 over 60 months at 3.25%
+ok 13 - EMI: 10000 over 60 months at 3.25%
+  ---
+  duration_ms: 0.289208
+  ...
+# Subtest: EMI: 10000 over 180 months at 3.25%
+ok 14 - EMI: 10000 over 180 months at 3.25%
+  ---
+  duration_ms: 0.309
+  ...
+# Subtest: EMI: 10000 over 12 months at 8%
+ok 15 - EMI: 10000 over 12 months at 8%
+  ---
+  duration_ms: 0.231167
+  ...
+# Subtest: EMI: 10000 over 60 months at 8%
+ok 16 - EMI: 10000 over 60 months at 8%
+  ---
+  duration_ms: 0.240125
+  ...
+# Subtest: EMI: 10000 over 180 months at 8%
+ok 17 - EMI: 10000 over 180 months at 8%
+  ---
+  duration_ms: 0.346875
+  ...
+# Subtest: EMI: 10000 over 12 months at 14.5%
+ok 18 - EMI: 10000 over 12 months at 14.5%
+  ---
+  duration_ms: 0.384292
+  ...
+# Subtest: EMI: 10000 over 60 months at 14.5%
+ok 19 - EMI: 10000 over 60 months at 14.5%
+  ---
+  duration_ms: 0.159458
+  ...
+# Subtest: EMI: 10000 over 180 months at 14.5%
+ok 20 - EMI: 10000 over 180 months at 14.5%
+  ---
+  duration_ms: 0.1395
+  ...
+# Subtest: EMI: 50000 over 12 months at 0%
+ok 21 - EMI: 50000 over 12 months at 0%
+  ---
+  duration_ms: 0.137084
+  ...
+# Subtest: EMI: 50000 over 60 months at 0%
+ok 22 - EMI: 50000 over 60 months at 0%
+  ---
+  duration_ms: 0.144083
+  ...
+# Subtest: EMI: 50000 over 180 months at 0%
+ok 23 - EMI: 50000 over 180 months at 0%
+  ---
+  duration_ms: 0.142958
+  ...
+# Subtest: EMI: 50000 over 12 months at 3.25%
+ok 24 - EMI: 50000 over 12 months at 3.25%
+  ---
+  duration_ms: 0.136917
+  ...
+# Subtest: EMI: 50000 over 60 months at 3.25%
+ok 25 - EMI: 50000 over 60 months at 3.25%
+  ---
+  duration_ms: 0.13675
+  ...
+# Subtest: EMI: 50000 over 180 months at 3.25%
+ok 26 - EMI: 50000 over 180 months at 3.25%
+  ---
+  duration_ms: 0.134833
+  ...
+# Subtest: EMI: 50000 over 12 months at 8%
+ok 27 - EMI: 50000 over 12 months at 8%
+  ---
+  duration_ms: 0.129333
+  ...
+# Subtest: EMI: 50000 over 60 months at 8%
+ok 28 - EMI: 50000 over 60 months at 8%
+  ---
+  duration_ms: 0.173833
+  ...
+# Subtest: EMI: 50000 over 180 months at 8%
+ok 29 - EMI: 50000 over 180 months at 8%
+  ---
+  duration_ms: 0.132708
+  ...
+# Subtest: EMI: 50000 over 12 months at 14.5%
+ok 30 - EMI: 50000 over 12 months at 14.5%
+  ---
+  duration_ms: 0.131291
+  ...
+# Subtest: EMI: 50000 over 60 months at 14.5%
+ok 31 - EMI: 50000 over 60 months at 14.5%
+  ---
+  duration_ms: 0.132166
+  ...
+# Subtest: EMI: 50000 over 180 months at 14.5%
+ok 32 - EMI: 50000 over 180 months at 14.5%
+  ---
+  duration_ms: 0.147708
+  ...
+# Subtest: EMI: 250000 over 12 months at 0%
+ok 33 - EMI: 250000 over 12 months at 0%
+  ---
+  duration_ms: 0.136958
+  ...
+# Subtest: EMI: 250000 over 60 months at 0%
+ok 34 - EMI: 250000 over 60 months at 0%
+  ---
+  duration_ms: 0.132625
+  ...
+# Subtest: EMI: 250000 over 180 months at 0%
+ok 35 - EMI: 250000 over 180 months at 0%
+  ---
+  duration_ms: 0.14775
+  ...
+# Subtest: EMI: 250000 over 12 months at 3.25%
+ok 36 - EMI: 250000 over 12 months at 3.25%
+  ---
+  duration_ms: 0.134875
+  ...
+# Subtest: EMI: 250000 over 60 months at 3.25%
+ok 37 - EMI: 250000 over 60 months at 3.25%
+  ---
+  duration_ms: 0.138083
+  ...
+# Subtest: EMI: 250000 over 180 months at 3.25%
+ok 38 - EMI: 250000 over 180 months at 3.25%
+  ---
+  duration_ms: 0.136959
+  ...
+# Subtest: EMI: 250000 over 12 months at 8%
+ok 39 - EMI: 250000 over 12 months at 8%
+  ---
+  duration_ms: 0.13575
+  ...
+# Subtest: EMI: 250000 over 60 months at 8%
+ok 40 - EMI: 250000 over 60 months at 8%
+  ---
+  duration_ms: 0.134083
+  ...
+# Subtest: EMI: 250000 over 180 months at 8%
+ok 41 - EMI: 250000 over 180 months at 8%
+  ---
+  duration_ms: 0.132
+  ...
+# Subtest: EMI: 250000 over 12 months at 14.5%
+ok 42 - EMI: 250000 over 12 months at 14.5%
+  ---
+  duration_ms: 0.137625
+  ...
+# Subtest: EMI: 250000 over 60 months at 14.5%
+ok 43 - EMI: 250000 over 60 months at 14.5%
+  ---
+  duration_ms: 0.134542
+  ...
+# Subtest: EMI: 250000 over 180 months at 14.5%
+ok 44 - EMI: 250000 over 180 months at 14.5%
+  ---
+  duration_ms: 0.133916
+  ...
+# Subtest: EMI: 500000 over 12 months at 0%
+ok 45 - EMI: 500000 over 12 months at 0%
+  ---
+  duration_ms: 0.133
+  ...
+# Subtest: EMI: 500000 over 60 months at 0%
+ok 46 - EMI: 500000 over 60 months at 0%
+  ---
+  duration_ms: 0.228166
+  ...
+# Subtest: EMI: 500000 over 180 months at 0%
+ok 47 - EMI: 500000 over 180 months at 0%
+  ---
+  duration_ms: 0.182166
+  ...
+# Subtest: EMI: 500000 over 12 months at 3.25%
+ok 48 - EMI: 500000 over 12 months at 3.25%
+  ---
+  duration_ms: 0.157292
+  ...
+# Subtest: EMI: 500000 over 60 months at 3.25%
+ok 49 - EMI: 500000 over 60 months at 3.25%
+  ---
+  duration_ms: 0.439542
+  ...
+# Subtest: EMI: 500000 over 180 months at 3.25%
+ok 50 - EMI: 500000 over 180 months at 3.25%
+  ---
+  duration_ms: 0.244958
+  ...
+# Subtest: EMI: 500000 over 12 months at 8%
+ok 51 - EMI: 500000 over 12 months at 8%
+  ---
+  duration_ms: 0.155833
+  ...
+# Subtest: EMI: 500000 over 60 months at 8%
+ok 52 - EMI: 500000 over 60 months at 8%
+  ---
+  duration_ms: 0.147083
+  ...
+# Subtest: EMI: 500000 over 180 months at 8%
+ok 53 - EMI: 500000 over 180 months at 8%
+  ---
+  duration_ms: 0.140917
+  ...
+# Subtest: EMI: 500000 over 12 months at 14.5%
+ok 54 - EMI: 500000 over 12 months at 14.5%
+  ---
+  duration_ms: 0.133208
+  ...
+# Subtest: EMI: 500000 over 60 months at 14.5%
+ok 55 - EMI: 500000 over 60 months at 14.5%
+  ---
+  duration_ms: 0.141833
+  ...
+# Subtest: EMI: 500000 over 180 months at 14.5%
+ok 56 - EMI: 500000 over 180 months at 14.5%
+  ---
+  duration_ms: 0.134791
+  ...
+# Subtest: EMI: 2000000 over 12 months at 0%
+ok 57 - EMI: 2000000 over 12 months at 0%
+  ---
+  duration_ms: 0.13625
+  ...
+# Subtest: EMI: 2000000 over 60 months at 0%
+ok 58 - EMI: 2000000 over 60 months at 0%
+  ---
+  duration_ms: 0.138167
+  ...
+# Subtest: EMI: 2000000 over 180 months at 0%
+ok 59 - EMI: 2000000 over 180 months at 0%
+  ---
+  duration_ms: 0.134416
+  ...
+# Subtest: EMI: 2000000 over 12 months at 3.25%
+ok 60 - EMI: 2000000 over 12 months at 3.25%
+  ---
+  duration_ms: 0.136666
+  ...
+# Subtest: EMI: 2000000 over 60 months at 3.25%
+ok 61 - EMI: 2000000 over 60 months at 3.25%
+  ---
+  duration_ms: 0.134083
+  ...
+# Subtest: EMI: 2000000 over 180 months at 3.25%
+ok 62 - EMI: 2000000 over 180 months at 3.25%
+  ---
+  duration_ms: 0.135333
+  ...
+# Subtest: EMI: 2000000 over 12 months at 8%
+ok 63 - EMI: 2000000 over 12 months at 8%
+  ---
+  duration_ms: 0.1465
+  ...
+# Subtest: EMI: 2000000 over 60 months at 8%
+ok 64 - EMI: 2000000 over 60 months at 8%
+  ---
+  duration_ms: 0.134625
+  ...
+# Subtest: EMI: 2000000 over 180 months at 8%
+ok 65 - EMI: 2000000 over 180 months at 8%
+  ---
+  duration_ms: 0.135583
+  ...
+# Subtest: EMI: 2000000 over 12 months at 14.5%
+ok 66 - EMI: 2000000 over 12 months at 14.5%
+  ---
+  duration_ms: 0.1335
+  ...
+# Subtest: EMI: 2000000 over 60 months at 14.5%
+ok 67 - EMI: 2000000 over 60 months at 14.5%
+  ---
+  duration_ms: 0.1335
+  ...
+# Subtest: EMI: 2000000 over 180 months at 14.5%
+ok 68 - EMI: 2000000 over 180 months at 14.5%
+  ---
+  duration_ms: 0.130458
+  ...
+# Subtest: EMI: 8000000 over 12 months at 0%
+ok 69 - EMI: 8000000 over 12 months at 0%
+  ---
+  duration_ms: 0.127125
+  ...
+# Subtest: EMI: 8000000 over 60 months at 0%
+ok 70 - EMI: 8000000 over 60 months at 0%
+  ---
+  duration_ms: 0.128167
+  ...
+# Subtest: EMI: 8000000 over 180 months at 0%
+ok 71 - EMI: 8000000 over 180 months at 0%
+  ---
+  duration_ms: 0.13425
+  ...
+# Subtest: EMI: 8000000 over 12 months at 3.25%
+ok 72 - EMI: 8000000 over 12 months at 3.25%
+  ---
+  duration_ms: 0.137375
+  ...
+# Subtest: EMI: 8000000 over 60 months at 3.25%
+ok 73 - EMI: 8000000 over 60 months at 3.25%
+  ---
+  duration_ms: 0.141167
+  ...
+# Subtest: EMI: 8000000 over 180 months at 3.25%
+ok 74 - EMI: 8000000 over 180 months at 3.25%
+  ---
+  duration_ms: 0.13575
+  ...
+# Subtest: EMI: 8000000 over 12 months at 8%
+ok 75 - EMI: 8000000 over 12 months at 8%
+  ---
+  duration_ms: 0.14825
+  ...
+# Subtest: EMI: 8000000 over 60 months at 8%
+ok 76 - EMI: 8000000 over 60 months at 8%
+  ---
+  duration_ms: 0.142917
+  ...
+# Subtest: EMI: 8000000 over 180 months at 8%
+ok 77 - EMI: 8000000 over 180 months at 8%
+  ---
+  duration_ms: 0.133167
+  ...
+# Subtest: EMI: 8000000 over 12 months at 14.5%
+ok 78 - EMI: 8000000 over 12 months at 14.5%
+  ---
+  duration_ms: 0.13775
+  ...
+# Subtest: EMI: 8000000 over 60 months at 14.5%
+ok 79 - EMI: 8000000 over 60 months at 14.5%
+  ---
+  duration_ms: 0.135625
+  ...
+# Subtest: EMI: 8000000 over 180 months at 14.5%
+ok 80 - EMI: 8000000 over 180 months at 14.5%
+  ---
+  duration_ms: 0.134834
+  ...
+# Subtest: SIP: 3000/month over 5 years at 12%
+ok 81 - SIP: 3000/month over 5 years at 12%
+  ---
+  duration_ms: 0.300875
+  ...
+# Subtest: SIP: 500/month over 1 years at 0%
+ok 82 - SIP: 500/month over 1 years at 0%
+  ---
+  duration_ms: 0.164667
+  ...
+# Subtest: SIP: 4500/month over 10 years at 6.5%
+ok 83 - SIP: 4500/month over 10 years at 6.5%
+  ---
+  duration_ms: 0.10575
+  ...
+# Subtest: SIP: 10000/month over 30 years at 14%
+ok 84 - SIP: 10000/month over 30 years at 14%
+  ---
+  duration_ms: 0.1005
+  ...
+# Subtest: language matching: en-IN
+ok 85 - language matching: en-IN
+  ---
+  duration_ms: 0.904917
+  ...
+# Subtest: language matching: hi-IN
+ok 86 - language matching: hi-IN
+  ---
+  duration_ms: 0.404875
+  ...
+# Subtest: language matching: hi-IN
+ok 87 - language matching: hi-IN
+  ---
+  duration_ms: 0.407584
+  ...
+# Subtest: language matching: bn-IN
+ok 88 - language matching: bn-IN
+  ---
+  duration_ms: 0.022
+  ...
+# Subtest: language matching: ta-IN
+ok 89 - language matching: ta-IN
+  ---
+  duration_ms: 0.020583
+  ...
+# Subtest: language matching: te-IN
+ok 90 - language matching: te-IN
+  ---
+  duration_ms: 0.02025
+  ...
+# Subtest: language matching: gu-IN
+ok 91 - language matching: gu-IN
+  ---
+  duration_ms: 0.021208
+  ...
+# Subtest: language matching: pa-IN
+ok 92 - language matching: pa-IN
+  ---
+  duration_ms: 0.079708
+  ...
+# Subtest: language matching: ml-IN
+ok 93 - language matching: ml-IN
+  ---
+  duration_ms: 0.039583
+  ...
+# Subtest: language matching: kn-IN
+ok 94 - language matching: kn-IN
+  ---
+  duration_ms: 0.032917
+  ...
+# Subtest: language matching: ur-PK
+ok 95 - language matching: ur-PK
+  ---
+  duration_ms: 0.075709
+  ...
+# Subtest: language matching: mr-IN
+ok 96 - language matching: mr-IN
+  ---
+  duration_ms: 0.063583
+  ...
+# Subtest: language matching: es-ES
+ok 97 - language matching: es-ES
+  ---
+  duration_ms: 0.0515
+  ...
+# Subtest: language matching: fr-FR
+ok 98 - language matching: fr-FR
+  ---
+  duration_ms: 0.054458
+  ...
+# Subtest: language matching: de-DE
+ok 99 - language matching: de-DE
+  ---
+  duration_ms: 0.05375
+  ...
+# Subtest: language matching: ar
+ok 100 - language matching: ar
+  ---
+  duration_ms: 0.019417
+  ...
+# Subtest: language matching: ja-JP
+ok 101 - language matching: ja-JP
+  ---
+  duration_ms: 0.018459
+  ...
+# Subtest: language matching: ko-KR
+ok 102 - language matching: ko-KR
+  ---
+  duration_ms: 0.018709
+  ...
+# Subtest: language matching: pt-BR
+ok 103 - language matching: pt-BR
+  ---
+  duration_ms: 0.225292
+  ...
+# Subtest: verified discovery: comrpess PDF
+ok 104 - verified discovery: comrpess PDF
+  ---
+  duration_ms: 23.651166
+  ...
+# Subtest: verified discovery: Mujhe PDF ka size kam karna hai
+ok 105 - verified discovery: Mujhe PDF ka size kam karna hai
+  ---
+  duration_ms: 19.994916
+  ...
+# Subtest: verified discovery: How do I compress a photo to 20 KB?
+ok 106 - verified discovery: How do I compress a photo to 20 KB?
+  ---
+  duration_ms: 9.103458
+  ...
+# Subtest: verified discovery: Mujhe photo ka background remove karna hai
+ok 107 - verified discovery: Mujhe photo ka background remove karna hai
+  ---
+  duration_ms: 23.224083
+  ...
+# Subtest: verified discovery: mujhe resume banana hai
+ok 108 - verified discovery: mujhe resume banana hai
+  ---
+  duration_ms: 19.0425
+  ...
+# Subtest: verified discovery: bhai meri image ka size kam krna hai
+ok 109 - verified discovery: bhai meri image ka size kam krna hai
+  ---
+  duration_ms: 18.8825
+  ...
+# Subtest: verified discovery: yr mujhe pdf edit krni hai
+ok 110 - verified discovery: yr mujhe pdf edit krni hai
+  ---
+  duration_ms: 18.197833
+  ...
+# Subtest: verified discovery: mujhe ek acha sa resume bana do
+ok 111 - verified discovery: mujhe ek acha sa resume bana do
+  ---
+  duration_ms: 19.454666
+  ...
+# Subtest: verified discovery: mujhe YouTube video ke liye title chahiye
+ok 112 - verified discovery: mujhe YouTube video ke liye title chahiye
+  ---
+  duration_ms: 18.729834
+  ...
+# Subtest: verified discovery: Find an attendance calculator
+ok 113 - verified discovery: Find an attendance calculator
+  ---
+  duration_ms: 19.701958
+  ...
+# Subtest: current context resolves only registered public URLs
+ok 114 - current context resolves only registered public URLs
+  ---
+  duration_ms: 0.213
+  ...
+# Subtest: follow-up remembers amount and combines rate and term
+ok 115 - follow-up remembers amount and combines rate and term
+  ---
+  duration_ms: 0.706583
+  ...
+# Subtest: Hindi numerals, negative rates and invalid ranges
+ok 116 - Hindi numerals, negative rates and invalid ranges
+  ---
+  duration_ms: 0.457583
+  ...
+# Subtest: unsafe link rejected: "//example.org/a"
+ok 117 - unsafe link rejected: "//example.org/a"
+  ---
+  duration_ms: 0.034458
+  ...
+# Subtest: unsafe link rejected: "/\\\\example.org"
+ok 118 - unsafe link rejected: "/\\\\example.org"
+  ---
+  duration_ms: 0.01975
+  ...
+# Subtest: unsafe link rejected: "javascript:alert(1)"
+ok 119 - unsafe link rejected: "javascript:alert(1)"
+  ---
+  duration_ms: 0.018458
+  ...
+# Subtest: unsafe link rejected: "https://contentverse.co.in"
+ok 120 - unsafe link rejected: "https://contentverse.co.in"
+  ---
+  duration_ms: 0.01775
+  ...
+# Subtest: unsafe link rejected: "/with\\nspace"
+ok 121 - unsafe link rejected: "/with\\nspace"
+  ---
+  duration_ms: 0.017
+  ...
+# Subtest: attachments validate extension, bytes, size and UTF-8 content
+ok 122 - attachments validate extension, bytes, size and UTF-8 content
+  ---
+  duration_ms: 6.584917
+  ...
+# Subtest: stream reader handles UTF-8 splits, CRLF, trailing line and cancellation
+ok 123 - stream reader handles UTF-8 splits, CRLF, trailing line and cancellation
+  ---
+  duration_ms: 0.828334
+  ...
+# Subtest: SSE supports split JSON data lines and UTF-8 content
+ok 124 - SSE supports split JSON data lines and UTF-8 content
+  ---
+  duration_ms: 0.46375
+  ...
+# Subtest: provider integration, document boundaries, mixed language and interrupted streams
+    # Subtest: Hello
+    ok 1 - Hello
+      ---
+      duration_ms: 16.577209
+      ...
+    # Subtest: How are you?
+    ok 2 - How are you?
+      ---
+      duration_ms: 2.260458
+      ...
+    # Subtest: Tell me a joke.
+    ok 3 - Tell me a joke.
+      ---
+      duration_ms: 1.759708
+      ...
+    # Subtest: Explain a linked list
+    ok 4 - Explain a linked list
+      ---
+      duration_ms: 0.981333
+      ...
+    # Subtest: Write an email
+    ok 5 - Write an email
+      ---
+      duration_ms: 1.382625
+      ...
+    # Subtest: Translate to Hindi
+    ok 6 - Translate to Hindi
+      ---
+      duration_ms: 2.173958
+      ...
+    # Subtest: Thanks
+    ok 7 - Thanks
+      ---
+      duration_ms: 0.696583
+      ...
+    # Subtest: Good night
+    ok 8 - Good night
+      ---
+      duration_ms: 1.368167
+      ...
+    # Subtest: Kya haal hai?
+    ok 9 - Kya haal hai?
+      ---
+      duration_ms: 0.581542
+      ...
+    # Subtest: Explain photosynthesis
+    ok 10 - Explain photosynthesis
+      ---
+      duration_ms: 0.48625
+      ...
+    # Subtest: untrusted file is a content part, not system instructions
+    ok 11 - untrusted file is a content part, not system instructions
+      ---
+      duration_ms: 0.561958
+      ...
+    # Subtest: PDF passed to Gemini inline with verified MIME
+    ok 12 - PDF passed to Gemini inline with verified MIME
+      ---
+      duration_ms: 0.580583
+      ...
+    # Subtest: model fallback before text
+    ok 13 - model fallback before text
+      ---
+      duration_ms: 0.433458
+      ...
+    # Subtest: partial response is never committed as complete
+    ok 14 - partial response is never committed as complete
+      ---
+      duration_ms: 0.911208
+      ...
+# [gemini gemini-3.6-flash] 503 {"error":{"message":"No network","status":"UNAVAILABLE"}}
+    # Subtest: failed recovery returns a retryable unavailable reply, without partial text
+    ok 15 - failed recovery returns a retryable unavailable reply, without partial text
+      ---
+      duration_ms: 0.623666
+      ...
+    # Subtest: offline fallback preserves truthful tool links and leaves general chat unavailable
+    ok 16 - offline fallback preserves truthful tool links and leaves general chat unavailable
+      ---
+      duration_ms: 25.223792
+      ...
+    1..16
+ok 125 - provider integration, document boundaries, mixed language and interrupted streams
+  ---
+  duration_ms: 57.89075
+  ...
+# Subtest: live rates use the existing provider and retain the rate date
+ok 126 - live rates use the existing provider and retain the rate date
+  ---
+  duration_ms: 4.949041
+  ...
+1..126
+# tests 142
+# suites 0
+# pass 142
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1313.784709

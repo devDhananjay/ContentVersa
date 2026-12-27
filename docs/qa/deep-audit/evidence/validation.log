@@ -1,0 +1,40 @@
+
+> contentverse@1.0.0 lint
+> eslint app components lib pages src middleware.ts instrumentation.ts --no-error-on-unmatched-pattern
+
+
+/Users/meondev/Desktop/ContentVerse/app/tools/text/audio-transcription.tsx
+  63:27  warning  React Hook useEffect has a missing dependency: 'cancel'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/meondev/Desktop/ContentVerse/components/ads/google-adsense.tsx
+  96:7  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-explicit-any')
+
+/Users/meondev/Desktop/ContentVerse/components/blog/poll-widget.tsx
+  84:6  warning  React Hook React.useCallback has missing dependencies: 'blogContext' and 'inlinePoll'. Either include them or remove the dependency array         react-hooks/exhaustive-deps
+  90:5  warning  React Hook React.useCallback has a complex expression in the dependency array. Extract it to a separate variable so it can be statically checked  react-hooks/exhaustive-deps
+  92:5  warning  React Hook React.useCallback has a complex expression in the dependency array. Extract it to a separate variable so it can be statically checked  react-hooks/exhaustive-deps
+
+/Users/meondev/Desktop/ContentVerse/components/jobpilot/tracker-client.tsx
+  61:6  warning  React Hook React.useCallback has a missing dependency: 'stats'. Either include it or remove the dependency array. You can also do a functional update 'setStats(s => ...)' if you only need 'stats' in the 'setStats' call  react-hooks/exhaustive-deps
+
+/Users/meondev/Desktop/ContentVerse/components/reels/reels-feed-viewer.tsx
+  214:6  warning  React Hook React.useEffect has a missing dependency: 'activeReel'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  753:6  warning  React Hook React.useEffect has a missing dependency: 'reel'. Either include it or remove the dependency array        react-hooks/exhaustive-deps
+
+/Users/meondev/Desktop/ContentVerse/components/reels/related-blog-picker.tsx
+  38:6  warning  React Hook React.useEffect has a missing dependency: 'initialBlog'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/meondev/Desktop/ContentVerse/lib/moneyverse/extract-pdf-text.ts
+  12:5  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-require-imports')
+
+/Users/meondev/Desktop/ContentVerse/lib/sports/transformers.ts
+  29:1  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-explicit-any')
+
+/Users/meondev/Desktop/ContentVerse/lib/tools/pdf-extract-engine.ts
+  57:5  warning  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-require-imports')
+
+✖ 12 problems (0 errors, 12 warnings)
+  0 errors and 4 warnings potentially fixable with the `--fix` option.
+
+
+Standalone TypeScript check exited successfully. git diff --check passed.

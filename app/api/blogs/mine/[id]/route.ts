@@ -317,7 +317,7 @@ export async function PATCH(
     });
   } catch (err) {
     if (err instanceof z.ZodError) {
-      const first = err.errors[0];
+      const first = err.issues[0];
       const message = first
         ? `${first.path.length ? `${first.path.join(".")}: ` : ""}${first.message}`
         : "Invalid input";

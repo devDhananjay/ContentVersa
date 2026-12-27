@@ -1,0 +1,5 @@
+# Security and privacy
+
+Read-only public checks observed HTTPS transport, HSTS, frame and content-type protections, a permissions policy and CSP. Local API regression checks verify that an unavailable authentication database does not create a session and that malformed bodies receive client errors. The PDF error path returns a generic response for unexpected processing failures. All local test data was synthetic.
+
+The production lockfile audit moved from 26 advisories (3 critical, 17 high) to 13 (0 critical, 12 high, 1 moderate) using compatible updates. The follow-up upgraded and retested the remaining production dependencies. The current production audit reports zero advisories. The full audit also reports zero advisories after compatible development-tool updates. Storage retention, complete authorization coverage and all external integration configurations remain open. [Current production audit](evidence/follow-up/npm-audit.json) · [Follow-up](FOLLOW_UP_REPORT.md) [Dependency evidence before](evidence/npm-audit-before.json) · [After](evidence/npm-audit-after.json) · [Auth evidence](evidence/auth-after.log)

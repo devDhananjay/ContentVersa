@@ -1,0 +1,520 @@
+[
+  {
+    "path": "/admin",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/account",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/account",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/ai-articles",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/ai-articles",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/analytics",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/analytics",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/blogs",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/blogs",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/categories",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/categories",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/editorial",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/editorial",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/enquiries",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/enquiries",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/meta-publishing",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/meta-publishing",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/moderation",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/moderation",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/monetization",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/monetization",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/notifications",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/notifications",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/page-visits",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/page-visits",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/profitability",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/profitability",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/reels-moderation",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/reels-moderation",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/reports",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/reports",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/revenue",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/revenue",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/seo",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/seo",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/settings",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/settings",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/settings/exam-presets",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/settings/exam-presets",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/site-map",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/site-map",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/telegram-share",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/telegram-share",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/tools-control",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/tools-control",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/translations",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/translations",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/admin/users",
+    "status": "PASS",
+    "history": [
+      [
+        "/admin/users",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/bookmarks",
+    "status": "PASS",
+    "history": [
+      [
+        "/bookmarks",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/dashboard",
+    "status": "PASS",
+    "history": [
+      [
+        "/dashboard",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/dashboard/achievements",
+    "status": "PASS",
+    "history": [
+      [
+        "/dashboard/achievements",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/dashboard/analytics",
+    "status": "PASS",
+    "history": [
+      [
+        "/dashboard/analytics",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/dashboard/blogs",
+    "status": "PASS",
+    "history": [
+      [
+        "/dashboard/blogs",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/dashboard/bookmarks",
+    "status": "PASS",
+    "history": [
+      [
+        "/dashboard/bookmarks",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/dashboard/create",
+    "status": "PASS",
+    "history": [
+      [
+        "/dashboard/create",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/dashboard/earnings",
+    "status": "PASS",
+    "history": [
+      [
+        "/dashboard/earnings",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/dashboard/notifications",
+    "status": "PASS",
+    "history": [
+      [
+        "/dashboard/notifications",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/dashboard/reels",
+    "status": "PASS",
+    "history": [
+      [
+        "/dashboard/reels",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/dashboard/reels/create",
+    "status": "PASS",
+    "history": [
+      [
+        "/dashboard/reels/create",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  },
+  {
+    "path": "/dashboard/settings",
+    "status": "PASS",
+    "history": [
+      [
+        "/dashboard/settings",
+        307
+      ],
+      [
+        "/auth/sign-in",
+        200
+      ]
+    ]
+  }
+]

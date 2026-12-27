@@ -1,0 +1,52 @@
+{
+  "ROUTE": {
+    "test": "Fetch registered URL in each available locale",
+    "expected": "Expected HTTP status and rendered heading for public HTML pages"
+  },
+  "SEARCH": {
+    "test": "Search official catalog label",
+    "expected": "Tool URL in the first 12 results"
+  },
+  "G3000-CALC": {
+    "test": "Default, blank and zero-state inputs",
+    "expected": "Finite primary metric or documented handling",
+    "evidence": "evidence/global3000.json"
+  },
+  "G3000-INTERACTIVE": {
+    "test": "Default sample and empty input with default options",
+    "expected": "Result, preview or validation message",
+    "evidence": "evidence/global3000.json"
+  },
+  "G1000": {
+    "test": "Default and empty inputs, plus zero inputs for calculators",
+    "expected": "Usable result or validation message and one catalog registration",
+    "evidence": "evidence/global1000.json"
+  },
+  "G500": {
+    "test": "Six profile-specific default and edge inputs per tool",
+    "expected": "Usable finite result or validation message",
+    "evidence": "evidence/global500.json"
+  },
+  "BROWSER": {
+    "test": "Tool-specific synthetic workflow in local browser",
+    "expected": "The primary action produces the fixture result",
+    "evidence": "evidence/tool-workflows.json"
+  },
+  "INDEPENDENT": {
+    "test": "Tool-specific reference values or output inspection",
+    "expected": "Output agrees with an independent reference",
+    "evidence": "CALCULATION_ACCURACY_REPORT.md"
+  },
+  "UPLOAD": {
+    "test": "Synthetic valid and invalid format, size and interaction fixtures",
+    "expected": "Valid inputs process and invalid inputs fail clearly"
+  },
+  "DOWNLOAD": {
+    "test": "Run output action and inspect generated file",
+    "expected": "Correct contents, format and integrity"
+  },
+  "COMPLETE": {
+    "test": "Primary outcome, controls, edge cases, file and browser matrix",
+    "expected": "Each applicable requirement is verified"
+  }
+}

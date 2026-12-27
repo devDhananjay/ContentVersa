@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Calendar, ChevronLeft, ChevronRight, Clock, Filter, Link2, RotateCcw, User, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatAdminDate } from "@/lib/admin/list-filters";
@@ -52,27 +53,44 @@ export async function SignedInActivity({ params }: { params: Record<string, stri
 
   return (
     <div className="space-y-6">
-      <header>
-        <h2 className="font-display text-2xl font-bold">Signed-in activity</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Pages visited by signed-in users, newest first. Dates and times are in IST.
-        </p>
+      <header className="flex items-center gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#efdfc6] bg-[#faf0df] text-[#8c5a20] dark:border-white/10 dark:bg-[#f0c992]/10 dark:text-[#efc995]" aria-hidden="true">
+          <UserCheck className="size-5" />
+        </span>
+        <div>
+          <h2 className="font-display text-2xl font-bold">Signed-in activity</h2>
+          <p className="text-sm text-muted-foreground">
+            Pages visited by signed-in users, newest first. Dates and times are in IST.
+          </p>
+        </div>
       </header>
 
-      <form action={VISITS_PATH} method="get" className="flex flex-wrap items-end gap-3">
+      <form action={VISITS_PATH} method="get" className="flex flex-wrap items-end gap-3 rounded-2xl border border-[#e5d9c7] bg-card p-4 shadow-sm dark:border-white/10">
         <input type="hidden" name="view" value="activity" />
         <label className="space-y-1 text-sm font-medium">
-          <span>From date</span>
+          <span className="inline-flex items-center gap-1.5">
+            <Calendar className="size-3.5 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+            From date
+          </span>
           <Input type="date" name="from" defaultValue={start ? from : ""} />
         </label>
         <label className="space-y-1 text-sm font-medium">
-          <span>To date</span>
+          <span className="inline-flex items-center gap-1.5">
+            <Calendar className="size-3.5 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+            To date
+          </span>
           <Input type="date" name="to" defaultValue={end ? to : ""} />
         </label>
-        <Button type="submit" className="h-11">Apply filters</Button>
+        <Button type="submit" className="h-11 gap-1.5">
+          <Filter className="size-4" aria-hidden="true" />
+          Apply filters
+        </Button>
         {(from || to) && (
-          <Button asChild variant="ghost" className="h-11">
-            <Link href={`${VISITS_PATH}?view=activity`}>Clear filters</Link>
+          <Button asChild variant="ghost" className="h-11 gap-1.5">
+            <Link href={`${VISITS_PATH}?view=activity`}>
+              <RotateCcw className="size-4" aria-hidden="true" />
+              Clear filters
+            </Link>
           </Button>
         )}
       </form>
@@ -86,22 +104,28 @@ export async function SignedInActivity({ params }: { params: Record<string, stri
           Page visits could not be loaded. Try refreshing this page.
         </p>
       ) : rows.length === 0 ? (
-        <p className="rounded-xl border bg-card p-5 text-sm text-muted-foreground">
+        <p className="rounded-2xl border border-[#e5d9c7] bg-card p-5 text-sm text-muted-foreground dark:border-white/10">
           {from || to ? "No page visits found in this date range." : "No page visits found."}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border bg-card">
+        <div className="overflow-x-auto rounded-2xl border border-[#e5d9c7] bg-card shadow-sm dark:border-white/10">
           <table className="w-full min-w-[36rem] text-left text-sm" aria-label="Page visit history">
             <thead className="border-b bg-muted/40 text-muted-foreground">
               <tr>
-                <th scope="col" className="px-4 py-3">User</th>
-                <th scope="col" className="px-4 py-3">Page</th>
-                <th scope="col" className="px-4 py-3">Visit time (IST)</th>
+                <th scope="col" className="px-4 py-3">
+                  <span className="inline-flex items-center gap-1.5"><User className="size-3.5" aria-hidden="true" />User</span>
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  <span className="inline-flex items-center gap-1.5"><Link2 className="size-3.5" aria-hidden="true" />Page</span>
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  <span className="inline-flex items-center gap-1.5"><Clock className="size-3.5" aria-hidden="true" />Visit time (IST)</span>
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody className="divide-y divide-border/70">
               {rows.map((visit) => (
-                <tr key={visit.id}>
+                <tr key={visit.id} className="transition-colors hover:bg-muted/25">
                   <td className="px-4 py-3">
                     <Link href={`/admin/users/${visit.user.id}`} className="font-medium hover:underline">
                       {visit.user.name || visit.user.username}
@@ -122,14 +146,14 @@ export async function SignedInActivity({ params }: { params: Record<string, stri
       {visits && (page > 1 || visits.length > PAGE_SIZE) && (
         <nav aria-label="Page visit pagination" className="flex flex-wrap items-center gap-3">
           {page > 1 && (
-            <Button asChild variant="outline" size="sm">
-              <Link href={pageLink(page - 1)} prefetch={false}>Previous</Link>
+            <Button asChild variant="outline" size="sm" className="gap-1">
+              <Link href={pageLink(page - 1)} prefetch={false}><ChevronLeft className="size-4" aria-hidden="true" />Previous</Link>
             </Button>
           )}
           <span className="text-sm text-muted-foreground">Page {page}</span>
           {visits.length > PAGE_SIZE && (
-            <Button asChild variant="outline" size="sm">
-              <Link href={pageLink(page + 1)} prefetch={false}>Next</Link>
+            <Button asChild variant="outline" size="sm" className="gap-1">
+              <Link href={pageLink(page + 1)} prefetch={false}>Next<ChevronRight className="size-4" aria-hidden="true" /></Link>
             </Button>
           )}
         </nav>

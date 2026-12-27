@@ -1,0 +1,3 @@
+{"browser":"chromium","checks":"calendar fixtures, history, responsive overflow","widths":[320,360,375,390,414,768,1024,1280,1440,1920],"pageErrors":[],"localFailures":[]}
+{"browser":"firefox","checks":"calendar fixtures, history, responsive overflow","widths":[320,360,375,390,414,768,1024,1280,1440,1920],"pageErrors":[],"localFailures":[]}
+{"browser":"webkit","checks":"calendar fixtures, history, responsive overflow","widths":[320,360,375,390,414,768,1024,1280,1440,1920],"pageErrors":[],"localFailures":[]}

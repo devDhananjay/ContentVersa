@@ -15,7 +15,7 @@ const PAIRS: Array<[string, string, string, string, number, number?]> = [
   ["sq-cm-to-sq-inch-cross", "Square Centimeters (cm²)", "Square Inches (in²)", "cm2 to sq in", 0.1550003, 5],
   ["sq-meter-to-sq-foot-cross", "Square Meters (m²)", "Square Feet (ft²)", "m2 to sq ft", 10.76391, 3],
   ["sq-meter-to-sq-yard-cross", "Square Meters (m²)", "Square Yards (yd²)", "m2 to sq yd", 1.19599, 4],
-  ["sq-km-to-acres-cross", "Square Kilometers (km²)", "Acres", "sq km to acres", 247.1054, 2],
+  ["sq-km-to-acres-cross", "Square Kilometers (km²)", "Acres", "sq km to acres", 247.1054, 6],
   ["sq-miles-to-sq-km-cross", "Square Miles (mi²)", "Square Kilometers (km²)", "sq mi to sq km", 2.589988, 4],
   // Cross-system Volume
   ["ml-to-us-fl-oz-cross", "Milliliters (mL)", "US Fluid Ounces (fl oz)", "ml to fl oz", 0.033814, 4],

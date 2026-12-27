@@ -26,7 +26,7 @@ export function PdfPagePreview({ source }: { source: Blob }) {
       const data = new Uint8Array(await source.arrayBuffer());
       if (!active) return;
       GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.min.mjs", import.meta.url).toString();
-      loadingTask = getDocument({ data, isEvalSupported: false, enableXfa: false, useWasm: false, isOffscreenCanvasSupported: false });
+      loadingTask = getDocument({ data, enableXfa: false, useWasm: false, isOffscreenCanvasSupported: false });
       const document = await loadingTask.promise;
       if (active) setLoaded({ source, pdf: document });
     }

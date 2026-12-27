@@ -312,7 +312,7 @@ export async function PATCH(
     });
   } catch (err) {
     if (err instanceof z.ZodError) {
-      const first = err.errors[0];
+      const first = err.issues[0];
       return NextResponse.json(
         { error: first?.message || "Invalid input" },
         { status: 400 }

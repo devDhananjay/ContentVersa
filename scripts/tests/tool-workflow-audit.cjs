@@ -89,6 +89,7 @@ async function run() {
   const evidence = {};
   try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true, serviceWorkers: "block" });
+    await context.addInitScript(() => localStorage.setItem("cv.cookie.consent.v1", "essential"));
     await context.route((url) => ["http:", "https:"].includes(url.protocol), (route) => {
       const request = route.request();
       const target = new URL(request.url());
@@ -497,7 +498,7 @@ async function run() {
       }
     });
     await test("/jobs/tools/typing-speed-test", "Completed the Hindi sample at 100% displayed accuracy and checked that local score history survived reload.", async () => {
-      await button(page, "Hindi (Unicode / Mangal)").click();
+      await button(page, "हिंदी (Unicode / Mangal)").click();
       const editor = page.getByLabel("Type passage here");
       const passage = await editor.locator("xpath=preceding-sibling::p").innerText();
       assert.match(passage, /\p{Script=Devanagari}/u);
@@ -505,8 +506,8 @@ async function run() {
       assert.ok(await editor.isDisabled());
       await visible(page, "100.0%");
       await page.reload({ waitUntil: "domcontentloaded" });
-      await visible(page, /Recent Typing Sessions/i);
-      await visible(page, /HI \(60s\).*100% accuracy/);
+      await visible(page, /Recent typing tests/i);
+      await visible(page, /HI · 60s · .*WPM · 100%/);
     });
     for (const [hub, target, heading] of [
       ["/languageverse", "/tools/english-hindi-translator", /translator/i],
@@ -552,7 +553,7 @@ async function run() {
       await button(page, "Saved Schemes (1)").waitFor();
       await page.reload({ waitUntil: "domcontentloaded" });
       await button(page, "Saved Schemes (1)").click();
-      await visible(page, "Showing 1 verified central scheme(s)");
+      await visible(page, "Showing 1 verified scheme(s)");
       assert.equal(await button(page, /^Save .*Kisan/i).count(), 1);
     });
     await test("/tools/seo/utm-builder", "Tagged URL retained existing params and used the new source, medium and campaign.", async () => {
@@ -671,10 +672,10 @@ async function run() {
     await test("/tools/lifestyle/clock-timer-timezone", "Started the stopwatch, observed elapsed time, paused and reset it on mobile.", async () => {
       const clock = page.getByRole("heading", { name: /^Stopwatch/ }).locator("..");
       await clock.getByRole("button", { name: "Start", exact: true }).click();
-      await clock.getByText(/^[1-9]\d*\.\d s$/).waitFor();
+      await clock.getByText(/^00:00\.[1-9]$/).waitFor();
       await clock.getByRole("button", { name: "Pause", exact: true }).click();
       await clock.getByRole("button", { name: "Reset", exact: true }).click();
-      await clock.getByText("0.0 s", { exact: true }).waitFor();
+      await clock.getByText("00:00.0", { exact: true }).waitFor();
     });
     await test(`${docs}/exam-documents`, "The default exam preset persisted its checklist and exported a calendar event. Live notice and per-preset file limits require independent checks.", async () => {
       const checklist = page.getByText("Document Checklist (Saved Locally)", { exact: true }).locator("../..");
@@ -968,7 +969,9 @@ async function run() {
     });
     await test(`${docs}/pdf-preview`, "Opened a local preview and verified that the downloaded copy preserved the uploaded bytes.", async () => {
       await file(page, source);
-      await page.getByTitle("Preview of pages.pdf").waitFor();
+      await page.getByRole("img", { name: "PDF page 1", exact: true }).waitFor({ timeout: 30_000 });
+      await button(page, "Next page").click();
+      await page.getByRole("img", { name: "PDF page 2", exact: true }).waitFor({ timeout: 30_000 });
       assert.deepEqual(await download(page, link(page, "Download Copy")), source.buffer);
     });
     await test(`${docs}/pdf-form-filler`, "Edited a named AcroForm text field and checkbox, then reopened the downloaded PDF to check both values.", async () => {

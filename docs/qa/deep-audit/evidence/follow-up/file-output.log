@@ -1,0 +1,2 @@
+chromium { width: 390, jpgBytes: 18671, pdfBefore: 4375, pdfAfter: 2385 }
+webkit { width: 320, jpgBytes: 19756, pdfBefore: 4375, pdfAfter: 2385 }

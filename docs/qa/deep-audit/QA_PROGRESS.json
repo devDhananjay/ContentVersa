@@ -1,0 +1,28 @@
+{
+  "tools": 5035,
+  "hubs": 14,
+  "caseTemplates": 11,
+  "enginesPassed": 4525,
+  "browserFixturesCompleted": 169,
+  "browserFixturesForReview": 0,
+  "toolsFullyVerified": 0,
+  "fullAcceptancePercent": 0,
+  "routesAttempted": 10473,
+  "routePass": 10433,
+  "routeFail": 3,
+  "routeBlocked": 0,
+  "routeRedirectReview": 37,
+  "redirectsVerified": 37,
+  "searchQueriesExecuted": 5035,
+  "searchOutsideTop12": 0,
+  "apiAssertionsPassed": 16,
+  "marketFailureAssertionsPassed": 1,
+  "routeTtfbMs": {
+    "median": 142,
+    "p95": 411
+  },
+  "fullAcceptanceStatus": "NOT_TESTED",
+  "toolsPendingFullAcceptance": 5035,
+  "primaryCheckCoveragePercent": 3.36,
+  "nextTask": "Review route and fixture exceptions, then add independent tool-specific tests in 50-tool batches."
+}

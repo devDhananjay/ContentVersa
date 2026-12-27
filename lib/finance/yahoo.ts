@@ -22,7 +22,13 @@ import type {
   StockQuote,
 } from "./types";
 
-const yahooFinance = new YahooFinance({ suppressNotices: ["yahooSurvey"] });
+const yahooFinance = new YahooFinance({
+  suppressNotices: ["yahooSurvey"],
+  fetch: (input, init) => {
+    const timeout = AbortSignal.timeout(2_500);
+    return fetch(input, { ...init, signal: init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout });
+  },
+});
 
 async function fetchQuote(symbol: string) {
   return yahooFinance.quote(symbol);

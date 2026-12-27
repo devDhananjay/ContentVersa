@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "approvedRequests": 1,
+  "requests": 1,
+  "http": 200,
+  "model": "gemini-3.5-flash-lite",
+  "source": "gemini",
+  "chunks": 3,
+  "responseCharacters": 159,
+  "errorName": null
+}

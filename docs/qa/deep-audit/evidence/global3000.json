@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "global3000MetaCount": 3014,
+  "packCount": 112,
+  "calcTested": 2786,
+  "interTested": 228,
+  "totalCatalogEntries": 5049,
+  "totalNonHubTools": 5035,
+  "errorCount": 0,
+  "errors": []
+}

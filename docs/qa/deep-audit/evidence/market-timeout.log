@@ -1,0 +1,18 @@
+curl: (28) Operation timed out after 8008 milliseconds with 216919 bytes received
+port=3387, status=200, ttfb=0.528109, total=8.022469, bytes=216919
+port=3489, status=200, ttfb=0.233407, total=2.670341, bytes=216138
+TAP version 13
+# Subtest: a stalled provider still allows the complete tool HTML to finish
+ok 1 - a stalled provider still allows the complete tool HTML to finish
+  ---
+  duration_ms: 4289.484459
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4413.390083

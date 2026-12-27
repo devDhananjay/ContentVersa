@@ -1,0 +1,42 @@
+{
+  "/jobs/tools/typing-speed-test": {
+    "status": "Browser fixture passed",
+    "detail": "Completed the Hindi sample at 100% displayed accuracy and checked that local score history survived reload."
+  },
+  "/yojanaverse": {
+    "status": "Browser fixture passed",
+    "detail": "Filtered the local scheme catalog, saved a known result and verified the saved filter after reload."
+  },
+  "/tools/education/attendance-calculator": {
+    "status": "Browser fixture passed",
+    "detail": "Hindi inputs, validation, and CSV export agreed that 70 of 100 classes needs 20 consecutive classes to reach 75%."
+  },
+  "/tools/lifestyle/clock-timer-timezone": {
+    "status": "Browser fixture passed",
+    "detail": "Started the stopwatch, observed elapsed time, paused and reset it on mobile."
+  },
+  "/tools/docverse/exam-documents": {
+    "status": "Browser fixture passed",
+    "detail": "The default exam preset persisted its checklist and exported a calendar event. Live notice and per-preset file limits require independent checks."
+  },
+  "/tools/docverse/pdf-preview": {
+    "status": "Browser fixture passed",
+    "detail": "Opened a local preview and verified that the downloaded copy preserved the uploaded bytes."
+  },
+  "/tools/docverse/redact-image": {
+    "status": "Browser fixture passed",
+    "detail": "Drew a mask over a synthetic image. The output PNG had opaque black pixels inside the mask and retained the source color outside."
+  },
+  "/tools/text/placeholder-text": {
+    "status": "Browser fixture passed",
+    "detail": "Generated exactly two paragraphs from the selected count."
+  },
+  "/tools/text/password-generator": {
+    "status": "Browser fixture passed",
+    "detail": "Generated two distinct 24-character passwords and checked the selected default character classes."
+  },
+  "/tools/docverse/heic-to-jpg": {
+    "status": "Browser fixture passed",
+    "detail": "Converted an actual 192×192 HEIC into a valid JPEG in WebKit."
+  }
+}

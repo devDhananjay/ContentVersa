@@ -1,5 +1,6 @@
 import { cache, Suspense } from "react";
 import { Metadata } from "next";
+import { SearchX } from "lucide-react";
 import { BlogCard } from "@/components/blog/blog-card";
 import { BlogFilters } from "@/components/blog/blog-filters";
 import { BlogPagination } from "@/components/blog/blog-pagination";
@@ -213,7 +214,10 @@ export default async function BlogsPage({
       </Suspense>
 
       {list.length === 0 ? (
-        <div className="rounded-3xl border bg-card p-16 text-center">
+        <div className="rounded-[1.75rem] border border-[#e5d9c7] bg-card p-16 text-center shadow-sm dark:border-white/10">
+          <span className="mx-auto mb-4 grid size-12 place-items-center rounded-2xl border border-[#efdfc6] bg-[#faf0df] text-[#8c5a20] dark:border-white/10 dark:bg-[#f0c992]/10 dark:text-[#efc995]" aria-hidden="true">
+            <SearchX className="size-6" />
+          </span>
           <p className="text-2xl font-display font-bold mb-2">
             {t(dict, "common.emptySearch")}
           </p>

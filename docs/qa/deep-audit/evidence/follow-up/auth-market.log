@@ -1,0 +1,50 @@
+TAP version 13
+# Subtest: registration, duplicate validation, credential verification, session and logout
+ok 1 - registration, duplicate validation, credential verification, session and logout
+  ---
+  duration_ms: 526.409792
+  ...
+# Subtest: mixed-case registration can sign in by email and username
+ok 2 - mixed-case registration can sign in by email and username
+  ---
+  duration_ms: 355.970792
+  ...
+# Subtest: concurrent registration of one identifier creates a single account
+ok 3 - concurrent registration of one identifier creates a single account
+  ---
+  duration_ms: 105.207084
+  ...
+# Subtest: sign-in reports unavailable authentication without issuing a session
+ok 4 - sign-in reports unavailable authentication without issuing a session
+  ---
+  duration_ms: 18.834792
+  ...
+# Subtest: sign-in rejects malformed JSON as a client error
+ok 5 - sign-in rejects malformed JSON as a client error
+  ---
+  duration_ms: 66.990583
+  ...
+# Subtest: sign-up reports unavailable authentication without issuing a session
+ok 6 - sign-up reports unavailable authentication without issuing a session
+  ---
+  duration_ms: 66.162458
+  ...
+# Subtest: sign-up rejects malformed JSON as a client error
+ok 7 - sign-up rejects malformed JSON as a client error
+  ---
+  duration_ms: 19.640042
+  ...
+# Subtest: a stalled provider still allows the complete tool HTML to finish
+ok 8 - a stalled provider still allows the complete tool HTML to finish
+  ---
+  duration_ms: 2707.164916
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2820.802125

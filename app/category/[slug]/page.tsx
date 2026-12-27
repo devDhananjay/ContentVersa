@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { ArrowRight, Flame, PenSquare, Tag, Users } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -149,12 +150,14 @@ export default async function CategoryPage({
           {feed ? <CategoryLiveFeedGrid feed={feed} /> : null}
 
           <div className="flex items-center justify-between mb-6">
-            <h2 className="font-display text-2xl font-bold">
-              Trending in {name}
+            <h2 className="flex items-center gap-2 font-display text-2xl font-bold">
+              <Flame className="size-5 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+              <span>Trending in {name}</span>
             </h2>
             <LocaleLink href={`/blogs?category=${cat.slug}`}>
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" className="gap-1.5">
                 {t(dict, "common.viewAll")}
+                <ArrowRight className="size-3.5" aria-hidden="true" />
               </Button>
             </LocaleLink>
           </div>
@@ -165,7 +168,10 @@ export default async function CategoryPage({
               ))}
             </div>
           ) : (
-            <div className="rounded-2xl border bg-card p-10 text-center">
+            <div className="rounded-2xl border border-[#e5d9c7] bg-card p-10 text-center shadow-sm dark:border-white/10">
+              <span className="mx-auto mb-3 grid size-11 place-items-center rounded-xl border border-[#efdfc6] bg-[#faf0df] text-[#8c5a20] dark:border-white/10 dark:bg-[#f0c992]/10 dark:text-[#efc995]" aria-hidden="true">
+                <PenSquare className="size-5" />
+              </span>
               <h2 className="font-display text-lg font-semibold">
                 {t(dict, "common.emptySearch")}
               </h2>
@@ -173,7 +179,10 @@ export default async function CategoryPage({
                 {t(dict, "common.tryDifferent")}
               </p>
               <LocaleLink href="/dashboard/create" className="inline-block mt-4">
-                <Button variant="gradient">{t(dict, "nav.write")}</Button>
+                <Button variant="gradient" className="gap-1.5">
+                  <PenSquare className="size-4" aria-hidden="true" />
+                  {t(dict, "nav.write")}
+                </Button>
               </LocaleLink>
             </div>
           )}
@@ -182,8 +191,11 @@ export default async function CategoryPage({
         </div>
 
         <aside className="space-y-6">
-          <div className="rounded-2xl border bg-card p-5">
-            <h3 className="font-display font-semibold mb-4">Top writers</h3>
+          <div className="rounded-2xl border border-[#e5d9c7] bg-card p-5 shadow-sm dark:border-white/10">
+            <h3 className="flex items-center gap-2 font-display font-semibold mb-4">
+              <Users className="size-4 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+              <span>Top writers</span>
+            </h3>
             <TopWritersPanel writers={topWriters} />
           </div>
 
@@ -194,8 +206,11 @@ export default async function CategoryPage({
             <GoogleAdSense slotKey="sidebar" width={300} height={250} />
           </div>
 
-          <div className="rounded-2xl border bg-card p-5">
-            <h3 className="font-display font-semibold mb-4">Subcategories</h3>
+          <div className="rounded-2xl border border-[#e5d9c7] bg-card p-5 shadow-sm dark:border-white/10">
+            <h3 className="flex items-center gap-2 font-display font-semibold mb-4">
+              <Tag className="size-4 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+              <span>Subcategories</span>
+            </h3>
             <div className="flex flex-wrap gap-2">
               {cat.subcategories.map((s) => (
                 <Badge key={s} variant="secondary" className="text-xs">
@@ -206,8 +221,9 @@ export default async function CategoryPage({
           </div>
 
           <div className="rounded-2xl border-gradient p-5 bg-card">
-            <h3 className="font-display font-semibold mb-2">
-              Write for {cat.name}
+            <h3 className="flex items-center gap-2 font-display font-semibold mb-2">
+              <PenSquare className="size-4 text-primary" aria-hidden="true" />
+              <span>Write for {cat.name}</span>
             </h3>
             <p className="text-sm text-muted-foreground mb-4">
               Got an idea? Pitch it to our editors and reach the {cat.name} audience.

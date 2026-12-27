@@ -7,7 +7,7 @@ import { getFirebaseAdminCredentials } from "@/lib/firebase-admin-credentials";
 import { getFirebaseAdminPushStatus } from "@/lib/notifications/push";
 
 const BodySchema = z.object({
-  credentials: z.record(z.unknown()),
+  credentials: z.record(z.string(), z.unknown()),
 });
 
 const SECRETS_DIR =

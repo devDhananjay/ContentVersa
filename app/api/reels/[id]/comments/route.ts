@@ -61,7 +61,7 @@ export async function POST(
     return NextResponse.json({ ok: true, comment });
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return NextResponse.json({ error: err.errors[0]?.message || "Invalid input" }, { status: 400 });
+      return NextResponse.json({ error: err.issues[0]?.message || "Invalid input" }, { status: 400 });
     }
     const msg = err instanceof Error ? err.message : "";
     if (msg === "UNAUTHENTICATED") {

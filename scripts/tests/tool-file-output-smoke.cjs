@@ -80,12 +80,12 @@ async function verifyPhoto(page, directory) {
   assert.equal(entries.length, 2);
   for (const entry of entries) verifyJpeg(execFileSync("unzip", ["-p", zipPath, entry]));
 
-  const share = await page.getByRole("link", { name: "Share on WhatsApp", exact: true }).getAttribute("href");
+  const share = await page.locator("main").getByRole("link", { name: "Share on WhatsApp", exact: true }).getAttribute("href");
   const text = new URL(share).searchParams.get("text");
   assert.ok(text.includes("https://contentverse.co.in" + imagePath));
   assert.ok(!text.includes("fixture-one"));
   await page.goto(origin + "/hi" + imagePath, { waitUntil: "domcontentloaded" });
-  const localizedShare = await page.getByRole("link", { name: /WhatsApp पर शेयर/ }).getAttribute("href");
+  const localizedShare = await page.locator("main").getByRole("link", { name: /WhatsApp पर शेयर/ }).getAttribute("href");
   assert.ok(new URL(localizedShare).searchParams.get("text").includes("https://contentverse.co.in/hi" + imagePath));
   return jpg.length;
 }
@@ -127,6 +127,7 @@ async function run(engine, width) {
       await context.route((url) => ["http:", "https:"].includes(url.protocol), (route) => {
         const request = route.request();
         if (new URL(request.url()).origin !== origin) return route.abort();
+        if (new URL(request.url()).pathname === "/api/tools/download-access") return route.fulfill({ json: { allowed: true } });
         if (request.method() === "POST") return route.fulfill({ json: { ok: true } });
         return route.continue();
       });

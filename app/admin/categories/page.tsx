@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { Edit3, Plus, Trash2 } from "lucide-react";
+import { Edit3, FolderTree, Plus, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -16,28 +16,39 @@ export default function AdminCategoriesPage() {
   );
   return (
     <div className="container py-8 max-w-5xl">
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight">
-            Categories
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Manage taxonomy and subcategories for the platform.
-          </p>
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-8 rounded-[1.5rem] border border-[#e5d9c7] bg-gradient-to-r from-[hsl(var(--saffron)/0.14)] via-[#faf7f1] to-card p-5 shadow-sm sm:p-6 dark:border-white/10 dark:via-card">
+        <div className="flex items-center gap-3.5">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#20212b] text-[#f4c98d] shadow-md dark:bg-[#f0c992] dark:text-[#20212b]" aria-hidden="true">
+            <FolderTree className="size-5" />
+          </span>
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#94601f] dark:text-[#e8bf87]">
+              Taxonomy
+            </p>
+            <h1 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight">
+              Categories
+            </h1>
+            <p className="text-sm text-muted-foreground mt-0.5">
+              Manage taxonomy and subcategories for the platform.
+            </p>
+          </div>
         </div>
         <Button variant="gradient" className="gap-1.5">
           <Plus className="h-4 w-4" /> New category
         </Button>
       </div>
 
-      <Input
-        placeholder="Search categories…"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        className="mb-6 max-w-sm"
-      />
+      <div className="relative mb-6 max-w-sm">
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+        <Input
+          placeholder="Search categories…"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          className="pl-9"
+        />
+      </div>
 
-      <div className="rounded-2xl border bg-card overflow-hidden">
+      <div className="rounded-2xl border border-[#e5d9c7] bg-card overflow-hidden shadow-sm dark:border-white/10">
         <table className="w-full">
           <thead className="text-left text-xs uppercase tracking-widest text-muted-foreground bg-muted/40">
             <tr>

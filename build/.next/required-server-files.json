@@ -290,7 +290,7 @@
       "devtoolSegmentExplorer": true,
       "browserDebugInfoInTerminal": false,
       "optimizeRouterScrolling": false,
-      "middlewareClientMaxBodySize": 10485760,
+      "middlewareClientMaxBodySize": 10747904,
       "optimizePackageImports": [
         "lucide-react",
         "framer-motion",

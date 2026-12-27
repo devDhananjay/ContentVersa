@@ -1,0 +1,518 @@
+
+> contentverse@1.0.0 build
+> prisma generate && next build
+
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./node_modules/@prisma/client in 449ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Curious about the SQL queries Prisma ORM generates? Optimize helps you enhance your visibility: https://pris.ly/tip-2-optimize
+
+   ▲ Next.js 15.5.31
+   - Experiments (use with caution):
+     · optimizePackageImports
+     · middlewareClientMaxBodySize: 10747904
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 49s
+   Linting and checking validity of types ...
+
+./app/tools/text/audio-transcription.tsx
+63:27  Warning: React Hook useEffect has a missing dependency: 'cancel'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+
+./components/ads/google-adsense.tsx
+96:7  Warning: Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-explicit-any').
+
+./components/blog/poll-widget.tsx
+84:6  Warning: React Hook React.useCallback has missing dependencies: 'blogContext' and 'inlinePoll'. Either include them or remove the dependency array.  react-hooks/exhaustive-deps
+90:5  Warning: React Hook React.useCallback has a complex expression in the dependency array. Extract it to a separate variable so it can be statically checked.  react-hooks/exhaustive-deps
+92:5  Warning: React Hook React.useCallback has a complex expression in the dependency array. Extract it to a separate variable so it can be statically checked.  react-hooks/exhaustive-deps
+
+./components/jobpilot/tracker-client.tsx
+61:6  Warning: React Hook React.useCallback has a missing dependency: 'stats'. Either include it or remove the dependency array. You can also do a functional update 'setStats(s => ...)' if you only need 'stats' in the 'setStats' call.  react-hooks/exhaustive-deps
+
+./components/reels/reels-feed-viewer.tsx
+214:6  Warning: React Hook React.useEffect has a missing dependency: 'activeReel'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+753:6  Warning: React Hook React.useEffect has a missing dependency: 'reel'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+
+./components/reels/related-blog-picker.tsx
+38:6  Warning: React Hook React.useEffect has a missing dependency: 'initialBlog'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+
+./lib/moneyverse/extract-pdf-text.ts
+12:5  Warning: Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-require-imports').
+
+./lib/sports/transformers.ts
+29:1  Warning: Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-explicit-any').
+
+./lib/tools/pdf-extract-engine.ts
+57:5  Warning: Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-require-imports').
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
+   Collecting page data ...
+   Generating static pages (0/2388) ...
+   Generating static pages (597/2388) 
+   Generating static pages (1194/2388) 
+   Generating static pages (1791/2388) 
+ ✓ Generating static pages (2388/2388)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                                  Size  First Load JS
+┌ ƒ /                                                     38.7 kB         842 kB
+├ ƒ /_not-found                                             764 B         106 kB
+├ ƒ /about                                                  141 B         150 kB
+├ ƒ /admin                                                2.15 kB         159 kB
+├ ƒ /admin/account                                          196 B         109 kB
+├ ƒ /admin/ai-articles                                    17.4 kB         181 kB
+├ ƒ /admin/analytics                                      2.14 kB         153 kB
+├ ƒ /admin/blogs                                          5.29 kB         178 kB
+├ ƒ /admin/blogs/[id]                                      8.5 kB         160 kB
+├ ƒ /admin/blogs/[id]/edit                                  194 B         346 kB
+├ ƒ /admin/categories                                     8.11 kB         125 kB
+├ ƒ /admin/editorial                                      7.73 kB         157 kB
+├ ƒ /admin/enquiries                                      7.84 kB         157 kB
+├ ƒ /admin/meta-publishing                                11.2 kB         155 kB
+├ ƒ /admin/moderation                                     6.63 kB         187 kB
+├ ƒ /admin/monetization                                   4.72 kB         120 kB
+├ ƒ /admin/notifications                                  3.85 kB         119 kB
+├ ƒ /admin/page-visits                                    4.27 kB         119 kB
+├ ƒ /admin/profitability                                  5.85 kB         145 kB
+├ ƒ /admin/reels-moderation                               6.54 kB         164 kB
+├ ƒ /admin/reports                                        4.61 kB         176 kB
+├ ƒ /admin/revenue                                        2.14 kB         153 kB
+├ ƒ /admin/seo                                            5.86 kB         121 kB
+├ ƒ /admin/settings                                         12 kB         132 kB
+├ ƒ /admin/settings/exam-presets                          7.33 kB         187 kB
+├ ƒ /admin/site-map                                         169 B         109 kB
+├ ƒ /admin/telegram-share                                 11.2 kB         137 kB
+├ ƒ /admin/tools-control                                  8.77 kB         124 kB
+├ ƒ /admin/translations                                   5.09 kB         120 kB
+├ ƒ /admin/users                                          6.14 kB         167 kB
+├ ƒ /admin/users/[id]                                     8.78 kB         166 kB
+├ ƒ /advertise                                            10.3 kB         200 kB
+├ ƒ /ai                                                   11.3 kB         197 kB
+├ ƒ /ai/playground                                        10.2 kB         172 kB
+├ ƒ /ai/versie-demo                                        7.5 kB         160 kB
+├ ƒ /api/admin/adsense-recovery                             764 B         106 kB
+├ ƒ /api/admin/adsense/connect                              764 B         106 kB
+├ ƒ /api/admin/ai-articles                                  764 B         106 kB
+├ ƒ /api/admin/ai-articles/pipeline                         764 B         106 kB
+├ ƒ /api/admin/ai-auto-gen                                  764 B         106 kB
+├ ƒ /api/admin/blogs/[id]                                   764 B         106 kB
+├ ƒ /api/admin/blogs/[id]/publish                           764 B         106 kB
+├ ƒ /api/admin/blogs/archived                               764 B         106 kB
+├ ƒ /api/admin/branding                                     764 B         106 kB
+├ ƒ /api/admin/firebase/credentials                         764 B         106 kB
+├ ƒ /api/admin/meta/callback                                764 B         106 kB
+├ ƒ /api/admin/meta/connect                                 764 B         106 kB
+├ ƒ /api/admin/meta/content                                 764 B         106 kB
+├ ƒ /api/admin/meta/publish                                 764 B         106 kB
+├ ƒ /api/admin/meta/schedule                                764 B         106 kB
+├ ƒ /api/admin/meta/schedule/preview                        764 B         106 kB
+├ ƒ /api/admin/meta/status                                  764 B         106 kB
+├ ƒ /api/admin/moderation                                   764 B         106 kB
+├ ƒ /api/admin/reels-moderation                             764 B         106 kB
+├ ƒ /api/admin/reports                                      764 B         106 kB
+├ ƒ /api/admin/reports/[id]                                 764 B         106 kB
+├ ƒ /api/admin/send-proposal                                764 B         106 kB
+├ ƒ /api/admin/seo/content-plan                             764 B         106 kB
+├ ƒ /api/admin/seo/refresh-candidates                       764 B         106 kB
+├ ƒ /api/admin/telegram/discover                            764 B         106 kB
+├ ƒ /api/admin/telegram/send                                764 B         106 kB
+├ ƒ /api/admin/translations                                 764 B         106 kB
+├ ƒ /api/admin/users                                        764 B         106 kB
+├ ƒ /api/admin/users/[id]                                   764 B         106 kB
+├ ƒ /api/admin/users/[id]/journey                           764 B         106 kB
+├ ƒ /api/admin/users/promote                                764 B         106 kB
+├ ƒ /api/advertise                                          764 B         106 kB
+├ ƒ /api/ai/assist                                          764 B         106 kB
+├ ƒ /api/ai/chat                                            764 B         106 kB
+├ ƒ /api/analytics/tool-event                               764 B         106 kB
+├ ƒ /api/auth/firebase                                      764 B         106 kB
+├ ƒ /api/auth/google/callback                               764 B         106 kB
+├ ƒ /api/auth/google/login                                  764 B         106 kB
+├ ƒ /api/auth/me                                            764 B         106 kB
+├ ƒ /api/auth/sign-in                                       764 B         106 kB
+├ ƒ /api/auth/sign-out                                      764 B         106 kB
+├ ƒ /api/auth/sign-up                                       764 B         106 kB
+├ ƒ /api/blogs                                              764 B         106 kB
+├ ƒ /api/blogs/[slug]                                       764 B         106 kB
+├ ƒ /api/blogs/[slug]/bookmark                              764 B         106 kB
+├ ƒ /api/blogs/[slug]/comments                              764 B         106 kB
+├ ƒ /api/blogs/[slug]/comments/[commentId]/like             764 B         106 kB
+├ ƒ /api/blogs/[slug]/feedback                              764 B         106 kB
+├ ƒ /api/blogs/[slug]/history                               764 B         106 kB
+├ ƒ /api/blogs/[slug]/reactions                             764 B         106 kB
+├ ƒ /api/blogs/[slug]/recommendations                       764 B         106 kB
+├ ƒ /api/blogs/[slug]/repost                                764 B         106 kB
+├ ƒ /api/blogs/[slug]/summary                               764 B         106 kB
+├ ƒ /api/blogs/[slug]/tip                                   764 B         106 kB
+├ ƒ /api/blogs/[slug]/translate                             764 B         106 kB
+├ ƒ /api/blogs/mine/[id]                                    764 B         106 kB
+├ ƒ /api/categories                                         764 B         106 kB
+├ ƒ /api/categories/[slug]/subscribe                        764 B         106 kB
+├ ƒ /api/cineverse/recommend                                764 B         106 kB
+├ ƒ /api/cineverse/search                                   764 B         106 kB
+├ ƒ /api/cineverse/watchlist                                764 B         106 kB
+├ ƒ /api/cineverse/watchlist/notify                         764 B         106 kB
+├ ƒ /api/contact                                            764 B         106 kB
+├ ƒ /api/cricket/live-strip                                 764 B         106 kB
+├ ƒ /api/cron/cineverse                                     764 B         106 kB
+├ ƒ /api/cron/daily-articles                                764 B         106 kB
+├ ƒ /api/cron/notifications                                 764 B         106 kB
+├ ƒ /api/cron/publish-adsense-drafts                        764 B         106 kB
+├ ƒ /api/cron/publish-scheduled                             764 B         106 kB
+├ ƒ /api/cron/push-alerts                                   764 B         106 kB
+├ ƒ /api/cron/sports-sync                                   764 B         106 kB
+├ ƒ /api/cron/telegram-tips                                 764 B         106 kB
+├ ƒ /api/cron/toi-news                                      764 B         106 kB
+├ ƒ /api/cron/tool-seo-monitor                              764 B         106 kB
+├ ƒ /api/dailyverse/snapshot                                764 B         106 kB
+├ ƒ /api/feeds/[slug]                                       764 B         106 kB
+├ ƒ /api/finance/hub                                        764 B         106 kB
+├ ƒ /api/finance/quotes                                     764 B         106 kB
+├ ƒ /api/finance/search                                     764 B         106 kB
+├ ƒ /api/finance/ticker                                     764 B         106 kB
+├ ƒ /api/finance/watchlist                                  764 B         106 kB
+├ ƒ /api/firebase/config                                    764 B         106 kB
+├ ƒ /api/goldverse/gold-price                               764 B         106 kB
+├ ƒ /api/goldverse/huid/quota                               764 B         106 kB
+├ ƒ /api/goldverse/huid/verify                              764 B         106 kB
+├ ƒ /api/goldverse/silver-price                             764 B         106 kB
+├ ƒ /api/help/chat                                          764 B         106 kB
+├ ƒ /api/help/voice                                         764 B         106 kB
+├ ƒ /api/i18n/config                                        764 B         106 kB
+├ ƒ /api/jobpilot/analyze                                   764 B         106 kB
+├ ƒ /api/jobpilot/auth/exchange                             764 B         106 kB
+├ ƒ /api/jobpilot/cover-letter                              764 B         106 kB
+├ ƒ /api/jobpilot/me                                        764 B         106 kB
+├ ƒ /api/jobpilot/resume                                    764 B         106 kB
+├ ƒ /api/jobpilot/tracker                                   764 B         106 kB
+├ ƒ /api/jobpilot/usage                                     764 B         106 kB
+├ ƒ /api/jobs/govt                                          764 B         106 kB
+├ ƒ /api/me/ai-blog-permission                              764 B         106 kB
+├ ƒ /api/me/bookmarks                                       764 B         106 kB
+├ ƒ /api/me/challenges                                      764 B         106 kB
+├ ƒ /api/me/profile                                         764 B         106 kB
+├ ƒ /api/me/reading                                         764 B         106 kB
+├ ƒ /api/me/referral                                        764 B         106 kB
+├ ƒ /api/me/streak                                          764 B         106 kB
+├ ƒ /api/me/withdraw                                        764 B         106 kB
+├ ƒ /api/moneyverse/bank-statement/analyze                  764 B         106 kB
+├ ƒ /api/moneyverse/bank-statement/quota                    764 B         106 kB
+├ ƒ /api/moneyverse/budgets                                 764 B         106 kB
+├ ƒ /api/moneyverse/expenses/[id]                           764 B         106 kB
+├ ƒ /api/moneyverse/reminders                               764 B         106 kB
+├ ƒ /api/moneyverse/reminders/[id]                          764 B         106 kB
+├ ƒ /api/moneyverse/scan                                    764 B         106 kB
+├ ƒ /api/moneyverse/summary                                 764 B         106 kB
+├ ƒ /api/newsletter                                         764 B         106 kB
+├ ƒ /api/newsletter/unsubscribe                             764 B         106 kB
+├ ƒ /api/notifications                                      764 B         106 kB
+├ ƒ /api/notifications/browser                              764 B         106 kB
+├ ƒ /api/notifications/opt-in-event                         764 B         106 kB
+├ ƒ /api/notifications/push-token                           764 B         106 kB
+├ ƒ /api/notifications/receipt                              764 B         106 kB
+├ ƒ /api/notifications/test                                 764 B         106 kB
+├ ƒ /api/notifications/verify                               764 B         106 kB
+├ ƒ /api/partner-mail                                       764 B         106 kB
+├ ƒ /api/payments/razorpay/order                            764 B         106 kB
+├ ƒ /api/payments/razorpay/verify                           764 B         106 kB
+├ ƒ /api/polls/[slug]                                       764 B         106 kB
+├ ƒ /api/quizzes/daily                                      764 B         106 kB
+├ ƒ /api/reels                                              764 B         106 kB
+├ ƒ /api/reels/[id]                                         764 B         106 kB
+├ ƒ /api/reels/[id]/comments                                764 B         106 kB
+├ ƒ /api/reels/[id]/like                                    764 B         106 kB
+├ ƒ /api/reels/[id]/view                                    764 B         106 kB
+├ ƒ /api/reels/mine                                         764 B         106 kB
+├ ƒ /api/reels/mine/[id]                                    764 B         106 kB
+├ ƒ /api/reels/upload                                       764 B         106 kB
+├ ƒ /api/reels/viewed                                       764 B         106 kB
+├ ƒ /api/reports                                            764 B         106 kB
+├ ƒ /api/search                                             764 B         106 kB
+├ ƒ /api/seo/redirects-map                                  764 B         106 kB
+├ ƒ /api/site-search                                        764 B         106 kB
+├ ƒ /api/site/branding                                      764 B         106 kB
+├ ƒ /api/site/page-view                                     764 B         106 kB
+├ ƒ /api/site/pages/[slug]                                  764 B         106 kB
+├ ƒ /api/site/stats                                         764 B         106 kB
+├ ƒ /api/site/visit                                         764 B         106 kB
+├ ƒ /api/sports/cricket-alerts/subscribe                    764 B         106 kB
+├ ƒ /api/sports/matches/[id]                                764 B         106 kB
+├ ƒ /api/sports/matches/[id]/commentary                     764 B         106 kB
+├ ƒ /api/sports/matches/[id]/scorecard                      764 B         106 kB
+├ ƒ /api/sports/matches/live                                764 B         106 kB
+├ ƒ /api/sports/matches/recent                              764 B         106 kB
+├ ƒ /api/sports/matches/upcoming                            764 B         106 kB
+├ ƒ /api/sports/news                                        764 B         106 kB
+├ ƒ /api/sports/news/[id]                                   764 B         106 kB
+├ ƒ /api/sports/players/[id]                                764 B         106 kB
+├ ƒ /api/sports/players/search                              764 B         106 kB
+├ ƒ /api/sports/players/trending                            764 B         106 kB
+├ ƒ /api/sports/rankings                                    764 B         106 kB
+├ ƒ /api/sports/schedule                                    764 B         106 kB
+├ ƒ /api/sports/series                                      764 B         106 kB
+├ ƒ /api/sports/series/[id]                                 764 B         106 kB
+├ ƒ /api/sports/series/[id]/points-table                    764 B         106 kB
+├ ƒ /api/sports/series/[id]/squads/[squadId]                764 B         106 kB
+├ ƒ /api/sports/teams                                       764 B         106 kB
+├ ƒ /api/sports/teams/[id]                                  764 B         106 kB
+├ ƒ /api/strips/fuel                                        764 B         106 kB
+├ ƒ /api/strips/gold                                        764 B         106 kB
+├ ƒ /api/strips/movies                                      764 B         106 kB
+├ ƒ /api/strips/silver                                      764 B         106 kB
+├ ƒ /api/tools/alert-confirm                                764 B         106 kB
+├ ƒ /api/tools/alert-subscribe                              764 B         106 kB
+├ ƒ /api/tools/alert-unsubscribe                            764 B         106 kB
+├ ƒ /api/tools/aqi                                          764 B         106 kB
+├ ƒ /api/tools/browser-alerts                               764 B         106 kB
+├ ƒ /api/tools/business-enquiry                             764 B         106 kB
+├ ƒ /api/tools/currency                                     764 B         106 kB
+├ ƒ /api/tools/download-access                              764 B         106 kB
+├ ƒ /api/tools/fuel-price                                   764 B         106 kB
+├ ƒ /api/tools/geocode                                      764 B         106 kB
+├ ƒ /api/tools/holidays                                     764 B         106 kB
+├ ƒ /api/tools/ifsc                                         764 B         106 kB
+├ ƒ /api/tools/nearby                                       764 B         106 kB
+├ ƒ /api/tools/pdf-extract                                  764 B         106 kB
+├ ƒ /api/tools/pincode                                      764 B         106 kB
+├ ƒ /api/tools/pnr                                          764 B         106 kB
+├ ƒ /api/tools/shorten                                      764 B         106 kB
+├ ƒ /api/tools/translate                                    764 B         106 kB
+├ ƒ /api/tools/visit                                        764 B         106 kB
+├ ƒ /api/tools/weather                                      764 B         106 kB
+├ ƒ /api/trending                                           764 B         106 kB
+├ ƒ /api/upload                                             764 B         106 kB
+├ ƒ /api/user/page-visit                                    764 B         106 kB
+├ ƒ /api/users/[username]/follow                            764 B         106 kB
+├ ○ /apple-icon.png                                           0 B            0 B
+├ ƒ /auth/forgot-password                                   196 B         109 kB
+├ ƒ /auth/sign-in                                         6.15 kB         252 kB
+├ ƒ /auth/sign-up                                         5.72 kB         188 kB
+├ ƒ /blog/[slug]                                          19.2 kB         275 kB
+├ ƒ /blogs                                                10.6 kB         218 kB
+├ ƒ /bookmarks                                            5.64 kB         134 kB
+├ ƒ /businessverse                                        12.5 kB         637 kB
+├ ƒ /careers                                                140 B         150 kB
+├ ƒ /categories                                            3.7 kB         155 kB
+├ ● /category/[slug]                                      8.21 kB         171 kB
+├   ├ /category/technology
+├   ├ /category/ai
+├   ├ /category/programming
+├   └ [+18 more paths]
+├ ƒ /cineverse                                            12.5 kB         232 kB
+├ ƒ /cineverse/movie/[id]                                 6.81 kB         168 kB
+├ ƒ /contact                                              4.72 kB         161 kB
+├ ƒ /cookies                                                140 B         150 kB
+├ ƒ /creator-program                                        140 B         150 kB
+├ ƒ /cyberverse                                           13.3 kB         173 kB
+├ ƒ /dailyverse                                           29.6 kB         217 kB
+├ ƒ /dashboard                                            8.07 kB         176 kB
+├ ƒ /dashboard/achievements                                 764 B         106 kB
+├ ƒ /dashboard/analytics                                  2.12 kB         150 kB
+├ ƒ /dashboard/blogs                                      5.29 kB         176 kB
+├ ƒ /dashboard/blogs/[id]/edit                              193 B         346 kB
+├ ƒ /dashboard/bookmarks                                  5.25 kB         133 kB
+├ ƒ /dashboard/create                                       194 B         346 kB
+├ ƒ /dashboard/earnings                                   5.39 kB         167 kB
+├ ƒ /dashboard/notifications                              6.36 kB         118 kB
+├ ƒ /dashboard/reels                                      5.88 kB         177 kB
+├ ƒ /dashboard/reels/[id]/edit                            1.63 kB         128 kB
+├ ƒ /dashboard/reels/create                               2.56 kB         129 kB
+├ ƒ /dashboard/settings                                   12.1 kB         177 kB
+├ ƒ /disclaimer                                           1.71 kB         148 kB
+├ ƒ /discover/[category]/[id]                             2.15 kB         207 kB
+├ ƒ /dmca                                                 1.71 kB         148 kB
+├ ƒ /documentverse                                        5.83 kB         159 kB
+├ ƒ /editorial-standards                                  1.71 kB         148 kB
+├ ƒ /examverse                                            26.2 kB         221 kB
+├ ƒ /finance                                              5.09 kB         196 kB
+├ ● /finance/[topic]                                      4.67 kB         166 kB
+├   ├ /finance/gold-price-today
+├   ├ /finance/silver-price-today
+├   ├ /finance/sip
+├   └ [+9 more paths]
+├ ƒ /finance/stock/[symbol]                               7.04 kB         163 kB
+├ ƒ /firebase-messaging-sw.js                               764 B         106 kB
+├ ƒ /gameverse                                            17.9 kB         213 kB
+├ ƒ /gold-rate-today                                        196 B         109 kB
+├ ƒ /goldverse                                            4.35 kB         202 kB
+├ ƒ /goldverse/calculators                                  146 B         155 kB
+├ ● /goldverse/calculators/[tool]                         11.9 kB         281 kB
+├   ├ /goldverse/calculators/jewellery-price-bill
+├   ├ /goldverse/calculators/compare-jeweller-quotes
+├   ├ /goldverse/calculators/purity-karat-exchange
+├   └ /goldverse/calculators/weight-size-guide
+├ ƒ /grievance                                            1.71 kB         148 kB
+├ ƒ /guides                                               6.37 kB         247 kB
+├ ● /guides/[section]                                       921 B         230 kB
+├   ├ /guides/trending
+├   ├ /guides/cricket
+├   ├ /guides/schemes
+├   └ [+4 more paths]
+├ ● /guides/[section]/[slug]                              8.41 kB         171 kB
+├   ├ /guides/jobs/fix-pdf-rejected-by-online-form
+├   ├ /guides/money/reconcile-marketplace-settlement-csv
+├   ├ /guides/money/compare-jeweller-quotes-by-line-item
+├   └ [+68 more paths]
+├ ƒ /huid-verification                                    1.17 kB         198 kB
+├ ○ /icon.png                                                 0 B            0 B
+├ ƒ /jobpilot                                             4.19 kB         165 kB
+├ ƒ /jobpilot/login                                       4.66 kB         130 kB
+├ ƒ /jobpilot/tracker                                     4.31 kB         198 kB
+├ ƒ /jobs                                                 5.05 kB         171 kB
+├ ƒ /jobs/govt                                            3.71 kB         119 kB
+├ ƒ /jobs/private                                         7.45 kB         123 kB
+├ ƒ /jobs/tools                                             145 B         155 kB
+├ ● /jobs/tools/[tool]                                    10.6 kB         280 kB
+├   ├ /jobs/tools/exam-age-eligibility
+├   ├ /jobs/tools/salary-comparison
+├   ├ /jobs/tools/typing-speed-test
+├   └ /jobs/tools/practice-quiz-interview
+├ ƒ /languageverse                                        20.1 kB         636 kB
+├ ƒ /leaderboard                                          10.5 kB         156 kB
+├ ○ /manifest.webmanifest                                   764 B         106 kB
+├ ƒ /moneyverse                                           6.68 kB         239 kB
+├ ƒ /moneyverse/bank-statement-analyzer                   12.2 kB         188 kB
+├ ƒ /moneyverse/screenshot-scan                           5.12 kB         219 kB
+├ ƒ /news                                                 11.3 kB         183 kB
+├ ƒ /news-feed.xml                                          764 B         106 kB
+├ ƒ /news-sitemap.xml                                       764 B         106 kB
+├ ƒ /news/preview                                           11 kB         166 kB
+├ ƒ /newsletter                                           4.54 kB         150 kB
+├ ƒ /policy                                                 141 B         150 kB
+├ ƒ /premium                                                140 B         150 kB
+├ ƒ /press                                                  141 B         150 kB
+├ ƒ /press-kit                                             4.6 kB         171 kB
+├ ƒ /privacy                                                141 B         150 kB
+├ ƒ /profile/[username]                                   9.53 kB         168 kB
+├ ƒ /reels                                                  152 B         178 kB
+├ ƒ /reels/[id]                                             151 B         178 kB
+├ ƒ /results                                              9.18 kB         170 kB
+├ ○ /robots.txt                                             764 B         106 kB
+├ ƒ /s/[code]                                               764 B         106 kB
+├ ƒ /salaryverse                                            15 kB         226 kB
+├ ƒ /sarkari-tracker                                        196 B         109 kB
+├ ƒ /search                                               3.46 kB         160 kB
+├ ƒ /shaadiverse                                          5.09 kB         190 kB
+├ ƒ /silver-rate-today                                      196 B         109 kB
+├ ƒ /site-map                                             3.69 kB         150 kB
+├ ƒ /sitemap-index.xml                                      764 B         106 kB
+├ ƒ /sitemap.xml                                            764 B         106 kB
+├ ƒ /sports                                               12.2 kB         203 kB
+├ ƒ /sports/match/[id]                                    10.2 kB         175 kB
+├ ƒ /sports/news/[id]                                      3.9 kB         155 kB
+├ ƒ /sports/player/[id]                                   3.69 kB         155 kB
+├ ƒ /sports/players                                       5.08 kB         126 kB
+├ ƒ /sports/series/[id]                                   2.43 kB         169 kB
+├ ƒ /sports/team/[id]                                       593 B         167 kB
+├ ƒ /sports/teams                                         3.17 kB         123 kB
+├ ƒ /terms                                                  140 B         150 kB
+├ ƒ /theme-preview                                        10.5 kB         122 kB
+├ ƒ /today                                                  196 B         109 kB
+├ ƒ /tools                                                18.6 kB         862 kB
+├ ƒ /tools-sitemap.xml                                      764 B         106 kB
+├ ● /tools/[slug]                                          140 kB         380 kB
+├   ├ /tools/ifsc-finder
+├   ├ /tools/pincode-finder
+├   ├ /tools/weather
+├   └ [+37 more paths]
+├ ƒ /tools/[slug]/opengraph-image                           764 B         106 kB
+├ ƒ /tools/[slug]/twitter-image                             764 B         106 kB
+├ ƒ /tools/alerts                                         10.3 kB         203 kB
+├ ƒ /tools/all                                            6.21 kB         801 kB
+├ ƒ /tools/business                                         145 B         155 kB
+├ ● /tools/business/[tool]                                22.3 kB         709 kB
+├   ├ /tools/business/profit-margin-markup
+├   ├ /tools/business/break-even
+├   ├ /tools/business/product-pricing
+├   └ [+111 more paths]
+├ ƒ /tools/developer                                        146 B         155 kB
+├ ● /tools/developer/[tool]                               11.5 kB         672 kB
+├   ├ /tools/developer/json-tools
+├   ├ /tools/developer/encoding-hash-tools
+├   ├ /tools/developer/programming-tools
+├   └ [+265 more paths]
+├ ƒ /tools/docverse                                         146 B         155 kB
+├ ● /tools/docverse/[tool]                                53.7 kB         272 kB
+├   ├ /tools/docverse/compress-image
+├   ├ /tools/docverse/resize-image
+├   ├ /tools/docverse/edit-image
+├   └ [+50 more paths]
+├ ƒ /tools/education                                        146 B         155 kB
+├ ● /tools/education/[tool]                               11.5 kB         675 kB
+├   ├ /tools/education/percentage-grade-marks
+├   ├ /tools/education/cgpa-percentage
+├   ├ /tools/education/attendance-calculator
+├   └ [+197 more paths]
+├ ƒ /tools/finance                                          146 B         155 kB
+├ ● /tools/finance/[tool]                                 7.72 kB         693 kB
+├   ├ /tools/finance/ctc-salary-breakup
+├   ├ /tools/finance/salary-hike
+├   ├ /tools/finance/gratuity
+├   └ [+301 more paths]
+├ ƒ /tools/image                                            146 B         155 kB
+├ ƒ /tools/india                                            146 B         155 kB
+├ ● /tools/india/[tool]                                   11.1 kB         666 kB
+├   ├ /tools/india/indian-number-words
+├   ├ /tools/india/date-working-days
+├   ├ /tools/india/indian-land-converter
+├   └ [+112 more paths]
+├ ƒ /tools/lifestyle                                        146 B         155 kB
+├ ● /tools/lifestyle/[tool]                               16.7 kB         702 kB
+├   ├ /tools/lifestyle/bmi-bmr-calories
+├   ├ /tools/lifestyle/walking-steps-pace
+├   ├ /tools/lifestyle/unit-measurement-converter
+├   └ [+793 more paths]
+├ ● /tools/locations/[city]/[category]                    9.16 kB         193 kB
+├   ├ /tools/locations/delhi/hotels
+├   ├ /tools/locations/delhi/restaurants
+├   ├ /tools/locations/delhi/hospitals
+├   └ [+77 more paths]
+├ ƒ /tools/media                                            146 B         155 kB
+├ ● /tools/media/[tool]                                   7.23 kB         432 kB
+├   ├ /tools/media/subtitle-converter
+├   ├ /tools/media/video-thumbnail-extractor
+├   ├ /tools/media/timelapse-interval-frames-calc
+├   └ [+28 more paths]
+├ ƒ /tools/pdf                                              146 B         155 kB
+├ ƒ /tools/resume-maker                                   4.08 kB         189 kB
+├ ƒ /tools/seo                                              146 B         155 kB
+├ ● /tools/seo/[tool]                                     9.58 kB         613 kB
+├   ├ /tools/seo/meta-serp-preview
+├   ├ /tools/seo/utm-builder
+├   ├ /tools/seo/robots-sitemap-generator
+├   └ [+41 more paths]
+├ ƒ /tools/social                                           146 B         155 kB
+├ ● /tools/social/[tool]                                  9.62 kB         435 kB
+├   ├ /tools/social/whatsapp-tools
+├   ├ /tools/social/creator-tools
+├   ├ /tools/social/url-shortener-qr
+├   └ [+34 more paths]
+├ ƒ /tools/text                                             146 B         155 kB
+├ ● /tools/text/[tool]                                    5.22 kB         269 kB
+├   ├ /tools/text/text-cleanup
+├   ├ /tools/text/text-compare
+├   ├ /tools/text/html-converter
+├   └ [+6 more paths]
+├ ƒ /travelverse                                          15.5 kB         203 kB
+├ ƒ /trending                                             11.7 kB         173 kB
+├ ƒ /trending/[slug]                                      10.5 kB         156 kB
+├ ƒ /uploads/[filename]                                     764 B         106 kB
+├ ƒ /yojanaverse                                          25.8 kB         213 kB
+└ ƒ /yojanaverse/[scheme]                                 4.17 kB         150 kB
++ First Load JS shared by all                              105 kB
+  ├ chunks/31255-4e0c5744eb0bae3f.js                      46.3 kB
+  ├ chunks/4bd1b696-bad92808725a934a.js                   54.2 kB
+  └ other shared chunks (total)                           4.39 kB
+
+
+ƒ Middleware                                              63.1 kB
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+

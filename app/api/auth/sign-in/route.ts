@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
-import { prisma } from "@/lib/prisma";
+import { isDatabaseConfigured, isDbUnavailable, prisma } from "@/lib/prisma";
 import { signSession, setSessionCookie } from "@/lib/auth";
 
 const Schema = z.object({
@@ -10,40 +10,27 @@ const Schema = z.object({
 });
 
 export async function POST(req: Request) {
-  try {
-    const body = await req.json();
-    const { email: identifier, password } = Schema.parse(body);
-    const normalized = identifier.trim().toLowerCase();
+  const parsed = Schema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success || !parsed.data.email.trim()) {
+    return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+  }
 
-    // Lookup user (gracefully degrades when DB is unreachable, returns demo mode)
-    let user: {
-      id: string;
-      email: string;
-      name: string | null;
-      username: string;
-      password: string | null;
-      role: string;
-      image: string | null;
-      banned: boolean;
-    } | null = null;
-    try {
-      user = await prisma.user.findFirst({
-        where: {
-          OR: [{ email: normalized }, { username: normalized }],
-        },
-      });
-    } catch {
-      // demo mode: accept any credentials
-      const data = await signSession({
-        sub: "demo",
-        email: normalized.includes("@") ? normalized : `${normalized}@demo.local`,
-        username: normalized.includes("@") ? normalized.split("@")[0] : normalized,
-        role: "USER",
-        name: normalized.includes("@") ? normalized.split("@")[0] : normalized,
-      });
-      await setSessionCookie(data);
-      return NextResponse.json({ ok: true, demo: true });
+  try {
+    if (!isDatabaseConfigured()) {
+      return NextResponse.json({ error: "Sign in is temporarily unavailable" }, { status: 503 });
     }
+    const { email: identifier, password } = parsed.data;
+    const entered = identifier.trim();
+    const field = entered.includes("@") ? "email" : "username";
+    const exact = await prisma.user.findUnique({
+      where: field === "email" ? { email: entered } : { username: entered },
+    });
+    // Older accounts may retain mixed case or have a case-variant duplicate.
+    const matches = exact ? [exact] : await prisma.user.findMany({
+      where: { [field]: { equals: entered, mode: "insensitive" } },
+      take: 2,
+    });
+    const user = matches.length === 1 ? matches[0] : null;
 
     if (!user || !user.password) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
@@ -76,8 +63,8 @@ export async function POST(req: Request) {
     await setSessionCookie(token);
     return NextResponse.json({ ok: true, role: user.role });
   } catch (err) {
-    if (err instanceof z.ZodError) {
-      return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+    if (isDbUnavailable(err)) {
+      return NextResponse.json({ error: "Sign in is temporarily unavailable" }, { status: 503 });
     }
     return NextResponse.json({ error: "Sign in failed" }, { status: 500 });
   }

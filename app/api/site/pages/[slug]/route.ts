@@ -13,7 +13,7 @@ const UpdateSchema = z.object({
   title: z.string().min(1).max(200).optional(),
   subtitle: z.string().max(2000).optional(),
   badge: z.string().max(80).optional(),
-  sections: z.array(z.record(z.unknown())).optional(),
+  sections: z.array(z.record(z.string(), z.unknown())).optional(),
 });
 
 export async function GET(

@@ -1,0 +1,103 @@
+TAP version 13
+# Subtest: registration, duplicate validation, credential verification, session and logout
+ok 1 - registration, duplicate validation, credential verification, session and logout
+  ---
+  duration_ms: 581.992
+  ...
+# Subtest: sign-in reports unavailable authentication without issuing a session
+not ok 2 - sign-in reports unavailable authentication without issuing a session
+  ---
+  duration_ms: 1228.02975
+  location: '/Users/meondev/Desktop/ContentVerse/scripts/tests/auth-http-regression.mjs:53:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    200 !== 503
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 503
+  actual: 200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/meondev/Desktop/ContentVerse/scripts/tests/auth-http-regression.mjs:55:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:932:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:629:7)
+  ...
+# Subtest: sign-in rejects malformed JSON as a client error
+not ok 3 - sign-in rejects malformed JSON as a client error
+  ---
+  duration_ms: 14.24975
+  location: '/Users/meondev/Desktop/ContentVerse/scripts/tests/auth-http-regression.mjs:59:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    500 !== 400
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 400
+  actual: 500
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/meondev/Desktop/ContentVerse/scripts/tests/auth-http-regression.mjs:61:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:932:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:629:7)
+  ...
+# Subtest: sign-up reports unavailable authentication without issuing a session
+not ok 4 - sign-up reports unavailable authentication without issuing a session
+  ---
+  duration_ms: 204.1355
+  location: '/Users/meondev/Desktop/ContentVerse/scripts/tests/auth-http-regression.mjs:53:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    200 !== 503
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 503
+  actual: 200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/meondev/Desktop/ContentVerse/scripts/tests/auth-http-regression.mjs:55:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:932:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:629:7)
+  ...
+# Subtest: sign-up rejects malformed JSON as a client error
+not ok 5 - sign-up rejects malformed JSON as a client error
+  ---
+  duration_ms: 6.678541
+  location: '/Users/meondev/Desktop/ContentVerse/scripts/tests/auth-http-regression.mjs:59:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    500 !== 400
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 400
+  actual: 500
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/meondev/Desktop/ContentVerse/scripts/tests/auth-http-regression.mjs:61:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:932:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:629:7)
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 1
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2388.668875

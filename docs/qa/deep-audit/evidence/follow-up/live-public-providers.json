@@ -1,0 +1,26 @@
+[
+  {
+    "endpoint": "/api/finance/ticker",
+    "status": 200,
+    "passed": true,
+    "keys": [
+      "nifty",
+      "sensex",
+      "topGainers",
+      "updatedAt"
+    ]
+  },
+  {
+    "endpoint": "/api/tools/currency?amount=2&from=USD&to=INR",
+    "status": 200,
+    "passed": true,
+    "keys": [
+      "amount",
+      "from",
+      "to",
+      "rate",
+      "result",
+      "date"
+    ]
+  }
+]

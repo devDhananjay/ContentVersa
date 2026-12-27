@@ -1,0 +1,89 @@
+name: ContentVerse QA
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  application:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: contentverse_qa
+          POSTGRES_PASSWORD: local-qa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      SPORTS_AUTO_SYNC: '0'
+      JWT_SECRET: ci-fixture-signing-key-only
+      DATABASE_URL: postgresql://postgres:local-qa@127.0.0.1:5432/contentverse_qa
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - name: Catalog and unit fixtures
+        run: |
+          node --import tsx --test scripts/tests/age-calendar.ts scripts/tests/unit-conversion-accuracy.ts scripts/tests/versie-ai.ts
+          TZ=America/New_York node --import tsx --test scripts/tests/age-calendar.ts
+          node --import tsx scripts/tests/catalog-search-smoke.ts
+          node --import tsx scripts/validate-global1000.ts
+          node --import tsx scripts/validate-global3000.ts
+          node --import tsx scripts/tests/deep-verify-505-tools.ts
+      - run: npm run build
+      - run: npx tsc --noEmit --incremental false
+      - run: npx prisma db push --skip-generate
+      - name: Local HTTP and browser regression
+        env:
+          QA_ORIGIN: http://127.0.0.1:3087
+          QA_OFFLINE_ORIGIN: http://127.0.0.1:3089
+        run: |
+          mkdir -p "$RUNNER_TEMP/cv-connected" "$RUNNER_TEMP/cv-offline"
+          cp -a .next/standalone/. "$RUNNER_TEMP/cv-connected/"
+          cp -a .next/standalone/. "$RUNNER_TEMP/cv-offline/"
+          cp -a .next/static "$RUNNER_TEMP/cv-connected/.next/"
+          cp -a public "$RUNNER_TEMP/cv-connected/"
+          rm -f "$RUNNER_TEMP/cv-offline/.env"
+          HOSTNAME=127.0.0.1 PORT=3087 node --require "$PWD/scripts/tests/qa-market-fixture.cjs" "$RUNNER_TEMP/cv-connected/server.js" > "$RUNNER_TEMP/cv-connected.log" 2>&1 &
+          HOSTNAME=127.0.0.1 PORT=3089 DATABASE_URL= QA_MARKET_MODE=slow node --require "$PWD/scripts/tests/qa-market-fixture.cjs" "$RUNNER_TEMP/cv-offline/server.js" > "$RUNNER_TEMP/cv-offline.log" 2>&1 &
+          trap 'jobs -pr | xargs -r kill' EXIT
+          curl --retry 30 --retry-delay 1 --retry-connrefused --fail "$QA_ORIGIN/api/auth/me"
+          curl --retry 30 --retry-delay 1 --retry-connrefused --fail "$QA_OFFLINE_ORIGIN/api/auth/me"
+          node --test scripts/tests/auth-http-regression.mjs
+          node --test scripts/tests/qa-market-timeout.mjs
+          node --import tsx --test scripts/tests/qa-api.ts
+          npm install --prefix "$RUNNER_TEMP/cv-browser" --no-audit playwright@1.66.1
+          node "$RUNNER_TEMP/cv-browser/node_modules/playwright/cli.js" install --with-deps chromium firefox webkit
+          node scripts/tests/local-preview-proxy.cjs 4319 3087 &
+          curl --retry 30 --retry-delay 1 --retry-connrefused --fail http://127.0.0.1:4319/api/auth/me
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/cv-browser/node_modules/playwright"
+          export DOCVERSE_PLAYWRIGHT_MODULE="$PLAYWRIGHT_MODULE"
+          QA_ORIGIN=http://127.0.0.1:4319 node scripts/tests/qa-browser.cjs
+          node scripts/tests/qa-conversion-browser.cjs
+          node scripts/tests/tool-file-output-smoke.cjs http://127.0.0.1:4319
+          node scripts/tests/versie-ai-browser.cjs "$QA_ORIGIN"
+
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm audit --audit-level=high

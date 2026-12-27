@@ -2,6 +2,7 @@ import { decodePDFRawStream, PDFArray, PDFDocument, PDFName, PDFRawStream } from
 
 export const MAX_PDF_EXTRACT_PAGES = 100;
 export const MAX_PDF_EXTRACT_CHARS = 500_000;
+export class PdfInputError extends Error {}
 
 function decodePdfLiteral(raw: string): string {
   return raw
@@ -75,7 +76,7 @@ async function extractViaPdfLibStreams(buffer: Buffer): Promise<{ text: string; 
   const doc = await PDFDocument.load(buffer, { throwOnInvalidObject: false, updateMetadata: false });
   const pages = doc.getPages();
   if (pages.length > MAX_PDF_EXTRACT_PAGES) {
-    throw new Error(`Choose a PDF with at most ${MAX_PDF_EXTRACT_PAGES} pages.`);
+    throw new PdfInputError(`Choose a PDF with at most ${MAX_PDF_EXTRACT_PAGES} pages.`);
   }
   const pageTexts: string[] = [];
   for (const page of pages) {
@@ -105,13 +106,13 @@ export async function extractSelectablePdfText(buffer: Buffer): Promise<{ text: 
   } catch (err) {
     const msg = err instanceof Error ? err.message : "";
     if (/encrypt|password/i.test(msg)) {
-      throw new Error("This PDF is password-protected. Unlock it with an authorized tool before extracting text.");
+      throw new PdfInputError("This PDF is password-protected. Unlock it with an authorized tool before extracting text.");
     }
-    throw new Error("The PDF is corrupted or cannot be parsed.");
+    throw new PdfInputError("The PDF is corrupted or cannot be parsed.");
   }
 
   if (pageCount < 1 || pageCount > MAX_PDF_EXTRACT_PAGES) {
-    throw new Error(`Choose a PDF with 1 to ${MAX_PDF_EXTRACT_PAGES} pages.`);
+    throw new PdfInputError(`Choose a PDF with 1 to ${MAX_PDF_EXTRACT_PAGES} pages.`);
   }
 
   const viaPdfParse = await extractViaPdfParse(buffer);

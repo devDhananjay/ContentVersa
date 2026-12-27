@@ -1,0 +1,3 @@
+{"path":"/","status":200,"environment":"local Chromium, 390 px, external requests blocked","lcp":528,"layoutShiftSum":0.0006253747151301115,"ttfbMs":147.89999999990687,"loadMs":1302.7999999998137,"jsTransferBytes":1550534}
+{"path":"/tools/age-calculator","status":200,"environment":"local Chromium, 390 px, external requests blocked","lcp":1844,"layoutShiftSum":0,"ttfbMs":618.6000000000931,"loadMs":2497.600000000093,"jsTransferBytes":1615668}
+{"path":"/tools/docverse/compress-image-20kb","status":200,"environment":"local Chromium, 390 px, external requests blocked","lcp":548,"layoutShiftSum":0,"ttfbMs":174.80000000004657,"loadMs":699.5999999998603,"jsTransferBytes":1528148}

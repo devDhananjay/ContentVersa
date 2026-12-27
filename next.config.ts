@@ -51,6 +51,8 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: ["lucide-react", "framer-motion", "date-fns"],
+    // A 10 MiB PDF needs extra room for multipart headers through middleware.
+    middlewareClientMaxBodySize: 10 * 1024 * 1024 + 256 * 1024,
   },
   async rewrites() {
     return { beforeFiles: [{ source: "/hi/:path*", destination: "/:path*" }] };

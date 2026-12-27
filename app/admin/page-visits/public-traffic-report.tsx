@@ -1,5 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import {
+  AlertCircle, CalendarDays, ChevronLeft, ChevronRight, Eye, FileText, Info, Layers, Users,
+  type LucideIcon,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trafficModuleName } from "@/lib/analytics/public-traffic-path";
 import { getAdminPublicTraffic } from "@/lib/data/admin-public-traffic";
@@ -20,17 +24,23 @@ function parseDate(value: string) {
   return new Date(`${value}T00:00:00+05:30`);
 }
 
-function TrafficTable({ heading, label, rows, empty }: {
+function TrafficTable({ heading, label, rows, empty, icon: Icon }: {
   heading: string;
   label: string;
   rows: Array<{ key: string; label: ReactNode; views: number; visitors: number }>;
   empty: string;
+  icon: LucideIcon;
 }) {
   return (
-    <section className="min-w-0 space-y-2">
-      <h2 className="font-display text-xl font-bold">{heading}</h2>
+    <section className="min-w-0 space-y-2.5">
+      <h2 className="flex items-center gap-2 font-display text-xl font-bold">
+        <span className="grid size-8 shrink-0 place-items-center rounded-xl border border-[#efdfc6] bg-[#faf0df] text-[#8c5a20] dark:border-white/10 dark:bg-[#f0c992]/10 dark:text-[#efc995]" aria-hidden="true">
+          <Icon className="size-4" />
+        </span>
+        <span>{heading}</span>
+      </h2>
       {rows.length ? (
-        <div className="overflow-x-auto rounded-xl border bg-card">
+        <div className="overflow-x-auto rounded-2xl border border-[#e5d9c7] bg-card shadow-sm dark:border-white/10">
           <table className="w-full text-left text-sm" aria-label={heading}>
             <thead className="bg-muted/40 text-muted-foreground">
               <tr>
@@ -39,9 +49,9 @@ function TrafficTable({ heading, label, rows, empty }: {
                 <th scope="col" className="whitespace-nowrap px-4 py-3 text-right">Visitors</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody className="divide-y divide-border/70">
               {rows.map((row) => (
-                <tr key={row.key}>
+                <tr key={row.key} className="transition-colors hover:bg-muted/25">
                   <th scope="row" className="break-all px-4 py-3 font-medium">{row.label}</th>
                   <td className="px-4 py-3 text-right tabular-nums">{count.format(row.views)}</td>
                   <td className="px-4 py-3 text-right tabular-nums">{count.format(row.visitors)}</td>
@@ -50,7 +60,7 @@ function TrafficTable({ heading, label, rows, empty }: {
             </tbody>
           </table>
         </div>
-      ) : <p className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">{empty}</p>}
+      ) : <p className="rounded-2xl border border-[#e5d9c7] bg-card p-4 text-sm text-muted-foreground dark:border-white/10">{empty}</p>}
     </section>
   );
 }
@@ -126,27 +136,43 @@ export async function PublicTrafficReport({ params }: { params: Record<string, s
                   <Link href={link({ module: "" })} className="text-primary underline">Show all modules</Link>
                 </div>
               )}
-              <dl className="grid grid-cols-2 gap-3">
-                <div className="rounded-xl border bg-card p-4">
-                  <dt className="text-sm text-muted-foreground">Total page views</dt>
-                  <dd className="mt-1 text-3xl font-bold tabular-nums">{count.format(report.total.views)}</dd>
+              <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="flex items-center justify-between gap-4 rounded-2xl border border-[#e5d9c7] bg-card p-5 shadow-sm dark:border-white/10">
+                  <div>
+                    <dt className="text-sm font-medium text-muted-foreground">Total page views</dt>
+                    <dd className="mt-1 text-3xl font-bold tabular-nums">{count.format(report.total.views)}</dd>
+                  </div>
+                  <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-[#efdfc6] bg-[#faf0df] text-[#8c5a20] dark:border-white/10 dark:bg-[#f0c992]/10 dark:text-[#efc995]" aria-hidden="true">
+                    <Eye className="size-5" />
+                  </span>
                 </div>
-                <div className="rounded-xl border bg-card p-4">
-                  <dt className="text-sm text-muted-foreground">Unique visitors</dt>
-                  <dd className="mt-1 text-3xl font-bold tabular-nums">{count.format(report.total.visitors)}</dd>
+                <div className="flex items-center justify-between gap-4 rounded-2xl border border-[#e5d9c7] bg-card p-5 shadow-sm dark:border-white/10">
+                  <div>
+                    <dt className="text-sm font-medium text-muted-foreground">Unique visitors</dt>
+                    <dd className="mt-1 text-3xl font-bold tabular-nums">{count.format(report.total.visitors)}</dd>
+                  </div>
+                  <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-[#efdfc6] bg-[#faf0df] text-[#8c5a20] dark:border-white/10 dark:bg-[#f0c992]/10 dark:text-[#efc995]" aria-hidden="true">
+                    <Users className="size-5" />
+                  </span>
                 </div>
               </dl>
               {partial && (
-                <p className="rounded-lg bg-muted/50 px-3 py-2 text-sm">
-                  Partial date range. The first public page view was recorded on {formatAdminDate(since)} IST. The totals cover recorded traffic from that point onward.
+                <p className="flex items-start gap-2 rounded-xl border border-[#e5d9c7] bg-muted/40 px-3.5 py-2.5 text-sm dark:border-white/10">
+                  <Info className="mt-0.5 size-4 shrink-0 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+                  <span>Partial date range. The first public page view was recorded on {formatAdminDate(since)} IST. The totals cover recorded traffic from that point onward.</span>
                 </p>
               )}
-              {report.total.views === 0 && <p className="text-sm text-muted-foreground">No public page views were recorded for these filters.</p>}
+              {report.total.views === 0 && (
+                <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+                  No public page views were recorded for these filters.
+                </p>
+              )}
               <p className="text-sm text-muted-foreground">Includes guests. Each browser counts once in the selected period. Repeat page opens count as separate views.</p>
             </div>
 
             <div className="grid gap-6 xl:grid-cols-2">
-              <TrafficTable heading="Traffic by module" label="Module" empty="No module traffic recorded for these dates."
+              <TrafficTable heading="Traffic by module" label="Module" icon={Layers} empty="No module traffic recorded for these dates."
                 rows={report.modules.map((row) => ({
                   ...row,
                   key: row.label ?? "",
@@ -155,7 +181,7 @@ export async function PublicTrafficReport({ params }: { params: Record<string, s
                     {trafficModuleName(row.label ?? "")}
                   </Link>,
                 }))} />
-              <TrafficTable heading="Traffic by day" label="Date (IST)" empty="No daily traffic recorded for these dates."
+              <TrafficTable heading="Traffic by day" label="Date (IST)" icon={CalendarDays} empty="No daily traffic recorded for these dates."
                 rows={report.days.map((row) => ({
                   ...row,
                   key: row.label ?? "",
@@ -165,15 +191,23 @@ export async function PublicTrafficReport({ params }: { params: Record<string, s
 
             <RecommendationReport from={from} to={to} />
 
-            <TrafficTable heading="Pages by views" label="Page" empty="No page traffic recorded for these filters."
+            <TrafficTable heading="Pages by views" label="Page" icon={FileText} empty="No page traffic recorded for these filters."
               rows={report.pages.map((row) => ({
                 ...row, key: row.label ?? "", label: <span className="font-mono text-xs">{row.label}</span>,
               }))} />
             {(page > 1 || report.hasMore) && (
               <nav aria-label="Traffic page results" className="flex items-center gap-3 text-sm">
-                {page > 1 && <Button asChild variant="outline" size="sm"><Link href={link({ page: String(page - 1) })}>Previous</Link></Button>}
+                {page > 1 && (
+                  <Button asChild variant="outline" size="sm" className="gap-1">
+                    <Link href={link({ page: String(page - 1) })}><ChevronLeft className="size-4" aria-hidden="true" />Previous</Link>
+                  </Button>
+                )}
                 <span>Page {page}</span>
-                {report.hasMore && <Button asChild variant="outline" size="sm"><Link href={link({ page: String(page + 1) })}>Next</Link></Button>}
+                {report.hasMore && (
+                  <Button asChild variant="outline" size="sm" className="gap-1">
+                    <Link href={link({ page: String(page + 1) })}>Next<ChevronRight className="size-4" aria-hidden="true" /></Link>
+                  </Button>
+                )}
               </nav>
             )}
           </>
