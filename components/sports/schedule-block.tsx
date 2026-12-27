@@ -24,7 +24,7 @@ export function ScheduleBlock({ schedule }: ScheduleBlockProps) {
           <Link
             key={match.id}
             href={`/sports/match/${match.id}`}
-            className="snap-start shrink-0 w-[220px] rounded-xl border bg-card p-3 hover:border-neon-cyan/40 hover:shadow-sm transition-colors block cursor-pointer"
+            className="snap-start shrink-0 w-[220px] rounded-xl border bg-card p-3 hover:border-blue-500/40 hover:shadow-sm transition-colors block cursor-pointer"
           >
             <div className="flex items-center justify-between gap-2 mb-2">
               <span className="text-[10px] font-medium text-muted-foreground truncate">

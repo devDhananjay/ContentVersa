@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineForwardArrow } from "@/components/ui/inline-forward-arrow";
 import * as React from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
@@ -10,7 +11,6 @@ import {
   Send,
   Loader2,
   Sparkles,
-  ExternalLink,
   Mail,
   Copy,
   Check,
@@ -596,7 +596,7 @@ export function HelpChatWidget() {
                   href="/ai"
                   className="mt-1 inline-flex text-[11px] font-medium text-primary hover:underline"
                 >
-                  Open full ContentVerse India AI →
+                  Open full ContentVerse India AI<InlineForwardArrow />
                 </Link>
               </div>
             </div>
@@ -715,7 +715,7 @@ export function HelpChatWidget() {
                           onClick={() => setOpen(false)}
                         >
                           {link.label}
-                          <ExternalLink className="h-3 w-3 opacity-60" />
+                          <ArrowRight className="h-3 w-3 opacity-60" />
                         </Link>
                       ))}
                     </div>

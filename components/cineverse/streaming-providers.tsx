@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { StreamingProvider } from "@/lib/cineverse/types";
 import { justWatchSearchUrl } from "@/lib/cineverse/ott-affiliates";
 
@@ -54,7 +54,7 @@ export function StreamingProviders({
             <span className="text-[10px] uppercase text-muted-foreground">
               {p.type}
             </span>
-            <ExternalLink className="h-3 w-3 opacity-60" />
+            <ArrowRight className="h-3 w-3 opacity-60" />
           </a>
         ))}
       </div>

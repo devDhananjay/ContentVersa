@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
-  ExternalLink,
   Loader2,
   Send,
   Sparkles,
@@ -200,7 +199,7 @@ export function ContentVerseAiHub() {
             <Button asChild variant="outline" size="sm" className="gap-1.5">
               <Link href={mode.toolHref}>
                 {mode.toolLabel || "Open tool"}
-                <ExternalLink className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </Button>
           ) : null}
@@ -267,7 +266,7 @@ export function ContentVerseAiHub() {
                           className="inline-flex items-center gap-1 rounded-full border border-violet-600/30 px-2 py-0.5 text-[11px] font-medium text-violet-800 hover:bg-violet-600/10 dark:border-violet-500/30 dark:text-violet-200 dark:hover:bg-violet-500/15"
                         >
                           {l.label}
-                          <ExternalLink className="h-3 w-3" />
+                          <ArrowRight className="h-3 w-3" />
                         </Link>
                       ))}
                     </div>

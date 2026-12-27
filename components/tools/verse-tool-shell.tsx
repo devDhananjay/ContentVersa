@@ -1,6 +1,6 @@
 import { ToolNextSteps } from "@/components/tools/tool-next-steps";
 import { notFound } from "next/navigation";
-import { AlertCircle, BookOpen, Calculator, ExternalLink, HelpCircle, Server, ShieldCheck, Sparkles } from "lucide-react";
+import { AlertCircle, BookOpen, Calculator, ArrowRight, HelpCircle, Server, ShieldCheck, Sparkles } from "lucide-react";
 import { ToolWorkspaceHeader } from "./tool-workspace-header";
 import { BandAd } from "@/components/ads/band-ad";
 import { HubAdSense } from "@/components/ads/hub-adsense";
@@ -284,7 +284,7 @@ export async function VerseToolShell({
               <li key={src.href}>
                 <a href={src.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
                   {src.label}
-                  <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+                  <ArrowRight className="size-3 shrink-0" aria-hidden="true" />
                 </a>
               </li>
             ))}

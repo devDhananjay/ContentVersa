@@ -12,22 +12,22 @@ export function IndexCard({ index, compact, className }: IndexCardProps) {
   return (
     <div
       className={cn(
-        "rounded-lg border border-border/50 bg-card/60",
-        compact ? "px-2.5 py-2" : "p-3",
+        "min-w-0 rounded-xl border border-border/75 bg-card shadow-sm",
+        compact ? "px-2.5 py-2" : "p-3 sm:p-4",
         className
       )}
     >
-      <p className="text-[9px] font-medium text-muted-foreground uppercase tracking-wider">
+      <p className="text-xs font-semibold text-muted-foreground">
         {index.name}
       </p>
-      <div className="flex items-baseline gap-1.5 mt-0.5">
+      <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
         <span
           className={cn(
             "font-display font-bold tabular-nums",
-            compact ? "text-sm" : "text-lg"
+            compact ? "text-sm" : "text-xl tracking-tight sm:text-2xl"
           )}
         >
-          {index.price.toLocaleString("en-IN", { maximumFractionDigits: 2 })}
+          {index.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </span>
         <ChangeBadge
           change={index.change}

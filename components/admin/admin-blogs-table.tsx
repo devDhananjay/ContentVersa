@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Eye, Trash2, Loader2 } from "lucide-react";
+import { Archive, CalendarClock, CheckCircle2, Clock, Eye, FileEdit, Layers, Loader2, Trash2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -355,13 +355,13 @@ export function AdminBlogsTable({
 
       <Tabs defaultValue="all">
         <TabsList className="flex-wrap h-auto gap-1">
-          <TabsTrigger value="all">All ({filter(liveAll).length})</TabsTrigger>
-          <TabsTrigger value="pending">Pending ({filter(livePending).length})</TabsTrigger>
-          <TabsTrigger value="published">Published ({filter(livePublished).length})</TabsTrigger>
-          <TabsTrigger value="scheduled">Scheduled ({filteredScheduled.length})</TabsTrigger>
-          <TabsTrigger value="rejected">Rejected ({filter(liveRejected).length})</TabsTrigger>
-          <TabsTrigger value="draft">Drafts ({filter(liveDraft).length})</TabsTrigger>
-          <TabsTrigger value="archived">Archived ({filteredArchived.length})</TabsTrigger>
+          <TabsTrigger value="all" className="gap-1.5"><Layers className="size-3.5" aria-hidden="true" />All ({filter(liveAll).length})</TabsTrigger>
+          <TabsTrigger value="pending" className="gap-1.5"><Clock className="size-3.5" aria-hidden="true" />Pending ({filter(livePending).length})</TabsTrigger>
+          <TabsTrigger value="published" className="gap-1.5"><CheckCircle2 className="size-3.5" aria-hidden="true" />Published ({filter(livePublished).length})</TabsTrigger>
+          <TabsTrigger value="scheduled" className="gap-1.5"><CalendarClock className="size-3.5" aria-hidden="true" />Scheduled ({filteredScheduled.length})</TabsTrigger>
+          <TabsTrigger value="rejected" className="gap-1.5"><XCircle className="size-3.5" aria-hidden="true" />Rejected ({filter(liveRejected).length})</TabsTrigger>
+          <TabsTrigger value="draft" className="gap-1.5"><FileEdit className="size-3.5" aria-hidden="true" />Drafts ({filter(liveDraft).length})</TabsTrigger>
+          <TabsTrigger value="archived" className="gap-1.5"><Archive className="size-3.5" aria-hidden="true" />Archived ({filteredArchived.length})</TabsTrigger>
         </TabsList>
         <TabsContent value="all" className="mt-4">
           <BlogTable rows={filter(liveAll)} onDeleted={removeRow} />

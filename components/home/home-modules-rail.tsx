@@ -32,7 +32,7 @@ const RAIL: RailItem[] = [
   { href: "/guides", label: "Guides", icon: BookOpen, color: "#a78bfa", main: true },
   { href: "/blogs", label: "Articles", icon: Compass, color: "#8b5cf6", main: true },
   { href: "/tools", label: "India Tools", icon: Wrench, color: "#2dd4bf", main: true },
-  { href: "/sports", label: "Sports", icon: Medal, color: "#22d3ee", main: true },
+  { href: "/sports", label: "Sports", icon: Medal, color: "#93B4DE", main: true },
   { href: "/finance", label: "Finance", icon: TrendingUp, color: "#3b82f6", main: true },
   { href: "/jobs", label: "Jobs", icon: Briefcase, color: "#f59e0b", main: true },
   { href: "/moneyverse", label: "MoneyVerse", icon: Wallet, color: "#34d399" },
@@ -65,13 +65,14 @@ function ModulePill({ item }: { item: RailItem }) {
     <Link
       href={item.href}
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition",
+        "group inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all duration-200",
+        "hover:-translate-y-0.5 hover:shadow-sm active:scale-[0.98]",
         item.main
-          ? "border-white/15 bg-card shadow-sm hover:border-white/30"
-          : "border-border/50 bg-card/70 hover:border-foreground/25 hover:bg-card"
+          ? "border-white/15 bg-card shadow-sm hover:border-primary/40 hover:bg-primary/[0.06]"
+          : "border-border/50 bg-card/70 hover:border-primary/35 hover:bg-card"
       )}
     >
-      <Icon className="h-3.5 w-3.5" style={{ color: item.color }} />
+      <Icon className="h-3.5 w-3.5 transition-transform duration-200 group-hover:scale-110" style={{ color: item.color }} />
       {item.label}
       {item.main ? (
         <span
@@ -115,7 +116,7 @@ export function HomeModulesRail() {
 
         <Link
           href="#explore-modules"
-          className="shrink-0 rounded-full border border-border/60 bg-card/80 px-3 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:border-foreground/25 hover:text-foreground"
+          className="shrink-0 rounded-full border border-border/60 bg-card/80 px-3 py-1.5 text-[11px] font-semibold text-muted-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:bg-primary/10 hover:text-foreground hover:shadow-sm"
         >
           See all
         </Link>

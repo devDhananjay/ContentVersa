@@ -2,7 +2,7 @@
 
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Copy, ExternalLink, Scale, Share2, ShieldCheck, Trash2 } from "lucide-react";
+import { Check, Copy, ArrowRight, Scale, Share2, ShieldCheck, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -684,7 +684,7 @@ export function GoldBillChecker({ initialMode = "bill" }: { initialMode?: Mode }
               className="inline-flex items-center gap-1 font-semibold text-amber-500 hover:underline"
             >
               BIS Care Official Guide
-              <ExternalLink className="h-3 w-3" />
+              <ArrowRight className="h-3 w-3" />
             </a>
           </div>
 

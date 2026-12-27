@@ -4,7 +4,7 @@ import * as React from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
-  ExternalLink,
+  ArrowRight,
   Eye,
   EyeOff,
   Loader2,
@@ -290,7 +290,7 @@ export function VersieMascotWidget({
                             className="inline-flex items-center gap-1 rounded-md border border-border/70 bg-muted/50 px-2 py-0.5 text-[11px] hover:border-primary/50"
                           >
                             {l.label}
-                            <ExternalLink className="h-2.5 w-2.5" />
+                            <ArrowRight className="h-2.5 w-2.5" />
                           </Link>
                         ))}
                       </div>

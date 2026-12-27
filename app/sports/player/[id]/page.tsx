@@ -1,11 +1,12 @@
 import { redirect } from "next/navigation";
-import Image from "next/image";
+import Link from "next/link";
 import { PageBack } from "@/components/site/page-back";
 import type { Metadata } from "next";
 import { BandAd } from "@/components/ads/band-ad";
 import { HubAdSense } from "@/components/ads/hub-adsense";
 import { Badge } from "@/components/ui/badge";
 import { PlayerStatsTableView } from "@/components/sports/player-stats-table";
+import { PlayerAvatar } from "@/components/sports/player-avatar";
 import { CricketNewsCard } from "@/components/sports/cricket-news-card";
 import {
   getPlayerBattingStats,
@@ -13,12 +14,19 @@ import {
   getPlayerNews,
   getPlayerProfile,
 } from "@/lib/sports/data";
-import { playerFaceImageUrl } from "@/lib/sports/transformers";
 import { buildMetadata } from "@/lib/seo";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { getDictionary, t } from "@/lib/i18n/get-dictionary";
+import { publicSportsImage } from "@/lib/sports/public-presentation";
 
 export const dynamic = "force-dynamic";
+
+const playerDate = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "UTC" });
+
+function formatPlayerDate(value: string) {
+  const time = Date.parse(value);
+  return Number.isFinite(time) ? playerDate.format(time) : value;
+}
 
 export async function generateMetadata({
   params,
@@ -32,7 +40,7 @@ export async function generateMetadata({
     title: profile.name,
     description: `${profile.name} — ${profile.role ?? "Cricket player"} profile and stats.`,
     path: `/sports/player/${id}`,
-    image: profile.imageUrl,
+    image: publicSportsImage(profile.imageUrl),
     noIndex: true,
   });
 }
@@ -58,8 +66,16 @@ export default async function PlayerPage({
   const locale = await getRequestLocale();
   const dict = getDictionary(locale);
 
-  const img =
-    profile.imageUrl ?? playerFaceImageUrl(playerId);
+  const details = [
+    { label: "Born", value: profile.dob && formatPlayerDate(profile.dob) },
+    { label: "Birthplace", value: profile.birthPlace },
+    { label: "Batting style", value: profile.battingStyle },
+    { label: "Bowling style", value: profile.bowlingStyle },
+    { label: "Teams", value: profile.teams },
+    ...Object.entries(profile.debuts ?? {}).map(([format, date]) => ({
+      label: `${format} debut`, value: formatPlayerDate(date),
+    })),
+  ].filter(({ value }) => value);
 
   return (
     <div className="container py-8 md:py-12 max-w-4xl">
@@ -70,23 +86,8 @@ export default async function PlayerPage({
       />
 
       <div className="rounded-3xl border bg-card overflow-hidden mb-8">
-        <div className="p-6 md:p-8 flex flex-col sm:flex-row gap-6 items-start bg-gradient-to-br from-neon-purple/10 to-neon-cyan/5">
-          <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-2xl bg-muted">
-            {img ? (
-              <Image
-                src={img}
-                alt={profile.name}
-                fill
-                sizes="112px"
-                className="object-cover"
-                unoptimized
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center text-2xl font-bold">
-                {profile.name.slice(0, 2)}
-              </div>
-            )}
-          </div>
+        <div className="flex flex-col items-start gap-5 bg-blue-700/5 p-5 sm:flex-row sm:items-center md:p-8">
+          <PlayerAvatar name={profile.name} imageUrl={profile.imageUrl} sizes="112px" className="size-28 rounded-2xl border text-3xl" />
           <div className="flex-1">
             <h1 className="font-display text-3xl md:text-4xl font-extrabold">
               {profile.fullName ?? profile.name}
@@ -94,37 +95,29 @@ export default async function PlayerPage({
             <div className="flex flex-wrap gap-2 mt-3">
               {profile.role && <Badge variant="neon">{profile.role}</Badge>}
               {profile.intlTeam && (
-                <Badge variant="outline">{profile.intlTeam}</Badge>
+                profile.teamId ? (
+                  <Link href={`/sports/team/${profile.teamId}`} className="rounded-full focus-visible:outline">
+                    <Badge variant="outline">{profile.intlTeam}</Badge>
+                  </Link>
+                ) : <Badge variant="outline">{profile.intlTeam}</Badge>
               )}
             </div>
-            <dl className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-              {profile.dob && (
-                <div>
-                  <dt className="text-muted-foreground">Born</dt>
-                  <dd className="font-medium">{profile.dob}</dd>
-                </div>
-              )}
-              {profile.birthPlace && (
-                <div>
-                  <dt className="text-muted-foreground">Birth place</dt>
-                  <dd className="font-medium">{profile.birthPlace}</dd>
-                </div>
-              )}
-              {profile.battingStyle && (
-                <div>
-                  <dt className="text-muted-foreground">Batting</dt>
-                  <dd className="font-medium">{profile.battingStyle}</dd>
-                </div>
-              )}
-              {profile.bowlingStyle && (
-                <div>
-                  <dt className="text-muted-foreground">Bowling</dt>
-                  <dd className="font-medium">{profile.bowlingStyle}</dd>
-                </div>
-              )}
-            </dl>
           </div>
         </div>
+
+        {details.length > 0 && (
+          <div className="border-t p-5 md:p-8">
+            <h2 className="mb-4 font-display text-lg font-bold">Player details</h2>
+            <dl className="grid grid-cols-1 gap-x-5 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+              {details.map(({ label, value }) => (
+                <div key={label}>
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd className="mt-0.5 font-semibold">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
 
         {profile.bio && (
           <div className="p-6 md:p-8 border-t">
@@ -140,6 +133,16 @@ export default async function PlayerPage({
         <PlayerStatsTableView title="Batting Statistics" stats={batting} />
         <PlayerStatsTableView title="Bowling Statistics" stats={bowling} />
       </div>
+      {(profile.sourceLabel || profile.photoCredit) && (
+        <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          {profile.sourceLabel && profile.sourceUrl && (
+            <a href={profile.sourceUrl} className="underline underline-offset-4">{profile.sourceLabel} career data</a>
+          )}
+          {profile.photoCredit && (
+            <a href={profile.photoCredit.url} className="underline underline-offset-4">Photo by {profile.photoCredit.label}</a>
+          )}
+        </div>
+      )}
 
       <BandAd slotKey="horizontal" className="mt-8" />
       <HubAdSense className="!px-0" />

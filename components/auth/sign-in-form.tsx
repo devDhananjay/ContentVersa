@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
-import { Eye, EyeOff, Loader2, Lock, LogIn, Mail } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Loader2, Lock, LogIn, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GlassSuggestions } from "@/components/ui/glass-suggestions";
 import { Input } from "@/components/ui/input";
@@ -105,10 +105,20 @@ export function SignInForm() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
     >
-      <h1 className="font-display text-3xl font-extrabold tracking-tight">
-        {t("auth.welcomeBack")}
-      </h1>
-      <p className="text-muted-foreground mt-1.5">{t("auth.subtitleSignIn")}</p>
+      <div className="flex items-center gap-3.5">
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#20212b] text-[#f4c98d] shadow-md dark:bg-[#f0c992] dark:text-[#20212b]" aria-hidden="true">
+          <LogIn className="size-5" />
+        </span>
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#94601f] dark:text-[#e8bf87]">
+            ContentVerse account
+          </p>
+          <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+            {t("auth.welcomeBack")}
+          </h1>
+        </div>
+      </div>
+      <p className="text-muted-foreground mt-2 text-sm">{t("auth.subtitleSignIn")}</p>
 
       <div className="mt-6">
         <SocialButtons next={next} />
@@ -180,16 +190,16 @@ export function SignInForm() {
         </label>
 
         {error && (
-          <div className="text-xs text-destructive p-2 rounded-md bg-destructive/10">
-            {error}
+          <div className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive" role="alert">
+            <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
           </div>
         )}
 
         <Button
           type="submit"
-          variant="gradient"
           size="lg"
-          className="w-full gap-2"
+          className="h-11 w-full gap-2 rounded-xl bg-[#20212b] text-white shadow-sm transition-colors hover:bg-[#343542] dark:bg-[#f0c992] dark:text-[#20212b] dark:hover:bg-[#f7d9b1]"
           disabled={loading}
         >
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />}

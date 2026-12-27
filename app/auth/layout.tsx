@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { AuthVersieScene } from "@/components/auth/auth-versie-scene";
 import { Logo } from "@/components/site/logo";
 import { buildMetadata } from "@/lib/seo";
 import { getSiteLogoUrl } from "@/lib/branding/site-logo";
@@ -22,7 +24,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <div className={styles.panelInner}>
           <Logo src={logoSrc} size="lg" immersive />
           <div className={styles.scene} aria-hidden="true">
-            <div className={styles.sceneImage} />
+            <AuthVersieScene />
           </div>
           <div>
             <h2 className="max-w-xl font-display text-4xl font-extrabold leading-tight tracking-tight xl:text-5xl">
@@ -44,17 +46,32 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           </div>
         </div>
       </div>
-      <div className="flex flex-col">
-        <div className="lg:hidden p-6">
+      <div className="relative flex flex-col bg-gradient-to-b from-[hsl(var(--saffron)/0.06)] via-background to-background">
+        <div className="flex items-center justify-between p-5 lg:hidden">
           <Logo src={logoSrc} />
+          <Link href="/" className="inline-flex items-center gap-1.5 rounded-full border border-[#e5d9c7] bg-card px-3 py-1.5 text-xs font-semibold text-foreground shadow-sm dark:border-white/10">
+            <ArrowLeft className="size-3.5" aria-hidden="true" />
+            Home
+          </Link>
         </div>
-        <div className="flex-1 flex items-center justify-center p-6 lg:p-12">
-          <div className="w-full max-w-md">{children}</div>
+        <div className="hidden items-center justify-end px-10 pt-6 lg:flex">
+          <Link href="/" className="inline-flex items-center gap-1.5 rounded-full border border-[#e5d9c7] bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground shadow-sm transition hover:border-[#d8b98e] dark:border-white/10">
+            <ArrowLeft className="size-3.5" aria-hidden="true" />
+            Back to home
+          </Link>
         </div>
-        <div className="p-6 text-center text-xs text-muted-foreground">
-          By continuing you agree to our{" "}
-          <Link href="/terms" className="underline">Terms</Link> and{" "}
-          <Link href="/privacy" className="underline">Privacy Policy</Link>.
+        <div className="flex-1 flex items-center justify-center p-5 lg:p-10">
+          <div className="w-full max-w-md rounded-[1.75rem] border border-[#e5d9c7] bg-card p-6 shadow-[0_18px_50px_-28px_rgba(73,52,28,0.35)] sm:p-8 dark:border-white/10 dark:shadow-[0_18px_50px_-28px_rgba(0,0,0,0.8)]">
+            {children}
+          </div>
+        </div>
+        <div className="flex items-center justify-center gap-2 p-6 text-center text-xs text-muted-foreground">
+          <ShieldCheck className="size-3.5 shrink-0 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+          <span>
+            By continuing you agree to our{" "}
+            <Link href="/terms" className="underline hover:text-foreground">Terms</Link> and{" "}
+            <Link href="/privacy" className="underline hover:text-foreground">Privacy Policy</Link>.
+          </span>
         </div>
       </div>
     </div>

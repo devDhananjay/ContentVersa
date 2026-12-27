@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineForwardArrow } from "@/components/ui/inline-forward-arrow";
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -48,7 +49,7 @@ export function GovtServicesGuide() {
               <h2 className="font-semibold text-base">{s.name}</h2>
               <p className="text-sm text-muted-foreground">{s.notes}</p>
               <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-block text-sm font-medium text-primary hover:underline">
-                Visit official portal →
+                Visit official portal<InlineForwardArrow />
               </a>
             </CardContent>
           </Card>

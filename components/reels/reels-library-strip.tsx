@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineForwardArrow } from "@/components/ui/inline-forward-arrow";
 import Link from "next/link";
 import { Eye, Heart, Play } from "lucide-react";
 import { CreateReelCardLink } from "@/components/reels/create-reel-card";
@@ -34,7 +35,7 @@ export function ReelsLibraryStrip({
         </p>
         {showManageLink && reels.length > 0 && (
           <Link href="/dashboard/reels" className="text-xs text-neon-pink hover:underline">
-            Manage all →
+            Manage all<InlineForwardArrow />
           </Link>
         )}
       </div>

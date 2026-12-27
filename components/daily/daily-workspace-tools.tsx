@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineForwardArrow } from "@/components/ui/inline-forward-arrow";
 import { requestToolDownload } from "@/lib/tools/download-client";
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -715,7 +716,7 @@ export function DailyPlannerTodoTool() {
 
       <aside className="rounded-xl border bg-muted/20 p-4 text-xs text-muted-foreground flex flex-wrap items-center justify-between gap-2">
         <span>Need to track daily expenses, monthly bills, or subscription reminders? Manage them cleanly in MoneyVerse without duplicate entries.</span>
-        <Link href="/moneyverse" className="font-semibold text-primary hover:underline">Open MoneyVerse →</Link>
+        <Link href="/moneyverse" className="font-semibold text-primary hover:underline">Open MoneyVerse<InlineForwardArrow /></Link>
       </aside>
     </div>
   );

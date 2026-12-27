@@ -48,14 +48,14 @@ export async function FinanceTeaser({ data }: { data: FinanceTickerData | null }
 
   return (
     <section id="home-finance" aria-labelledby="home-finance-title" className="container scroll-mt-[calc(var(--site-header-offset)+1rem)] py-10 md:py-14">
-      <div className="overflow-hidden rounded-[1.75rem] border bg-card shadow-[var(--v2-shadow-md)]">
-        <div className="grid gap-4 border-b bg-emerald-500/[0.04] p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-7">
+      <div className="overflow-hidden rounded-[1.75rem] border border-[#e5d9c7] bg-card shadow-[0_18px_50px_-28px_rgba(73,52,28,0.35)] dark:border-white/10 dark:shadow-[0_18px_50px_-28px_rgba(0,0,0,0.8)]">
+        <div className="grid gap-4 border-b border-[#eadfce] bg-emerald-500/[0.04] p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-7 dark:border-white/10">
           <div className="flex items-start gap-3.5">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 sm:size-12">
               <TrendingUp aria-hidden="true" className="size-5" />
             </span>
             <div>
-              <h2 id="home-finance-title" className="font-display text-2xl font-bold tracking-tight sm:text-4xl">
+              <h2 id="home-finance-title" className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
                 {t(dict, "home.financeTitle")} {t(dict, "home.financeTitleAccent")}
               </h2>
               <p className="mt-1.5 text-sm text-muted-foreground">{t(dict, "home.financeSub")}</p>

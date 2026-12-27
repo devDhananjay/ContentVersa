@@ -1,8 +1,9 @@
 "use client";
 
+import { InlineForwardArrow } from "@/components/ui/inline-forward-arrow";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, CheckSquare, ExternalLink, KeyRound, Link2, Mail, MessageSquareWarning, QrCode, ShieldAlert, ShieldCheck } from "lucide-react";
+import { AlertTriangle, CheckSquare, ArrowRight, KeyRound, Link2, Mail, MessageSquareWarning, QrCode, ShieldAlert, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -306,18 +307,18 @@ export function CyberVerseWorkbench() {
                 <p className="font-semibold text-sm">National Cyber Crime Helpline: Dial 1930</p>
                 <p className="text-muted-foreground">For financial/UPI cyber fraud, call 1930 immediately to freeze suspicious transfers and file a complaint online.</p>
                 <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
-                  https://cybercrime.gov.in/ <ExternalLink className="h-3 w-3" />
+                  https://cybercrime.gov.in/ <ArrowRight className="h-3 w-3" />
                 </a>
               </div>
               <div className="rounded-lg border p-3 space-y-1">
                 <p className="font-semibold text-sm">Sanchar Saathi — Report Suspected Fraud Calls/SMS (Chakshu)</p>
                 <a href="https://sancharsaathi.gov.in/sfc/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
-                  https://sancharsaathi.gov.in/sfc/ <ExternalLink className="h-3 w-3" />
+                  https://sancharsaathi.gov.in/sfc/ <ArrowRight className="h-3 w-3" />
                 </a>
               </div>
               <div className="flex flex-wrap gap-2 pt-1">
-                <Link href="/tools/docverse/aadhaar-masking" className="rounded-full border px-3 py-1.5 text-primary hover:border-primary">Aadhaar Masking Tool →</Link>
-                <Link href="/tools/docverse/image-exif-metadata" className="rounded-full border px-3 py-1.5 text-primary hover:border-primary">Remove Image EXIF Metadata →</Link>
+                <Link href="/tools/docverse/aadhaar-masking" className="rounded-full border px-3 py-1.5 text-primary hover:border-primary">Aadhaar Masking Tool<InlineForwardArrow /></Link>
+                <Link href="/tools/docverse/image-exif-metadata" className="rounded-full border px-3 py-1.5 text-primary hover:border-primary">Remove Image EXIF Metadata<InlineForwardArrow /></Link>
               </div>
             </CardContent>
           </Card>

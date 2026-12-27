@@ -1,3 +1,4 @@
+import { InlineForwardArrow } from "@/components/ui/inline-forward-arrow";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Bell, Coins } from "lucide-react";
@@ -77,10 +78,10 @@ export default async function SilverRateTodayPage() {
         <CardContent className="space-y-2 text-sm text-muted-foreground">
           <p>Retail silver jewellery and coins in India include 3% GST and local jeweller making/premium spreads over international spot prices.</p>
           <div className="flex flex-wrap gap-4 pt-2 font-medium text-primary">
-            <Link href="/gold-rate-today" className="hover:underline">Gold Rate Today →</Link>
-            <Link href="/goldverse" className="hover:underline">GoldVerse Hub →</Link>
+            <Link href="/gold-rate-today" className="hover:underline">Gold Rate Today<InlineForwardArrow /></Link>
+            <Link href="/goldverse" className="hover:underline">GoldVerse Hub<InlineForwardArrow /></Link>
             <Link href="/tools/alerts" className="inline-flex items-center gap-1 hover:underline">
-              <Bell className="h-3.5 w-3.5" /> Get Gold/Silver Alerts →
+              <Bell className="h-3.5 w-3.5" /> Get Gold/Silver Alerts<InlineForwardArrow />
             </Link>
           </div>
         </CardContent>

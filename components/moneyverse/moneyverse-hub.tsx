@@ -7,7 +7,6 @@ import {
   ArrowRight,
   Bell,
   ChevronLeft,
-  ChevronRight,
   IndianRupee,
   Loader2,
   Plus,
@@ -236,7 +235,7 @@ export function MoneyVerseHub() {
           <span className="min-w-28 text-center text-sm font-semibold">{formatMonthLabel(month)}</span>
           <Button type="button" size="icon" variant="outline" className="size-11"
             aria-label={hi ? "अगला महीना" : "Next month"} onClick={() => selectMonth(1)}>
-            <ChevronRight aria-hidden="true" className="size-4" />
+            <ArrowRight aria-hidden="true" className="size-4" />
           </Button>
         </div>
       </div>

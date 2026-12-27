@@ -10,7 +10,7 @@ import {
   MoreHorizontal,
   Trash2,
   Link2,
-  ExternalLink,
+  ArrowRight,
   Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -173,7 +173,7 @@ function BlogRow({
           <DropdownMenuContent align="end" className="w-48">
             <DropdownMenuItem asChild>
               <Link href={viewHref} target="_blank" className="cursor-pointer">
-                <ExternalLink className="h-4 w-4 mr-2" />
+                <ArrowRight className="h-4 w-4 mr-2" />
                 {isPublic ? "View article" : "Preview draft"}
               </Link>
             </DropdownMenuItem>

@@ -1,11 +1,12 @@
 "use client";
 
+import { InlineForwardArrow } from "@/components/ui/inline-forward-arrow";
 import { ToolProgress } from "@/components/tools/tool-progress";
 import { useToolAction } from "@/lib/tools/use-tool-action";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
-import { Check, Copy, ExternalLink, Link2, MessageCircle, QrCode, Sparkles } from "lucide-react";
+import { Check, Copy, ArrowRight, Link2, MessageCircle, QrCode, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -106,7 +107,7 @@ export function WhatsAppToolsWidget() {
               <div className="flex flex-wrap gap-2">
                 <Button asChild onClick={() => trackToolEvent("tool_completed", { tool_slug: "whatsapp-tools", module_hub: "social" })}>
                   <a href={waLink} target="_blank" rel="noopener noreferrer" className="gap-1.5">
-                    <MessageCircle className="h-4 w-4" /> Open WhatsApp Chat <ExternalLink className="h-3.5 w-3.5" />
+                    <MessageCircle className="h-4 w-4" /> Open WhatsApp Chat <ArrowRight className="h-3.5 w-3.5" />
                   </a>
                 </Button>
                 <Button
@@ -267,8 +268,8 @@ export function CreatorSocialToolsWidget() {
           </div>
 
           <div className="flex flex-wrap gap-3 text-xs pt-2">
-            <Link href="/tools/docverse/resize-image" className="text-primary hover:underline">Resize Instagram / YouTube Thumbnail →</Link>
-            <Link href="/tools/text/character-limits" className="text-primary hover:underline">Check Social Character Limits →</Link>
+            <Link href="/tools/docverse/resize-image" className="text-primary hover:underline">Resize Instagram / YouTube Thumbnail<InlineForwardArrow /></Link>
+            <Link href="/tools/text/character-limits" className="text-primary hover:underline">Check Social Character Limits<InlineForwardArrow /></Link>
           </div>
         </CardContent>
       </Card>

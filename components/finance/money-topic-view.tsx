@@ -69,8 +69,7 @@ export function MoneyTopicView({ topic }: { topic: MoneyTopic }) {
         ))}
       </ul>
 
-      <BandAd slotKey="horizontal" />
-      <HubAdSense />
+      <BandAd slotKey="inArticle" placement="finance-guide-after-explainer" />
 
       <section className="space-y-3">
         <h2 className="font-display text-xl font-semibold tracking-tight">
@@ -136,6 +135,7 @@ export function MoneyTopicView({ topic }: { topic: MoneyTopic }) {
         Educational content only — not investment, tax, or credit advice. Verify rates and
         rules with banks, SEBI-registered advisors, or official government sources.
       </p>
+      {topic.faqs.length >= 3 && <HubAdSense />}
     </article>
   );
 }

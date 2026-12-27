@@ -5,6 +5,7 @@ export interface StockQuote {
   change: number;
   changePercent: number;
   currency: string;
+  quotedAt?: string;
   previousClose?: number;
   dayHigh?: number;
   dayLow?: number;
@@ -12,9 +13,12 @@ export interface StockQuote {
   marketCap?: number;
 }
 
+export type FinanceMarketState = "open" | "closed" | "unknown";
+
 export interface IndexQuote {
   symbol: string;
   name: string;
+  quotedAt?: string;
   price: number;
   change: number;
   changePercent: number;
@@ -34,6 +38,10 @@ export interface FinanceHubData {
   topLosers: StockQuote[];
   top10: StockQuote[];
   updatedAt: string;
+  quoteTime?: string;
+  marketState?: FinanceMarketState;
+  stale?: boolean;
+  breadth?: { advancing: number; declining: number; unchanged: number };
 }
 
 export interface StockChartPoint {

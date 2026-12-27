@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { FilterButton } from "@/components/ui/filter-button";
 import { Input } from "@/components/ui/input";
 import { isSearchConsoleConfigured, searchConsoleProperty, searchReportWindow } from "@/lib/analytics/search-console";
 import { getSearchPerformanceForRange, getToolSearchMonitorReport } from "@/lib/seo/tool-search-monitor";
@@ -75,7 +76,7 @@ export async function SearchReport({ params }: { params: Record<string, string |
             <span>To date</span>
             <Input type="date" name="to" defaultValue={period.endDate} max={today} required />
           </label>
-          <Button type="submit" variant="outline" className="h-11">Apply custom range</Button>
+          <FilterButton className="h-11">Apply custom range</FilterButton>
         </form>
         {valid && (
           <p className="text-xs text-muted-foreground">

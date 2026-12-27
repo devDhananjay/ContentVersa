@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { CreditCard, Receipt } from "lucide-react";
 import { validateGstin, validatePan } from "@/lib/tools/pan-gstin";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
@@ -24,8 +25,14 @@ export function PanGstinCheckerTool() {
     <div className="max-w-2xl">
       <Tabs defaultValue="pan">
         <TabsList className="mb-4">
-          <TabsTrigger value="pan">PAN</TabsTrigger>
-          <TabsTrigger value="gstin">GSTIN</TabsTrigger>
+          <TabsTrigger value="pan" className="gap-1.5">
+            <CreditCard className="size-3.5" aria-hidden="true" />
+            PAN
+          </TabsTrigger>
+          <TabsTrigger value="gstin" className="gap-1.5">
+            <Receipt className="size-3.5" aria-hidden="true" />
+            GSTIN
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="pan" className="space-y-4">

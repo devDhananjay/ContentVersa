@@ -7,20 +7,18 @@ import { MarketStrip } from "./market-strip";
 
 export function MarketStripLive({
   initialData,
-  embedded,
 }: {
-  initialData: FinanceTickerData;
-  embedded?: boolean;
+  initialData: FinanceTickerData | null;
 }) {
   const [data, setData] = React.useState(initialData);
-  const lastKeyRef = React.useRef(initialData.updatedAt);
+  const lastKeyRef = React.useRef(initialData?.updatedAt);
 
   React.useEffect(() => {
     let activeRequest: AbortController | null = null;
 
     async function tick() {
       if (document.visibilityState !== "visible" || activeRequest) return;
-      if (Date.now() - Date.parse(lastKeyRef.current) < FINANCE_TICKER_POLL_MS) return;
+      if (lastKeyRef.current && Date.now() - Date.parse(lastKeyRef.current) < FINANCE_TICKER_POLL_MS) return;
 
       const request = new AbortController();
       activeRequest = request;
@@ -56,5 +54,5 @@ export function MarketStripLive({
     };
   }, []);
 
-  return <MarketStrip data={data} embedded={embedded} />;
+  return <MarketStrip data={data} />;
 }

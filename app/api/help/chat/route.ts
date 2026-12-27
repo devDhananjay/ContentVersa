@@ -81,7 +81,7 @@ export async function POST(req: Request) {
         message: parsed.data.message!.trim(),
         history: parsed.data.history,
         pagePath: parsed.data.pagePath,
-        language: parsed.data.language ?? parsed.data.replyLocale ?? "en",
+        language: parsed.data.language ?? parsed.data.replyLocale ?? "auto",
         attachment: parsed.data.attachment,
         dictated: parsed.data.dictated,
         track: (work: () => Promise<void>) => telemetry.push(work),

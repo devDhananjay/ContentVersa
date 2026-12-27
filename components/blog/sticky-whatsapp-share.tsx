@@ -32,9 +32,9 @@ export function StickyWhatsAppShare({
       data-floating-obstacle
       data-sticky-whatsapp
       className={cn(
-        "fixed z-40 flex items-center gap-1 rounded-full border border-[#25D366]/35 bg-background/95 shadow-lg backdrop-blur-md",
+        "fixed z-40 flex items-center gap-1 rounded-full border border-whatsapp/35 bg-background/95 shadow-lg backdrop-blur-md",
         "bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] left-[max(0.75rem,env(safe-area-inset-left,0px))] max-w-[min(48vw,12rem)] p-1",
-        "md:bottom-6 md:left-1/2 md:max-w-none md:-translate-x-1/2 md:gap-2 md:px-3 md:py-2"
+        "md:bottom-6 md:left-6 md:max-w-none md:gap-1.5 md:px-2 md:py-1.5"
       )}
     >
       <a
@@ -42,7 +42,7 @@ export function StickyWhatsAppShare({
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Share on WhatsApp"
-        className="site-mobile-whatsapp-compact hidden size-11 items-center justify-center rounded-full bg-[#25D366] text-white shadow-md"
+        className="site-mobile-whatsapp-compact hidden size-11 items-center justify-center rounded-full bg-whatsapp text-white shadow-md"
       >
         <WhatsAppIcon className="size-5" aria-hidden="true" />
       </a>
@@ -51,9 +51,9 @@ export function StickyWhatsAppShare({
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Share on WhatsApp"
-        className="site-whatsapp-expanded inline-flex min-w-0 items-center gap-1 rounded-full bg-[#25D366] px-2 py-2 text-[11px] font-semibold text-white md:gap-2 md:px-4 md:text-sm"
+        className="site-whatsapp-expanded inline-flex min-w-0 items-center gap-1 rounded-full bg-whatsapp px-2 py-1.5 text-[10px] font-semibold text-white md:gap-1.5 md:px-3 md:py-1.5 md:text-xs"
       >
-        <WhatsAppIcon className="size-3.5 shrink-0 text-white md:size-4" />
+        <WhatsAppIcon className="size-3 shrink-0 md:size-3.5" />
         <span className="truncate md:hidden">WhatsApp</span>
         <span className="hidden truncate md:inline">Share on WhatsApp</span>
       </a>

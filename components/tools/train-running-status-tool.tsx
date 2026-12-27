@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ExternalLink, TrainFront } from "lucide-react";
+import { ArrowRight, TrainFront } from "lucide-react";
 import { isValidTrainNumber, trainStatusLinks } from "@/lib/tools/railway";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -48,14 +48,14 @@ export function TrainRunningStatusTool() {
               <Button key={provider.href} variant={index === 0 ? "cta" : "outline"} asChild>
                 <a href={provider.href} target="_blank" rel="noopener noreferrer">
                   {provider.label}
-                  <ExternalLink className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </a>
               </Button>
             ))}
             <Button variant={valid ? "outline" : "cta"} asChild>
               <a href={official.href} target="_blank" rel="noopener noreferrer">
                 Open official NTES
-                <ExternalLink className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5" />
               </a>
             </Button>
           </div>

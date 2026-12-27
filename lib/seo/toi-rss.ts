@@ -4,6 +4,7 @@
  * Priority: latest + trending/entertainment (traffic) ahead of quieter desks.
  */
 
+import { extractRssTag } from "./rss-xml";
 import { createHash } from "node:crypto";
 import { cleanToiImageUrl } from "@/lib/seo/toi-cover-url";
 
@@ -94,29 +95,10 @@ export const TOI_RSS_FEEDS: {
 export const TRENDING_TITLE_RE =
   /\b(tiger shroff|salman|shahrukh|srk|deepika|ranveer|alia|katrina|rashmika|vijay|rajinikanth|allu arjun|modi|rahul gandhi|kohli|rohit|dhoni|viral|breaking|firing|shot|arrest|stampede|earthquake|crash|attack|controversy|divorced?|wedding|box office|ipl|world cup)\b/i;
 
-function decodeXmlEntities(text: string): string {
-  return text
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&apos;/g, "'");
-}
-
-function extractTag(block: string, tag: string): string | undefined {
-  const re = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`, "i");
-  const m = block.match(re);
-  if (!m?.[1]) return undefined;
-  const decoded = decodeXmlEntities(m[1]);
-  return decoded.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() || undefined;
-}
-
 function extractLink(block: string): string | undefined {
-  const guid = extractTag(block, "guid");
+  const guid = extractRssTag(block, "guid");
   if (guid?.startsWith("http")) return guid;
-  return extractTag(block, "link");
+  return extractRssTag(block, "link");
 }
 
 function extractImageUrl(block: string): string | undefined {
@@ -145,15 +127,15 @@ function parseRssItems(
   let match: RegExpExecArray | null;
   while ((match = itemRe.exec(xml)) !== null) {
     const block = match[1];
-    const title = extractTag(block, "title");
+    const title = extractRssTag(block, "title");
     const link = extractLink(block);
     if (!title || title.length < 12 || !link?.startsWith("http")) continue;
-    const description = extractTag(block, "description");
+    const description = extractRssTag(block, "description");
     items.push({
       title: title.slice(0, 200),
       link: link.split("?")[0]!,
       description: description?.slice(0, 2000),
-      publishedAt: extractTag(block, "pubDate"),
+      publishedAt: extractRssTag(block, "pubDate"),
       feedKey,
       imageUrl: (() => {
         const raw = extractImageUrl(block);

@@ -1,3 +1,4 @@
+import { InlineForwardArrow } from "@/components/ui/inline-forward-arrow";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Bell, Calculator, Coins, ShieldCheck } from "lucide-react";
@@ -137,7 +138,7 @@ export default async function GoldRateTodayPage() {
           <ShieldCheck className="h-4 w-4 text-emerald-600" /> Verify BIS HUID Hallmark
         </Link>
         <Link href="/silver-rate-today" className="inline-flex items-center gap-1.5 rounded-full border px-4 py-2 hover:border-primary">
-          Silver Rate Today →
+          Silver Rate Today<InlineForwardArrow />
         </Link>
         <Link href="/tools/alerts" className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-amber-700 dark:text-amber-300 hover:border-amber-500">
           <Bell className="h-4 w-4" /> Get Daily Gold Rate Alerts

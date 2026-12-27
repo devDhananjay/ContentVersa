@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineForwardArrow } from "@/components/ui/inline-forward-arrow";
 import * as React from "react";
 import Link from "next/link";
 import { Film, Plus } from "lucide-react";
@@ -88,7 +89,7 @@ export function ReelsStripCarousel({ reels, viewedReelIds = [] }: ReelsStripCaro
             <span className="text-xs font-bold">Reels</span>
           </div>
           <Link href="/reels" className="text-[10px] font-medium text-neon-pink hover:underline">
-            See all →
+            See all<InlineForwardArrow />
           </Link>
         </div>
 

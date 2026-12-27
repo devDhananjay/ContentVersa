@@ -2,3 +2,8 @@
 # Install: crontab -e → paste the line below (set CRON_SECRET in server env)
 #
 # 0 */4 * * * curl -fsS -H "Authorization: Bearer YOUR_CRON_SECRET" "https://contentverse.co.in/api/cron/sports-sync" >> /var/log/contentverse-sports-sync.log 2>&1
+
+# The sports directory refresh runs daily at 07:00 IST on an EC2 server using UTC.
+# Bundle scripts/sports-directory-sync.ts for Node with @prisma/client external.
+# Run the installer as the app owner on EC2 with the uploaded bundle.
+# bash scripts/install-server-sports-directory-cron.sh /path/to/sports-directory.cjs --verify

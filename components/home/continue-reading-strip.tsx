@@ -34,17 +34,21 @@ export async function ContinueReadingStrip({
     >
       <div className="container py-10 md:py-12">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="v2-eyebrow inline-flex items-center gap-1.5">
-              <BookOpen className="h-3.5 w-3.5" />
-              {t(dict, "home.continueEyebrow")}
-            </p>
-            <h2
-              id="continue-reading-heading"
-              className="mt-1.5 font-display text-2xl font-bold tracking-tight md:text-3xl"
-            >
-              {t(dict, "home.continueTitle")}
-            </h2>
+          <div className="flex items-center gap-3.5">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#20212b] text-[#f4c98d] shadow-md ring-1 ring-black/5 sm:size-12 dark:bg-[#f0c992] dark:text-[#20212b]" aria-hidden="true">
+              <BookOpen className="size-5" />
+            </span>
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#94601f] dark:text-[#e8bf87]">
+                {t(dict, "home.continueEyebrow")}
+              </p>
+              <h2
+                id="continue-reading-heading"
+                className="mt-0.5 font-display text-2xl font-bold tracking-tight sm:text-3xl"
+              >
+                {t(dict, "home.continueTitle")}
+              </h2>
+            </div>
           </div>
           {userId ? (
             <Link
@@ -95,7 +99,7 @@ export async function ContinueReadingStrip({
                 </div>
               </div>
               <div className="p-3.5">
-                <h3 className="line-clamp-2 font-display text-sm font-semibold leading-snug tracking-tight group-hover:text-primary">
+                <h3 className="line-clamp-2 font-display text-sm font-semibold leading-snug tracking-tight group-hover:text-primary sm:text-[0.95rem]">
                   {item.title}
                 </h3>
                 <p className="mt-1.5 text-[11px] text-muted-foreground">

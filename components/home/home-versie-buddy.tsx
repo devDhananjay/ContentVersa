@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineForwardArrow } from "@/components/ui/inline-forward-arrow";
 import * as React from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
@@ -7,7 +8,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Copy,
-  ExternalLink,
+  ArrowRight,
   Gauge,
   Paperclip,
   Plus,
@@ -67,7 +68,7 @@ export function HomeVersieBuddy() {
 
   const path = stripLocalePrefix(pathname);
   const hiddenOnRoute = path === "/admin" || path.startsWith("/admin/");
-  const [language, setLanguage] = React.useState<VersieLanguage>("en");
+  const [language, setLanguage] = React.useState<VersieLanguage>("auto");
   const isHindi = language === "hi";
   const [speechSpeed, setSpeechSpeed] = React.useState(1);
   const [voicePaused, setVoicePaused] = React.useState(false);
@@ -394,8 +395,8 @@ export function HomeVersieBuddy() {
 
   const greeting = VERSIE_GREETING[isHindi ? "hi" : "en"];
   const suggestions = isHindi
-    ? ["इस पेज पर मैं क्या कर सकता हूँ?", "पीडीएफ का आकार कम करना है", "मेरी EMI निकालें"]
-    : ["What can I do on this page?", "Help me compress a PDF", "Calculate my EMI"];
+    ? ["आज की खबरें", "लाइव क्रिकेट स्कोर", "निफ्टी आज", "मेरी EMI निकालें"]
+    : ["Latest news", "Live cricket scores", "Nifty today", "Calculate my EMI"];
   const lastAssistant = messages.at(-1);
   if (!mounted || hiddenOnRoute) return null;
 
@@ -515,7 +516,7 @@ export function HomeVersieBuddy() {
                 href="/ai/playground"
                 className="hidden rounded-lg border border-border/70 bg-background/70 px-2 py-1 text-[10px] font-semibold hover:border-primary/50 sm:block"
               >
-                3D Studio →
+                3D Studio<InlineForwardArrow />
               </Link>
               <Button
                 type="button"
@@ -565,7 +566,7 @@ export function HomeVersieBuddy() {
                           className="inline-flex items-center gap-1 rounded-md border border-border/70 bg-muted/40 px-2 py-0.5 text-[11px] hover:border-primary/50"
                         >
                           {l.label}
-                          <ExternalLink className="h-2.5 w-2.5" />
+                          <ArrowRight className="h-2.5 w-2.5" />
                         </Link>
                       ))}
                     </div>

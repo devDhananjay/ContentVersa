@@ -1,8 +1,8 @@
 import Link from "next/link";
-import Image from "next/image";
 import type { TrendingPlayer } from "@/lib/sports/types";
 import { playerFaceImageUrl } from "@/lib/sports/transformers";
 import { TrendingUp } from "lucide-react";
+import { PlayerAvatar } from "./player-avatar";
 
 interface TrendingPlayersProps {
   players: TrendingPlayer[];
@@ -24,22 +24,7 @@ export function TrendingPlayers({ players }: TrendingPlayersProps) {
               href={`/sports/player/${p.id}`}
               className="flex items-center gap-2.5 rounded-lg p-1.5 -mx-1.5 hover:bg-accent/50 transition-colors"
             >
-            <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full bg-muted">
-              {playerFaceImageUrl(p.faceImageId) ? (
-                <Image
-                  src={playerFaceImageUrl(p.faceImageId)!}
-                  alt={p.name}
-                  fill
-                  sizes="32px"
-                  className="object-cover"
-                  unoptimized
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-[9px] font-bold">
-                  {p.name.slice(0, 2)}
-                </div>
-              )}
-            </div>
+              <PlayerAvatar name={p.name} imageUrl={p.imageUrl ?? playerFaceImageUrl(p.faceImageId)} sizes="36px" className="size-9 rounded-lg text-xs" />
             <div className="min-w-0">
               <p className="text-sm font-medium truncate">{p.name}</p>
               <p className="text-[10px] text-muted-foreground truncate">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, BookOpen, Briefcase, ClipboardList, ExternalLink, FileCheck2, Landmark } from "lucide-react";
+import { ArrowRight, BookOpen, Briefcase, ClipboardList, FileCheck2, Landmark } from "lucide-react";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { useDictionary } from "@/components/i18n/use-dictionary";
 import type { GovtJobsData } from "@/lib/jobs/data";
@@ -80,8 +80,7 @@ function PortalList({ category, feed }: { category: Category; feed?: Feed | null
                   {row.date && <span>{t(category === "jobs" ? "home.jobsLastDate" : "home.jobsListedDate")} {row.date}</span>}
                 </span>
               </span>
-              {row.external ? <ExternalLink aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-                : <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />}
+              <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-[color,transform] group-hover:text-primary motion-safe:group-hover:translate-x-0.5" />
             </>
           );
           return (
@@ -102,14 +101,14 @@ export function JobsResultsSection({ jobs, results }: { jobs: Feed | null; resul
 
   return (
     <section id="home-jobs" aria-labelledby="home-jobs-title" className="container scroll-mt-[calc(var(--site-header-offset)+1rem)] py-10 md:py-14">
-      <div className="overflow-hidden rounded-[1.75rem] border bg-card shadow-[var(--v2-shadow-md)]">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b bg-amber-500/[0.055] p-5 sm:p-7">
+      <div className="overflow-hidden rounded-[1.75rem] border border-[#e5d9c7] bg-card shadow-[0_18px_50px_-28px_rgba(73,52,28,0.35)] dark:border-white/10 dark:shadow-[0_18px_50px_-28px_rgba(0,0,0,0.8)]">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#eadfce] bg-amber-500/[0.055] p-5 sm:p-7 dark:border-white/10">
           <div className="flex min-w-0 flex-1 items-start gap-3.5 max-[400px]:basis-full">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-500/10 text-amber-800 dark:text-amber-300 sm:size-12">
               <Landmark aria-hidden="true" className="size-5" />
             </span>
             <div className="min-w-0">
-              <h2 id="home-jobs-title" className="text-balance font-display text-2xl font-bold leading-tight tracking-tight sm:text-4xl">
+              <h2 id="home-jobs-title" className="text-balance font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl">
                 {t("home.jobsTitleBefore")} {t("home.jobsTitleAccent")}
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t("home.jobsDesc")}</p>

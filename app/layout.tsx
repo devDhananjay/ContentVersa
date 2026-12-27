@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/site/site-header";
 import { Footer } from "@/components/site/footer";
 import { MobileNav } from "@/components/site/mobile-nav";
 import { AppEffects } from "@/components/app-effects";
+import { LiveScoresProvider } from "@/components/sports/live-scores-provider";
 import { SkipToMainLink } from "@/components/a11y/skip-to-main-link";
 import { Toaster } from "sonner";
 import { buildMetadata } from "@/lib/seo";
@@ -72,6 +73,7 @@ export default async function RootLayout({
         >
           <SessionProvider>
           <BookmarkStatusProvider>
+          <LiveScoresProvider>
           <VignetteJsLeakGuard />
           <VignetteChromePolish />
           <AdSenseAnchorSuppress />
@@ -95,6 +97,7 @@ export default async function RootLayout({
           </div>
           <AppEffects />
           <Toaster richColors position="top-center" closeButton />
+          </LiveScoresProvider>
           </BookmarkStatusProvider>
           </SessionProvider>
         </ThemeProvider>

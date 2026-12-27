@@ -6,7 +6,6 @@ import {
   Briefcase,
   Clapperboard,
   Cpu,
-  ExternalLink,
   Flame,
   Medal,
   Newspaper,
@@ -194,7 +193,7 @@ function YouTubeCard({
           {item.channel ? <span className="truncate">{item.channel}</span> : null}
           <span className="inline-flex items-center gap-0.5 text-red-300/90">
             {watchLabel}
-            <ExternalLink className="h-3 w-3" />
+            <ArrowRight className="h-3 w-3" />
           </span>
         </div>
       </div>

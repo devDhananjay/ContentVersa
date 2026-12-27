@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineForwardArrow } from "@/components/ui/inline-forward-arrow";
 import * as React from "react";
 import { ArrowLeftRight, Check, Copy, Download, Languages, Loader2, Mic, MicOff, Volume2 } from "lucide-react";
 import { LocaleLink } from "@/components/i18n/locale-link";
@@ -301,7 +302,7 @@ export function AudioTranslateWorkbench() {
             </Button>
           </div>
           <LocaleLink href="/tools/text/audio-transcription" className="text-xs font-medium text-primary hover:underline">
-            Have an MP3/WAV audio file? Transcribe Audio File →
+            Have an MP3/WAV audio file? Transcribe Audio File<InlineForwardArrow />
           </LocaleLink>
         </div>
       </CardContent>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
-  AlertCircle, CalendarDays, ChevronLeft, ChevronRight, Eye, FileText, Info, Layers, Users,
+  AlertCircle, CalendarDays, ChevronLeft, ArrowRight, Eye, FileText, Info, Layers, Users,
   type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -77,6 +77,8 @@ export async function PublicTrafficReport({ params }: { params: Record<string, s
   const end = parseDate(to);
   const invalid = !start || !end || from > to || to > today || end.getTime() - start.getTime() >= 366 * DAY_MS;
   const selectedModule = typeof params.module === "string" && /^[a-z0-9-]{1,80}$/i.test(params.module) ? params.module : "";
+  const pageQuery = typeof params.q === "string" ? params.q.trim() : "";
+  const pageQueryLower = pageQuery.toLowerCase();
   const candidate = typeof params.page === "string" ? Number(params.page) : 1;
   const page = Number.isSafeInteger(candidate) && candidate >= 1 && candidate <= 100_000 ? candidate : 1;
   const until = end && new Date(end.getTime() + DAY_MS);
@@ -109,8 +111,10 @@ export async function PublicTrafficReport({ params }: { params: Record<string, s
 
   return (
     <div className="space-y-6">
-      <PublicTrafficFilters key={`${from}/${to}/${selectedModule}`}
-        from={from} to={to} today={today} selectedModule={selectedModule} presets={presets} />
+      <PublicTrafficFilters key={`${from}/${to}/${selectedModule}/${pageQuery}`}
+        from={from} to={to} today={today} selectedModule={selectedModule} query={pageQuery}
+        modules={(report?.modules ?? []).filter((m) => m.label).map((m) => ({ slug: m.label!, name: trafficModuleName(m.label!) }))}
+        presets={presets} />
       {appliedRange && <p className="text-sm text-muted-foreground" role="status">Showing {appliedRange} (IST)</p>}
 
       {invalid ? (
@@ -192,9 +196,11 @@ export async function PublicTrafficReport({ params }: { params: Record<string, s
             <RecommendationReport from={from} to={to} />
 
             <TrafficTable heading="Pages by views" label="Page" icon={FileText} empty="No page traffic recorded for these filters."
-              rows={report.pages.map((row) => ({
-                ...row, key: row.label ?? "", label: <span className="font-mono text-xs">{row.label}</span>,
-              }))} />
+              rows={report.pages
+                .filter((row) => !pageQueryLower || (row.label ?? "").toLowerCase().includes(pageQueryLower))
+                .map((row) => ({
+                  ...row, key: row.label ?? "", label: <span className="font-mono text-xs">{row.label}</span>,
+                }))} />
             {(page > 1 || report.hasMore) && (
               <nav aria-label="Traffic page results" className="flex items-center gap-3 text-sm">
                 {page > 1 && (
@@ -205,7 +211,7 @@ export async function PublicTrafficReport({ params }: { params: Record<string, s
                 <span>Page {page}</span>
                 {report.hasMore && (
                   <Button asChild variant="outline" size="sm" className="gap-1">
-                    <Link href={link({ page: String(page + 1) })}>Next<ChevronRight className="size-4" aria-hidden="true" /></Link>
+                    <Link href={link({ page: String(page + 1) })}>Next<ArrowRight className="size-4" aria-hidden="true" /></Link>
                   </Button>
                 )}
               </nav>

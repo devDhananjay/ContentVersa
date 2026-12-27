@@ -1,9 +1,10 @@
 "use client";
 
+import { InlineForwardArrow } from "@/components/ui/inline-forward-arrow";
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Car, CheckSquare, ExternalLink, Fuel, MapPin, Plus, Train, Trash2, Users } from "lucide-react";
+import { Car, CheckSquare, ArrowRight, Fuel, MapPin, Plus, Train, Trash2, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -198,10 +199,10 @@ export function TravelVerseWorkbench() {
                   ContentVerse never fabricates live railway seat availability or PNR status. Use the official portals or our existing helpers:
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <Link href="/tools/pnr-status" className="rounded-full border bg-background px-3 py-1 text-primary hover:border-primary">PNR Status Tool →</Link>
-                  <Link href="/tools/train-running-status" className="rounded-full border bg-background px-3 py-1 text-primary hover:border-primary">Train Running Status →</Link>
-                  <a href="https://enquiry.indianrail.gov.in/mntes/" target="_blank" rel="noopener noreferrer" className="rounded-full border bg-background px-3 py-1 text-primary hover:border-primary">Official NTES Live <ExternalLink className="inline h-3 w-3" /></a>
-                  <a href="https://www.irctc.co.in/nget/train-search" target="_blank" rel="noopener noreferrer" className="rounded-full border bg-background px-3 py-1 text-primary hover:border-primary">IRCTC Seat Availability <ExternalLink className="inline h-3 w-3" /></a>
+                  <Link href="/tools/pnr-status" className="rounded-full border bg-background px-3 py-1 text-primary hover:border-primary">PNR Status Tool<InlineForwardArrow /></Link>
+                  <Link href="/tools/train-running-status" className="rounded-full border bg-background px-3 py-1 text-primary hover:border-primary">Train Running Status<InlineForwardArrow /></Link>
+                  <a href="https://enquiry.indianrail.gov.in/mntes/" target="_blank" rel="noopener noreferrer" className="rounded-full border bg-background px-3 py-1 text-primary hover:border-primary">Official NTES Live <ArrowRight className="inline h-3 w-3" /></a>
+                  <a href="https://www.irctc.co.in/nget/train-search" target="_blank" rel="noopener noreferrer" className="rounded-full border bg-background px-3 py-1 text-primary hover:border-primary">IRCTC Seat Availability <ArrowRight className="inline h-3 w-3" /></a>
                 </div>
               </div>
             </CardContent>
@@ -247,7 +248,7 @@ export function TravelVerseWorkbench() {
               <p className="text-2xl font-extrabold text-primary">₹{estMetroFare}</p>
               <p className="text-xs text-muted-foreground">{selectedMetro.fareRule}</p>
               <a href={selectedMetro.officialUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline pt-1">
-                Official {selectedMetro.name} Route &amp; Fare Calculator <ExternalLink className="h-3 w-3" />
+                Official {selectedMetro.name} Route &amp; Fare Calculator <ArrowRight className="h-3 w-3" />
               </a>
             </div>
           </CardContent>
@@ -274,10 +275,10 @@ export function TravelVerseWorkbench() {
               <div className="rounded-lg border bg-primary/5 p-3"><p className="text-xs text-muted-foreground">Running Cost per km</p><p className="text-lg font-bold text-primary">₹{runningCostPerKm.toFixed(2)}/km</p></div>
             </div>
             <div className="flex flex-wrap gap-2 text-xs pt-1">
-              <Link href="/tools/rto-finder" className="rounded-full border px-3 py-1.5 hover:border-primary">State-wise RTO Code Finder →</Link>
-              <Link href="/tools/vehicle-plate-decoder" className="rounded-full border px-3 py-1.5 hover:border-primary">Number Plate Decoder →</Link>
+              <Link href="/tools/rto-finder" className="rounded-full border px-3 py-1.5 hover:border-primary">State-wise RTO Code Finder<InlineForwardArrow /></Link>
+              <Link href="/tools/vehicle-plate-decoder" className="rounded-full border px-3 py-1.5 hover:border-primary">Number Plate Decoder<InlineForwardArrow /></Link>
               <a href="https://echallan.parivahan.gov.in/index/accused-challan" target="_blank" rel="noopener noreferrer" className="rounded-full border px-3 py-1.5 text-primary hover:border-primary">
-                Official Parivahan eChallan Check <ExternalLink className="inline h-3 w-3" />
+                Official Parivahan eChallan Check <ArrowRight className="inline h-3 w-3" />
               </a>
             </div>
           </CardContent>

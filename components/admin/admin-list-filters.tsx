@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { Search, X, SlidersHorizontal } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { FilterButton } from "@/components/ui/filter-button";
 import {
   Select,
   SelectContent,
@@ -108,10 +108,9 @@ export function AdminListFilters({
         ))}
 
         {showClear && onClear ? (
-          <Button type="button" variant="ghost" size="sm" className="gap-1.5" onClick={onClear}>
-            <X className="h-3.5 w-3.5" />
+          <FilterButton action="clear" size="sm" onClick={onClear}>
             Clear filters
-          </Button>
+          </FilterButton>
         ) : null}
       </div>
 

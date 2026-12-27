@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineForwardArrow } from "@/components/ui/inline-forward-arrow";
 import Link from "next/link";
 import { CalendarDays } from "lucide-react";
 import type { CricketSeries } from "@/lib/sports/types";
@@ -36,7 +37,7 @@ export function SeriesCarousel({ series }: SeriesCarouselProps) {
                 </Badge>
               )}
             </div>
-            <h3 className="font-display font-bold leading-snug line-clamp-2 min-h-[2.75rem] group-hover:text-neon-cyan">
+            <h3 className="font-display font-bold leading-snug line-clamp-2 min-h-[2.75rem] group-hover:text-blue-700 dark:group-hover:text-blue-300">
               {s.name}
             </h3>
             <p className="mt-2 text-xs text-muted-foreground">
@@ -51,8 +52,8 @@ export function SeriesCarousel({ series }: SeriesCarouselProps) {
                 year: "numeric",
               })}
             </p>
-            <span className="mt-3 inline-block text-xs font-medium text-neon-cyan">
-              View series →
+            <span className="mt-3 inline-block text-xs font-medium text-blue-700 dark:text-blue-300">
+              View series<InlineForwardArrow />
             </span>
           </Link>
         ))}

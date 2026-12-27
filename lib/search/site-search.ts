@@ -14,6 +14,10 @@ import { GOVT_CATEGORIES } from "@/lib/jobs/constants";
 import { readSarkariCache } from "@/lib/jobs/sarkari-disk-cache";
 import { getUnifiedToolCatalog, searchToolCatalog } from "@/lib/tools/catalog";
 import { SPORTS_CACHE } from "@/lib/sports/cache-keys";
+import { espnDirectoryPlayers, getEspnDirectory } from "@/lib/sports/espn-directory";
+import { getLiveScoreSnapshot } from "@/lib/sports/live-score-db";
+import { getStoredCricketNewsReports } from "@/lib/sports/news-db";
+import { cricketMatchHref } from "@/lib/sports/public-presentation";
 import { parseMatchesResponse, parseNewsIndex, parseSeriesList, parseTeamsList, parseTrendingPlayers } from "@/lib/sports/transformers";
 import { searchTmdbFilmAndCast } from "@/lib/cineverse/tmdb-hub";
 import { searchFinanceStocks } from "@/lib/finance/stock-search";
@@ -49,7 +53,7 @@ function publicHit(hit: SiteSearchHit): SiteSearchHit {
   };
 }
 
-async function searchBlogsDb(q: string, limit: number, locale: AppLocale, includeBody: boolean): Promise<ScoredHit[]> {
+async function searchBlogsDb(q: string, limit: number, locale: AppLocale, includeBody: boolean, publicOnly = false): Promise<ScoredHit[]> {
   if (!isDatabaseConfigured()) return [];
   const termGroups = [...new Set(tokenizeSearch(q))].slice(0, 8).map((term) => expandSearchTerms([term]).slice(0, 5));
   const contains = (term: string) => ({ contains: term, mode: "insensitive" as const });
@@ -89,7 +93,9 @@ async function searchBlogsDb(q: string, limit: number, locale: AppLocale, includ
         }] : []),
       ],
     };
-    const where = { status: BlogStatus.PUBLISHED, slug: { not: { startsWith: "discover-" } } };
+    const where = { status: BlogStatus.PUBLISHED, slug: { not: { startsWith: "discover-" } },
+      ...(publicOnly ? { isPaid: false, isPremium: false, author: { banned: false }, publishedAt: { lte: new Date() } } : {}),
+    };
     const select = {
       title: true, slug: true, excerpt: true, metaKeywords: true, metaTitle: true, metaDescription: true,
       tags: { select: { tag: { select: { name: true } } } },
@@ -245,23 +251,43 @@ function searchCachedGovtListings(q: string, limit: number): ScoredHit[] {
     .slice(0, limit);
 }
 
-async function searchSports(q: string): Promise<ScoredHit[]> {
+async function searchSports(q: string, assistant: boolean): Promise<ScoredHit[]> {
   if (!isDatabaseConfigured()) return [];
   const { live, recent, upcoming, news, teams, trendingPlayers, series } = SPORTS_CACHE;
   return safeDbQuery([], async () => {
-    const rows = await prisma.sportsApiCache.findMany({
-      where: { cacheKey: { in: [live.key, recent.key, upcoming.key, news.key, teams.key, trendingPlayers.key, series.key] } },
-      select: { cacheKey: true, payload: true },
-    });
+    const [rows, directory, reports, snapshot] = await Promise.all([
+      prisma.sportsApiCache.findMany({
+        where: { cacheKey: { in: [live.key, recent.key, upcoming.key, news.key, teams.key, trendingPlayers.key, series.key] } },
+        select: { cacheKey: true, payload: true },
+      }),
+      assistant ? getEspnDirectory().catch(() => null) : null,
+      assistant ? getStoredCricketNewsReports(30).catch(() => []) : [],
+      assistant ? getLiveScoreSnapshot().catch(() => null) : null,
+    ]);
     const cached = new Map(rows.map(({ cacheKey, payload }) => [cacheKey, payload]));
     const candidates = [
+      ...(directory ? espnDirectoryPlayers(directory) : []).map((player) => ({
+        title: player.name, description: [player.role, player.intlTeam].filter(Boolean).join(" · "),
+        href: `/sports/player/${player.id}`, badge: "Player",
+      })),
+      ...(directory?.teams ?? []).map(({ team }) => ({
+        title: team.name, description: team.shortName, href: `/sports/team/${team.id}`, badge: "Team",
+      })),
+      ...reports.map((story) => ({
+        title: story.headline, description: story.intro, href: `/sports/news/${story.id}`, badge: "Sports news",
+      })),
+      ...(snapshot ? [...snapshot.lists.live, ...snapshot.lists.upcoming, ...snapshot.lists.recent] : []).map((match) => ({
+        title: `${match.team1.name} vs ${match.team2.name}`,
+        description: `${match.matchDesc} · ${match.seriesName}`,
+        href: cricketMatchHref(match), badge: "Match",
+      })),
       ...[live, upcoming, recent].flatMap(({ key }) => parseMatchesResponse(cached.get(key)).map((match) => ({
         title: `${match.team1.name} vs ${match.team2.name}`,
         description: `${match.matchDesc} · ${match.seriesName}`,
-        href: `/sports/match/${match.id}`, badge: "Match",
+        href: cricketMatchHref(match), badge: "Match",
       }))),
       ...parseNewsIndex(cached.get(news.key)).map((story) => ({
-        title: story.headline, description: story.intro, href: `/sports/news/${story.id}`, badge: "Sports news",
+        title: story.headline, description: story.intro, href: `/sports/news/${Math.abs(story.id)}`, badge: "Sports news",
       })),
       ...parseTeamsList(cached.get(teams.key)).map((team) => ({
         title: team.name, description: team.shortName, href: `/sports/team/${team.id}`, badge: "Team",
@@ -285,7 +311,7 @@ async function searchReels(q: string): Promise<ScoredHit[]> {
   const terms = tokenizeSearch(q).slice(0, 8);
   return safeDbQuery([], async () => {
     const rows = await prisma.reel.findMany({
-      where: { status: "PUBLISHED", AND: terms.map((term) => ({ caption: { contains: term, mode: "insensitive" } })) },
+      where: { status: "PUBLISHED", author: { banned: false }, AND: terms.map((term) => ({ caption: { contains: term, mode: "insensitive" } })) },
       select: { id: true, caption: true, author: { select: { name: true } } },
       orderBy: { publishedAt: "desc" },
       take: 24,
@@ -371,38 +397,43 @@ export async function searchMovieMatches(query: string): Promise<SiteSearchHit[]
   return uniqueHits(ranked.sort((a, b) => b.score - a.score)).slice(0, 8).map(publicHit);
 }
 
-export async function searchSite(query: string, { locale = "en", suggestions = false }: { locale?: AppLocale; suggestions?: boolean } = {}): Promise<SiteSearchResult> {
+export async function searchSite(query: string, { locale = "en", suggestions = false, assistant = false, types = [] }: {
+  locale?: AppLocale; suggestions?: boolean; assistant?: boolean; types?: SiteSearchHit["type"][];
+} = {}): Promise<SiteSearchResult> {
   const q = query.trim().slice(0, MAX_SITE_QUERY_LENGTH);
   if (q.length < 2 || !tokenizeSearch(q).length) {
     return { query: q, best: null, ranked: [], total: 0 };
   }
-  const blogResults = searchBlogsDb(q, suggestions ? 8 : 24, locale, !suggestions);
-  const tools = searchTools(q, 24);
-  const indexedMovies = searchIndexed(q, ["movie"], 8);
+  const includes = (type: SiteSearchHit["type"]) => !types.length || types.includes(type);
+  const blogResults = includes("blog") ? searchBlogsDb(q, suggestions || assistant ? 8 : 24, locale, !suggestions, assistant) : Promise.resolve([]);
+  const tools = includes("tool") ? searchTools(q, 24) : [];
+  const indexedMovies = includes("movie") ? searchIndexed(q, ["movie"], 8) : [];
   const hasStrongMatch = Math.max(tools[0]?.score ?? 0, indexedMovies[0]?.score ?? 0) >= 80;
+  const settleSource = <T,>(load: Promise<T[]>) => assistant ? withSearchBudget(load, types.length ? 3_200 : 2_200) : load;
+  const lookupMovies = !suggestions && includes("movie") && (assistant ? types.includes("movie") : (tools[0]?.score ?? 0) < 80);
   const sources = Promise.all([
-    suggestions ? withSearchBudget(blogResults, hasStrongMatch ? 75 : 275) : blogResults,
-    suggestions || (tools[0]?.score ?? 0) >= 80 ? [] : searchMovieMatches(q).catch(() => []),
-    suggestions ? [] : searchSports(q),
-    suggestions ? [] : searchReels(q),
-    suggestions ? [] : searchAuthors(q),
+    suggestions ? withSearchBudget(blogResults, hasStrongMatch ? 75 : 275) : settleSource(blogResults),
+    lookupMovies ? searchMovieMatches(q).catch(() => []) : [],
+    !suggestions && includes("sport") ? settleSource(searchSports(q, assistant)) : [],
+    !suggestions && includes("reel") ? settleSource(searchReels(q)) : [],
+    !suggestions && includes("page") ? settleSource(searchAuthors(q)) : [],
   ]);
-  const guides = [...searchGuides(q, 16, !suggestions), ...searchIndexed(q, ["guide"], 8)]
-    .sort((a, b) => b.score - a.score);
-  const schemes = searchIndexed(q, ["scheme"], 16);
-  const jobs = uniqueHits([...searchCachedGovtListings(q, 12), ...searchIndexed(q, ["job"], 12)]
-    .sort((a, b) => b.score - a.score)).slice(0, 16);
-  const stocks = searchFinanceStocks(q, 6).flatMap((stock): ScoredHit[] => {
+  const guides = includes("guide") ? [...searchGuides(q, 16, !suggestions), ...searchIndexed(q, ["guide"], 8)]
+    .sort((a, b) => b.score - a.score) : [];
+  const schemes = includes("scheme") ? searchIndexed(q, ["scheme"], 16) : [];
+  const jobs = includes("job") ? uniqueHits([...searchCachedGovtListings(q, 12), ...searchIndexed(q, ["job"], 12)]
+    .sort((a, b) => b.score - a.score)).slice(0, 16) : [];
+  const stocks = includes("stock") ? searchFinanceStocks(q, 6).flatMap((stock): ScoredHit[] => {
     const score = scoreSearchHaystack(`${stock.label} ${stock.hint ?? ""}`, q);
     return score > 0 ? [{
       type: "stock", title: stock.label, description: stock.hint ?? "Market chart and stock quote",
       href: `/finance/stock/${encodeURIComponent(stock.label)}`, badge: "Stock", score,
     }] : [];
-  });
+  }) : [];
   const [blogs, movies, sports, reels, authors] = await sources;
-  const pages = [...searchIndexed(q, ["page"], 14), ...authors];
+  const pages = includes("page") ? [...searchIndexed(q, ["page"], 14), ...authors] : [];
   const occupied = new Set([...tools, ...guides, ...schemes, ...jobs, ...pages, ...blogs].map((hit) => hit.href));
-  const hubs = searchIndexed(q, ["hub"], 12).filter((hit) => !occupied.has(hit.href));
+  const hubs = includes("hub") ? searchIndexed(q, ["hub"], 12).filter((hit) => !occupied.has(hit.href)) : [];
   const movieHits = [
     ...indexedMovies,
     ...movies.map((movie) => ({ ...movie, score: scoreSearchHaystack(movie.title, q) || 55 })),

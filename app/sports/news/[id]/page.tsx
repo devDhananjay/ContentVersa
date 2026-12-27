@@ -5,14 +5,13 @@ import { PageBack } from "@/components/site/page-back";
 import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { getCricketNewsDetail } from "@/lib/sports/data";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, SITE } from "@/lib/seo";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { getDictionary, t } from "@/lib/i18n/get-dictionary";
 import { timeAgo } from "@/lib/utils";
 import { BandAd } from "@/components/ads/band-ad";
-import { MrecAd } from "@/components/ads/mrec-ad";
-import { StickyRailAd } from "@/components/ads/sticky-rail-ad";
-import { SHOW_THIRD_PARTY_CREDITS } from "@/lib/site/third-party-credits";
+import { ArrowRight } from "lucide-react";
+import { publicSportsCredit, publicSportsImage } from "@/lib/sports/public-presentation";
 
 export const dynamic = "force-dynamic";
 
@@ -26,12 +25,12 @@ export async function generateMetadata({
   if (!article) return buildMetadata({ title: "Cricket News", noIndex: true });
   return buildMetadata({
     title: article.headline,
-    description: article.intro,
-    path: `/sports/news/${id}`,
-    image: article.imageUrl,
+    description: article.intro || article.headline,
+    path: `/sports/news/${article.id}`,
+    image: publicSportsImage(article.imageUrl),
     type: "article",
     publishedTime: article.publishedAt,
-    noIndex: true,
+    noIndex: !article.fullStory,
   });
 }
 
@@ -50,17 +49,32 @@ export default async function CricketNewsPage({
   const mid = Math.max(1, Math.floor(article.content.length / 2));
   const locale = await getRequestLocale();
   const dict = getDictionary(locale);
+  const image = publicSportsImage(article.imageUrl);
+  const credit = publicSportsCredit(article.source);
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: article.headline,
+    description: article.intro || article.headline,
+    datePublished: article.publishedAt,
+    dateModified: article.publishedAt,
+    mainEntityOfPage: `${SITE.url}/sports/news/${newsId}`,
+    ...(image ? { image: [new URL(image, SITE.url).href] } : {}),
+    publisher: {
+      "@type": "Organization",
+      name: SITE.name,
+      url: SITE.url,
+    },
+  };
 
   return (
     <div className="container py-8 md:py-12">
+      {article.fullStory && <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />}
       <div className="flex items-start justify-center gap-4 lg:gap-6 xl:gap-8">
-        {/* Left long-height skyscraper */}
-        <StickyRailAd
-          slotKey="sidebar"
-          sticky={false}
-          label="Sponsored left"
-        />
-
         <article className="min-w-0 w-full max-w-3xl">
           <PageBack
             href="/sports"
@@ -80,15 +94,14 @@ export default async function CricketNewsPage({
 
           <p className="mt-3 text-sm text-muted-foreground">
             {timeAgo(article.publishedAt)}
-            {SHOW_THIRD_PARTY_CREDITS && article.source
-              ? ` · ${article.source}`
-              : ""}
+            {credit ? ` · Based on reporting by ${credit}` : ""}
+            {!article.fullStory && (locale === "hi" ? " · संक्षिप्त अपडेट" : " · News brief")}
           </p>
 
-          {article.imageUrl && (
+          {image && (
             <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-2xl bg-muted">
               <Image
-                src={article.imageUrl}
+                src={image}
                 alt={article.headline}
                 fill
                 priority
@@ -99,27 +112,29 @@ export default async function CricketNewsPage({
             </div>
           )}
 
-          <BandAd slotKey="horizontal" />
-
           <div className="prose prose-neutral dark:prose-invert max-w-none mt-8">
             {article.content.map((para, i) => (
               <div key={i}>
                 <p className="text-base leading-relaxed text-foreground/90 mb-4">
                   {para}
                 </p>
-                {i === mid - 1 ? (
-                  <div className="not-prose my-6 flex justify-center">
-                    <MrecAd slotKey="inArticle" />
-                  </div>
-                ) : null}
+                {article.fullStory && article.content.length >= 5 && i === mid - 1 && (
+                  <BandAd slotKey="inArticle" placement="sports-article-body" className="not-prose" />
+                )}
               </div>
             ))}
           </div>
 
-          <BandAd slotKey="hub" />
+          {article.matchHref && (
+            <Link href={article.matchHref} className="mt-2 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary">
+              {locale === "hi" ? "मैच स्कोरकार्ड" : "View match scorecard"}
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+          )}
+
+          {article.fullStory && <BandAd slotKey="hub" placement="sports-article-footer" />}
 
           <p className="mt-10 pt-6 border-t text-xs text-muted-foreground">
-            {SHOW_THIRD_PARTY_CREDITS ? "Source: Cricbuzz via RapidAPI. " : ""}
             For editorial opinion and community discussion,{" "}
             <Link
               href="/category/sports"
@@ -131,8 +146,7 @@ export default async function CricketNewsPage({
           </p>
         </article>
 
-        {/* Right long-height skyscraper (sticky) */}
-        <StickyRailAd slotKey="hub" sticky label="Sponsored right" />
+
       </div>
     </div>
   );

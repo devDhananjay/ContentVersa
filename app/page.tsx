@@ -24,6 +24,7 @@ import { StayEngagedStrip } from "@/components/home/stay-engaged-strip";
 import { JobsResultsSection } from "@/components/home/jobs-results-section";
 import { ReelsStripSection } from "@/components/reels/reels-strip-section";
 import { LiveNewsSection } from "@/components/home/live-news-section";
+import { IndiaLiveScore } from "@/components/home/india-live-score";
 import { LiveNewsReturnScroll } from "@/components/home/live-news-return-scroll";
 import { TrendingSearchesSection } from "@/components/home/trending-searches-section";
 import { getHomeArticleCandidates, selectHomeArticles } from "@/lib/data/home-data";
@@ -35,7 +36,7 @@ import {
   getNewsTrendingKeywords,
 } from "@/lib/data/live-news";
 import { fetchIndiaTrends } from "@/lib/trending/google-trends";
-import { getSportsTeaserData } from "@/lib/sports/data";
+import { getCricketHeadlines, getCricketMatchList } from "@/lib/sports/data";
 import { getFinanceTickerDataCached } from "@/lib/finance/data";
 import { getHomeModulePreviews } from "@/lib/home/module-previews";
 import { getGovtJobsCached } from "@/lib/jobs/data";
@@ -143,12 +144,12 @@ export default async function HomePage() {
     { id: "home-reels", label: t(dict, "home.sidebarReels") },
     { id: "home-live-news", label: t(dict, "home.sidebarLiveNews") },
     { id: "home-guides", label: t(dict, "home.sidebarGuides") },
+    { id: "home-sports", label: t(dict, "home.sidebarSports") },
     { id: "about-contentverse-heading", label: t(dict, "home.sidebarAbout") },
     { id: "continue-reading", label: t(dict, "home.sidebarContinue") },
     { id: "home-trending-searches", label: t(dict, "home.sidebarTrending") },
     { id: "editor-picks", label: t(dict, "home.sidebarPicks") },
     { id: "home-jobs", label: t(dict, "home.sidebarJobs") },
-    { id: "home-sports", label: t(dict, "home.sidebarSports") },
     { id: "home-finance", label: t(dict, "home.sidebarFinance") },
     { id: "home-money", label: t(dict, "home.sidebarMoney") },
     { id: "home-gold", label: t(dict, "home.sidebarGold") },
@@ -162,7 +163,15 @@ export default async function HomePage() {
   const articleCandidates = getHomeArticleCandidates().catch(() => []);
   const reading = getHomeReadingProgress().catch(() => ({ items: [], userId: null }));
   const creators = cache.wrap("home:featured-creators", 60, () => getFeaturedCreatorsHybrid(12)).catch(() => []);
-  const sports = getSportsTeaserData().catch(() => null);
+  const sports = Promise.all([
+    getCricketMatchList("live").catch(() => []),
+    getCricketMatchList("upcoming").catch(() => []),
+    getCricketMatchList("recent").catch(() => []),
+    getCricketHeadlines(12).catch(() => []),
+  ]).then(([live, upcoming, recent, news]) => ({
+    live, upcoming, recent, news,
+    configured: Boolean(live.length || upcoming.length || recent.length || news.length),
+  }));
   const finance = getFinanceTickerDataCached().catch(() => null);
   const jobFeeds = Promise.all([
     getGovtJobsCached("jobs").catch(() => null),
@@ -191,6 +200,7 @@ export default async function HomePage() {
     <>
       <SiteJsonLd />
       <ScrollProgress />
+      <IndiaLiveScore />
       <Suspense fallback={null}>
         <HomeSection data={Promise.all([articleSections, liveNews, reading])}>
           {([{ editorPicks }, news, resume]) => (
@@ -266,6 +276,12 @@ export default async function HomePage() {
         {/* Wide strip — long ads like before */}
         <BandAd slotKey="horizontal" />
 
+        <div id="home-sports" className="scroll-mt-[calc(var(--site-header-offset)+1rem)]">
+          <Suspense fallback={null}>
+            <HomeSection data={sports}>{(data) => <SportsTeaser data={data} />}</HomeSection>
+          </Suspense>
+        </div>
+
         <HomeEditorialSection />
 
         <Suspense fallback={null}>
@@ -301,11 +317,6 @@ export default async function HomePage() {
           </HomeSection>
         </Suspense>
 
-        <Suspense fallback={null}>
-          <HomeSection data={sports}>
-            {(data) => data ? <SportsTeaser data={data} /> : null}
-          </HomeSection>
-        </Suspense>
 
         <BandAd slotKey="horizontal" />
 

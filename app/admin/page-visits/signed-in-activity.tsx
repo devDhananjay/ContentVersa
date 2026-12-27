@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Calendar, ChevronLeft, ChevronRight, Clock, Filter, Link2, RotateCcw, User, UserCheck } from "lucide-react";
+import { Calendar, ChevronLeft, ArrowRight, Clock, Link2, RotateCcw, User, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FilterButton } from "@/components/ui/filter-button";
 import { Input } from "@/components/ui/input";
 import { formatAdminDate } from "@/lib/admin/list-filters";
 import { isDatabaseConfigured, prisma, safeDbQuery } from "@/lib/prisma";
@@ -81,10 +82,9 @@ export async function SignedInActivity({ params }: { params: Record<string, stri
           </span>
           <Input type="date" name="to" defaultValue={end ? to : ""} />
         </label>
-        <Button type="submit" className="h-11 gap-1.5">
-          <Filter className="size-4" aria-hidden="true" />
+        <FilterButton className="h-11">
           Apply filters
-        </Button>
+        </FilterButton>
         {(from || to) && (
           <Button asChild variant="ghost" className="h-11 gap-1.5">
             <Link href={`${VISITS_PATH}?view=activity`}>
@@ -153,7 +153,7 @@ export async function SignedInActivity({ params }: { params: Record<string, stri
           <span className="text-sm text-muted-foreground">Page {page}</span>
           {visits.length > PAGE_SIZE && (
             <Button asChild variant="outline" size="sm" className="gap-1">
-              <Link href={pageLink(page + 1)} prefetch={false}>Next<ChevronRight className="size-4" aria-hidden="true" /></Link>
+              <Link href={pageLink(page + 1)} prefetch={false}>Next<ArrowRight className="size-4" aria-hidden="true" /></Link>
             </Button>
           )}
         </nav>

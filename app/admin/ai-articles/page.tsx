@@ -1,3 +1,4 @@
+import { InlineForwardArrow } from "@/components/ui/inline-forward-arrow";
 import Link from "next/link";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -47,7 +48,7 @@ export default function AdminAiArticlesPage() {
           Curated topics & refresh queue — pick GSC winners first, then draft here.
         </p>
         <Link href="/admin/seo" className="inline-block mt-2 text-primary hover:underline text-sm font-medium">
-          Open SEO pipeline →
+          Open SEO pipeline<InlineForwardArrow />
         </Link>
       </div>
 

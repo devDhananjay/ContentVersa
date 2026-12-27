@@ -27,9 +27,22 @@ if [[ -z "${DATABASE_URL:-}" ]]; then
   echo "WARNING: DATABASE_URL not set — blogs will not load from Postgres." >&2
 fi
 
-# Cap V8 heap on 1GB EC2 — unbounded growth was OOM-killing the site (502s).
+# Cap V8 heap — unbounded growth was OOM-killing the site (502s).
 # Always pin the flag even if .env sets an empty NODE_OPTIONS=.
 _node_opts="${NODE_OPTIONS:-}"
+if [[ "$ROOT" == /home/ec2-user/ContentVersa && -r /etc/contentverse-priority.conf ]]; then
+  _cv_heap="$(cat /etc/contentverse-priority.conf)"
+  if [[ "$_cv_heap" =~ ^[0-9]+$ ]]; then
+    _cv_opts=()
+    for _cv_opt in $_node_opts; do
+      case "$_cv_opt" in
+        --max-old-space-size=*|--max_old_space_size=*) ;;
+        *) _cv_opts+=("$_cv_opt") ;;
+      esac
+    done
+    _node_opts="${_cv_opts[*]:-} --max-old-space-size=${_cv_heap}"
+  fi
+fi
 case " ${_node_opts} " in
   *" --max-old-space-size="*) ;;
   *) _node_opts="${_node_opts} --max-old-space-size=320" ;;

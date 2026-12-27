@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
 import { PageBack } from "@/components/site/page-back";
 import type { Metadata } from "next";
 import { BandAd } from "@/components/ads/band-ad";
@@ -12,7 +13,7 @@ import {
   getTeamResults,
   getTeamSchedule,
 } from "@/lib/sports/data";
-import { cricbuzzImageUrl } from "@/lib/sports/transformers";
+import { cricketTeamArtwork } from "@/lib/sports/team-artwork";
 import { buildMetadata } from "@/lib/seo";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { getDictionary, t } from "@/lib/i18n/get-dictionary";
@@ -53,7 +54,7 @@ export default async function TeamPage({
 
   if (!team) redirect("/sports/teams");
 
-  const img = cricbuzzImageUrl(team.imageId, "120x120");
+  const img = cricketTeamArtwork(team)?.src;
   const locale = await getRequestLocale();
   const dict = getDictionary(locale);
 
@@ -75,7 +76,7 @@ export default async function TeamPage({
               alt={team.shortName}
               fill
               sizes="96px"
-              className="object-cover"
+              className="object-contain p-1"
               unoptimized
             />
           ) : (
@@ -91,11 +92,15 @@ export default async function TeamPage({
           <p className="text-muted-foreground mt-1">
             {team.countryName ?? team.shortName} · International
           </p>
+          <Link href={`/sports/players?team=${team.id}`} className="mt-3 inline-block text-sm font-semibold underline underline-offset-4">
+            Find {team.name} players
+          </Link>
         </div>
       </div>
 
       <TeamDetailTabs
         players={players}
+        squadLabel={team.logoUrl ? "Recent squad players" : "Squad"}
         schedule={schedule}
         results={results}
       />

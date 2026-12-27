@@ -1,3 +1,4 @@
+import { InlineForwardArrow } from "@/components/ui/inline-forward-arrow";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -69,7 +70,7 @@ export default async function BusinessToolPage({ params }: Props) {
             href={withLocalePrefix(`${BUSINESS_TOOLS_PATH}/marketplace-seller-payout`, locale)}
             className="inline-flex items-center rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90"
           >
-            {locale === "hi" ? "सेलर पेआउट जाँचें" : "Open Seller Payout Check"} →
+            {locale === "hi" ? "सेलर पेआउट जाँचें" : "Open Seller Payout Check"}<InlineForwardArrow />
           </Link>
         </aside>
       )}

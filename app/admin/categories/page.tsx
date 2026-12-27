@@ -49,7 +49,8 @@ export default function AdminCategoriesPage() {
       </div>
 
       <div className="rounded-2xl border border-[#e5d9c7] bg-card overflow-hidden shadow-sm dark:border-white/10">
-        <table className="w-full">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[34rem]">
           <thead className="text-left text-xs uppercase tracking-widest text-muted-foreground bg-muted/40">
             <tr>
               <th className="p-4">Category</th>
@@ -102,6 +103,7 @@ export default function AdminCategoriesPage() {
             })}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

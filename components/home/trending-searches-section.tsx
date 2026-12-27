@@ -27,10 +27,10 @@ function TrendCard({
       <LocaleLink
         href={trend.href}
         className={cn(
-          "group relative flex h-full min-h-[176px] flex-col overflow-hidden rounded-2xl border border-border/70 bg-background/90 shadow-[var(--v2-shadow-sm)]",
+          "group relative flex h-full min-h-[176px] flex-col overflow-hidden rounded-2xl border border-emerald-500/30 bg-background/90 shadow-[var(--v2-shadow-sm)]",
           "transition-[border-color,box-shadow,transform] duration-300",
-          "hover:border-orange-500/40 hover:shadow-[var(--v2-shadow-md)]",
-          "before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:bg-gradient-to-r before:from-orange-500/0 before:via-orange-500/70 before:to-orange-500/0"
+          "hover:border-emerald-500/55 hover:shadow-[var(--v2-shadow-md)]",
+          "before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:bg-gradient-to-r before:from-emerald-500/0 before:via-emerald-500/60 before:to-emerald-500/0"
         )}
       >
         <div className="relative">
@@ -97,7 +97,7 @@ export function TrendingSearchesSection({ items }: Props) {
               <Search className="h-3.5 w-3.5" />
               {t("home.trendSearchesEyebrow", "Most searched in India")}
             </p>
-            <h2 className="font-display flex flex-nowrap items-center gap-2.5 text-3xl font-bold tracking-tight md:text-4xl">
+            <h2 className="font-display flex flex-nowrap items-center gap-2.5 text-2xl font-bold tracking-tight sm:text-3xl">
               <span
                 className="relative inline-flex h-2.5 w-2.5 shrink-0 rounded-full bg-orange-500 animate-pulse motion-reduce:animate-none"
                 aria-hidden
@@ -120,10 +120,10 @@ export function TrendingSearchesSection({ items }: Props) {
           </div>
           <LocaleLink
             href="/trending"
-            className="hidden shrink-0 sm:inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            className="group hidden shrink-0 sm:inline-flex items-center gap-1.5 rounded-full border border-transparent px-3 py-1 text-sm font-medium text-muted-foreground transition-all duration-200 hover:border-border/60 hover:bg-card/80 hover:text-foreground hover:shadow-sm"
           >
             {t("home.trendSearchesAll", "All trending")}{" "}
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
           </LocaleLink>
         </div>
 
@@ -137,7 +137,7 @@ export function TrendingSearchesSection({ items }: Props) {
             <LocaleLink
               key={`chip-${trend.slug}`}
               href={trend.href}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border/70 bg-card px-3 py-1.5 text-xs font-medium transition hover:border-red-500/35 hover:bg-muted/60"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-500/30 bg-card px-3 py-1.5 text-xs font-medium transition hover:border-emerald-500/55 hover:bg-emerald-500/[0.05] dark:border-emerald-400/25 dark:hover:border-emerald-400/50"
             >
               <TrendingUp className="h-3 w-3 shrink-0 text-red-500" aria-hidden />
               {trend.title}

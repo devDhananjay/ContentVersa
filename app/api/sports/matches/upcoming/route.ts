@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { getUpcomingMatches, sportsApiErrorMessage } from "@/lib/sports/data";
+import { getCricketMatchList, sportsApiErrorMessage } from "@/lib/sports/data";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const data = await getUpcomingMatches();
+    const data = await getCricketMatchList("upcoming");
     return NextResponse.json({ data });
   } catch (err) {
     return NextResponse.json(

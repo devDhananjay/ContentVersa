@@ -7,7 +7,7 @@ import {
   Sparkles,
   Loader2,
   Flame,
-  ExternalLink,
+  ArrowRight,
   RefreshCw,
   Eye,
   Pencil,
@@ -276,7 +276,7 @@ export function AiArticleGenerator() {
             {isPublished && (
               <Link href={`/blog/${lastGenerated.slug}`} target="_blank">
                 <Button variant="gradient" size="sm" className="gap-1.5">
-                  View live <ExternalLink className="h-3.5 w-3.5" />
+                  View live <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               </Link>
             )}

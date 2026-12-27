@@ -22,13 +22,22 @@ export default async function AdminBlogsPage() {
             <ArrowLeft className="h-4 w-4" /> Admin home
           </Button>
         </Link>
-        <h1 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight flex items-center gap-3">
-          <FileText className="h-8 w-8 text-neon-purple" />
-          All blogs
-        </h1>
-        <p className="text-muted-foreground mt-1">
-          Click any post to read full content, author info, and approval history.
-        </p>
+        <div className="flex items-start gap-3.5 rounded-[1.5rem] border border-[#e5d9c7] bg-gradient-to-r from-[hsl(var(--saffron)/0.14)] via-[#faf7f1] to-card p-5 shadow-sm sm:p-6 dark:border-white/10 dark:via-card">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#20212b] text-[#f4c98d] shadow-md dark:bg-[#f0c992] dark:text-[#20212b]" aria-hidden="true">
+            <FileText className="size-5" />
+          </span>
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#94601f] dark:text-[#e8bf87]">
+              Content library
+            </p>
+            <h1 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight">
+              All blogs ({all.length})
+            </h1>
+            <p className="text-sm text-muted-foreground mt-0.5">
+              Click any post to read full content, author info, and approval history.
+            </p>
+          </div>
+        </div>
       </div>
 
       <AdminBlogsTable

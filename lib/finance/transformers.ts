@@ -5,6 +5,7 @@ type YahooQuote = {
   shortName?: string;
   longName?: string;
   regularMarketPrice?: number;
+  regularMarketTime?: unknown;
   regularMarketChange?: number;
   regularMarketChangePercent?: number;
   currency?: string;
@@ -19,7 +20,9 @@ export function toStockQuote(raw: unknown): StockQuote | null {
   if (!raw || typeof raw !== "object") return null;
   const q = raw as YahooQuote;
   const price = q.regularMarketPrice;
-  if (price == null || !q.symbol) return null;
+  if (typeof price !== "number" || !Number.isFinite(price) || price <= 0 || !q.symbol) return null;
+  const time = q.regularMarketTime;
+  const quoteDate = time instanceof Date ? time : typeof time === "number" ? new Date(time * 1000) : undefined;
 
   return {
     symbol: q.symbol,
@@ -28,6 +31,7 @@ export function toStockQuote(raw: unknown): StockQuote | null {
     change: q.regularMarketChange ?? 0,
     changePercent: q.regularMarketChangePercent ?? 0,
     currency: q.currency ?? "INR",
+    quotedAt: quoteDate && Number.isFinite(quoteDate.getTime()) ? quoteDate.toISOString() : undefined,
     previousClose: q.regularMarketPreviousClose,
     dayHigh: q.regularMarketDayHigh,
     dayLow: q.regularMarketDayLow,

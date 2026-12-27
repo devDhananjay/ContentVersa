@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Download, ExternalLink, Mail } from "lucide-react";
+import { ArrowRight, Download, Mail } from "lucide-react";
 import { HubAdSense } from "@/components/ads/hub-adsense";
 import { RelatedHubs } from "@/components/seo/related-hubs";
 import { PageBack } from "@/components/site/page-back";
@@ -179,7 +179,7 @@ export default async function PressKitPage() {
                   className="inline-flex items-center gap-1.5 text-sm font-medium hover:text-neon-purple"
                 >
                   {item.label}
-                  <ExternalLink className="h-3.5 w-3.5 opacity-60" aria-hidden />
+                  <ArrowRight className="h-3.5 w-3.5 opacity-60" aria-hidden />
                 </Link>
                 <span className="ml-2 text-xs text-muted-foreground break-all">
                   {SITE.url}

@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { TrendingDown, TrendingUp } from "lucide-react";
+import { Minus, TrendingDown, TrendingUp } from "lucide-react";
 
 interface ChangeBadgeProps {
   change: number;
@@ -14,14 +14,15 @@ export function ChangeBadge({
   size = "sm",
   className,
 }: ChangeBadgeProps) {
-  const up = changePercent >= 0;
-  const Icon = up ? TrendingUp : TrendingDown;
+  const up = changePercent > 0;
+  const flat = changePercent === 0;
+  const Icon = flat ? Minus : up ? TrendingUp : TrendingDown;
 
   return (
     <span
       className={cn(
         "inline-flex items-center gap-0.5 font-medium tabular-nums",
-        up ? "text-emerald-500" : "text-red-500",
+        flat ? "text-muted-foreground" : up ? "text-emerald-500" : "text-red-500",
         size === "xs" && "text-[9px]",
         size === "sm" && "text-[10px]",
         size === "md" && "text-xs",
@@ -29,7 +30,9 @@ export function ChangeBadge({
       )}
     >
       <Icon
+        aria-hidden="true"
         className={cn(
+          "shrink-0",
           size === "xs" && "h-2 w-2",
           size === "sm" && "h-2.5 w-2.5",
           size === "md" && "h-3 w-3"

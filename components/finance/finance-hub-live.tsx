@@ -1,53 +1,57 @@
 "use client";
 
-import * as React from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FINANCE_HUB_POLL_MS } from "@/lib/finance/constants";
 import type { FinanceHubData } from "@/lib/finance/types";
 import { FinanceDashboard } from "./finance-dashboard";
 
-export function FinanceHubLive({
-  initialData,
-}: {
-  initialData: FinanceHubData;
-}) {
-  const [data, setData] = React.useState<FinanceHubData>(initialData);
-  const lastTsRef = React.useRef<string>(initialData.updatedAt);
+export function FinanceHubLive({ initialData, children }: { initialData: FinanceHubData | null; children?: React.ReactNode }) {
+  const [data, setData] = useState(initialData);
+  const [updating, setUpdating] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const request = useRef<AbortController | null>(null);
 
-  React.useEffect(() => {
-    const ac = new AbortController();
-
-    async function tick() {
-      if (document.visibilityState !== "visible") return;
-
-      try {
-        const res = await fetch("/api/finance/hub", {
-          signal: ac.signal,
-          cache: "no-store",
-        });
-        if (!res.ok) return;
-        const next = (await res.json()) as FinanceHubData;
-        if (next.updatedAt !== lastTsRef.current) {
-          lastTsRef.current = next.updatedAt;
-          setData(next);
-        }
-      } catch {
-        // Ignore transient network failures during polling.
+  const refresh = useCallback(async () => {
+    if (request.current || document.visibilityState !== "visible") return;
+    const controller = new AbortController();
+    request.current = controller;
+    setUpdating(true);
+    try {
+      const response = await fetch("/api/finance/hub", {
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12_000)]),
+        cache: "no-store",
+      });
+      if (!response.ok) throw new Error("Market snapshot unavailable");
+      const next = await response.json() as FinanceHubData;
+      if (controller.signal.aborted) return;
+      setData((current) => !current ||
+        next.updatedAt > current.updatedAt ||
+        (next.updatedAt === current.updatedAt && next.stale !== current.stale) ? next : current);
+      setFailed(false);
+    } catch {
+      if (!controller.signal.aborted) setFailed(true);
+    } finally {
+      if (request.current === controller) {
+        request.current = null;
+        setUpdating(false);
       }
     }
-
-    void tick();
-    const timer = setInterval(() => void tick(), FINANCE_HUB_POLL_MS);
-    const onVisible = () => {
-      if (document.visibilityState === "visible") void tick();
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      ac.abort();
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisible);
-    };
   }, []);
 
-  return <FinanceDashboard data={data} />;
-}
+  useEffect(() => {
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), FINANCE_HUB_POLL_MS);
+    const visible = () => { if (document.visibilityState === "visible") void refresh(); };
+    window.addEventListener("online", visible);
+    document.addEventListener("visibilitychange", visible);
+    return () => {
+      request.current?.abort();
+      request.current = null;
+      window.clearInterval(timer);
+      window.removeEventListener("online", visible);
+      document.removeEventListener("visibilitychange", visible);
+    };
+  }, [refresh]);
 
+  return <FinanceDashboard data={data} updating={updating} failed={failed} refresh={() => void refresh()}>{children}</FinanceDashboard>;
+}

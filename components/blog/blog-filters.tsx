@@ -2,9 +2,9 @@
 
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Search, Sparkles, X } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { FilterButton } from "@/components/ui/filter-button";
 import {
   Select,
   SelectContent,
@@ -82,7 +82,7 @@ export function BlogFilters({
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={t("blog.searchPlaceholder")}
-            className="pl-9 h-9 text-sm"
+            className="h-11 pl-9 text-sm"
           />
           {q ? (
             <button
@@ -103,7 +103,7 @@ export function BlogFilters({
             value={activeSort}
             onValueChange={(v) => setParams({ sort: v === "trending" ? undefined : v })}
           >
-            <SelectTrigger className="w-full sm:w-44 h-9 text-sm">
+            <SelectTrigger className="h-11 w-full text-sm sm:w-44">
               <SelectValue placeholder={t("blog.sortTrending")} />
             </SelectTrigger>
             <SelectContent>
@@ -114,9 +114,7 @@ export function BlogFilters({
               ))}
             </SelectContent>
           </Select>
-          <Button type="submit" variant="gradient" size="sm" className="gap-1.5 h-9 px-3">
-            <Sparkles className="h-3.5 w-3.5" /> {t("common.apply")}
-          </Button>
+          <FilterButton size="sm">{t("common.apply")}</FilterButton>
         </div>
       </form>
 
@@ -124,13 +122,15 @@ export function BlogFilters({
         <button
           type="button"
           onClick={() => setParams({ category: undefined })}
+          aria-pressed={!activeCategory}
           className={cn(
-            "shrink-0 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors",
+            "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             !activeCategory
               ? "bg-foreground text-background border-foreground"
               : "bg-card hover:border-foreground/40"
           )}
         >
+          <SlidersHorizontal aria-hidden="true" className="size-3.5 shrink-0" />
           {t("common.all")}
         </button>
         {CATEGORIES.map((c) => {
@@ -139,6 +139,7 @@ export function BlogFilters({
             <button
               key={c.slug}
               type="button"
+              aria-pressed={active}
               onClick={() =>
                 setParams({ category: active ? undefined : c.slug })
               }
@@ -157,8 +158,8 @@ export function BlogFilters({
       </div>
 
       {(activeCategory || defaultQuery || (activeSort && activeSort !== "trending")) && (
-        <p className="text-xs text-muted-foreground">
-          {t("common.filters")}:
+        <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+          {t("common.filters")}
           {activeCategory ? (
             <span className="ml-1 font-medium text-foreground">
               {t(
@@ -181,17 +182,18 @@ export function BlogFilters({
               })()}
             </span>
           ) : null}
-          <button
-            type="button"
-            className="ml-2 underline underline-offset-2 hover:text-foreground"
+          <FilterButton
+            action="clear"
+            size="sm"
+            className="ml-1"
             onClick={() => {
               setQ("");
               router.push("/blogs");
             }}
           >
             {t("common.clearAll")}
-          </button>
-        </p>
+          </FilterButton>
+        </div>
       )}
     </div>
   );

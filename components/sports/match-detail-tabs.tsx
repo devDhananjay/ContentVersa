@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { ClipboardList, MessageSquareText } from "lucide-react";
 import type {
   CommentaryItem,
   MatchScorecard,
@@ -70,16 +71,18 @@ export function MatchDetailTabs({
         {hasScorecard && (
           <TabsTrigger
             value="scorecard"
-            className="rounded-none border-b-2 border-transparent data-[state=active]:border-neon-cyan"
+            className="gap-1.5 rounded-none border-b-2 border-transparent data-[state=active]:border-blue-500"
           >
+            <ClipboardList className="size-4" aria-hidden="true" />
             Scorecard
           </TabsTrigger>
         )}
         {hasCommentary && (
           <TabsTrigger
             value="commentary"
-            className="rounded-none border-b-2 border-transparent data-[state=active]:border-neon-cyan"
+            className="gap-1.5 rounded-none border-b-2 border-transparent data-[state=active]:border-blue-500"
           >
+            <MessageSquareText className="size-4" aria-hidden="true" />
             Commentary
           </TabsTrigger>
         )}
@@ -102,7 +105,7 @@ export function MatchDetailTabs({
                 className={cn(
                   "rounded-xl border p-3 text-sm",
                   c.eventType === "WICKET" && "border-red-500/30 bg-red-500/5",
-                  c.eventType === "FOUR" && "border-neon-cyan/30 bg-neon-cyan/5",
+                  c.eventType === "FOUR" && "border-blue-500/30 bg-blue-500/5",
                   c.eventType === "SIX" && "border-neon-purple/30 bg-neon-purple/5"
                 )}
               >
@@ -121,23 +124,23 @@ export function MatchDetailTabs({
   );
 }
 
-function InningsBlock({ innings }: { innings: ScorecardInnings }) {
+export function InningsBlock({ innings }: { innings: ScorecardInnings }) {
   return (
-    <div>
-      <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+    <section className="overflow-hidden rounded-2xl border bg-card">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b bg-blue-100 px-4 py-3 text-slate-900 sm:px-5 dark:bg-[#192943] dark:text-blue-50">
         <h3 className="font-display font-bold text-lg">{innings.teamName}</h3>
-        <p className="font-mono text-neon-cyan">
-          {innings.score} ({innings.overs} ov)
+        <p className="font-mono text-current">
+          {innings.score}{innings.overs && !innings.score.includes("(") ? ` (${innings.overs} ov)` : ""}
           {innings.runRate ? ` · RR ${innings.runRate.toFixed(2)}` : ""}
         </p>
       </div>
 
       {innings.batsmen.length > 0 && (
-        <div className="overflow-x-auto mb-4">
-          <table className="w-full text-xs min-w-[480px]">
+        <div className="overflow-x-auto px-4 pb-3 sm:px-5">
+          <table className="w-full text-xs tabular-nums min-w-[350px]">
             <thead>
               <tr className="text-muted-foreground border-b">
-                <th className="text-left py-2 font-medium">Batsman</th>
+                <th className="text-left py-2 font-medium">Batter</th>
                 <th className="text-right py-2 px-2 font-medium">R</th>
                 <th className="text-right py-2 px-2 font-medium">B</th>
                 <th className="text-right py-2 px-2 font-medium">4s</th>
@@ -147,7 +150,7 @@ function InningsBlock({ innings }: { innings: ScorecardInnings }) {
             </thead>
             <tbody>
               {innings.batsmen.map((b) => (
-                <tr key={b.name} className="border-b border-border/40">
+                <tr key={b.name} className="border-b border-border/40 even:bg-muted/30 last:border-0">
                   <td className="py-2">
                     <span className="font-medium">{b.name}</span>
                     {b.isCaptain && (
@@ -160,7 +163,7 @@ function InningsBlock({ innings }: { innings: ScorecardInnings }) {
                       <p className="text-[10px] text-muted-foreground">{b.dismissal}</p>
                     )}
                     {!b.dismissal && b.runs > 0 && (
-                      <p className="text-[10px] text-neon-cyan">not out</p>
+                      <p className="text-[10px] text-blue-700 dark:text-blue-300">not out</p>
                     )}
                   </td>
                   <td className="text-right py-2 px-2 font-semibold">{b.runs}</td>
@@ -176,12 +179,12 @@ function InningsBlock({ innings }: { innings: ScorecardInnings }) {
       )}
 
       {innings.extras && (
-        <p className="text-xs text-muted-foreground mb-3">Extras: {innings.extras}</p>
+        <p className="text-xs text-muted-foreground border-b px-4 py-2 sm:px-5">Extras: {innings.extras}</p>
       )}
 
       {innings.bowlers.length > 0 && (
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs min-w-[400px]">
+        <div className="overflow-x-auto px-4 pb-3 sm:px-5">
+          <table className="w-full text-xs tabular-nums min-w-[330px]">
             <thead>
               <tr className="text-muted-foreground border-b">
                 <th className="text-left py-2 font-medium">Bowler</th>
@@ -194,7 +197,7 @@ function InningsBlock({ innings }: { innings: ScorecardInnings }) {
             </thead>
             <tbody>
               {innings.bowlers.map((b) => (
-                <tr key={b.name} className="border-b border-border/40">
+                <tr key={b.name} className="border-b border-border/40 even:bg-muted/30 last:border-0">
                   <td className="py-2 font-medium">{b.name}</td>
                   <td className="text-right py-2 px-2">{b.overs}</td>
                   <td className="text-right py-2 px-2">{b.maidens}</td>
@@ -207,6 +210,6 @@ function InningsBlock({ innings }: { innings: ScorecardInnings }) {
           </table>
         </div>
       )}
-    </div>
+    </section>
   );
 }

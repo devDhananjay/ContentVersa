@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineForwardArrow } from "@/components/ui/inline-forward-arrow";
 import { requestToolDownload } from "@/lib/tools/download-client";
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useState } from "react";
@@ -431,13 +432,13 @@ export function BusinessVerseDukaan() {
       {/* Cross links to specialized invoice & business calculators */}
       <div className="flex flex-wrap gap-2 text-xs">
         <Link href="/tools/business/invoice-generator" className="rounded-full border px-3 py-1.5 font-medium hover:border-primary">
-          <Download className="mr-1 inline h-3.5 w-3.5 text-primary" /> GST / Non-GST / Proforma / Quotation / PO / Challan Maker →
+          <Download className="mr-1 inline h-3.5 w-3.5 text-primary" /> GST / Non-GST / Proforma / Quotation / PO / Challan Maker<InlineForwardArrow />
         </Link>
         <Link href="/tools/finance/reverse-gst" className="rounded-full border px-3 py-1.5 font-medium hover:border-primary">
-          Reverse GST Calculator →
+          Reverse GST Calculator<InlineForwardArrow />
         </Link>
         <Link href="/tools/business/marketplace-seller-payout" className="rounded-full border px-3 py-1.5 font-medium hover:border-primary">
-          Meesho / Amazon Payout Check →
+          Meesho / Amazon Payout Check<InlineForwardArrow />
         </Link>
       </div>
     </div>

@@ -8,19 +8,21 @@ import type { MatchGroup, TeamPlayer } from "@/lib/sports/types";
 
 interface TeamDetailTabsProps {
   players: TeamPlayer[];
+  squadLabel?: string;
   schedule: MatchGroup[];
   results: MatchGroup[];
 }
 
 export function TeamDetailTabs({
   players,
+  squadLabel = "Squad",
   schedule,
   results,
 }: TeamDetailTabsProps) {
   return (
     <Tabs defaultValue="squad">
       <TabsList className="w-full justify-start h-auto flex-wrap gap-1">
-        <TabsTrigger value="squad">Squad ({players.length})</TabsTrigger>
+        <TabsTrigger value="squad">{squadLabel} ({players.length})</TabsTrigger>
         <TabsTrigger value="schedule">Schedule</TabsTrigger>
         <TabsTrigger value="results">Results</TabsTrigger>
       </TabsList>

@@ -251,7 +251,7 @@ export async function sendPushToUsersBulk(
  */
 export async function sendPushToAllSubscribers(
   payload: PushPayload,
-  topic = "trending"
+  topic: EditorialPushTopic = "trending"
 ): Promise<{ matched: number; sent: number; invalid: number; failed: number }> {
   const stats = { matched: 0, sent: 0, invalid: 0, failed: 0 };
   const { prisma, isDatabaseConfigured } = await import("@/lib/prisma");
@@ -262,12 +262,7 @@ export async function sendPushToAllSubscribers(
       select: { id: true, userId: true, token: true, updatedAt: true },
     }),
     prisma.siteSetting.findMany({
-      where: {
-        OR: [
-          { key: { startsWith: "alerts.editorial." } },
-          { key: { startsWith: "alerts.browser." } },
-        ],
-      },
+      where: { key: { startsWith: "alerts.editorial." } },
       select: { key: true, valueJson: true, updatedAt: true },
     }),
   ]);
@@ -277,8 +272,12 @@ export async function sendPushToAllSubscribers(
     if (row.token) byToken.set(row.token, { kind: "user", id: row.id, userId: row.userId, updatedAt: row.updatedAt });
   }
   for (const row of guestSettings) {
-    const tok = (row.valueJson as { token?: string } | null)?.token;
-    if (tok && !byToken.has(tok)) {
+    const device = row.valueJson as { token?: string; channels?: EditorialPushTopic[] } | null;
+    const tok = device?.token;
+    if (!tok) continue;
+    if (!device?.channels?.includes(topic)) {
+      byToken.delete(tok);
+    } else if (!byToken.has(tok)) {
       byToken.set(tok, { kind: "guest", key: row.key, updatedAt: row.updatedAt });
     }
   }

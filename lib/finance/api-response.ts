@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
-import { FINANCE_CACHE_TTL } from "./constants";
+import { FINANCE_MARKET_REFRESH_SECONDS } from "./constants";
 
 /** JSON response with CDN/browser cache aligned to server TTL. */
 export function financeJsonResponse<T>(data: T, status = 200) {
-  const maxAge = Math.max(30, Math.floor(FINANCE_CACHE_TTL / 2));
+  const maxAge = 15;
   return NextResponse.json(data, {
     status,
     headers: {
-      "Cache-Control": `public, s-maxage=${maxAge}, stale-while-revalidate=${FINANCE_CACHE_TTL}`,
+      "Cache-Control": status >= 400 ? "no-store" : `public, s-maxage=${maxAge}, stale-while-revalidate=${FINANCE_MARKET_REFRESH_SECONDS}`,
     },
   });
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { ExternalLink } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { refreshSearchReport } from "./actions";
 
@@ -18,7 +18,7 @@ export function SearchReportRefresh({ consoleUrl, period, canRefresh }: {
       <div className="flex flex-nowrap items-center gap-2">
         <Button asChild variant="outline" size="sm" className="shrink-0">
           <a href={consoleUrl} target="_blank" rel="noreferrer">
-            Search Console <ExternalLink aria-hidden="true" className="size-3.5" />
+            Search Console <ArrowRight aria-hidden="true" className="size-3.5" />
           </a>
         </Button>
         {canRefresh && <Button type="submit" loading={pending} variant="outline" size="sm" className="shrink-0">Refresh report</Button>}

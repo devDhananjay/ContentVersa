@@ -13,6 +13,7 @@ import {
 } from "@/lib/seo/toi-rss";
 import { getNewsEditorialCover, getNewsSourceUrl } from "@/lib/seo/news-editorial-cover";
 import { toiNonReportingBriefingFilters, toiReportingArticleId } from "@/lib/seo/toi-article-fetch";
+import { getCricketRssNews } from "@/lib/sports/espn-news";
 import { tokenizeSearch } from "@/lib/search/smart-match";
 
 export type LiveNewsCard = {
@@ -27,7 +28,6 @@ export type LiveNewsCard = {
   topicCategory?: string;
   publishedAt: string;
   hasBriefing: boolean;
-  /** Always false for home — we keep readers on ContentVerse */
   isExternal: boolean;
   imageUrl?: string | null;
 };
@@ -499,11 +499,32 @@ export async function getNewsTrendingKeywords(topN = 5): Promise<string[]> {
  */
 export async function getNewsDesk(limit = 600): Promise<NewsDeskPayload> {
   const sinceHours = NEWS_DESK_MONTH_HOURS;
-  const cards = await fetchLiveNewsUncached(limit, {
-    briefLimit: Math.max(limit, 600),
-    sinceHours,
-    maxRss: 24,
-  });
+  const [localCards, cricketHeadlines] = await Promise.all([
+    fetchLiveNewsUncached(limit, {
+      briefLimit: Math.max(limit, 600),
+      sinceHours,
+      maxRss: 24,
+    }),
+    getCricketRssNews(),
+  ]);
+  const cricketCards = cricketHeadlines.slice(0, 12).flatMap((item): LiveNewsCard[] =>
+    item.href ? [{
+      id: `cricket-${item.id}`,
+      title: item.headline,
+      href: item.href,
+      excerpt: "",
+      categoryLabel: "Cricket",
+      feedLabel: "Cricket",
+      feedKey: "cricket",
+      imageUrl: item.imageUrl,
+      publishedAt: item.publishedAt,
+      hasBriefing: false,
+      isExternal: true,
+    }] : []
+  );
+  const cards = [...localCards, ...cricketCards]
+    .sort((a, b) => Date.parse(b.publishedAt || "1970-01-01") - Date.parse(a.publishedAt || "1970-01-01"))
+    .slice(0, limit);
   const rawItems = cards.map((card) => ({
     ...card,
     topicCategory: getNewsRecommendationCategory(card.title, card.excerpt),

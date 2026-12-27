@@ -4,7 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, X, Eye, MessageSquare, Loader2, Send } from "lucide-react";
+import { Check, Clock, X, XCircle, Eye, MessageSquare, Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -322,9 +322,9 @@ export function ModerationQueue({
         onValueChange={(v) => setTab(v as typeof tab)}
       >
         <TabsList>
-          <TabsTrigger value="pending">Pending ({filteredPending.length})</TabsTrigger>
-          <TabsTrigger value="rejected">Rejected ({filteredRejected.length})</TabsTrigger>
-          <TabsTrigger value="proposals">Proposals sent</TabsTrigger>
+          <TabsTrigger value="pending" className="gap-1.5"><Clock className="size-3.5" aria-hidden="true" />Pending ({filteredPending.length})</TabsTrigger>
+          <TabsTrigger value="rejected" className="gap-1.5"><XCircle className="size-3.5" aria-hidden="true" />Rejected ({filteredRejected.length})</TabsTrigger>
+          <TabsTrigger value="proposals" className="gap-1.5"><Send className="size-3.5" aria-hidden="true" />Proposals sent</TabsTrigger>
         </TabsList>
         <TabsContent value="pending" className="space-y-4">
           {filteredPending.length === 0 ? (

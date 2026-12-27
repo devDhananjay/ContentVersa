@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Flame, ExternalLink, ArrowRight, Newspaper } from "lucide-react";
+import { Flame, ArrowRight, Newspaper } from "lucide-react";
 import { buildMetadata, SITE } from "@/lib/seo";
 import {
   localTrendSummary,
@@ -198,7 +198,7 @@ export default async function TrendingTopicPage({ params }: Props) {
                   rel="noopener noreferrer"
                   className="group flex items-start gap-3 rounded-xl border border-border/50 bg-card/60 p-4 transition hover:border-orange-400/40"
                 >
-                  <ExternalLink className="mt-0.5 h-4 w-4 shrink-0 text-orange-400" />
+                  <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-orange-400" />
                   <div className="min-w-0">
                     <p className="font-semibold leading-snug group-hover:text-orange-300">
                       {n.title}

@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineForwardArrow } from "@/components/ui/inline-forward-arrow";
 import { requestToolDownload } from "@/lib/tools/download-client";
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useState } from "react";
@@ -8,7 +9,7 @@ import {
   CalendarPlus,
   CheckCircle2,
   Clock,
-  ExternalLink,
+  ArrowRight,
   FileCheck2,
   ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -239,7 +240,7 @@ export function ExamPreparation({ presets }: { presets: Array<ExamPreset & { id:
                     }
                   >
                     {isHi ? "आधिकारिक पोर्टल पर आवेदन करें" : "Apply on Official Portal"}
-                    <ExternalLink className="h-3.5 w-3.5" />
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </a>
                 </Button>
               </div>
@@ -257,7 +258,7 @@ export function ExamPreparation({ presets }: { presets: Array<ExamPreset & { id:
                 </p>
                 <div className="flex flex-wrap items-center gap-3 text-xs">
                   <Link href={ageCalcPath} className="font-medium text-primary hover:underline">
-                    {isHi ? "आयु पात्रता कैलकुलेटर खोलें →" : "Check exact age on Exam Age Calculator →"}
+                    {isHi ? "आयु पात्रता कैलकुलेटर खोलें" : "Check exact age on Exam Age Calculator"}<InlineForwardArrow />
                   </Link>
                   <a
                     href={preset.source}

@@ -78,6 +78,7 @@ export const FINANCE_CACHE_TTL =
     : 300;
 
 /** Client poll intervals — keep low to avoid hammering Yahoo on every page. */
-export const FINANCE_TICKER_POLL_MS = 120_000;
-export const FINANCE_HUB_POLL_MS = 120_000;
-export const FINANCE_STOCK_POLL_MS = 120_000;
+export const FINANCE_MARKET_REFRESH_SECONDS = 60;
+export const FINANCE_TICKER_POLL_MS = 30_000;
+export const FINANCE_HUB_POLL_MS = 30_000;
+export const FINANCE_STOCK_POLL_MS = 30_000;

@@ -3,9 +3,6 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Bell, BellOff, Loader2 } from "lucide-react";
-import { useLocale } from "@/components/i18n/use-dictionary";
-import { EDITORIAL_PUSH_SETTINGS_PATH } from "@/lib/notifications/editorial-topics";
-import { withLocalePrefix } from "@/lib/i18n/config";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
@@ -15,29 +12,24 @@ import { toast } from "sonner";
  */
 export function CricketAlertSubscribe() {
   const router = useRouter();
-  const locale = useLocale();
   const [subscribed, setSubscribed] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
   const [busy, setBusy] = React.useState(false);
-  const [signedIn, setSignedIn] = React.useState(true);
+  const [signedIn, setSignedIn] = React.useState(false);
 
   React.useEffect(() => {
     fetch("/api/sports/cricket-alerts/subscribe", { credentials: "include" })
       .then((r) => r.json())
       .then((data: { subscribed?: boolean; signedIn?: boolean }) => {
         if (typeof data.subscribed === "boolean") setSubscribed(data.subscribed);
-        if (data.signedIn === false) setSignedIn(false);
+        setSignedIn(data.signedIn === true);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
 
   const toggle = async () => {
-    if (busy || loading) return;
-    if (!signedIn) {
-      router.push("/auth/sign-in?next=/sports");
-      return;
-    }
+    if (busy || loading || !signedIn) return;
     setBusy(true);
     try {
       const res = await fetch("/api/sports/cricket-alerts/subscribe", {
@@ -45,7 +37,7 @@ export function CricketAlertSubscribe() {
         credentials: "include",
       });
       if (res.status === 401) {
-        router.push("/auth/sign-in?next=/sports");
+        router.push("/auth/sign-in?next=/dashboard/settings");
         return;
       }
       if (!res.ok) {
@@ -58,7 +50,7 @@ export function CricketAlertSubscribe() {
       setSubscribed(next);
       toast.success(
         next
-          ? "Subscribed — you'll get alerts 30 min before matches."
+          ? "Subscribed — you'll get match reminders, start, live score & result alerts."
           : "Unsubscribed — no more cricket match alerts."
       );
     } catch {
@@ -68,50 +60,43 @@ export function CricketAlertSubscribe() {
     }
   };
 
+  if (!signedIn) return null;
+
   return (
-    <div className="container">
-      <div className="flex flex-col gap-3 rounded-2xl border border-neon-cyan/25 bg-neon-cyan/5 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3">
-          <div className="mt-0.5 rounded-xl bg-neon-cyan/15 p-2">
-            <Bell className="h-4 w-4 text-neon-cyan" />
-          </div>
-          <div>
-            <p className="text-sm font-semibold">Cricket match alerts</p>
-            <p className="text-xs text-muted-foreground">
-              Want a notification 30 minutes before upcoming matches? Subscribe
-              so you never miss the toss or the first ball.
-            </p>
-          </div>
+    <section className="flex flex-col gap-3 rounded-2xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <div className="flex items-start gap-3">
+        <div className="mt-0.5 rounded-xl bg-blue-500/15 p-2">
+          <Bell className="h-4 w-4 text-blue-700 dark:text-blue-300" />
         </div>
-        {!loading && !signedIn ? (
-          <Button asChild className="shrink-0">
-            <a href={withLocalePrefix(EDITORIAL_PUSH_SETTINGS_PATH, locale)}>
-              {locale === "hi" ? "ब्राउज़र रिमाइंडर चालू करें" : "Enable browser reminders"}
-            </a>
-          </Button>
-        ) : <Button
-          type="button"
-          size="sm"
-          variant={subscribed ? "outline" : "default"}
-          className="shrink-0 gap-2"
-          disabled={loading || busy}
-          onClick={() => void toggle()}
-        >
-          {busy || loading ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : subscribed ? (
-            <>
-              <BellOff className="h-4 w-4" />
-              Unsubscribe
-            </>
-          ) : (
-            <>
-              <Bell className="h-4 w-4" />
-              Subscribe
-            </>
-          )}
-        </Button>}
+        <div>
+          <h2 className="text-sm font-semibold">Cricket alerts in your account</h2>
+          <p className="text-xs text-muted-foreground">
+            Receive match updates in your ContentVerse notification inbox.
+          </p>
+        </div>
       </div>
-    </div>
+      <Button
+        type="button"
+        size="sm"
+        variant={subscribed ? "outline" : "default"}
+        className="shrink-0 gap-2"
+        disabled={loading || busy}
+        onClick={() => void toggle()}
+      >
+        {busy || loading ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : subscribed ? (
+          <>
+            <BellOff className="h-4 w-4" />
+            Unsubscribe
+          </>
+        ) : (
+          <>
+            <Bell className="h-4 w-4" />
+            Subscribe
+          </>
+        )}
+      </Button>
+    </section>
   );
 }

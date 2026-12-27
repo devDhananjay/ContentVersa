@@ -75,7 +75,7 @@ export function IccRankings({
                     <p className="text-sm font-medium truncate">{p.name}</p>
                     <p className="text-[10px] text-muted-foreground">{p.country}</p>
                   </div>
-                  <span className="text-xs font-mono font-semibold text-neon-cyan">
+                  <span className="text-xs font-mono font-semibold text-blue-700 dark:text-blue-300">
                     {p.rating}
                   </span>
                 </Link>

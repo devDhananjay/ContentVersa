@@ -72,8 +72,8 @@ export function getMatchScoreSummary(match: SportMatch): {
   team2: string;
 } {
   return {
-    team1: formatScoreLine(match.team1Scores),
-    team2: formatScoreLine(match.team2Scores),
+    team1: match.displayScores?.team1 ?? formatScoreLine(match.team1Scores),
+    team2: match.displayScores?.team2 ?? formatScoreLine(match.team2Scores),
   };
 }
 

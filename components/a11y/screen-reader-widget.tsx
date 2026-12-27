@@ -4,7 +4,7 @@ import {
   AudioLines,
   Focus,
   LayoutTemplate,
-  MoveRight,
+  ArrowRight,
   Pause,
   Play,
   RotateCcw,
@@ -192,7 +192,7 @@ export function ScreenReaderWidget() {
                       "assertive"
                     );
                   }}
-                  icon={<MoveRight className="h-4 w-4" />}
+                  icon={<ArrowRight className="h-4 w-4" />}
                   title="Skip to main content"
                   description="WCAG 2.4.1 — bypass repeated blocks"
                 />
@@ -285,7 +285,7 @@ export function ScreenReaderWidget() {
                   id="sr-auto-read-navigate"
                   label="Auto-read on navigation"
                   description="Reads new page content after route changes"
-                  icon={<MoveRight className="h-4 w-4" />}
+                  icon={<ArrowRight className="h-4 w-4" />}
                   isSelected={settings.autoReadOnNavigate}
                   onChange={(value) => {
                     setAutoReadOnNavigate(value);

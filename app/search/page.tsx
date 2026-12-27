@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ArrowRight, Search } from "lucide-react";
+import {
+  ArrowRight, BookOpen, BriefcaseBusiness, ChartNoAxesCombined, Clapperboard, FileText,
+  Film, Landmark, LayoutGrid, Search, SlidersHorizontal, Trophy, Wrench,
+} from "lucide-react";
 import { PageBack } from "@/components/site/page-back";
 import { SiteVoiceSearch } from "@/components/search/site-voice-search";
 import { LocaleLink } from "@/components/i18n/locale-link";
@@ -53,16 +56,16 @@ function HitCard({ hit, featured = false }: { hit: SiteSearchHit; featured?: boo
 }
 
 const SEARCH_GROUPS = [
-  { id: "tools", label: "hubs.searchSectionTools", types: ["tool"] },
-  { id: "guides", label: "hubs.searchSectionGuides", types: ["guide"] },
-  { id: "articles", label: "hubs.searchSectionArticles", types: ["blog"] },
-  { id: "jobs", label: "hubs.searchSectionJobs", types: ["job"] },
-  { id: "schemes", label: "hubs.searchSectionSchemes", types: ["scheme"] },
-  { id: "movies", label: "hubs.searchMovies", types: ["movie"] },
-  { id: "sports", label: "hubs.searchSports", types: ["sport"] },
-  { id: "stocks", label: "hubs.searchStocks", types: ["stock"] },
-  { id: "reels", label: "hubs.searchReels", types: ["reel"] },
-  { id: "pages", label: "hubs.searchSectionPages", types: ["page", "hub"] },
+  { id: "tools", label: "hubs.searchSectionTools", types: ["tool"], icon: Wrench },
+  { id: "guides", label: "hubs.searchSectionGuides", types: ["guide"], icon: BookOpen },
+  { id: "articles", label: "hubs.searchSectionArticles", types: ["blog"], icon: FileText },
+  { id: "jobs", label: "hubs.searchSectionJobs", types: ["job"], icon: BriefcaseBusiness },
+  { id: "schemes", label: "hubs.searchSectionSchemes", types: ["scheme"], icon: Landmark },
+  { id: "movies", label: "hubs.searchMovies", types: ["movie"], icon: Film },
+  { id: "sports", label: "hubs.searchSports", types: ["sport"], icon: Trophy },
+  { id: "stocks", label: "hubs.searchStocks", types: ["stock"], icon: ChartNoAxesCombined },
+  { id: "reels", label: "hubs.searchReels", types: ["reel"], icon: Clapperboard },
+  { id: "pages", label: "hubs.searchSectionPages", types: ["page", "hub"], icon: LayoutGrid },
 ];
 
 export default async function SearchPage({
@@ -113,20 +116,21 @@ async function SearchResults({ q, type, locale }: { q: string; type?: string | s
   const active = groups.find((group) => group.id === type);
   const best = active ? undefined : result.best;
   const hits = (active?.hits ?? result.ranked).filter((hit) => hit.href !== best?.href);
-  const filters = [{ id: "", label: "hubs.searchAll", hits: result.ranked }, ...groups];
+  const filters = [{ id: "", label: "hubs.searchAll", hits: result.ranked, icon: SlidersHorizontal }, ...groups];
 
   return result.total > 0 ? (
     <>
       <nav aria-label={t(dict, "hubs.searchFilters")} className="mt-7 flex flex-wrap gap-2 border-b pb-5">
-        {filters.map(({ id, label, hits: matches }) => {
+        {filters.map(({ id, label, hits: matches, icon: Icon }) => {
           const selected = (active?.id ?? "") === id;
           const search = new URLSearchParams({ q });
           if (id) search.set("type", id);
           return (
             <LocaleLink key={id} href={`/search?${search}`} prefetch={false} scroll={false}
               aria-current={selected ? "page" : undefined}
-              className={cn("inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-medium transition-colors sm:text-sm",
+              className={cn("inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm",
                 selected ? "border-primary/50 bg-primary/10 text-primary" : "bg-card hover:border-primary/50 hover:text-primary")}>
+              <Icon aria-hidden="true" className="size-3.5 shrink-0" />
               {t(dict, label)}
               <span className="tabular-nums opacity-75">{matches.length}</span>
             </LocaleLink>

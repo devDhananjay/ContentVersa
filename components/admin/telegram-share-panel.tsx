@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Copy, Check, ExternalLink, MessageCircle } from "lucide-react";
+import { Copy, Check, ArrowRight, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -81,7 +81,7 @@ function CopyButtons({
       </Button>
       <Button type="button" size="sm" variant="ghost" asChild>
         <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5">
-          <ExternalLink className="h-3.5 w-3.5" />
+          <ArrowRight className="h-3.5 w-3.5" />
           Open
         </a>
       </Button>

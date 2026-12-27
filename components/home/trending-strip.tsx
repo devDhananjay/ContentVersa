@@ -53,7 +53,7 @@ export function TrendingStrip() {
                   key={`${t.href}-${i}`}
                   href={t.href || `/trending/${t.slug || ""}`}
                   prefetch
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border/50 bg-card/80 px-3 py-1.5 text-xs font-semibold transition hover:border-orange-400/50 hover:bg-orange-500/10 hover:text-orange-300"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-500/30 bg-card/80 px-3 py-1.5 text-xs font-semibold transition hover:border-emerald-500/55 hover:bg-emerald-500/[0.06] dark:border-emerald-400/25 dark:hover:border-emerald-400/50"
                 >
                   <TrendingUp className="h-3 w-3 text-orange-400" />
                   <span className="max-w-[200px] truncate">{t.title}</span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineForwardArrow } from "@/components/ui/inline-forward-arrow";
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -9,7 +10,7 @@ import {
   Calculator,
   CheckCircle2,
   Clock,
-  ExternalLink,
+  ArrowRight,
   Flame,
   GraduationCap,
   Keyboard,
@@ -324,11 +325,11 @@ export function ExamVerseWorkbench() {
               <div className="border-t pt-4 space-y-2">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Specialized Student Calculators</p>
                 <div className="flex flex-wrap gap-2 text-xs">
-                  <Link href="/jobs/tools/exam-age-eligibility" className="rounded-full border px-3 py-1.5 hover:border-primary">Exam Age Eligibility →</Link>
-                  <Link href="/tools/education/cgpa-percentage" className="rounded-full border px-3 py-1.5 hover:border-primary">CGPA to Percentage →</Link>
-                  <Link href="/tools/education/percentage-grade-marks" className="rounded-full border px-3 py-1.5 hover:border-primary">Percentage &amp; Marks →</Link>
-                  <Link href="/tools/education/attendance-calculator" className="rounded-full border px-3 py-1.5 hover:border-primary">75% Attendance →</Link>
-                  <Link href="/tools/docverse/exam-documents" className="rounded-full border px-3 py-1.5 hover:border-primary">Exam Photo &amp; Signature Maker →</Link>
+                  <Link href="/jobs/tools/exam-age-eligibility" className="rounded-full border px-3 py-1.5 hover:border-primary">Exam Age Eligibility<InlineForwardArrow /></Link>
+                  <Link href="/tools/education/cgpa-percentage" className="rounded-full border px-3 py-1.5 hover:border-primary">CGPA to Percentage<InlineForwardArrow /></Link>
+                  <Link href="/tools/education/percentage-grade-marks" className="rounded-full border px-3 py-1.5 hover:border-primary">Percentage &amp; Marks<InlineForwardArrow /></Link>
+                  <Link href="/tools/education/attendance-calculator" className="rounded-full border px-3 py-1.5 hover:border-primary">75% Attendance<InlineForwardArrow /></Link>
+                  <Link href="/tools/docverse/exam-documents" className="rounded-full border px-3 py-1.5 hover:border-primary">Exam Photo &amp; Signature Maker<InlineForwardArrow /></Link>
                 </div>
               </div>
             </CardContent>
@@ -607,16 +608,16 @@ export function ExamVerseWorkbench() {
                 <div key={t.name} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-xs">
                   <span className="font-medium">{t.name}</span>
                   <div className="flex gap-2">
-                    <Link href={t.docTool} className="text-primary hover:underline">Doc Prep →</Link>
+                    <Link href={t.docTool} className="text-primary hover:underline">Doc Prep<InlineForwardArrow /></Link>
                     <a href={t.portal} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
-                      Official <ExternalLink className="h-3 w-3" />
+                      Official <ArrowRight className="h-3 w-3" />
                     </a>
                   </div>
                 </div>
               ))}
               <div className="flex flex-wrap gap-2 pt-2 text-xs">
-                <Link href="/jobs/govt" className="rounded-full border px-3 py-1 hover:border-primary">Sarkari Jobs Hub →</Link>
-                <Link href="/results" className="rounded-full border px-3 py-1 hover:border-primary">Board &amp; Exam Results →</Link>
+                <Link href="/jobs/govt" className="rounded-full border px-3 py-1 hover:border-primary">Sarkari Jobs Hub<InlineForwardArrow /></Link>
+                <Link href="/results" className="rounded-full border px-3 py-1 hover:border-primary">Board &amp; Exam Results<InlineForwardArrow /></Link>
               </div>
               <div className="border-t pt-3 space-y-2">
                 <p className="text-xs font-semibold">Application Form Checklist</p>
@@ -672,7 +673,7 @@ export function ExamVerseWorkbench() {
                     </div>
                     <p className="text-muted-foreground">{s.authority} — {s.eligibility}</p>
                     <a href={s.officialUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
-                      Official Portal <ExternalLink className="h-3 w-3" />
+                      Official Portal <ArrowRight className="h-3 w-3" />
                     </a>
                   </div>
                 ))}

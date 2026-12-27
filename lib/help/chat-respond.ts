@@ -150,6 +150,9 @@ export async function respondToHelpChat(opts: {
   }
 
   const locale = opts.replyLocale ?? detectLocale(message);
+  const { getVersieSiteAnswer } = await import("@/lib/versie/site-answers");
+  const grounded = await getVersieSiteAnswer(message, opts.history ?? [], locale, AbortSignal.timeout(5_000), opts.pagePath);
+  if (grounded) return { ...grounded, source: "search" };
   const linkLocale = opts.replyLocale ?? (opts.pagePath && localeFromPathname(opts.pagePath) === "hi" ? "hi" : locale);
 
   if (/summarize what i can do on this page|इस पेज .* संक्षिप्त सार/i.test(message)) {

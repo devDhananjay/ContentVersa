@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ExternalLink, Loader2, ShieldCheck } from "lucide-react";
+import { ArrowRight, Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -101,7 +101,7 @@ export function FirebasePushSetup() {
 
       <Button variant="outline" size="sm" className="gap-2" asChild>
         <a href={FIREBASE_SA_URL} target="_blank" rel="noopener noreferrer">
-          <ExternalLink className="h-3.5 w-3.5" />
+          <ArrowRight className="h-3.5 w-3.5" />
           Open Firebase service accounts
         </a>
       </Button>

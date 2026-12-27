@@ -11,7 +11,9 @@ import {
 import { sendEditorialPush } from "@/lib/notifications/editorial-delivery";
 import { sendPushToUser } from "@/lib/notifications/push";
 import { claimAlertDispatch, istDateKey } from "@/lib/notifications/alert-dispatch";
-import { getUpcomingMatches } from "@/lib/sports/data";
+import { getCricketMatchList } from "@/lib/sports/data";
+import { getMatchScoreSummary } from "@/lib/sports/transformers";
+import type { SportMatch } from "@/lib/sports/types";
 import { fetchNifty50TopMovers, fetchYahooQuotes } from "@/lib/finance/yahoo";
 import { displaySymbol } from "@/lib/finance/transformers";
 import type { NotificationPayload } from "@/lib/notifications/create";
@@ -49,26 +51,170 @@ async function notifyUsers(payloads: NotificationPayload[], cricket = false) {
   return { sent, push };
 }
 
-/** 30 minutes before a cricket match — only users who subscribed to cricket alerts. */
+/** 30 minutes before a cricket match + live match start, mid-score & result alerts. */
 export async function sendCricketMatchReminders() {
   if (!isDatabaseConfigured()) return { sent: 0, push: 0, match: null };
 
-  const matches = await getUpcomingMatches();
+  const [matches, lifecycle] = await Promise.all([
+    getCricketMatchList("upcoming"),
+    sendCricketMatchLifecycleAlerts(),
+  ]);
   const due = matches.filter(match => matchStartsInReminderWindow(match.startDate));
-  if (!due.length) return { sent: 0, push: 0, match: null, pushSkipped: "no_match_in_reminder_window" };
+  if (!due.length) {
+    return {
+      sent: lifecycle.sent,
+      push: lifecycle.push,
+      match: null,
+      lifecycle,
+      pushSkipped: "no_match_in_reminder_window",
+    };
+  }
 
   const results = [];
   for (const match of due) results.push(await sendCricketReminder(match));
   return {
     ...results[0],
-    sent: results.reduce((sum, result) => sum + result.sent, 0),
-    push: results.reduce((sum, result) => sum + result.push, 0),
+    sent: results.reduce((sum, result) => sum + result.sent, 0) + lifecycle.sent,
+    push: results.reduce((sum, result) => sum + result.push, 0) + lifecycle.push,
     matches: results,
+    lifecycle,
   };
 }
 
-async function sendCricketReminder(soon: Awaited<ReturnType<typeof getUpcomingMatches>>[number]) {
-  const link = `/sports/match/${soon.id}`;
+async function dispatchCricketPhaseAlert(
+  match: SportMatch,
+  phase: "start" | "mid" | "end",
+  en: { title: string; body: string },
+  hi: { title: string; body: string }
+) {
+  const link = match.href ?? `/sports/match/${match.id}`;
+  const eventKey = `${match.id}:${phase}`;
+  const editorialPush = await sendEditorialPush("cricket", eventKey, {
+    en: { ...en, link },
+    hi: { ...hi, link: `/hi${link}` },
+  });
+
+  const alertKey = `cricket:${eventKey}`;
+  const claimed = await claimAlertDispatch(alertKey);
+  if (!claimed) return { sent: 0, push: 0, editorialPush, match: match.id, phase, skipped: true };
+
+  const subscribers = await prisma.cricketAlertSubscription.findMany({
+    where: { user: { banned: false } },
+    select: { userId: true },
+  });
+  if (!subscribers.length) {
+    return { sent: 0, push: 0, editorialPush, match: match.id, phase, subscribers: 0 };
+  }
+
+  const payloads: NotificationPayload[] = subscribers.map((sub) => ({
+    userId: sub.userId,
+    type: NotificationType.CRICKET_MATCH_REMINDER,
+    title: en.title,
+    message: en.body,
+    link,
+  }));
+
+  const result = await notifyUsers(payloads, true);
+  return { ...result, editorialPush, match: match.id, phase, subscribers: subscribers.length };
+}
+
+/** Sends start, mid-match score update, and end-match result/winner notifications. */
+export async function sendCricketMatchLifecycleAlerts() {
+  if (!isDatabaseConfigured()) return { sent: 0, push: 0, events: 0 };
+
+  const [live, recent] = await Promise.all([
+    getCricketMatchList("live").catch(() => [] as SportMatch[]),
+    getCricketMatchList("recent").catch(() => [] as SportMatch[]),
+  ]);
+
+  let sent = 0;
+  let push = 0;
+  let events = 0;
+
+  for (const match of live.slice(0, 8)) {
+    const scores = getMatchScoreSummary(match);
+    const matchName = `${match.team1.shortName || match.team1.name} vs ${match.team2.shortName || match.team2.name}`;
+    const startRes = await dispatchCricketPhaseAlert(
+      match,
+      "start",
+      {
+        title: `Match Started · ${matchName}`,
+        body: [match.matchDesc || match.seriesName, match.status || "Live now"].filter(Boolean).join(" · "),
+      },
+      {
+        title: `मैच शुरू · ${matchName}`,
+        body: [match.matchDesc || match.seriesName, match.status || "अभी लाइव"].filter(Boolean).join(" · "),
+      }
+    );
+    sent += startRes.sent;
+    push += startRes.push;
+    if (!startRes.skipped) events++;
+
+    const isMidStage = Boolean(
+      (scores.team1 || scores.team2) &&
+      (scores.team2 || /innings break|need|trail|lead|target/i.test(match.status))
+    );
+    if (isMidStage) {
+      const scoreLine = [
+        scores.team1 ? `${match.team1.shortName} ${scores.team1}` : "",
+        scores.team2 ? `${match.team2.shortName} ${scores.team2}` : "",
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      const midRes = await dispatchCricketPhaseAlert(
+        match,
+        "mid",
+        {
+          title: `Live Score · ${matchName}`,
+          body: [scoreLine, match.status].filter(Boolean).join(" — "),
+        },
+        {
+          title: `लाइव स्कोर · ${matchName}`,
+          body: [scoreLine, match.status].filter(Boolean).join(" — "),
+        }
+      );
+      sent += midRes.sent;
+      push += midRes.push;
+      if (!midRes.skipped) events++;
+    }
+  }
+
+  for (const match of recent.slice(0, 8)) {
+    const isComplete = !match.isLive && Boolean(match.status) && (
+      /complete|post/i.test(match.state) ||
+      /\b(won|tied|drawn|draw|no result|abandoned)\b/i.test(match.status)
+    );
+    if (!isComplete) continue;
+    const scores = getMatchScoreSummary(match);
+    const matchName = `${match.team1.shortName || match.team1.name} vs ${match.team2.shortName || match.team2.name}`;
+    const scoreLine = [
+      scores.team1 ? `${match.team1.shortName} ${scores.team1}` : "",
+      scores.team2 ? `${match.team2.shortName} ${scores.team2}` : "",
+    ]
+      .filter(Boolean)
+      .join(" | ");
+    const endRes = await dispatchCricketPhaseAlert(
+      match,
+      "end",
+      {
+        title: `Match Result · ${matchName}`,
+        body: [match.status, scoreLine ? `(${scoreLine})` : ""].filter(Boolean).join(" "),
+      },
+      {
+        title: `मैच परिणाम · ${matchName}`,
+        body: [match.status, scoreLine ? `(${scoreLine})` : ""].filter(Boolean).join(" "),
+      }
+    );
+    sent += endRes.sent;
+    push += endRes.push;
+    if (!endRes.skipped) events++;
+  }
+
+  return { sent, push, events };
+}
+
+async function sendCricketReminder(soon: SportMatch) {
+  const link = soon.href ?? `/sports/match/${soon.id}`;
   const matchName = `${soon.team1.name} vs ${soon.team2.name}`;
   const title = `Cricket · ${matchName}`;
   const start = new Date(soon.startDate);

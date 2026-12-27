@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { BarChart3, ExternalLink } from "lucide-react";
+import { BarChart3, ArrowRight } from "lucide-react";
 import { getToolSearchPerformance } from "@/lib/analytics/search-console";
 import { getCurrentUser } from "@/lib/auth";
 import { isAdminUser } from "@/lib/auth/roles";
@@ -50,7 +50,7 @@ async function ToolSearchReport({ path }: { path: string }) {
         </div>
         <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-1.5 text-xs font-medium text-primary hover:underline">
           Open in Search Console
-          <ExternalLink className="size-3.5" aria-hidden="true" />
+          <ArrowRight className="size-3.5" aria-hidden="true" />
         </a>
       </div>
       {stats ? (

@@ -1,3 +1,4 @@
+import { InlineForwardArrow } from "@/components/ui/inline-forward-arrow";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarDays, Coins, Flame, Gamepad2, Newspaper, Sun } from "lucide-react";
@@ -135,8 +136,8 @@ export default async function TodayHubPage() {
               Source: {gold.source} · {formatIstTime(gold.updatedAt)} IST
             </p>
             <div className="flex flex-wrap gap-3 pt-1 text-xs font-medium text-primary">
-              <Link href="/gold-rate-today" className="hover:underline">Full Gold Rates →</Link>
-              <Link href="/silver-rate-today" className="hover:underline">Silver Rates →</Link>
+              <Link href="/gold-rate-today" className="hover:underline">Full Gold Rates<InlineForwardArrow /></Link>
+              <Link href="/silver-rate-today" className="hover:underline">Silver Rates<InlineForwardArrow /></Link>
             </div>
           </CardContent>
         </Card>
@@ -154,7 +155,7 @@ export default async function TodayHubPage() {
             <p><strong>Rahu Kaal:</strong> {panchang.rahuKaal}</p>
             <p><strong>Sunrise / Sunset:</strong> {panchang.sunrise} / {panchang.sunset}</p>
             <div className="pt-1 text-xs font-medium text-primary">
-              <Link href="/dailyverse" className="hover:underline">City Panchang &amp; Weather →</Link>
+              <Link href="/dailyverse" className="hover:underline">City Panchang &amp; Weather<InlineForwardArrow /></Link>
             </div>
           </CardContent>
         </Card>
@@ -176,9 +177,9 @@ export default async function TodayHubPage() {
               <p className="text-muted-foreground">Live market indices available on Finance hub.</p>
             ) : null}
             <div className="flex flex-wrap gap-3 pt-1 text-xs font-medium text-primary">
-              <Link href="/finance" className="hover:underline">Finance Hub →</Link>
+              <Link href="/finance" className="hover:underline">Finance Hub<InlineForwardArrow /></Link>
               <Link href="/gameverse" className="inline-flex items-center gap-1 hover:underline">
-                <Gamepad2 className="h-3.5 w-3.5" /> Play Daily Quiz →
+                <Gamepad2 className="h-3.5 w-3.5" /> Play Daily Quiz<InlineForwardArrow />
               </Link>
             </div>
           </CardContent>

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ExternalLink, Loader2, TrainFront } from "lucide-react";
+import { ArrowRight, Loader2, TrainFront } from "lucide-react";
 import {
   isValidPnr,
   pnrCheckLinks,
@@ -91,7 +91,7 @@ export function PnrStatusTool() {
                   rel="noopener noreferrer"
                 >
                   {SHOW_THIRD_PARTY_CREDITS ? "Open ConfirmTkt" : "Open PNR check"}
-                  <ExternalLink className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </a>
               </Button>
             ) : null}
@@ -151,7 +151,7 @@ export function PnrStatusTool() {
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 rounded-lg border border-border/50 bg-card px-3 py-2 font-medium text-primary hover:border-primary/40"
               >
-                <ExternalLink className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5" />
                 {l.label}
               </a>
             ))}

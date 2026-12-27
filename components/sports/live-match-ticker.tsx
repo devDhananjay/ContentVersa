@@ -1,45 +1,66 @@
 "use client";
 
 import Link from "next/link";
-import { MatchCard } from "@/components/sports/match-card";
+import { cricketMatchHref } from "@/lib/sports/public-presentation";
+import { TickerMarquee } from "@/components/site/ticker-marquee";
+import { getMatchScoreSummary } from "@/lib/sports/transformers";
+import { useDictionary } from "@/components/i18n/use-dictionary";
 import type { SportMatch } from "@/lib/sports/types";
-import { cn } from "@/lib/utils";
+import { LocaleLink } from "@/components/i18n/locale-link";
+import { getTeamBadge } from "@/lib/sports/team-badge";
+import { useLiveScores } from "./live-scores-provider";
 
-interface LiveMatchTickerProps {
-  matches: SportMatch[];
+export function LiveMatchTicker() {
+  const { t } = useDictionary();
+  const matches = useLiveScores();
+  const live = matches?.lists.live ?? [];
+  return (
+    <div role="region" aria-label={t("home.hubLiveCricket")} className="flex h-9 min-w-0 items-center gap-2 rounded-xl border border-border/70 bg-background/75 px-1.5 sm:px-2">
+      <LocaleLink href="/sports" prefetch={false} className="inline-flex shrink-0 items-center gap-1.5 border-r border-border pr-1.5 text-[10px] font-bold tracking-wide text-accent hover:underline sm:pr-2">
+        <span aria-hidden className="cricket-tricolor-dot size-1.5 rounded-full" />
+        {t("home.hubLiveCricket")}
+      </LocaleLink>
+      {live.length > 0 ? (
+        <TickerMarquee speed={30}>
+          {(duplicate) => live.map((match) => <TickerMatch key={match.id} match={match} duplicate={duplicate} />)}
+        </TickerMarquee>
+      ) : (
+        <span className="min-w-0 truncate text-[11px] text-muted-foreground">
+          {matches ? t("hubs.matchesEmptyLive") : t("common.loading")}
+        </span>
+      )}
+    </div>
+  );
 }
 
-export function LiveMatchTicker({ matches }: LiveMatchTickerProps) {
-  const live = matches.filter((m) => m.isLive);
-  if (!live.length) return null;
+function TickerMatch({ match, duplicate }: { match: SportMatch; duplicate: boolean }) {
+  const summary = getMatchScoreSummary(match);
+  const team1 = summary.team1;
+  const team2 = summary.team2;
+  const badge1 = getTeamBadge(match.team1.name, match.team1.shortName);
+  const badge2 = getTeamBadge(match.team2.name, match.team2.shortName);
 
   return (
-    <div className="border-b border-red-500/20 bg-red-500/5">
-      <div className="container py-2">
-        <div className="flex items-center gap-3 overflow-x-auto scrollbar-none">
-          <span className="shrink-0 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-red-500">
-            <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
-            Live
-          </span>
-          {live.map((match) => (
-            <Link
-              key={match.id}
-              href={`/sports/match/${match.id}`}
-              className={cn(
-                "shrink-0 rounded-full border border-border/60 bg-background/80 px-3 py-1.5",
-                "text-xs hover:border-red-500/40 transition-colors"
-              )}
-            >
-              <span className="font-semibold">{match.team1.shortName}</span>
-              <span className="mx-1.5 text-muted-foreground">vs</span>
-              <span className="font-semibold">{match.team2.shortName}</span>
-              <span className="ml-2 text-muted-foreground hidden sm:inline">
-                · {match.status}
-              </span>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </div>
+    <Link
+      href={cricketMatchHref(match)}
+      prefetch={false}
+      tabIndex={duplicate ? -1 : undefined}
+      className={`inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md border px-2 text-[10px] leading-none transition-colors ${badge1.cardClass}`}
+    >
+      <span className="inline-flex items-center gap-1 font-semibold text-foreground">
+        <span aria-hidden className="text-[11px] leading-none">{badge1.icon}</span>
+        <span>{match.team1.shortName}{team1 && team1 !== "—" && ` ${team1}`}</span>
+      </span>
+      <span className="text-[9.5px] text-muted-foreground/80">vs</span>
+      <span className="inline-flex items-center gap-1 font-semibold text-foreground">
+        <span aria-hidden className="text-[11px] leading-none">{badge2.icon}</span>
+        <span>{match.team2.shortName}{team2 && team2 !== "—" && ` ${team2}`}</span>
+      </span>
+      {match.status && (
+        <span className="max-w-[10.5rem] truncate border-l border-border/50 pl-1.5 text-[9.5px] text-muted-foreground">
+          {match.status}
+        </span>
+      )}
+    </Link>
   );
 }

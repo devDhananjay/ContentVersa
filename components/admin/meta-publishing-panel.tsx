@@ -11,7 +11,7 @@ import {
   Plug,
   Send,
   Unplug,
-  ExternalLink,
+  ArrowRight,
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
@@ -382,7 +382,7 @@ export function MetaPublishingPanel() {
             rel="noopener noreferrer"
             className="text-blue-500 hover:underline inline-flex items-center gap-1"
           >
-            Meta Developer Console <ExternalLink className="h-3 w-3" />
+            Meta Developer Console <ArrowRight className="h-3 w-3" />
           </a>
         </p>
       </section>
@@ -558,7 +558,7 @@ export function MetaPublishingPanel() {
                       rel="noopener noreferrer"
                       className="text-blue-500 hover:underline inline-flex items-center gap-1"
                     >
-                      View <ExternalLink className="h-3 w-3" />
+                      View <ArrowRight className="h-3 w-3" />
                     </a>
                   )}
                 </div>

@@ -128,11 +128,12 @@ export async function fetchIndiaTopNews(
 export async function fetchGoogleNewsByQuery(
   query: string,
   max: number,
-  label: string
+  label: string,
+  timeoutMs = FETCH_TIMEOUT_MS,
 ): Promise<GoogleNewsHeadline[]> {
   const url = googleNewsRssUrl(query);
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const res = await fetch(url, {

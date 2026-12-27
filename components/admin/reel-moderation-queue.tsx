@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, X, Eye, Loader2, Film } from "lucide-react";
+import { Check, Clock, X, XCircle, Eye, Loader2, Film } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -185,8 +185,8 @@ export function ReelModerationQueue({
 
     <Tabs defaultValue="pending">
       <TabsList>
-        <TabsTrigger value="pending">Pending ({filteredPending.length})</TabsTrigger>
-        <TabsTrigger value="rejected">Rejected ({filteredRejected.length})</TabsTrigger>
+        <TabsTrigger value="pending" className="gap-1.5"><Clock className="size-3.5" aria-hidden="true" />Pending ({filteredPending.length})</TabsTrigger>
+        <TabsTrigger value="rejected" className="gap-1.5"><XCircle className="size-3.5" aria-hidden="true" />Rejected ({filteredRejected.length})</TabsTrigger>
       </TabsList>
       <TabsContent value="pending" className="space-y-4">
         {filteredPending.length === 0 ? (

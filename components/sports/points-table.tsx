@@ -12,7 +12,7 @@ export function PointsTable({ rows, seriesName }: PointsTableProps) {
   return (
     <div className="rounded-2xl border bg-card p-5 overflow-hidden">
       <div className="flex items-center gap-2 mb-4">
-        <Trophy className="h-4 w-4 text-lime-400" />
+        <Trophy className="h-4 w-4 text-blue-400" />
         <div>
           <h3 className="font-display font-bold">Points Table</h3>
           {seriesName && (
@@ -43,7 +43,7 @@ export function PointsTable({ rows, seriesName }: PointsTableProps) {
                 <td className="py-2 px-1 text-center">{row.played}</td>
                 <td className="py-2 px-1 text-center">{row.won}</td>
                 <td className="py-2 px-1 text-center">{row.lost}</td>
-                <td className="py-2 px-1 text-center font-bold text-neon-cyan">
+                <td className="py-2 px-1 text-center font-bold text-blue-700 dark:text-blue-300">
                   {row.points}
                 </td>
                 <td className="py-2 pl-1 text-right font-mono">{row.nrr}</td>

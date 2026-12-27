@@ -3,7 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
-  ExternalLink,
+  ArrowRight,
   Eye,
   Heart,
   MessageCircle,
@@ -175,7 +175,7 @@ export default async function AdminBlogDetailPage({
         {blog.status === "PUBLISHED" && (
           <Link href={`/blog/${blog.slug}`} target="_blank">
             <Button variant="gradient" className="gap-1.5">
-              <ExternalLink className="h-4 w-4" /> View live post
+              <ArrowRight className="h-4 w-4" /> View live post
             </Button>
           </Link>
         )}

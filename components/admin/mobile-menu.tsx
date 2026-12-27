@@ -3,7 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ArrowRight, ChevronRight, LayoutGrid, Shield, X } from "lucide-react";
+import { ArrowRight, LayoutGrid, Shield, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { isAdminNavActive, type AdminNavItem } from "@/lib/admin/nav";
 import { cn } from "@/lib/utils";
@@ -131,7 +131,7 @@ export function MobileAdminMenu({ nav }: { nav: AdminNavItem[] }) {
                               <span className="block text-xs text-muted-foreground">{item.desc}</span>
                             </span>
                             {!!item.badge && <span className="rounded-full bg-orange-500/15 px-2 py-0.5 text-xs font-semibold tabular-nums text-orange-800 dark:text-orange-200">{item.badge}</span>}
-                            <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                            <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
                           </Link>
                         </Dialog.Close>
                       </li>

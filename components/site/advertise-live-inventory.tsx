@@ -2,7 +2,7 @@
 
 import { GlassSelect } from "@/components/ui/glass-select";
 import * as React from "react";
-import { ExternalLink } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useAdvertisePreview } from "@/components/site/advertise-preview-context";
 
 const HUBS = [
@@ -180,7 +180,7 @@ export function AdvertiseLiveInventory() {
                 </p>
                 {host ? (
                   <p className="mt-1.5 inline-flex items-center gap-1 text-[10px] text-primary">
-                    <ExternalLink className="h-3 w-3" />
+                    <ArrowRight className="h-3 w-3" />
                     {host}
                   </p>
                 ) : (

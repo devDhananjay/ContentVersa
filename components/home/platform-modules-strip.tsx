@@ -33,7 +33,7 @@ type ModuleCard = {
 
 const MODULES: ModuleCard[] = [
   { group: "live", name: "modSportsName", description: "modSportsDesc", href: "/sports", icon: Medal,
-    tone: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300", previewKey: "sports" },
+    tone: "bg-blue-100 text-blue-800 dark:bg-blue-400/15 dark:text-blue-200", previewKey: "sports" },
   { group: "live", name: "modFinanceName", description: "modFinanceDesc", href: "/finance", icon: TrendingUp,
     tone: "bg-primary/10 text-primary", previewKey: "finance" },
   { group: "live", name: "modJobsName", description: "modJobsDesc", href: "/jobs", icon: Briefcase,
@@ -140,10 +140,20 @@ export function PlatformModulesStrip({ previews }: { previews?: HomeModulePrevie
 
   return (
     <section id="explore-modules" aria-labelledby="platform-modules-heading" className="container scroll-mt-[calc(var(--site-header-offset)+1rem)] py-10 md:py-16">
-      <div className="rounded-[1.75rem] border bg-muted/35 p-4 sm:p-7 md:p-8">
-        <h2 id="platform-modules-heading" className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-          {t("home.modulesTitle")} <span className="text-primary">{t("home.modulesTitleBrand")}</span>
-        </h2>
+      <div className="rounded-[1.75rem] border border-[#e5d9c7] bg-card p-4 shadow-[0_18px_50px_-28px_rgba(73,52,28,0.35)] sm:p-7 md:p-8 dark:border-white/10 dark:shadow-[0_18px_50px_-28px_rgba(0,0,0,0.8)]">
+        <div className="flex items-center gap-3.5">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#20212b] text-[#f4c98d] shadow-md ring-1 ring-black/5 sm:size-12 dark:bg-[#f0c992] dark:text-[#20212b]" aria-hidden="true">
+            <Sparkles className="size-5" />
+          </span>
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#94601f] dark:text-[#e8bf87]">
+              {t("home.modulesEyebrow")}
+            </p>
+            <h2 id="platform-modules-heading" className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+              {t("home.modulesTitle")} <span className="text-[#94601f] dark:text-[#f0c992]">{t("home.modulesTitleBrand")}</span>
+            </h2>
+          </div>
+        </div>
         <p className="mt-2 text-sm text-muted-foreground">{t("home.modulesSub")}</p>
         <div role="tablist" aria-label={t("home.modulesEyebrow")} className="mt-5 flex flex-wrap gap-2 border-b pb-4">
           {FILTERS.map(({ id, label }, index) => (

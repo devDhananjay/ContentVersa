@@ -3,6 +3,7 @@
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useState } from "react";
 import { ArrowRight, Bookmark, Clock, LayoutGrid, Search, SlidersHorizontal, TrendingUp, Wrench } from "lucide-react";
+import { FilterButton } from "@/components/ui/filter-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -269,9 +270,9 @@ export function ToolsHubGrid({
       {!visible.length && (
         <div className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground">
           <p>{hi ? "इस खोज में कोई टूल नहीं मिला।" : "No tools match this search."}</p>
-          <button type="button" onClick={() => { setCategory("all"); updateSearch(""); }} className="mt-2 min-h-11 font-semibold text-foreground underline underline-offset-4">
+          <FilterButton action="clear" size="sm" onClick={() => { setCategory("all"); updateSearch(""); }} className="mt-3">
             {hi ? "फ़िल्टर हटाएँ" : "Clear filters"}
-          </button>
+          </FilterButton>
         </div>
       )}
     </div>

@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, Flag, Loader2, CheckCircle2, XCircle } from "lucide-react";
+import { Clock, Eye, Flag, Layers, Loader2, CheckCircle2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -222,9 +222,9 @@ export function ReportsQueue({
         className="space-y-4"
       >
         <TabsList>
-          <TabsTrigger value="PENDING">Pending ({counts.pending})</TabsTrigger>
-          <TabsTrigger value="RESOLVED">Resolved ({counts.resolved})</TabsTrigger>
-          <TabsTrigger value="ALL">All ({counts.total})</TabsTrigger>
+          <TabsTrigger value="PENDING" className="gap-1.5"><Clock className="size-3.5" aria-hidden="true" />Pending ({counts.pending})</TabsTrigger>
+          <TabsTrigger value="RESOLVED" className="gap-1.5"><CheckCircle2 className="size-3.5" aria-hidden="true" />Resolved ({counts.resolved})</TabsTrigger>
+          <TabsTrigger value="ALL" className="gap-1.5"><Layers className="size-3.5" aria-hidden="true" />All ({counts.total})</TabsTrigger>
         </TabsList>
 
         <TabsContent value={tab} className="mt-0">

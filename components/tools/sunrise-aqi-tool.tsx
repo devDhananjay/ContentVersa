@@ -2,7 +2,7 @@
 
 import { GlassSelect } from "@/components/ui/glass-select";
 import { useEffect, useState } from "react";
-import { ExternalLink, Sun, Wind } from "lucide-react";
+import { ArrowRight, Sun, Wind } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -141,7 +141,7 @@ export function SunriseAqiTool() {
                 <div className="text-xs text-muted-foreground space-y-1">
                   <p>{aqiData?.error || "Checking AQI…"}</p>
                   <a href={aqiData?.officialUrl ?? "https://airquality.cpcb.gov.in/ccr/"} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
-                    CPCB Official AQI <ExternalLink className="h-3 w-3" />
+                    CPCB Official AQI <ArrowRight className="h-3 w-3" />
                   </a>
                 </div>
               )}

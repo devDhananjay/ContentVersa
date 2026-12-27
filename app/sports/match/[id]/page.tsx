@@ -9,7 +9,8 @@ import { HubAdSense } from "@/components/ads/hub-adsense";
 import { Badge } from "@/components/ui/badge";
 import { BlogCard } from "@/components/blog/blog-card";
 import { MatchDetailTabs } from "@/components/sports/match-detail-tabs";
-import { getMatchScoreSummary, cricbuzzImageUrl } from "@/lib/sports/transformers";
+import { getMatchScoreSummary } from "@/lib/sports/transformers";
+import { cricketTeamArtwork } from "@/lib/sports/team-artwork";
 import {
   getMatchCommentary,
   getMatchDetail,
@@ -56,8 +57,8 @@ export default async function MatchDetailPage({
   if (!match) redirect("/sports");
 
   const scores = getMatchScoreSummary(match);
-  const team1Img = cricbuzzImageUrl(match.team1.imageId, "80x80");
-  const team2Img = cricbuzzImageUrl(match.team2.imageId, "80x80");
+  const team1Img = cricketTeamArtwork(match.team1)?.src;
+  const team2Img = cricketTeamArtwork(match.team2)?.src;
   const locale = await getRequestLocale();
   const dict = getDictionary(locale);
 
@@ -70,7 +71,7 @@ export default async function MatchDetailPage({
       />
 
       <div className="rounded-3xl border bg-card overflow-hidden">
-        <div className="p-6 md:p-8 border-b bg-gradient-to-br from-lime-500/10 to-green-500/5">
+        <div className="p-6 md:p-8 border-b bg-gradient-to-br from-blue-500/10 to-blue-500/5">
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <Badge variant="outline">{match.format}</Badge>
             {match.isLive && (
@@ -103,7 +104,7 @@ export default async function MatchDetailPage({
             />
           </div>
 
-          <p className="mt-6 text-center text-neon-cyan font-medium">{match.status}</p>
+          <p className="mt-6 text-center text-blue-700 dark:text-blue-300 font-medium">{match.status}</p>
 
           {match.venue && (
             <p className="mt-2 flex items-center justify-center gap-1 text-sm text-muted-foreground">
@@ -157,7 +158,7 @@ function TeamBlock({
 }) {
   const nameBlock = (
     <div>
-      <p className="font-display text-2xl font-extrabold hover:text-neon-cyan transition-colors">
+      <p className="font-display text-2xl font-extrabold hover:text-blue-700 dark:hover:text-blue-300 transition-colors">
         {shortName}
       </p>
       <p className="text-sm text-muted-foreground">{name}</p>
@@ -185,7 +186,7 @@ function TeamBlock({
                   alt={shortName}
                   fill
                   sizes="56px"
-                  className="object-cover"
+                  className="object-contain p-1"
                   unoptimized
                 />
               ) : (
@@ -205,7 +206,7 @@ function TeamBlock({
                   alt={shortName}
                   fill
                   sizes="56px"
-                  className="object-cover"
+                  className="object-contain p-1"
                   unoptimized
                 />
               ) : (

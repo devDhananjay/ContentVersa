@@ -79,8 +79,7 @@ const STATIC_PAGES: Array<{
   { path: "/creator-program", changeFrequency: "monthly", priority: 0.55 },
   { path: "/premium", changeFrequency: "monthly", priority: 0.5 },
   { path: "/site-map", changeFrequency: "monthly", priority: 0.45 },
-  // /sports, /trending, /results stay live for users but noindex — out of sitemap (AdSense).
-  // /sports/teams + /sports/players are noindex directory hubs — keep out of sitemap.
+  // Sports landing pages and full cricket reports are in /sports-sitemap.xml.
   { path: "/finance", changeFrequency: "hourly", priority: 0.85 },
   ...MONEY_TOPIC_SLUGS.filter(
     (slug) =>

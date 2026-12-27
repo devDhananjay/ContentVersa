@@ -11,7 +11,7 @@ import {
   User,
   Shield,
   LayoutGrid,
-  ExternalLink,
+  ArrowRight,
 } from "lucide-react";
 import {
   SITE_MAP_FOOTER,
@@ -397,7 +397,7 @@ export function VisualSitemap() {
         <span>Machine-readable SEO sitemap:</span>
         <Link href="/sitemap.xml" className="inline-flex items-center gap-1 text-foreground hover:underline font-medium">
           /sitemap.xml
-          <ExternalLink className="h-3.5 w-3.5" />
+          <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
     </div>

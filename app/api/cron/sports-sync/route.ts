@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { syncSportsData } from "@/lib/sports/sync";
+import { sendCricketMatchLifecycleAlerts } from "@/lib/notifications/push-alerts";
 
 function authorize(req: Request) {
   const secret = process.env.CRON_SECRET?.trim();
@@ -17,11 +18,13 @@ export async function GET(req: Request) {
 
   try {
     const result = await syncSportsData();
+    const alerts = await sendCricketMatchLifecycleAlerts().catch(() => null);
     return NextResponse.json({
       ok: result.ok,
       status: result.status,
       endpoints: result.endpoints,
       durationMs: result.durationMs,
+      alerts,
       errors: result.errors.slice(0, 20),
       errorCount: result.errors.length,
     });

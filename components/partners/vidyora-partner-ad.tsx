@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { ExternalLink } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import {
   pickVidyoraCreative,
   VIDYORA_CREATIVES,
@@ -81,7 +81,7 @@ function PartnerCreativeFrame({
           className="inline-flex items-center gap-1 text-[10px] font-semibold text-foreground/70 hover:text-foreground"
         >
           vidyora.co.in
-          <ExternalLink className="h-3 w-3" aria-hidden />
+          <ArrowRight className="h-3 w-3" aria-hidden />
         </a>
       </div>
       <a
@@ -188,7 +188,7 @@ export function VidyoraPartnerRotator({
           className="inline-flex items-center gap-1 text-[10px] font-semibold text-foreground/70 hover:text-foreground md:text-xs"
         >
           vidyora.co.in
-          <ExternalLink className="h-3 w-3" aria-hidden />
+          <ArrowRight className="h-3 w-3" aria-hidden />
         </a>
       </div>
 

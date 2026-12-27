@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Shield, Settings, Inbox, LayoutDashboard } from "lucide-react";
+import { BadgeCheck, Inbox, LayoutDashboard, Mail, Settings, Shield, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { getCurrentUser } from "@/lib/auth";
@@ -16,25 +16,43 @@ export default async function AdminAccountPage() {
 
   return (
     <div className="container py-8 max-w-2xl">
-      <h1 className="font-display text-3xl font-extrabold tracking-tight flex items-center gap-3">
-        <Shield className="h-8 w-8 text-orange-500" />
-        Admin account
-      </h1>
-      <p className="text-muted-foreground mt-2">
-        Your platform administrator profile and shortcuts.
-      </p>
+      <div className="flex items-start gap-3.5 rounded-[1.5rem] border border-[#e5d9c7] bg-gradient-to-r from-[hsl(var(--saffron)/0.14)] via-[#faf7f1] to-card p-5 shadow-sm sm:p-6 dark:border-white/10 dark:via-card">
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#20212b] text-[#f4c98d] shadow-md dark:bg-[#f0c992] dark:text-[#20212b]" aria-hidden="true">
+          <Shield className="size-5" />
+        </span>
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#94601f] dark:text-[#e8bf87]">
+            Administrator profile
+          </p>
+          <h1 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight">
+            Admin account
+          </h1>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            Your platform administrator profile and shortcuts.
+          </p>
+        </div>
+      </div>
 
-      <div className="mt-8 rounded-2xl border bg-card p-6 space-y-4">
+      <div className="mt-6 rounded-2xl border border-[#e5d9c7] bg-card p-6 space-y-4 shadow-sm dark:border-white/10">
         <div>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">Name</p>
-          <p className="font-semibold text-lg">{session.name || session.username}</p>
+          <p className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest text-muted-foreground">
+            <User className="size-3.5 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+            Name
+          </p>
+          <p className="mt-1 font-semibold text-lg">{session.name || session.username}</p>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">Email</p>
-          <p className="font-medium">{session.email}</p>
+          <p className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest text-muted-foreground">
+            <Mail className="size-3.5 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+            Email
+          </p>
+          <p className="mt-1 font-medium">{session.email}</p>
         </div>
         <div>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">Role</p>
+          <p className="inline-flex items-center gap-1.5 text-xs uppercase tracking-widest text-muted-foreground">
+            <BadgeCheck className="size-3.5 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+            Role
+          </p>
           <Badge variant="orange" className="mt-1 capitalize">
             {session.role?.toLowerCase().replace(/_/g, " ")}
           </Badge>

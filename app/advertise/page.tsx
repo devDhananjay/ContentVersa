@@ -186,17 +186,13 @@ export default async function AdvertisePage({
               return (
                 <div
                   key={item.title}
-                  className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card/70 p-5 transition hover:border-primary/30"
+                  className="group relative overflow-hidden rounded-2xl border border-[#ece4d8] bg-gradient-to-br from-white to-[#fcfaf6] p-5 shadow-[0_1px_2px_rgba(50,38,20,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-[#d8b98e] hover:shadow-[0_10px_24px_-14px_rgba(112,76,32,0.4)] dark:border-white/10 dark:from-[#22232b] dark:to-card dark:hover:border-[#d8b98e]/50"
                 >
-                  <div
-                    aria-hidden
-                    className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-primary/10 opacity-0 blur-2xl transition group-hover:opacity-100"
-                  />
                   <div className="relative flex items-start justify-between gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary/15 to-[hsl(var(--saffron))]/20 ring-1 ring-inset ring-primary/10">
-                      <Icon className="h-4 w-4 text-primary" />
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#efdfc6] bg-[#faf0df] text-[#8c5a20] dark:border-white/10 dark:bg-[#f0c992]/10 dark:text-[#efc995]">
+                      <Icon className="h-4 w-4" />
                     </div>
-                    <span className="rounded-full border border-border/60 bg-background/70 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <span className="rounded-full border border-[#ece4d8] bg-[#faf7f1] px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#94601f] dark:border-white/10 dark:bg-white/[0.06] dark:text-[#e8bf87]">
                       {item.tag}
                     </span>
                   </div>
@@ -229,10 +225,10 @@ export default async function AdvertisePage({
             {PARTNERSHIP_OFFERS.map((pkg) => (
               <div
                 key={pkg.id}
-                className="rounded-2xl border border-primary/25 bg-card/80 p-5 space-y-2"
+                className="space-y-2 rounded-2xl border border-[#ece4d8] bg-gradient-to-br from-white to-[#fcfaf6] p-5 shadow-[0_1px_2px_rgba(50,38,20,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-[#d8b98e] dark:border-white/10 dark:from-[#22232b] dark:to-card dark:hover:border-[#d8b98e]/50"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
+                  <span className="rounded-full border border-[#efdfc6] bg-[#faf0df] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#94601f] dark:border-white/10 dark:bg-[#f0c992]/10 dark:text-[#e8bf87]">
                     {pkg.kind === "sponsorship" ? "30-day pilot" : "Affiliate"}
                   </span>
                   <span className="text-xs text-muted-foreground">{pkg.audience}</span>

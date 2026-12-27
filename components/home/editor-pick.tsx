@@ -22,18 +22,22 @@ export function EditorPick({ blogs }: { blogs: Blog[] }) {
       className="container scroll-mt-[calc(var(--site-header-offset)+1rem)] py-12 md:py-16"
     >
       <div className="mb-8 flex items-end justify-between gap-4">
-        <div>
-          <p className="v2-eyebrow inline-flex items-center gap-1.5">
-            <Crown className="h-3.5 w-3.5" />
-            {t("home.editorEyebrow")}
-          </p>
-          <h2 className="mt-1.5 font-display text-3xl font-bold tracking-tight md:text-4xl">
-            {t("home.editorTitleBefore")}{" "}
-            <span className="text-gradient italic">{t("home.editorTitleAccent")}</span>
-          </h2>
+        <div className="flex items-center gap-3.5">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#20212b] text-[#f4c98d] shadow-md ring-1 ring-black/5 sm:size-12 dark:bg-[#f0c992] dark:text-[#20212b]" aria-hidden="true">
+            <Crown className="size-5" />
+          </span>
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#94601f] dark:text-[#e8bf87]">
+              {t("home.editorEyebrow")}
+            </p>
+            <h2 className="mt-0.5 font-display text-2xl font-bold tracking-tight sm:text-3xl">
+              {t("home.editorTitleBefore")}{" "}
+              <span className="text-gradient italic">{t("home.editorTitleAccent")}</span>
+            </h2>
+          </div>
         </div>
         <Link href="/blogs?sort=editor" className="hidden sm:block">
-          <Button variant="outline" className="gap-2 rounded-full">
+          <Button variant="outline" className="gap-2 rounded-full border-[#e5d9c7] dark:border-white/15">
             {t("home.editorSeeAll")} <ArrowRight className="h-4 w-4" />
           </Button>
         </Link>
@@ -43,7 +47,7 @@ export function EditorPick({ blogs }: { blogs: Blog[] }) {
         {blogs.map((b) => (
           <article
             key={b.id}
-            className="v2-raised v2-lift group flex flex-col overflow-hidden"
+            className="group flex flex-col overflow-hidden rounded-2xl border border-[#ece4d8] bg-gradient-to-br from-white to-[#fcfaf6] shadow-[0_1px_2px_rgba(50,38,20,0.04)] transition duration-300 hover:-translate-y-0.5 hover:border-[#d8b98e] hover:shadow-[0_12px_28px_-14px_rgba(112,76,32,0.38)] dark:border-white/10 dark:from-[#22232b] dark:to-card dark:hover:border-[#d8b98e]/50"
           >
             <div className="relative aspect-[16/10] shrink-0 bg-muted/50">
               {b.coverImage ? (

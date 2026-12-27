@@ -800,6 +800,15 @@
       "namedRegex": "^/api/sports/matches/(?<nxtPid>[^/]+?)/scorecard(?:/)?$"
     },
     {
+      "page": "/api/sports/media/[kind]/[id]",
+      "regex": "^/api/sports/media/([^/]+?)/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPkind": "nxtPkind",
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/sports/media/(?<nxtPkind>[^/]+?)/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
       "page": "/api/sports/news/[id]",
       "regex": "^/api/sports/news/([^/]+?)(?:/)?$",
       "routeKeys": {
@@ -977,6 +986,24 @@
         "nxtPcode": "nxtPcode"
       },
       "namedRegex": "^/s/(?<nxtPcode>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/sports/match/espn/[leagueId]/[eventId]",
+      "regex": "^/sports/match/espn/([^/]+?)/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPleagueId": "nxtPleagueId",
+        "nxtPeventId": "nxtPeventId"
+      },
+      "namedRegex": "^/sports/match/espn/(?<nxtPleagueId>[^/]+?)/(?<nxtPeventId>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/sports/match/fixture/[leagueId]/[eventId]",
+      "regex": "^/sports/match/fixture/([^/]+?)/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPleagueId": "nxtPleagueId",
+        "nxtPeventId": "nxtPeventId"
+      },
+      "namedRegex": "^/sports/match/fixture/(?<nxtPleagueId>[^/]+?)/(?<nxtPeventId>[^/]+?)(?:/)?$"
     },
     {
       "page": "/sports/match/[id]",
@@ -1556,6 +1583,12 @@
       "namedRegex": "^/finance(?:/)?$"
     },
     {
+      "page": "/finance-sitemap.xml",
+      "regex": "^/finance\\-sitemap\\.xml(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/finance\\-sitemap\\.xml(?:/)?$"
+    },
+    {
       "page": "/firebase-messaging-sw.js",
       "regex": "^/firebase\\-messaging\\-sw\\.js(?:/)?$",
       "routeKeys": {},
@@ -1826,10 +1859,28 @@
       "namedRegex": "^/sports/players(?:/)?$"
     },
     {
+      "page": "/sports/schedule",
+      "regex": "^/sports/schedule(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/sports/schedule(?:/)?$"
+    },
+    {
+      "page": "/sports/series",
+      "regex": "^/sports/series(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/sports/series(?:/)?$"
+    },
+    {
       "page": "/sports/teams",
       "regex": "^/sports/teams(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/sports/teams(?:/)?$"
+    },
+    {
+      "page": "/sports-sitemap.xml",
+      "regex": "^/sports\\-sitemap\\.xml(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/sports\\-sitemap\\.xml(?:/)?$"
     },
     {
       "page": "/terms",

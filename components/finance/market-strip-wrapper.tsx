@@ -7,6 +7,6 @@ export async function MarketStripWrapper() {
     return <MarketStripLive initialData={data} />;
   } catch (err) {
     console.error("[finance] market strip failed", err);
-    return null;
+    return <MarketStripLive initialData={null} />;
   }
 }

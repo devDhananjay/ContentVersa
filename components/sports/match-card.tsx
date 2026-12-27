@@ -1,35 +1,41 @@
+"use client";
+
 import Link from "next/link";
+import { cricketMatchFormat, cricketMatchHref } from "@/lib/sports/public-presentation";
 import Image from "next/image";
 import { MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { getMatchScoreSummary, cricbuzzImageUrl } from "@/lib/sports/transformers";
+import { getMatchScoreSummary } from "@/lib/sports/transformers";
 import type { SportMatch } from "@/lib/sports/types";
+import { cricketTeamArtwork } from "@/lib/sports/team-artwork";
 import { cn } from "@/lib/utils";
+import { useSyncedMatch } from "./live-scores-provider";
 
 interface MatchCardProps {
   match: SportMatch;
   compact?: boolean;
 }
 
-export function MatchCard({ match, compact = false }: MatchCardProps) {
+export function MatchCard({ match: initial, compact = false }: MatchCardProps) {
+  const match = useSyncedMatch(initial);
   const scores = getMatchScoreSummary(match);
-  const team1Img = cricbuzzImageUrl(match.team1.imageId, "64x64");
-  const team2Img = cricbuzzImageUrl(match.team2.imageId, "64x64");
+  const team1Img = cricketTeamArtwork(match.team1)?.src;
+  const team2Img = cricketTeamArtwork(match.team2)?.src;
   const matchLabel = `${match.team1.shortName} vs ${match.team2.shortName}`;
 
   return (
     <Link
-      href={`/sports/match/${match.id}`}
+      href={cricketMatchHref(match)}
       aria-label={`View match: ${matchLabel}`}
       className={cn(
-        "block rounded-2xl border bg-card p-4 transition-all hover:border-neon-cyan/40 hover:shadow-neon",
+        "block rounded-2xl border bg-card p-4 transition-all hover:border-blue-500/40 hover:shadow-neon",
         compact && "h-auto self-start",
         match.isLive && "border-red-500/30 bg-red-500/5"
       )}
     >
       <div className="flex items-center justify-between gap-2 mb-3">
         <Badge variant="outline" className="text-[10px] uppercase tracking-wider">
-          {match.format}
+          {cricketMatchFormat(match)}
         </Badge>
         {match.isLive ? (
           <Badge className="bg-red-500 text-white animate-pulse gap-1.5">
@@ -62,7 +68,7 @@ export function MatchCard({ match, compact = false }: MatchCardProps) {
         />
       </div>
 
-      <p className="mt-3 text-xs text-neon-cyan line-clamp-2">{match.status}</p>
+      <p className="mt-3 text-xs text-blue-700 dark:text-blue-300 line-clamp-2">{match.status}</p>
 
       {match.venue && !compact && (
         <p className="mt-2 flex items-center gap-1 text-[11px] text-muted-foreground">

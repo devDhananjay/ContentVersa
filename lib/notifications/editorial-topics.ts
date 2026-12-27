@@ -1,4 +1,4 @@
-export const EDITORIAL_PUSH_SETTINGS_PATH = "/dashboard/settings?section=notifications#contentverse-notifications";
+export const EDITORIAL_PUSH_SETTINGS_PATH = "/tools/alerts#contentverse-notifications";
 
 export const EDITORIAL_PUSH_TOPICS = ["newsletter", "cricket", "trending"] as const;
 export type EditorialPushTopic = (typeof EDITORIAL_PUSH_TOPICS)[number];

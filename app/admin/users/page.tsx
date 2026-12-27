@@ -27,15 +27,24 @@ export default async function AdminUsersPage() {
             <ArrowLeft className="h-4 w-4" /> Admin home
           </Button>
         </Link>
-        <h1 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight flex items-center gap-3">
-          <Users2 className="h-8 w-8 text-neon-blue" />
-          Users ({users.length})
-        </h1>
-        <p className="text-muted-foreground mt-1">
-          {isSuperAdmin
-            ? "Add users or Super Admins, and change roles from the table."
-            : "View all registered users on the platform."}
-        </p>
+        <div className="flex items-start gap-3.5 rounded-[1.5rem] border border-[#e5d9c7] bg-gradient-to-r from-[hsl(var(--saffron)/0.14)] via-[#faf7f1] to-card p-5 shadow-sm sm:p-6 dark:border-white/10 dark:via-card">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#20212b] text-[#f4c98d] shadow-md dark:bg-[#f0c992] dark:text-[#20212b]" aria-hidden="true">
+            <Users2 className="size-5" />
+          </span>
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#94601f] dark:text-[#e8bf87]">
+              Member directory
+            </p>
+            <h1 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight">
+              Users ({users.length})
+            </h1>
+            <p className="text-sm text-muted-foreground mt-0.5">
+              {isSuperAdmin
+                ? "Add users or Super Admins, and change roles from the table."
+                : "View all registered users on the platform."}
+            </p>
+          </div>
+        </div>
       </div>
 
       <AdminUsersTable

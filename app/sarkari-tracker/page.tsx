@@ -1,6 +1,7 @@
+import { InlineForwardArrow } from "@/components/ui/inline-forward-arrow";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Briefcase, CalendarClock, ExternalLink, FileCheck2, ImageDown } from "lucide-react";
+import { Briefcase, CalendarClock, ArrowRight, FileCheck2, ImageDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CommunityJoinCta } from "@/components/seo/community-join-cta";
@@ -108,7 +109,7 @@ export default async function SarkariTrackerPage() {
                 <p className="font-semibold">{p.name}</p>
                 <p className="text-xs text-muted-foreground">{p.category}</p>
               </div>
-              <ExternalLink className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
             </a>
           ))}
         </CardContent>
@@ -135,7 +136,7 @@ export default async function SarkariTrackerPage() {
                     rel="noopener noreferrer"
                     className="text-xs font-semibold text-primary hover:underline"
                   >
-                    Official Link →
+                    Official Link<InlineForwardArrow />
                   </a>
                 ) : null}
               </div>

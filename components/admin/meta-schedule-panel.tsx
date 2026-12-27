@@ -6,7 +6,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Clock3,
-  ExternalLink,
+  ArrowRight,
   Eye,
   Loader2,
   RefreshCw,
@@ -101,7 +101,7 @@ function PlatformBadge({ name, state }: { name: string; state: PlatformState }) 
           rel="noopener noreferrer"
           className="text-blue-500 hover:underline"
         >
-          <ExternalLink className="h-3 w-3" />
+          <ArrowRight className="h-3 w-3" />
         </a>
       )}
     </span>

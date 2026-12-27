@@ -73,8 +73,12 @@ SelectLabel.displayName = SelectPrimitive.Label.displayName;
 
 const SelectItem = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Item>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item> & { icon?: LucideIcon; iconValue?: string }
->(({ className, children, icon, iconValue, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item> & {
+    icon?: LucideIcon;
+    iconValue?: string;
+    leading?: React.ReactNode;
+  }
+>(({ className, children, icon, iconValue, leading, ...props }, ref) => (
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
@@ -85,7 +89,7 @@ const SelectItem = React.forwardRef<
   >
     <SelectPrimitive.ItemText>
       <span className="glass-select-label">
-        <OptionIcon value={iconValue ?? props.value} label={typeof children === "string" ? children : undefined} icon={icon} />
+        {leading ?? <OptionIcon value={iconValue ?? props.value} label={typeof children === "string" ? children : undefined} icon={icon} />}
         <span>{children}</span>
       </span>
     </SelectPrimitive.ItemText>

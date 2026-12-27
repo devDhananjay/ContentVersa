@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Megaphone, ExternalLink } from "lucide-react";
+import { Megaphone, ArrowRight } from "lucide-react";
 import { getCineverseSponsor } from "@/lib/cineverse/sponsors";
 
 export function SponsoredOttBanner() {
@@ -21,7 +21,7 @@ export function SponsoredOttBanner() {
         className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-4 py-2 text-xs font-bold text-black transition hover:bg-amber-400"
       >
         {sponsor.cta}
-        <ExternalLink className="h-3.5 w-3.5" />
+        <ArrowRight className="h-3.5 w-3.5" />
       </Link>
     </aside>
   );

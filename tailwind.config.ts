@@ -59,6 +59,7 @@ const config: Config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        whatsapp: "#25D366",
         neon: {
           blue: "#3b82f6",
           cyan: "#22d3ee",

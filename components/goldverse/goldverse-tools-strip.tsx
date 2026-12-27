@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ExternalLink, MapPin, MessageSquareWarning, Store } from "lucide-react";
+import { ArrowRight, MapPin, MessageSquareWarning, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const BIS_CARE_CONSUMER =
@@ -26,14 +26,14 @@ export function GoldVerseToolsStrip() {
           <Button asChild variant="outline" className="gap-2 border-amber-500/30">
             <a href={BIS_CARE_CONSUMER} target="_blank" rel="noopener noreferrer">
               BIS Care Consumer Guide
-              <ExternalLink className="h-3 w-3 opacity-60" />
+              <ArrowRight className="h-3 w-3 opacity-60" />
             </a>
           </Button>
           <Button asChild variant="outline" className="gap-2 border-amber-500/30">
             <a href={BIS_JEWELLER_SEARCH} target="_blank" rel="noopener noreferrer">
               <Store className="h-4 w-4" />
               BIS jeweller directory
-              <ExternalLink className="h-3 w-3 opacity-60" />
+              <ArrowRight className="h-3 w-3 opacity-60" />
             </a>
           </Button>
         </div>
@@ -52,7 +52,7 @@ export function GoldVerseToolsStrip() {
           <Button asChild variant="outline" className="gap-2 border-red-500/30">
             <a href={BIS_COMPLAINT} target="_blank" rel="noopener noreferrer">
               File BIS complaint
-              <ExternalLink className="h-3 w-3 opacity-60" />
+              <ArrowRight className="h-3 w-3 opacity-60" />
             </a>
           </Button>
           <Button asChild variant="ghost" size="sm">

@@ -1,7 +1,7 @@
 "use client";
 
 import { Content } from "@radix-ui/react-dialog";
-import { Accessibility, Bell, ChevronRight, CloudSun, Compass, LayoutDashboard, LogIn, LogOut, PenSquare, Search, Settings, Shield, X } from "lucide-react";
+import { Accessibility, Bell, ArrowRight, CloudSun, Compass, LayoutDashboard, LogIn, LogOut, PenSquare, Search, Settings, Shield, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useSession } from "@/components/auth/use-session";
 import { useSignOut } from "@/components/auth/sign-out-button";
@@ -43,7 +43,7 @@ function MobileMenuLink({ link, destination = link.href }: { link: NavLinkItem; 
           {link.live && <span className="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-red-500 ring-2 ring-background" />}
         </span>
         <span className="min-w-0 flex-1 break-words">{key ? t(key, link.label) : link.label}</span>
-        <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground/75" />
+        <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground/75" />
       </LocaleLink>
     </DialogClose>
   );
@@ -100,7 +100,7 @@ export function SiteMobileMenu({
           >
             <Accessibility aria-hidden="true" className="size-4 text-primary" />
             <span className="flex-1">{t("nav.accessibility", "Accessibility")}</span>
-            <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground/75" />
+            <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground/75" />
           </button>
 
           <DialogClose asChild>

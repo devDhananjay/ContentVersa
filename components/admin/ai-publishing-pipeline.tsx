@@ -15,7 +15,7 @@ import {
   CheckCircle2,
   XCircle,
   Circle,
-  ExternalLink,
+  ArrowRight,
   Pencil,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -365,7 +365,7 @@ export function AiPublishingPipeline() {
           <div className="flex flex-wrap gap-2">
             <Link href={result.blog.previewUrl} target="_blank">
               <Button size="sm" variant="outline" className="gap-1.5">
-                <ExternalLink className="h-3.5 w-3.5" /> Preview
+                <ArrowRight className="h-3.5 w-3.5" /> Preview
               </Button>
             </Link>
             <Link href={result.blog.editUrl}>

@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   Camera,
-  ExternalLink,
+  ArrowRight,
   Headphones,
   Loader2,
   Maximize2,
@@ -286,7 +286,7 @@ export function MascotPlayground() {
                           href={l.href}
                           className="inline-flex items-center gap-1 rounded border border-border/70 bg-muted/40 px-2 py-0.5 text-[11px]"
                         >
-                          {l.label} <ExternalLink className="h-2.5 w-2.5" />
+                          {l.label} <ArrowRight className="h-2.5 w-2.5" />
                         </Link>
                       ))}
                     </div>

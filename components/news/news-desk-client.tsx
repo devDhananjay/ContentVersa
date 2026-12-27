@@ -3,7 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Loader2, TrendingUp, X } from "lucide-react";
+import { ArrowRight, Loader2, SlidersHorizontal, TrendingUp, X } from "lucide-react";
 import { BandAd } from "@/components/ads/band-ad";
 import { HubAdSense } from "@/components/ads/hub-adsense";
 import { MrecAd } from "@/components/ads/mrec-ad";
@@ -12,6 +12,7 @@ import type { ContentRecommendation } from "@/lib/seo/content-recommendations";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { useDictionary } from "@/components/i18n/use-dictionary";
 import { SiteVoiceSearch } from "@/components/search/site-voice-search";
+import { FilterButton } from "@/components/ui/filter-button";
 import type { LiveNewsCard, NewsDeskPayload } from "@/lib/data/live-news";
 import { tf, type Dictionary } from "@/lib/i18n/get-dictionary";
 import { cn } from "@/lib/utils";
@@ -86,7 +87,7 @@ export function NewsDeskClient({ desk, initialCategory = "all", recommendations 
   const hasMore = visible < filtered.length;
   const chunks = chunkItems(shown, PAGE_SIZE);
   const briefings = filtered.filter((i) => i.hasBriefing);
-  const pending = filtered.filter((i) => !i.hasBriefing);
+  const pending = filtered.filter((i) => !i.hasBriefing && !i.isExternal);
 
   const loadMore = React.useCallback(() => {
     if (!hasMore || loadingMore) return;
@@ -183,17 +184,16 @@ export function NewsDeskClient({ desk, initialCategory = "all", recommendations 
               {tf(dict, "news.searchActive", { q: q.trim() }, `Search: “${q.trim()}”`)}
             </span>
           ) : null}
-          <button
-            type="button"
+          <FilterButton
+            action="clear"
+            size="sm"
             onClick={() => {
               setQ("");
               setFilter("all");
             }}
-            className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-muted/50 px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
           >
-            <X className="h-3 w-3" aria-hidden />
             {t("news.clearFilters", "Clear filters")}
-          </button>
+          </FilterButton>
         </div>
       ) : null}
 
@@ -206,15 +206,17 @@ export function NewsDeskClient({ desk, initialCategory = "all", recommendations 
                 key={f.key}
                 type="button"
                 onClick={() => setFilter(f.key)}
+                aria-pressed={active}
                 className={cn(
-                  "shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+                  "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   active
                     ? "border-red-500/50 bg-red-500/10 text-red-700 dark:text-red-300"
                     : "border-border/70 bg-muted/40 text-muted-foreground hover:border-red-500/30 hover:text-foreground"
                 )}
               >
+                {f.key === "all" && <SlidersHorizontal aria-hidden="true" className="size-3.5 shrink-0" />}
                 {f.label}
-                <span className="ml-1 tabular-nums opacity-70">{f.count}</span>
+                <span className="tabular-nums opacity-70">{f.count}</span>
               </button>
             );
           })}
@@ -333,10 +335,10 @@ function NewsCard({
   dict: Dictionary;
   t: (path: string, fallback?: string) => string;
 }) {
-  const CardLink = card.hasBriefing ? Link : LocaleLink;
+  const CardLink = card.hasBriefing || card.isExternal ? Link : LocaleLink;
   return (
     <CardLink
-      href={card.hasBriefing ? card.href : "/news"}
+      href={card.hasBriefing || card.isExternal ? card.href : "/news"}
       className={cn(
         "group flex gap-3 rounded-2xl border border-border/70 bg-background p-3.5 shadow-[var(--v2-shadow-sm)]",
         "transition-[border-color,box-shadow] hover:border-red-500/35 hover:shadow-[var(--v2-shadow-md)]"
@@ -362,7 +364,7 @@ function NewsCard({
         <div className="mb-1 flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-red-600 dark:text-red-400">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />
-            {card.hasBriefing
+            {card.isExternal ? card.feedLabel : card.hasBriefing
               ? t("news.badgeBriefing", "Briefing")
               : t("news.badgeLive", "Live")}
           </span>
@@ -379,7 +381,7 @@ function NewsCard({
           </p>
         ) : null}
         <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
-          {card.hasBriefing
+          {card.isExternal ? t("news.readSource", "Read at source") : card.hasBriefing
             ? t("news.readBriefing", "Read briefing")
             : t("news.updatingSoon", "Updating soon")}
           <ArrowRight className="h-3 w-3" />

@@ -1,5 +1,6 @@
 "use client";
 
+import { InlineForwardArrow } from "@/components/ui/inline-forward-arrow";
 import { GlassSelect } from "@/components/ui/glass-select";
 import { ListenAudioButton } from "@/components/ui/listen-audio-button";
 import { useEffect, useMemo, useState } from "react";
@@ -10,7 +11,7 @@ import {
   Calendar,
   Check,
   ChevronLeft,
-  ChevronRight,
+  ArrowRight,
   Clock,
   Compass,
   Copy,
@@ -216,7 +217,7 @@ export function DailyVerseDashboard({ dailyQuizzes }: { dailyQuizzes: DailyQuiz[
               </Button>
               <Input type="date" value={dateStr} onChange={(e) => e.target.value && setDateStr(e.target.value)} className="h-10" />
               <Button type="button" size="icon" variant="outline" aria-label="Next day" onClick={() => setDateStr((d) => shiftDate(d, 1))}>
-                <ChevronRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4" />
               </Button>
             </div>
           </div>
@@ -404,7 +405,7 @@ export function DailyVerseDashboard({ dailyQuizzes }: { dailyQuizzes: DailyQuiz[
                   {snapshot.silver && <p>Silver: <strong>₹{snapshot.silver.per10g.toLocaleString("en-IN")}/10g</strong></p>}
                   <p className="text-[11px] text-muted-foreground">
                     {snapshot.gold.isIndicative ? "Indicative benchmark" : "Live market feed"} ·{" "}
-                    <Link href="/goldverse" className="text-primary hover:underline">GoldVerse →</Link>
+                    <Link href="/goldverse" className="text-primary hover:underline">GoldVerse<InlineForwardArrow /></Link>
                   </p>
                 </>
               ) : (
@@ -426,12 +427,12 @@ export function DailyVerseDashboard({ dailyQuizzes }: { dailyQuizzes: DailyQuiz[
                     <p key={r.fuel}>{r.fuel}: <strong>₹{r.price.toFixed(2)}/L</strong></p>
                   ))}
                   <p className="text-[11px] text-muted-foreground">
-                    {snapshot.fuel.source} · <Link href="/tools/fuel-price" className="text-primary hover:underline">All cities →</Link>
+                    {snapshot.fuel.source} · <Link href="/tools/fuel-price" className="text-primary hover:underline">All cities<InlineForwardArrow /></Link>
                   </p>
                 </>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  {loadingSnap ? "Loading fuel rates..." : <Link href="/tools/fuel-price" className="text-primary hover:underline">Check city fuel rates →</Link>}
+                  {loadingSnap ? "Loading fuel rates..." : <Link href="/tools/fuel-price" className="text-primary hover:underline">Check city fuel rates<InlineForwardArrow /></Link>}
                 </p>
               )}
             </CardContent>
@@ -449,7 +450,7 @@ export function DailyVerseDashboard({ dailyQuizzes }: { dailyQuizzes: DailyQuiz[
                   <p>Temp: <strong>{snapshot.weatherAqi.tempC ?? "—"}°C</strong> · Wind: {snapshot.weatherAqi.windKmh ?? "—"} km/h</p>
                   <p>US AQI: <strong>{snapshot.weatherAqi.usAqi ?? "—"}</strong> · PM2.5: {snapshot.weatherAqi.pm25 ?? "—"}</p>
                   <p className="text-[11px] text-muted-foreground">
-                    Source: {snapshot.weatherAqi.source} · <Link href="/tools/india/sunrise-sunset-aqi" className="text-primary hover:underline">Full AQI →</Link>
+                    Source: {snapshot.weatherAqi.source} · <Link href="/tools/india/sunrise-sunset-aqi" className="text-primary hover:underline">Full AQI<InlineForwardArrow /></Link>
                   </p>
                 </>
               ) : (

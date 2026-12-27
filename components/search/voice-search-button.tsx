@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { VoiceWaveIcon } from "@/components/mascot/voice-wave-icon";
 import { cn } from "@/lib/utils";
 
 type VoiceSearchButtonProps = {
@@ -11,7 +11,7 @@ type VoiceSearchButtonProps = {
   size?: "sm" | "md";
 };
 
-/** Vidyora-style voice mic control for search fields. */
+/** Animated multi-color voice-wave control (matches Versie AI) for search fields. */
 export function VoiceSearchButton({
   supported,
   listening,
@@ -21,7 +21,7 @@ export function VoiceSearchButton({
 }: VoiceSearchButtonProps) {
   if (!supported) return null;
 
-  const dim = size === "md" ? "size-10" : "size-9";
+  const dim = size === "md" ? "size-9" : "size-8";
 
   return (
     <button
@@ -31,24 +31,13 @@ export function VoiceSearchButton({
       aria-pressed={listening}
       title={listening ? "Listening… tap to stop" : "Voice search"}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full transition",
-        listening && "bg-primary/10 ring-2 ring-primary/25",
+        "inline-flex shrink-0 items-center justify-center rounded-full border border-[#e5d9c7]/80 bg-gradient-to-b from-[#FAF7F1] to-[#EFEAE0] shadow-sm transition hover:border-[#d8b98e] dark:border-white/15 dark:from-[#1E202C] dark:to-[#151722]",
+        listening && "border-emerald-500/70 bg-emerald-500/15 ring-2 ring-emerald-500/25 dark:border-emerald-500/70",
         dim,
         className
       )}
     >
-      <Image
-        src="/brand/voice-search-icon.png"
-        alt=""
-        width={36}
-        height={36}
-        unoptimized
-        draggable={false}
-        className={cn(
-          "size-[90%] object-contain",
-          listening && "animate-pulse"
-        )}
-      />
+      <VoiceWaveIcon active className="scale-[0.85]" />
     </button>
   );
 }

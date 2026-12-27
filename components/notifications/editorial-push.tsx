@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Bell } from "lucide-react";
+import { Bell, BellOff } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useLocale } from "@/components/i18n/use-dictionary";
 import { Button } from "@/components/ui/button";
@@ -9,14 +9,17 @@ import { getEditorialPushRegistration, hasEditorialPushSubscription, prepareEdit
 import { stripLocalePrefix } from "@/lib/i18n/config";
 import { EDITORIAL_PUSH_LABELS, EDITORIAL_PUSH_TOPICS, type EditorialPushTopic } from "@/lib/notifications/editorial-topics";
 import { reportPushOptIn } from "@/lib/notifications/opt-in-client";
+import { cn } from "@/lib/utils";
 
 const laterKey = "cv.push.ask-again";
 
-export function EditorialPush({ mode }: { mode: "prompt" | "settings" }) {
+export function EditorialPush({ mode }: { mode: "prompt" | "settings" | "sports" }) {
   const locale = useLocale();
   const hi = locale === "hi";
   const route = stripLocalePrefix(usePathname());
   const prompt = mode === "prompt";
+  const sports = mode === "sports";
+  const publicSettings = route === "/tools/alerts";
   const [ready, setReady] = useState<boolean>();
   const [dismissed, setDismissed] = useState(true);
   const [needsHomeScreen, setNeedsHomeScreen] = useState(false);
@@ -25,11 +28,12 @@ export function EditorialPush({ mode }: { mode: "prompt" | "settings" }) {
   const [sitePermission, setSitePermission] = useState<PermissionState | null>();
   const [subscription, setSubscription] = useState<boolean>();
   const [current, setCurrent] = useState<ReturnType<typeof getEditorialPushRegistration>>(null);
-  const [selected, setSelected] = useState<EditorialPushTopic[]>([]);
+  const [selected, setSelected] = useState<EditorialPushTopic[]>(sports ? [...EDITORIAL_PUSH_TOPICS] : []);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
-  const promptPage = !/^\/(admin|dashboard|auth|seller|checkout)(\/|$)/.test(route);
+  const promptPage = route !== "/sports" && !publicSettings
+    && !/^\/(admin|dashboard|auth|seller|checkout)(\/|$)/.test(route);
 
   useEffect(() => {
     let active = true;
@@ -67,7 +71,7 @@ export function EditorialPush({ mode }: { mode: "prompt" | "settings" }) {
       }
       hadRegistration = Boolean(saved);
       setCurrent(saved);
-      setSelected(saved?.channels ?? []);
+      setSelected(saved?.channels ?? (sports ? [...EDITORIAL_PUSH_TOPICS] : []));
     };
     sync();
     window.addEventListener("storage", sync);
@@ -76,7 +80,7 @@ export function EditorialPush({ mode }: { mode: "prompt" | "settings" }) {
       window.removeEventListener("storage", sync);
       window.removeEventListener("cv-push-change", sync);
     };
-  }, [prompt]);
+  }, [prompt, sports]);
 
   useEffect(() => {
     if (!window.isSecureContext || !("Notification" in window)) return;
@@ -135,17 +139,11 @@ export function EditorialPush({ mode }: { mode: "prompt" | "settings" }) {
   }, [current, permission]);
 
   useEffect(() => {
-    if (!ready || permission !== "granted" || mode !== "prompt") return;
-    if (!current) {
-      void updateEditorialPush([...EDITORIAL_PUSH_TOPICS], locale, false).then(saved => {
-        if (saved) setCurrent(saved);
-      }).catch(() => {});
-      return;
-    }
+    if ((prompt && !promptPage) || !ready || permission !== "granted" || !current) return;
     if (subscription !== true) return;
     if (Date.now() - current.refreshedAt < 7 * 86_400_000) return;
     void updateEditorialPush(current.channels, locale, false).catch(() => {});
-  }, [current, locale, mode, permission, ready, subscription]);
+  }, [current, locale, permission, prompt, promptPage, ready, subscription]);
 
   async function save(channels: EditorialPushTopic[]) {
     if (busy) return;
@@ -158,7 +156,7 @@ export function EditorialPush({ mode }: { mode: "prompt" | "settings" }) {
       if (updated) reportPushOptIn("enabled");
       setCurrent(updated);
       setSubscription(updated ? true : undefined);
-      setSelected(updated?.channels ?? []);
+      setSelected(updated?.channels ?? (sports ? [...EDITORIAL_PUSH_TOPICS] : []));
       setStatus(updated
         ? hi ? "इस डिवाइस पर नोटिफिकेशन चालू हैं।" : "Notifications are enabled on this device."
         : hi ? "इस डिवाइस पर नोटिफिकेशन बंद हैं।" : "Notifications are off on this device.");
@@ -198,7 +196,9 @@ export function EditorialPush({ mode }: { mode: "prompt" | "settings" }) {
 
   if (prompt && (!promptAvailable || (!needsHomeScreen && !canShowOptIn && !showPermissionHelp && !status))) return null;
 
-  const title = hi ? "ContentVerse नोटिफिकेशन" : "ContentVerse notifications";
+  const title = sports
+    ? hi ? "मैच और खबरों के अलर्ट" : "Match reminders & news alerts"
+    : hi ? "ContentVerse नोटिफिकेशन" : "ContentVerse notifications";
   const allowLabel = hi ? "नोटिफिकेशन चालू करें" : "Enable notifications";
   const browserSettingsHint = permissionMismatch
     ? hi
@@ -262,14 +262,26 @@ export function EditorialPush({ mode }: { mode: "prompt" | "settings" }) {
 
   const unchanged = enabled && selected.length === current?.channels.length && selected.every(channel => current?.channels.includes(channel));
   return (
-    <section id="contentverse-notifications" className="scroll-mt-32 space-y-3 rounded-2xl border bg-card p-4 sm:p-6" aria-labelledby="contentverse-notifications-heading">
-      <h2 id="contentverse-notifications-heading" className="flex items-center gap-2 font-semibold"><Bell className="size-5" aria-hidden="true" />{title}</h2>
-      <p className="text-sm text-muted-foreground">{hi ? "इस डिवाइस पर जिन विषयों के अपडेट चाहिए, उन्हें चुनें।" : "Choose the updates you want on this device."}</p>
-      <fieldset className="space-y-2" disabled={busy || !ready}>
+    <section id="contentverse-notifications" className={cn("scroll-mt-32 space-y-4 rounded-2xl border bg-card p-4 sm:p-6",
+      sports && "rounded-[1.75rem] border-[#e5d9c7] shadow-sm dark:border-white/10")} aria-labelledby="contentverse-notifications-heading">
+      <div className="flex items-start gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+          <Bell className="size-5" aria-hidden="true" />
+        </span>
+        <div>
+          <h2 id="contentverse-notifications-heading" className="font-display text-lg font-bold">{title}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {sports || publicSettings
+              ? hi ? "लॉगिन के बिना इस ब्राउज़र पर अपने पसंदीदा अलर्ट पाएं।" : "Choose the alerts you want on this browser. No account needed."
+              : hi ? "इस डिवाइस पर जिन विषयों के अपडेट चाहिए, उन्हें चुनें।" : "Choose the updates you want on this device."}
+          </p>
+        </div>
+      </div>
+      <fieldset className="grid gap-2 sm:grid-cols-3" disabled={busy || !ready || checkingRegistration}>
         <legend className="sr-only">{hi ? "नोटिफिकेशन के विषय" : "Notification topics"}</legend>
         {EDITORIAL_PUSH_TOPICS.map(channel => (
-          <label key={channel} className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={selected.includes(channel)} onChange={event => {
+          <label key={channel} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-border/80 bg-background px-3 py-2 text-sm font-medium transition-colors has-[:checked]:border-primary/30 has-[:checked]:bg-primary/5">
+            <input type="checkbox" className="size-4 shrink-0 accent-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" checked={selected.includes(channel)} onChange={event => {
               const checked = event.currentTarget.checked;
               setSelected(previous => checked ? [...previous, channel] : previous.filter(value => value !== channel));
               setStatus("");
@@ -281,13 +293,19 @@ export function EditorialPush({ mode }: { mode: "prompt" | "settings" }) {
       {ready === false && <p className="text-sm text-muted-foreground">{needsHomeScreen ? homeScreenHint : hi ? "इस ब्राउज़र में पुश उपलब्ध नहीं है।" : "Push notifications are unavailable in this browser."}</p>}
       {permissionDenied && <p className="text-sm text-muted-foreground">{browserSettingsHint}</p>}
       {enabled && <p className="text-sm text-muted-foreground">{macSettingsHint}</p>}
-      <Button type="button" loading={busy} disabled={!ready || unchanged || (selected.length ? permissionDenied : !current)}
-        onClick={() => void save(selected)}>
-        {hi ? "नोटिफिकेशन सेटिंग सेव करें" : "Save notification preferences"}
-      </Button>
-      {current && <Button type="button" variant="outline" className="ml-2" disabled={busy} onClick={() => void save([])}>
-        {turnOffLabel}
-      </Button>}
+      <div className="flex flex-wrap gap-2.5">
+        <Button type="button" loading={busy} disabled={!ready || checkingRegistration || unchanged || (selected.length ? permissionDenied : !current)}
+          onClick={() => void save(selected)}>
+          {!busy && <Bell className="size-4" aria-hidden="true" />}
+          {sports && !current
+            ? hi ? "ब्राउज़र रिमाइंडर चालू करें" : "Enable browser reminders"
+            : hi ? "नोटिफिकेशन सेटिंग सेव करें" : "Save notification preferences"}
+        </Button>
+        {current && <Button type="button" variant="outline" disabled={busy} onClick={() => void save([])}>
+          <BellOff className="size-4" aria-hidden="true" />
+          {turnOffLabel}
+        </Button>}
+      </div>
       {status && <p role="status" className="text-sm">{status}</p>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     </section>

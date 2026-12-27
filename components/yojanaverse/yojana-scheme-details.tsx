@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CheckCircle2, ExternalLink } from "lucide-react";
+import { CheckCircle2, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -39,7 +39,7 @@ export function YojanaSchemeDetails({ scheme, advertisement }: {
           <Button asChild className="h-auto min-h-11 whitespace-normal py-2 text-[max(0.875rem,14px)]">
             <a href={brief.applyUrl ?? scheme.officialWebsite} target="_blank" rel="noopener noreferrer">
               {brief.applyUrl ? "Apply on the official portal" : "Open official portal"}
-              <ExternalLink className="ml-2 size-4 shrink-0" aria-hidden="true" />
+              <ArrowRight className="ml-2 size-4 shrink-0" aria-hidden="true" />
             </a>
           </Button>
           {brief.assistedApplyUrl && (

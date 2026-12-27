@@ -284,27 +284,26 @@ export function UtilityToolsShowcase({ featuredPaths, disabledPaths }: { feature
                 key={mod.href}
                 href={mod.href}
                 prefetch={false}
-                className="group flex flex-col justify-between rounded-2xl border border-border/60 bg-background/80 p-3.5 transition hover:border-primary/40 hover:bg-muted/30 hover:shadow-sm"
+                className="group block rounded-2xl border border-border/70 bg-gradient-to-br from-background to-muted/35 p-3.5 shadow-sm transition hover:border-primary/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:to-muted/20"
               >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span
-                        className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${visual.boxClass}`}
-                        aria-hidden="true"
-                      >
-                        <ModIcon className="h-4 w-4" />
-                      </span>
-                      <span className="truncate text-sm font-bold group-hover:text-primary">
-                        {mod.name}
-                      </span>
-                    </div>
-                    <Badge variant="secondary" className="shrink-0 text-[10px]">
+                <div className="flex items-start gap-2">
+                  <span
+                    className={`grid size-8 shrink-0 place-items-center rounded-lg ${visual.boxClass}`}
+                    aria-hidden="true"
+                  >
+                    <ModIcon className="size-4" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words text-sm font-bold leading-tight group-hover:text-primary">{mod.name}</p>
+                    <Badge variant="secondary" className="mt-0.5 max-w-full whitespace-normal px-1.5 py-0.5 text-[10px] leading-tight">
                       {recent ? (isHi ? "हाल में" : "Recent") : mod.shortTag}
                     </Badge>
                   </div>
-                  <p className="line-clamp-2 text-xs text-muted-foreground">{mod.description}</p>
+                  <span className="grid size-7 shrink-0 place-items-center rounded-lg border border-border bg-background/90 text-muted-foreground transition-colors group-hover:border-primary/25 group-hover:bg-primary group-hover:text-primary-foreground" aria-hidden="true">
+                    <ArrowRight className="size-3.5 transition-transform motion-safe:group-hover:translate-x-0.5" />
+                  </span>
                 </div>
+                <p className="mt-2 line-clamp-2 text-xs leading-snug text-muted-foreground">{mod.description}</p>
               </LocaleLink>
             );
           })}

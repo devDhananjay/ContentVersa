@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Calendar, Clock, ExternalLink, Star, Tv } from "lucide-react";
+import { Calendar, Clock, ArrowRight, Star, Tv } from "lucide-react";
 import { PageBack } from "@/components/site/page-back";
 import { BandAd } from "@/components/ads/band-ad";
 import { MrecAd } from "@/components/ads/mrec-ad";
@@ -193,7 +193,7 @@ export function MovieDetailView({
                   className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-200 hover:bg-amber-500/20"
                 >
                   IMDb page
-                  <ExternalLink className="h-3 w-3" />
+                  <ArrowRight className="h-3 w-3" />
                 </a>
               ) : null}
             </div>

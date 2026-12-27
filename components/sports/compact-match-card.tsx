@@ -1,59 +1,47 @@
 import Link from "next/link";
+import { cricketMatchFormat, cricketMatchHref } from "@/lib/sports/public-presentation";
+import { ArrowRight } from "lucide-react";
 import { getMatchScoreSummary } from "@/lib/sports/transformers";
 import type { SportMatch } from "@/lib/sports/types";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { ScoreTeam } from "./score-team";
 
-interface CompactMatchCardProps {
-  match: SportMatch;
-}
-
-export function CompactMatchCard({ match }: CompactMatchCardProps) {
+export function CompactMatchCard({ match, fluid = false }: { match: SportMatch; fluid?: boolean }) {
   const scores = getMatchScoreSummary(match);
-  const hasScores = scores.team1 !== "—" || scores.team2 !== "—";
+  const format = cricketMatchFormat(match);
 
   return (
     <Link
-      href={`/sports/match/${match.id}`}
+      href={cricketMatchHref(match)}
+      prefetch={false}
+      aria-label={`${match.team1.shortName} vs ${match.team2.shortName} scorecard`}
       className={cn(
-        "block snap-start shrink-0 w-[260px] rounded-2xl border bg-card p-4 transition-colors hover:border-neon-cyan/40 hover:shadow-sm",
-        match.isLive && "border-red-500/30 bg-red-500/5"
+        "group flex shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-blue-200 bg-gradient-to-br from-card to-blue-50 text-foreground shadow-sm",
+        "transition duration-200 hover:border-blue-400 hover:shadow-[0_8px_18px_-12px_#334e78] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-blue-400/25 dark:to-blue-500/10 dark:hover:border-blue-400/60",
+        fluid ? "w-full" : "w-[min(220px,78vw)]"
       )}
     >
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-          {match.format}
-        </Badge>
-        {match.isLive ? (
-          <Badge className="bg-red-500 text-white text-[10px] px-1.5 py-0 animate-pulse">
-            LIVE
-          </Badge>
-        ) : (
-          <span className="text-[10px] text-muted-foreground truncate max-w-[55%]">
-            {match.stateTitle || match.state}
-          </span>
-        )}
+      <div className="flex items-center justify-between gap-1.5 border-b border-blue-900/10 bg-blue-200/40 px-2 py-1 dark:border-blue-400/15 dark:bg-blue-400/10">
+        <span className="truncate text-[11px] font-semibold leading-tight" title={[match.seriesName, match.matchDesc].filter(Boolean).join(" · ")}>{match.seriesName || match.matchDesc}</span>
+        <span className={cn(
+          "max-w-[40%] shrink-0 truncate rounded-md px-1.5 py-0.5 text-[9px] font-semibold leading-tight",
+          match.isLive ? "flex items-center gap-1 bg-red-500/15 text-red-700 dark:text-red-300" : "bg-background/80 text-muted-foreground"
+        )}>
+          {match.isLive && <span aria-hidden className="size-1 rounded-full bg-red-500 motion-safe:animate-pulse" />}
+          {match.isLive ? "LIVE" : match.stateTitle || match.state}
+        </span>
       </div>
-
-      <p className="text-sm font-bold">
-        {match.team1.shortName}{" "}
-        <span className="text-muted-foreground font-normal text-xs">vs</span>{" "}
-        {match.team2.shortName}
-      </p>
-
-      {hasScores && (
-        <p className="mt-1.5 text-[11px] font-mono text-foreground/80 truncate">
-          {scores.team1} · {scores.team2}
-        </p>
-      )}
-
-      <p className="mt-2 text-[11px] text-neon-cyan line-clamp-2 leading-snug">
-        {match.status}
-      </p>
-
-      <p className="mt-2 text-[10px] text-muted-foreground line-clamp-1">
-        {match.matchDesc}
-      </p>
+      <div className="flex flex-1 flex-col gap-0.5 px-2 py-1">
+        <ScoreTeam team={match.team1} score={scores.team1} />
+        <ScoreTeam team={match.team2} score={scores.team2} />
+      </div>
+      <div className="flex items-center gap-1.5 border-t border-border/60 px-2 py-0.5">
+        {format && <span className="shrink-0 text-[9px] font-semibold text-muted-foreground">{format}</span>}
+        <span className="min-w-0 flex-1 truncate text-[10px] font-medium leading-tight" title={match.status || match.stateTitle}>{match.status || match.stateTitle}</span>
+        <span className="grid size-5 shrink-0 place-items-center rounded-md bg-blue-900/10 text-blue-900 dark:bg-blue-400/15 dark:text-blue-200">
+          <ArrowRight aria-hidden className="size-3 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1" />
+        </span>
+      </div>
     </Link>
   );
 }

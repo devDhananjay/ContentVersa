@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ExternalLink, Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import {
   RESULT_BOARDS,
   RESULT_CATEGORIES,
@@ -110,7 +110,7 @@ function BoardCard({
           className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
         >
           {openLabel}
-          <ExternalLink className="h-3.5 w-3.5" />
+          <ArrowRight className="h-3.5 w-3.5" />
         </a>
       </CardContent>
     </Card>

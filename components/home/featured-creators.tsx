@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, BadgeCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, BadgeCheck, Users } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { FollowButton } from "@/components/profile/follow-button";
@@ -50,32 +50,42 @@ export function FeaturedCreators({ creators }: { creators: Author[] }) {
 
   return (
     <section id="featured-creators" aria-labelledby="featured-creators-title" className="container scroll-mt-[calc(var(--site-header-offset)+1rem)] py-8 md:py-12">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <h2 id="featured-creators-title" className="font-display text-2xl font-semibold tracking-tight sm:text-4xl">
-          {t("home.creatorsEyebrow")}
-        </h2>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div className="flex items-center gap-3.5">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#20212b] text-[#f4c98d] shadow-md ring-1 ring-black/5 sm:size-12 dark:bg-[#f0c992] dark:text-[#20212b]" aria-hidden="true">
+            <Users className="size-5" />
+          </span>
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#94601f] dark:text-[#e8bf87]">
+              Community voices
+            </p>
+            <h2 id="featured-creators-title" className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+              {t("home.creatorsEyebrow")}
+            </h2>
+          </div>
+        </div>
         <div className="flex items-center gap-2">
           {(scrollable.previous || scrollable.next) && (
             <>
-              <Button type="button" size="icon" variant="outline" className="size-9 rounded-full"
+              <Button type="button" size="icon" variant="outline" className="size-9 rounded-full border-[#e5d9c7] dark:border-white/15"
                 aria-label={t("home.creatorsPrevious")} aria-controls="creator-cards" disabled={!scrollable.previous} onClick={() => scroll(-1)}>
                 <ArrowLeft aria-hidden="true" className="size-4" />
               </Button>
-              <Button type="button" size="icon" variant="outline" className="size-9 rounded-full"
+              <Button type="button" size="icon" variant="outline" className="size-9 rounded-full border-[#e5d9c7] dark:border-white/15"
                 aria-label={t("home.creatorsNext")} aria-controls="creator-cards" disabled={!scrollable.next} onClick={() => scroll(1)}>
                 <ArrowRight aria-hidden="true" className="size-4" />
               </Button>
             </>
           )}
-          <LocaleLink href="/leaderboard" className="inline-flex min-h-9 items-center gap-1.5 rounded-full border bg-card px-3 text-xs font-semibold hover:border-primary/50 hover:text-primary">
+          <LocaleLink href="/leaderboard" className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#e5d9c7] bg-card px-3.5 text-xs font-semibold hover:border-[#d8b98e] dark:border-white/15">
             {t("home.creatorsAll")} <ArrowRight aria-hidden="true" className="size-3.5" />
           </LocaleLink>
         </div>
       </div>
 
-      <ul id="creator-cards" ref={trackRef} className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2">
+      <ul id="creator-cards" ref={trackRef} className="scrollbar-hide flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2">
         {unique.map((creator) => (
-          <li key={creator.username} className="flex w-[78%] min-w-0 max-w-[18rem] shrink-0 snap-start flex-col rounded-2xl border bg-card p-3.5 shadow-[var(--v2-shadow-sm)] sm:w-[calc((100%-0.75rem)/2)] lg:w-[calc((100%-1.5rem)/3)] xl:w-[calc((100%-2.25rem)/4)]">
+          <li key={creator.username} className="flex w-[78%] min-w-0 max-w-[18rem] shrink-0 snap-start flex-col rounded-2xl border border-[#ece4d8] bg-gradient-to-br from-white to-[#fcfaf6] p-3.5 shadow-[0_1px_2px_rgba(50,38,20,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-[#d8b98e] sm:w-[calc((100%-0.75rem)/2)] lg:w-[calc((100%-1.5rem)/3)] xl:w-[calc((100%-2.25rem)/4)] dark:border-white/10 dark:from-[#22232b] dark:to-card dark:hover:border-[#d8b98e]/50">
             <LocaleLink href={`/profile/${encodeURIComponent(creator.username)}`} prefetch={false} className="group flex items-center gap-2.5">
               <Avatar className="size-10 shrink-0 border bg-muted">
                 {creator.avatar && <AvatarImage src={creator.avatar} alt="" loading="lazy" />}

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ExternalLink, Vote } from "lucide-react";
+import { ArrowRight, Vote } from "lucide-react";
 import { INDIAN_STATES_AND_UTS, validateEpic } from "@/lib/tools/election";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -111,7 +111,7 @@ export function ElectionInfoTool() {
                 className="inline-flex items-center gap-1.5 text-primary hover:underline font-medium"
               >
                 Open electoralsearch.eci.gov.in
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden />
               </a>
             </div>
           ) : null}

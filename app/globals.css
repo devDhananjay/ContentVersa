@@ -1028,6 +1028,18 @@ html.sr-read-aloud-focus :focus-visible {
     box-shadow: 0 0 0 0 hsl(0 84% 55% / 0);
   }
 }
+@keyframes cricket-tricolor-pulse {
+  0%, 100% { background-color: #ff9933; box-shadow: 0 0 0 1px #ff9933; }
+  16% { box-shadow: 0 0 0 3px #ff993300; }
+  33% { background-color: #ffffff; box-shadow: 0 0 0 1px #94a3b8; }
+  50% { box-shadow: 0 0 0 3px #94a3b800; }
+  66% { background-color: #138808; box-shadow: 0 0 0 1px #138808; }
+  83% { box-shadow: 0 0 0 3px #13880800; }
+}
+.cricket-tricolor-dot {
+  background: #ff9933;
+  animation: cricket-tricolor-pulse 5s ease-in-out infinite;
+}
 @keyframes trending-tool-dot-pulse {
   0% {
     box-shadow: 0 0 0 0 hsl(152 69% 45% / 0.45);
@@ -1056,6 +1068,11 @@ html.sr-read-aloud-focus :focus-visible {
   .live-news-dot,
   .trending-tool-dot {
     animation: none;
+  }
+  .cricket-tricolor-dot {
+    animation: none;
+    background: linear-gradient(#ff9933 33%, #fff 33% 66%, #138808 66%);
+    outline: 1px solid #94a3b8;
   }
 }
 
@@ -1544,5 +1561,21 @@ html.sr-read-aloud-focus :focus-visible {
 @media (forced-colors: active) {
   html body::before {
     display: none;
+  }
+}
+
+/* Global tactile hover & press feedback across interactive elements. */
+@media (hover: hover) {
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  button:not(:disabled):active,
+  [role="button"]:not([aria-disabled="true"]):active {
+    transform: scale(0.985);
   }
 }

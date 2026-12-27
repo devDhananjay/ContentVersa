@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { BookOpen, House, UserRound, Wallet, Wrench } from "lucide-react";
+import { BookOpen, House, Newspaper, Trophy, Wrench } from "lucide-react";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { useDictionary } from "@/components/i18n/use-dictionary";
 import { isNavActive } from "@/lib/site/nav-config";
@@ -12,9 +12,8 @@ const MOBILE_TABS = [
   { href: "/", labelKey: "mobile.home", icon: House },
   { href: "/tools", labelKey: "mobile.tools", icon: Wrench },
   { href: "/guides", labelKey: "mobile.guides", icon: BookOpen },
-  { href: "/moneyverse", labelKey: "mobile.money", icon: Wallet },
-  // Settings is client-light; /dashboard overview still loads heavy stats.
-  { href: "/dashboard/settings", labelKey: "mobile.profile", icon: UserRound },
+  { href: "/news", labelKey: "mobile.news", icon: Newspaper },
+  { href: "/sports", labelKey: "mobile.sports", icon: Trophy },
 ] as const;
 
 export function MobileNav() {
@@ -62,10 +61,7 @@ export function MobileNav() {
         className="site-mobile-tabs pointer-events-auto mx-auto grid grid-cols-5 gap-0.5 rounded-[1.4rem] border border-border/70 bg-[#F6F2E9] bg-gradient-to-b from-[#FAF7F1] via-[#F6F2E9] to-[#EFEAE0] px-1.5 py-1 shadow-[0_14px_34px_-10px_rgba(24,24,32,0.22)] dark:bg-[#14151D] dark:from-[#181A24] dark:via-[#14151D] dark:to-[#101118] dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.75)]"
       >
         {MOBILE_TABS.map((tab) => {
-          const active =
-            tab.href === "/dashboard/settings"
-              ? isNavActive(pathname, "/dashboard")
-              : isNavActive(pathname, tab.href);
+          const active = isNavActive(pathname, tab.href);
           return (
             <LocaleLink
               key={tab.href}

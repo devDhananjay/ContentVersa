@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
+import { LocaleLink } from "@/components/i18n/locale-link";
 import { Loader2, Star } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -9,9 +9,10 @@ import { displaySymbol, resolveFinanceSymbol } from "@/lib/finance/transformers"
 
 interface AddToWatchlistButtonProps {
   symbol: string;
+  hindi?: boolean;
 }
 
-export function AddToWatchlistButton({ symbol }: AddToWatchlistButtonProps) {
+export function AddToWatchlistButton({ symbol, hindi = false }: AddToWatchlistButtonProps) {
   const [loggedIn, setLoggedIn] = React.useState<boolean | null>(null);
   const [inList, setInList] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
@@ -64,11 +65,12 @@ export function AddToWatchlistButton({ symbol }: AddToWatchlistButtonProps) {
 
   if (!loggedIn) {
     return (
-      <Link href={`/auth/sign-in?next=/finance/stock/${displaySymbol(symbol)}`}>
-        <Button variant="outline" size="sm" className="gap-1.5 h-8 text-xs">
-          <Star className="h-3.5 w-3.5" /> Sign in to watchlist
-        </Button>
-      </Link>
+      <Button asChild variant="outline" size="sm" className="h-8 gap-1.5 rounded-lg px-2.5">
+        <LocaleLink href={`/auth/sign-in?next=${encodeURIComponent(`/finance/stock/${symbol.endsWith(".NS") ? displaySymbol(symbol) : symbol}`)}`}>
+          <Star className="size-3.5 text-accent" aria-hidden="true" />
+          {hindi ? "वॉचलिस्ट के लिए साइन इन" : "Sign in to watchlist"}
+        </LocaleLink>
+      </Button>
     );
   }
 
@@ -76,16 +78,16 @@ export function AddToWatchlistButton({ symbol }: AddToWatchlistButtonProps) {
     <Button
       variant={inList ? "secondary" : "outline"}
       size="sm"
-      className="gap-1.5 h-8 text-xs"
+      className="h-8 gap-1.5 rounded-lg px-2.5"
       onClick={toggle}
       disabled={loading}
     >
       {loading ? (
-        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+        <Loader2 className="size-3.5 motion-safe:animate-spin" aria-hidden="true" />
       ) : (
-        <Star className={`h-3.5 w-3.5 ${inList ? "fill-amber-400 text-amber-400" : ""}`} />
+        <Star className={`size-3.5 text-accent ${inList ? "fill-current" : ""}`} aria-hidden="true" />
       )}
-      {inList ? "Watching" : "Add to Watchlist"}
+      {inList ? (hindi ? "वॉचलिस्ट में है" : "Watching") : (hindi ? "वॉचलिस्ट में जोड़ें" : "Add to watchlist")}
     </Button>
   );
 }

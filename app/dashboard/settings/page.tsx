@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useSession } from "@/components/auth/use-session";
 import { EditorialPush } from "@/components/notifications/editorial-push";
+import { CricketAlertSubscribe } from "@/components/sports/cricket-alert-subscribe";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { ReferralCard } from "@/components/engagement/referral-card";
 import { VidyoraPartnerAd } from "@/components/partners/vidyora-partner-ad";
@@ -334,6 +335,7 @@ export default function SettingsPage() {
         </section>
 
         <EditorialPush mode="settings" />
+        <CricketAlertSubscribe />
 
         <section className="rounded-2xl border bg-card p-6">
           <h2 className="font-display text-xl font-bold mb-5">Creator notifications</h2>

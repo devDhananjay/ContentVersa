@@ -13,6 +13,7 @@ export interface SportTeam {
   name: string;
   shortName: string;
   imageId?: number;
+  logoUrl?: string;
 }
 
 export interface SportVenue {
@@ -42,6 +43,9 @@ export interface SportMatch {
   venue?: SportVenue;
   team1Scores: TeamInningsScore[];
   team2Scores: TeamInningsScore[];
+  battingTeamId?: number;
+  displayScores?: { team1?: string; team2?: string };
+  href?: string;
   isLive: boolean;
 }
 
@@ -52,6 +56,7 @@ export interface CricketNewsItem {
   context?: string;
   storyType?: string;
   source?: string;
+  href?: string;
   publishedAt: string;
   imageId?: number;
   imageUrl?: string;
@@ -59,6 +64,8 @@ export interface CricketNewsItem {
 
 export interface CricketNewsDetail extends CricketNewsItem {
   content: string[];
+  fullStory?: boolean;
+  matchHref?: string;
 }
 
 export interface CricketSeries {
@@ -101,6 +108,7 @@ export interface TrendingPlayer {
   name: string;
   teamName: string;
   faceImageId?: number;
+  imageUrl?: string;
 }
 
 export interface PointsTableRow {
@@ -202,6 +210,9 @@ export interface PlayerSearchResult {
   teamName: string;
   faceImageId?: number;
   dob?: string;
+  teamId?: number;
+  role?: string;
+  imageUrl?: string;
 }
 
 export interface PlayerProfile {
@@ -217,6 +228,11 @@ export interface PlayerProfile {
   bowlingStyle?: string;
   imageUrl?: string;
   bio?: string;
+  teamId?: number;
+  sourceUrl?: string;
+  sourceLabel?: string;
+  photoCredit?: { label: string; url: string };
+  debuts?: Partial<Record<"Test" | "ODI" | "T20I", string>>;
 }
 
 export interface PlayerStatsTable {

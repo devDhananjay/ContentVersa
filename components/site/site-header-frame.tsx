@@ -4,6 +4,7 @@ import * as React from "react";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { isHomeHeroVideoEnabled } from "@/lib/site/home-hero-video";
+import { LiveMatchTicker } from "@/components/sports/live-match-ticker";
 import { Navbar } from "./navbar";
 import { HeaderHeightSync } from "./header-height-sync";
 import { cn } from "@/lib/utils";
@@ -46,11 +47,14 @@ export function SiteHeaderFrame({
       <Navbar embedded logoSrc={logoSrc} immersive={immersive} />
       <div
         className={cn(
-          "transition-colors duration-500",
-          immersive && "border-t border-white/5 bg-black/25 backdrop-blur-md"
+          "min-w-0 border-t border-border/60 px-2 py-1 transition-colors duration-500 sm:px-4",
+          immersive && "border-white/5 bg-black/25 backdrop-blur-md"
         )}
       >
-        {marketStrip}
+        <div className="mx-auto grid max-w-[96rem] min-w-0 gap-1 sm:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)] sm:gap-2">
+          {marketStrip}
+          <LiveMatchTicker />
+        </div>
       </div>
     </div>
   );

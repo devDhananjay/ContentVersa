@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Calendar, ExternalLink } from "lucide-react";
+import { Calendar, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { SarkariListing } from "@/lib/jobs/types";
@@ -60,7 +60,7 @@ export function GovtJobCard({
         <Button asChild size="sm" variant="outline" className="shrink-0 gap-1.5">
           <Link href={item.link} target="_blank" rel="noopener noreferrer">
             View
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </Button>
       </div>

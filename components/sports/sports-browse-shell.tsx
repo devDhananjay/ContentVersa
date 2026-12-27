@@ -1,7 +1,6 @@
 import Image from "next/image";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Trophy } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { LiveMatchTicker } from "@/components/sports/live-match-ticker";
 import { SportsNav } from "@/components/sports/sports-nav";
 import { SportsSidebar } from "@/components/sports/sports-sidebar";
 import { PageBack } from "@/components/site/page-back";
@@ -10,7 +9,7 @@ import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { getSportsHubDataCached } from "@/lib/sports/data";
 
 const HERO_IMAGE =
-  "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=1600";
+  "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=1600&q=80&auto=format&fit=crop";
 
 export async function SportsBrowseShell({
   children,
@@ -18,7 +17,6 @@ export async function SportsBrowseShell({
   children: React.ReactNode;
 }) {
   const hub = await getSportsHubDataCached();
-  const tickerMatches = [...hub.live, ...hub.upcoming, ...hub.recent];
   const locale = await getRequestLocale();
   const dict = getDictionary(locale);
 
@@ -31,25 +29,31 @@ export async function SportsBrowseShell({
           fill
           priority
           sizes="100vw"
-          className="object-cover"
+          className="object-cover object-center brightness-95 saturate-110"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/75 to-background/45" />
-        <div className="absolute inset-0 bg-gradient-to-br from-lime-500/15 via-green-500/5 to-neon-cyan/15 mix-blend-overlay" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-background/15" />
+        <div className="absolute inset-0 bg-gradient-to-br from-emerald-950/25 via-transparent to-emerald-600/15" />
         <div className="container relative h-full flex flex-col justify-end pb-8">
           <PageBack href="/" label={t(dict, "common.home")} tone="onDark" className="mb-3" />
-          <Badge variant="gradient" className="w-fit mb-2 text-xs">
-            {t(dict, "hubs.sportsBadge")}
-          </Badge>
-          <h1 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight">
-            {t(dict, "hubs.sportsTitle")}
-          </h1>
-          <p className="mt-1.5 text-sm text-foreground/75 max-w-xl">
+          <div className="flex items-center gap-3.5">
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#20212b] text-[#f4c98d] shadow-lg ring-1 ring-white/15" aria-hidden="true">
+              <Trophy className="size-6" />
+            </span>
+            <div>
+              <Badge className="mb-1.5 inline-flex w-fit items-center gap-1.5 border border-[#f0c992]/40 bg-[#20212b]/85 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#f4c98d] backdrop-blur">
+                <span aria-hidden="true" className="cricket-tricolor-dot size-2 shrink-0 rounded-full" />
+                {t(dict, "hubs.sportsBadge")}
+              </Badge>
+              <h1 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight">
+                {t(dict, "hubs.sportsTitle")}
+              </h1>
+            </div>
+          </div>
+          <p className="mt-2 text-sm text-foreground/80 max-w-xl">
             {t(dict, "hubs.sportsSub")}
           </p>
         </div>
       </section>
-
-      <LiveMatchTicker matches={tickerMatches} />
 
       {!hub.configured && (
         <div className="container mt-4">

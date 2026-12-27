@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowRight, BookOpen, Bot, Briefcase, Calculator, Clapperboard, Coins, FileArchive, GraduationCap, ImageDown, Megaphone, ScanText, ShieldCheck, Sparkles, TrendingUp, Wallet, Wrench } from "lucide-react";
+import { ArrowRight, BookOpen, Bot, Briefcase, Calculator, Clapperboard, Coins, FileArchive, FileText, GraduationCap, ImageDown, Megaphone, ScanText, ShieldCheck, Sparkles, TrendingUp, Wallet, Wrench } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { StickyRailAd } from "@/components/ads/sticky-rail-ad";
 import { SiteVoiceSearch } from "@/components/search/site-voice-search";
@@ -108,10 +108,10 @@ export function HeroTrendingLinks({ keywords }: { keywords: HeroTrendKeyword[] }
           key={kw.href}
           href={kw.href}
           className={cn(
-            "inline-flex h-7 max-w-[11rem] items-center gap-1 truncate rounded-full border border-border/70 bg-card px-2.5 text-[11px] font-medium text-foreground shadow-sm backdrop-blur-sm transition-colors",
-            "hover:border-red-500/35 hover:bg-muted/60",
+            "inline-flex h-7 max-w-[11rem] items-center gap-1 truncate rounded-full border border-emerald-500/30 bg-card px-2.5 text-[11px] font-medium text-foreground shadow-sm backdrop-blur-sm transition-colors",
+            "hover:border-emerald-500/55 hover:bg-emerald-500/[0.05]",
             cinematic &&
-              "dark:border-white/15 dark:bg-white/10 dark:text-white/85 dark:hover:border-red-400/40 dark:hover:bg-white/15"
+              "dark:border-emerald-400/25 dark:bg-white/10 dark:text-white/85 dark:hover:border-emerald-400/50 dark:hover:bg-white/15"
           )}
           title={kw.traffic ? `${kw.title} (~${kw.traffic})` : kw.title}
         >
@@ -142,18 +142,19 @@ export function Hero({ trendingContent }: Props) {
   ];
 
   const hubs = [
-    { href: "/news", label: t("home.hubLiveNews"), live: true },
+    { href: "/news", label: t("home.hubLiveNews"), indicator: "news" },
+    { href: "/sports", label: t("home.hubLiveCricket"), indicator: "cricket" },
     { href: "/tools", label: t("home.hubTools"), icon: Wrench },
     { href: "/jobs", label: t("home.hubJobs"), icon: Briefcase },
+    { href: "/moneyverse/screenshot-scan", label: t("home.heroKwOcr"), icon: ScanText },
+    { href: "/ai", label: t("home.heroKwAi"), icon: Bot },
+    { href: "/huid-verification", label: t("home.heroKwHuid"), icon: ShieldCheck },
   ] as const;
 
   const modules = [
-    { href: "/moneyverse/screenshot-scan", label: t("home.heroKwOcr", "OCR"), icon: ScanText },
-    { href: "/ai", label: t("home.heroKwAi", "AI"), icon: Bot },
     { href: "/moneyverse", label: t("home.heroKwMoneyVerse", "MoneyVerse"), icon: Wallet },
     { href: "/cineverse", label: t("home.heroKwCineVerse", "CineVerse"), icon: Clapperboard },
     { href: "/goldverse", label: t("home.heroKwGoldVerse", "GoldVerse"), icon: Coins },
-    { href: "/huid-verification", label: t("home.heroKwHuid", "HUID"), icon: ShieldCheck },
   ] as const;
 
   return (
@@ -172,54 +173,31 @@ export function Hero({ trendingContent }: Props) {
           <div
             className="home-hero-content mx-auto flex w-full min-w-0 max-w-[36rem] flex-1 flex-col items-center justify-evenly gap-3 px-3 py-2 text-center sm:gap-3.5 sm:px-6 sm:py-3"
           >
-            {/* Advertise CTA — compact pill above the editorial eyebrow */}
+            {/* Advertise CTA — compact luxury pill above the editorial eyebrow */}
             <div className="flex justify-center">
               <LocaleLink
                 href="/advertise"
                 className={cn(
-                  "group relative inline-flex items-center gap-2 overflow-hidden rounded-full py-1 pl-1 pr-2.5",
-                  "border border-transparent bg-card/80 shadow-[0_8px_28px_-14px_hsl(var(--primary)/0.5)] backdrop-blur-md",
-                  "transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5",
-                  "hover:shadow-[0_12px_32px_-12px_hsl(var(--saffron)/0.45)]",
+                  "group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full py-1.5 pl-1.5 pr-3",
+                  "border border-[#d8b98e]/75 bg-gradient-to-r from-white via-[#fcfaf6] to-[#faf0df] shadow-[0_8px_24px_-12px_rgba(112,76,32,0.35)] backdrop-blur-md",
+                  "transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-0.5 hover:border-[#c89f68] hover:shadow-[0_12px_28px_-12px_rgba(112,76,32,0.45)]",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45",
-                  cinematic && "dark:bg-black/35 dark:shadow-[0_10px_32px_-12px_rgba(0,0,0,0.6)]"
+                  cinematic && "dark:border-[#f0c992]/35 dark:from-[#20212b] dark:via-[#262732] dark:to-[#20212b] dark:shadow-[0_10px_28px_-12px_rgba(0,0,0,0.65)]"
                 )}
               >
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 rounded-full p-px motion-reduce:animate-none"
-                  style={{
-                    background:
-                      "linear-gradient(120deg, hsl(var(--primary)), hsl(var(--saffron)), hsl(var(--primary)))",
-                    backgroundSize: "200% 200%",
-                    WebkitMask:
-                      "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-                    WebkitMaskComposite: "xor",
-                    maskComposite: "exclude",
-                    animation: "cv-ad-border-shift 3.2s linear infinite",
-                  }}
-                />
-
                 <span className="relative z-[1] flex h-7 w-7 shrink-0 items-center justify-center">
-                  <span className="hidden md:inline-flex absolute inset-0 rounded-full bg-primary/20 animate-ping motion-reduce:animate-none" />
-                  <span
-                    className={cn(
-                      "relative flex h-7 w-7 items-center justify-center rounded-full",
-                      "bg-gradient-to-br from-primary via-primary/85 to-[hsl(var(--saffron))]",
-                      "shadow-[0_4px_12px_-4px_hsl(var(--primary)/0.65)]"
-                    )}
-                    aria-hidden
-                  >
-                    <Megaphone className="h-3 w-3 text-white" strokeWidth={2.4} />
+                  <span className="hidden md:inline-flex absolute inset-0 rounded-full bg-[#94601f]/25 animate-ping motion-reduce:animate-none dark:bg-[#f0c992]/30" />
+                  <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-[#20212b] text-[#f4c98d] shadow-sm dark:bg-[#f0c992] dark:text-[#20212b]" aria-hidden>
+                    <Megaphone className="h-3.5 w-3.5" strokeWidth={2.2} />
                   </span>
                 </span>
 
                 <span className="relative z-[1] flex flex-col items-start gap-0.5 text-left leading-none">
-                  <span className="font-display text-[12px] font-bold tracking-tight text-gradient">
+                  <span className="font-display text-xs font-bold tracking-tight text-foreground">
                     {t("home.advertise")}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[8px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-                    <span className="h-0.5 w-0.5 rounded-full bg-[hsl(var(--saffron))]" />
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#94601f] dark:text-[#e8bf87]">
+                    <span className="h-1 w-1 rounded-full bg-[#94601f] dark:bg-[#f0c992]" />
                     {t("home.advertiseSub")}
                   </span>
                 </span>
@@ -227,15 +205,12 @@ export function Hero({ trendingContent }: Props) {
                 <span
                   className={cn(
                     "relative z-[1] flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
-                    "bg-muted/70 text-foreground transition-colors duration-300",
-                    "group-hover:bg-primary group-hover:text-primary-foreground"
+                    "bg-[#faf0df] text-[#8c5a20] transition-colors duration-300",
+                    "group-hover:bg-[#20212b] group-hover:text-[#f4c98d] dark:bg-white/10 dark:text-[#efc995] dark:group-hover:bg-[#f0c992] dark:group-hover:text-[#20212b]"
                   )}
                 >
                   <ArrowRight
-                    className={cn(
-                      "h-3 w-3 transition-transform duration-300",
-                      "group-hover:translate-x-0.5"
-                    )}
+                    className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5"
                   />
                 </span>
               </LocaleLink>
@@ -289,7 +264,7 @@ export function Hero({ trendingContent }: Props) {
 
             <p
               className={cn(
-                "max-w-lg text-pretty text-[13px] leading-relaxed text-muted-foreground sm:text-sm",
+                "max-w-lg text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base",
                 cinematic && "dark:text-white/65"
               )}
             >
@@ -309,28 +284,48 @@ export function Hero({ trendingContent }: Props) {
               />
             </div>
 
-            <nav aria-label={t("home.hubTools")} className="flex w-full max-w-lg flex-wrap justify-center gap-2">
-              {[
-                { href: "/tools/docverse/compress-image-20kb", label: t("home.quickImage", "Compress image to 20 KB"), icon: ImageDown },
-                { href: "/tools/docverse/exam-documents", label: t("home.quickExam", "Exam photos and signatures"), icon: GraduationCap },
-                { href: "/tools/compress-pdf", label: t("home.quickPdf", "Compress PDF"), icon: FileArchive },
-                { href: "/tools/education/attendance-calculator", label: t("home.quickAttendance", "Attendance calculator"), icon: Calculator },
-              ].map(({ href, label, icon: Icon }) => (
-                <LocaleLink
-                  key={href}
-                  href={href}
-                  prefetch={false}
-                  className={cn(
-                    "inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-full border border-border/70 bg-card px-2.5 text-[11px] font-medium text-foreground shadow-sm backdrop-blur-sm transition-colors",
-                    "hover:border-red-500/35 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    cinematic &&
-                      "dark:border-white/15 dark:bg-white/10 dark:text-white/85 dark:hover:border-red-400/40 dark:hover:bg-white/15"
-                  )}
-                >
-                  <Icon aria-hidden="true" className="size-3 shrink-0 text-primary" />
-                  {label}
-                </LocaleLink>
-              ))}
+            <nav aria-label={t("home.heroQuickLinks")} className="w-full min-w-0">
+              <p
+                className={cn(
+                  "mx-auto flex flex-wrap items-center justify-center gap-x-1 gap-y-1 whitespace-nowrap py-1 text-[10px] font-medium text-muted-foreground sm:flex-nowrap sm:gap-x-1.5 sm:text-[11px]",
+                  cinematic && "dark:text-white/40"
+                )}
+              >
+                {hubs.map((item, i) => {
+                  const HubLink = item.href.startsWith("#") ? "a" : LocaleLink;
+                  return (
+                    <React.Fragment key={item.href}>
+                      {i > 0 ? (
+                        <span aria-hidden className="text-muted-foreground/30">
+                          ·
+                        </span>
+                      ) : null}
+                      <HubLink
+                        href={item.href}
+                        className={cn(
+                          "group inline-flex min-h-6 shrink-0 items-center gap-1 rounded-full border border-transparent px-1.5 py-0.5 transition-all duration-200",
+                          "hover:-translate-y-0.5 hover:border-amber-500/20 hover:bg-amber-500/[0.06] hover:text-foreground active:scale-[0.98]",
+                          cinematic && "dark:hover:border-white/20 dark:hover:bg-white/10 dark:hover:text-white"
+                        )}
+                      >
+                        {"indicator" in item && item.indicator === "news" ? (
+                          <span className="relative flex h-1.5 w-1.5" aria-hidden>
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500/60 opacity-75 motion-reduce:animate-none" />
+                            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-red-500" />
+                          </span>
+                        ) : null}
+                        {"indicator" in item && item.indicator === "cricket" && (
+                          <span aria-hidden className="cricket-tricolor-dot size-1.5 shrink-0 rounded-full" />
+                        )}
+                        {"icon" in item ? (
+                          <item.icon aria-hidden="true" className="hidden size-3 shrink-0 text-primary transition-transform duration-200 group-hover:scale-110 sm:block" />
+                        ) : null}
+                        {item.label}
+                      </HubLink>
+                    </React.Fragment>
+                  );
+                })}
+              </p>
             </nav>
 
             {trendingContent}
@@ -340,111 +335,75 @@ export function Hero({ trendingContent }: Props) {
                 <LocaleLink
                   href="/guides"
                   className={cn(
-                    "group inline-flex h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-[13px] font-medium text-background transition-colors",
+                    "group inline-flex h-8 items-center gap-1.5 rounded-full bg-foreground px-3.5 text-xs font-medium text-background transition-colors",
                     "hover:bg-foreground/90 hover:shadow-[0_10px_28px_-14px_hsl(var(--foreground)/0.55)]",
                     cinematic && "dark:bg-white dark:text-black dark:hover:bg-white/90"
                   )}
                 >
-                  <BookOpen className="h-3.5 w-3.5 opacity-80" />
+                  <BookOpen className="h-3 w-3 opacity-80" />
                   {t("home.ctaGuides")}
-                  <ArrowRight className="h-3.5 w-3.5 opacity-55 transition-transform group-hover:translate-x-0.5" />
+                  <ArrowRight className="h-3 w-3 opacity-55 transition-transform group-hover:translate-x-0.5" />
                 </LocaleLink>
               </div>
               <div className="transition-transform hover:-translate-y-0.5 active:scale-[0.98]">
                 <LocaleLink
                   href="/blogs"
                   className={cn(
-                    "group inline-flex h-9 items-center gap-1 rounded-full border border-border bg-card/80 px-4 text-[13px] font-medium text-foreground/80 shadow-sm backdrop-blur-sm transition-colors",
-                    "hover:border-foreground/20 hover:bg-card hover:text-foreground",
+                    "group inline-flex h-8 items-center gap-1.5 rounded-full border border-amber-500/35 bg-card/80 px-3.5 text-xs font-medium text-foreground/85 shadow-sm backdrop-blur-sm transition-colors",
+                    "hover:border-amber-500/60 hover:bg-amber-500/[0.05] hover:text-foreground",
                     cinematic &&
-                      "dark:border-white/20 dark:bg-white/5 dark:text-white/80 dark:hover:border-white/35 dark:hover:bg-white/10 dark:hover:text-white"
+                      "dark:border-amber-400/30 dark:bg-white/5 dark:text-white/85 dark:hover:border-amber-400/55 dark:hover:bg-white/10 dark:hover:text-white"
                   )}
                 >
+                  <FileText className="h-3 w-3 opacity-80" aria-hidden="true" />
                   {t("home.ctaArticles")}
-                  <ArrowRight className="h-3.5 w-3.5 opacity-45 transition-transform group-hover:translate-x-0.5" />
+                  <ArrowRight className="h-3 w-3 opacity-45 transition-transform group-hover:translate-x-0.5" />
                 </LocaleLink>
               </div>
             </div>
 
-            <div className="flex w-full flex-col items-center gap-3 border-t border-border/40 pt-4">
-              {/* Category links below the search bar: Technology, AI, Programming, Business, Finance, Startups, Health.
-              {topics.length > 0 ? (
-                <div className="flex flex-wrap items-center justify-center gap-1.5">
-                  {topics.map((cat) => (
-                    <LocaleLink
-                      key={cat.slug}
-                      href={categoryPageHref(cat.slug)}
-                      className={cn(
-                        "inline-flex h-7 items-center rounded-full border border-border/50 bg-background/70 px-2.5 text-[11px] font-medium text-muted-foreground transition-all",
-                        "hover:-translate-y-px hover:border-border hover:bg-card hover:text-foreground hover:shadow-sm",
-                        cinematic &&
-                          "dark:border-white/10 dark:bg-white/[0.04] dark:text-white/55 dark:hover:border-white/20 dark:hover:bg-white/10 dark:hover:text-white"
-                      )}
-                    >
-                      {cat.name}
-                    </LocaleLink>
-                  ))}
-                </div>
-              ) : null}
-              */}
+            <nav aria-label={t("home.hubTools")} className="flex w-full max-w-lg flex-wrap justify-center gap-2">
+              {[
+                { href: "/tools/docverse/compress-image-20kb", label: t("home.quickImage", "Compress image to 20 KB"), icon: ImageDown, borderClass: "border-sky-500/30 hover:border-sky-500/55 hover:bg-sky-500/[0.05] dark:border-sky-400/25 dark:hover:border-sky-400/50", iconClass: "text-sky-600 dark:text-sky-400" },
+                { href: "/tools/docverse/exam-documents", label: t("home.quickExam", "Exam photos and signatures"), icon: GraduationCap, borderClass: "border-violet-500/30 hover:border-violet-500/55 hover:bg-violet-500/[0.05] dark:border-violet-400/25 dark:hover:border-violet-400/50", iconClass: "text-violet-600 dark:text-violet-400" },
+                { href: "/tools/compress-pdf", label: t("home.quickPdf", "Compress PDF"), icon: FileArchive, borderClass: "border-amber-500/30 hover:border-amber-500/55 hover:bg-amber-500/[0.05] dark:border-amber-400/25 dark:hover:border-amber-400/50", iconClass: "text-amber-600 dark:text-amber-400" },
+                { href: "/tools/education/attendance-calculator", label: t("home.quickAttendance", "Attendance calculator"), icon: Calculator, borderClass: "border-emerald-500/30 hover:border-emerald-500/55 hover:bg-emerald-500/[0.05] dark:border-emerald-400/25 dark:hover:border-emerald-400/50", iconClass: "text-emerald-600 dark:text-emerald-400" },
+              ].map(({ href, label, icon: Icon, borderClass, iconClass }) => (
+                <LocaleLink
+                  key={href}
+                  href={href}
+                  prefetch={false}
+                  className={cn(
+                    "inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-full border bg-card px-2.5 text-[11px] font-medium text-foreground shadow-sm backdrop-blur-sm transition-colors",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    borderClass,
+                    cinematic && "dark:bg-white/10 dark:text-white/85 dark:hover:bg-white/15"
+                  )}
+                >
+                  <Icon aria-hidden="true" className={cn("size-3 shrink-0", iconClass)} />
+                  {label}
+                </LocaleLink>
+              ))}
+            </nav>
 
-              <p
-                className={cn(
-                  "flex flex-wrap items-center justify-center gap-x-2.5 text-[11px] text-muted-foreground/70",
-                  cinematic && "dark:text-white/40"
-                )}
-              >
-                {hubs.map((item, i) => (
-                  <React.Fragment key={item.href}>
-                    {i > 0 ? (
-                      <span aria-hidden className="text-muted-foreground/30">
-                        ·
-                      </span>
-                    ) : null}
-                    <LocaleLink
-                      href={item.href}
-                      className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
-                    >
-                      {"live" in item && item.live ? (
-                        <span className="relative flex h-1.5 w-1.5" aria-hidden>
-                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500/60 opacity-75 motion-reduce:animate-none" />
-                          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-red-500" />
-                        </span>
-                      ) : null}
-                      {"icon" in item ? (
-                        <item.icon aria-hidden="true" className="size-3 shrink-0 text-primary" />
-                      ) : null}
-                      {item.label}
-                    </LocaleLink>
-                  </React.Fragment>
-                ))}
-              </p>
-
-              {/* Product modules */}
-              <p
-                className={cn(
-                  "flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[11px] text-muted-foreground/65",
-                  cinematic && "dark:text-white/40"
-                )}
-              >
-                {modules.map((item, i) => (
-                  <React.Fragment key={item.href}>
-                    {i > 0 ? (
-                      <span aria-hidden className="text-muted-foreground/25">
-                        ·
-                      </span>
-                    ) : null}
-                    <LocaleLink
-                      href={item.href}
-                      className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
-                    >
-                      <item.icon aria-hidden="true" className="size-3 shrink-0 text-primary" />
-                      {item.label}
-                    </LocaleLink>
-                  </React.Fragment>
-                ))}
-              </p>
+            <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+              {modules.map(({ href, label, icon: Icon }) => (
+                <LocaleLink
+                  key={href}
+                  href={href}
+                  className={cn(
+                    "group inline-flex items-center gap-1 rounded-full border border-transparent px-2.5 py-1 transition-all duration-200",
+                    "hover:-translate-y-0.5 hover:border-amber-500/20 hover:bg-amber-500/[0.06] hover:text-foreground active:scale-[0.98]",
+                    cinematic && "dark:hover:border-white/20 dark:hover:bg-white/10 dark:hover:text-white"
+                  )}
+                >
+                  <Icon className="size-3 text-primary transition-transform duration-200 group-hover:scale-110" aria-hidden />
+                  {label}
+                </LocaleLink>
+              ))}
             </div>
+
+
           </div>
 
           <div className="hidden w-[160px] shrink-0 justify-end pt-2 xl:flex 2xl:w-[180px]">

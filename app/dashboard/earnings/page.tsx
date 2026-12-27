@@ -98,7 +98,8 @@ export default async function EarningsPage() {
       <h2 className="font-display text-xl font-bold mt-10 mb-4">Payout history</h2>
       <div className="rounded-2xl border bg-card overflow-hidden">
         {payouts.length > 0 ? (
-          <table className="w-full">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[28rem]">
             <thead className="text-left text-xs uppercase tracking-widest text-muted-foreground bg-muted/40">
               <tr>
                 <th className="p-4">Date</th>
@@ -120,6 +121,7 @@ export default async function EarningsPage() {
               ))}
             </tbody>
           </table>
+          </div>
         ) : (
           <p className="p-8 text-center text-sm text-muted-foreground">
             No payouts yet. Tips and revenue will show up here.

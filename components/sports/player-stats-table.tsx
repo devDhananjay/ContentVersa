@@ -8,7 +8,7 @@ interface PlayerStatsTableViewProps {
 export function PlayerStatsTableView({ title, stats }: PlayerStatsTableViewProps) {
   if (!stats || !stats.rows.length) return null;
 
-  const formats = stats.headers.slice(1);
+  const columns = stats.headers.slice(1);
 
   return (
     <div className="rounded-2xl border overflow-hidden">
@@ -19,9 +19,9 @@ export function PlayerStatsTableView({ title, stats }: PlayerStatsTableViewProps
         <table className="w-full text-xs min-w-[480px]">
           <thead>
             <tr className="border-b text-muted-foreground">
-              <th className="text-left py-2.5 px-4 font-medium">Stat</th>
-              {formats.map((h) => (
-                <th key={h} className="text-right py-2.5 px-3 font-medium">
+              <th scope="col" className="text-left py-2.5 px-4 font-medium">{stats.headers[0] || "Stat"}</th>
+              {columns.map((h) => (
+                <th key={h} scope="col" className="text-right py-2.5 px-3 font-medium">
                   {h}
                 </th>
               ))}
@@ -30,7 +30,7 @@ export function PlayerStatsTableView({ title, stats }: PlayerStatsTableViewProps
           <tbody>
             {stats.rows.map((row) => (
               <tr key={row.label} className="border-b border-border/40 last:border-0">
-                <td className="py-2.5 px-4 font-medium">{row.label}</td>
+                <th scope="row" className="py-2.5 px-4 text-left font-medium">{row.label}</th>
                 {row.values.map((v, i) => (
                   <td key={i} className="text-right py-2.5 px-3 font-mono">
                     {v}

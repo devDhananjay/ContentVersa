@@ -79,14 +79,14 @@ export async function HomeEditorialSection() {
                 <p className="v2-eyebrow mb-1">{t(dict, "home.aboutEyebrow")}</p>
                 <h2
                   id="about-contentverse-heading"
-                  className="font-display text-2xl font-bold tracking-tight md:text-4xl"
+                  className="font-display text-2xl font-bold tracking-tight sm:text-3xl"
                 >
                   {t(dict, "home.aboutTitle")}
                 </h2>
               </div>
             </div>
 
-            <div className="v2-raised space-y-4 p-6 leading-relaxed text-muted-foreground md:p-8">
+            <div className="space-y-4 rounded-[1.5rem] border border-[#e5d9c7] bg-card p-6 leading-relaxed text-muted-foreground shadow-sm md:p-8 dark:border-white/10">
               <p>{t(dict, "home.aboutP1")}</p>
               <details className="group space-y-4 [&_summary::-webkit-details-marker]:hidden">
                 <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-primary hover:underline">

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BlogPageSizeSelect } from "@/components/blog/blog-page-size-select";
 import {
@@ -140,7 +140,7 @@ export function BlogPagination({
             )}
           >
             Next
-            <ChevronRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4" />
           </Link>
         </nav>
       ) : null}

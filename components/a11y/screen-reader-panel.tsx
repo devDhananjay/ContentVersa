@@ -4,7 +4,7 @@ import {
   AudioLines,
   Focus,
   LayoutTemplate,
-  MoveRight,
+  ArrowRight,
   Pause,
   Play,
   RotateCcw,
@@ -169,7 +169,7 @@ export function ScreenReaderPanel() {
               const moved = skipToMainContent();
               announceUi(moved ? "Jumped to main content." : "Main content not found.", "assertive");
             }}
-            icon={<MoveRight className="h-4 w-4" />}
+            icon={<ArrowRight className="h-4 w-4" />}
             title="Skip to content"
             description="Jump past navigation to the main article"
           />

@@ -104,31 +104,31 @@
   "components/ai/muse-mascot.tsx -> @/components/mascot/versie-3d-canvas": {
     "id": 92962,
     "files": [
-      "static/chunks/b536a0f1.c539bb85f16061b6.js",
-      "static/chunks/bd904a5c.247c354ef46e64ff.js",
-      "static/chunks/92962.3e8dc1a2a8146f45.js"
+      "static/chunks/bd904a5c-247c354ef46e64ff.js",
+      "static/chunks/b536a0f1-c539bb85f16061b6.js",
+      "static/chunks/92962-3e8dc1a2a8146f45.js"
     ]
   },
   "components/analytics/firebase-analytics.tsx -> @/lib/firebase": {
     "id": 41813,
     "files": [
-      "static/chunks/ad9b3e9a.e8203503d0f64ac8.js",
-      "static/chunks/41813.3ebe5bbdf2f37533.js"
+      "static/chunks/d8adc87b.f66b1e0ac5dceab7.js",
+      "static/chunks/41813.019462191e64870f.js"
     ]
   },
   "components/analytics/firebase-analytics.tsx -> firebase/analytics": {
     "id": 13995,
     "files": [
-      "static/chunks/24104.36ef2c10ffc8f66a.js",
-      "static/chunks/13995.c11c383d77183db2.js"
+      "static/chunks/24104.654b743baf2d33d4.js",
+      "static/chunks/13995.93541a6b39365260.js"
     ]
   },
   "components/home/home-versie-buddy.tsx -> @/components/mascot/versie-3d-canvas": {
     "id": 92962,
     "files": [
-      "static/chunks/b536a0f1.c539bb85f16061b6.js",
-      "static/chunks/bd904a5c.247c354ef46e64ff.js",
-      "static/chunks/92962.3e8dc1a2a8146f45.js"
+      "static/chunks/bd904a5c-247c354ef46e64ff.js",
+      "static/chunks/b536a0f1-c539bb85f16061b6.js",
+      "static/chunks/92962-3e8dc1a2a8146f45.js"
     ]
   },
   "components/home/home-versie-buddy.tsx -> @/components/mascot/versie-markdown": {
@@ -142,24 +142,24 @@
   "components/mascot/mascot-playground.tsx -> @/components/mascot/versie-3d-canvas": {
     "id": 92962,
     "files": [
-      "static/chunks/b536a0f1.c539bb85f16061b6.js",
-      "static/chunks/bd904a5c.247c354ef46e64ff.js",
-      "static/chunks/92962.3e8dc1a2a8146f45.js"
+      "static/chunks/bd904a5c-247c354ef46e64ff.js",
+      "static/chunks/b536a0f1-c539bb85f16061b6.js",
+      "static/chunks/92962-3e8dc1a2a8146f45.js"
     ]
   },
   "components/mascot/versie-demo.tsx -> @/components/mascot/versie-3d-canvas": {
     "id": 92962,
     "files": [
-      "static/chunks/b536a0f1.c539bb85f16061b6.js",
-      "static/chunks/bd904a5c.247c354ef46e64ff.js",
-      "static/chunks/92962.3e8dc1a2a8146f45.js"
+      "static/chunks/bd904a5c-247c354ef46e64ff.js",
+      "static/chunks/b536a0f1-c539bb85f16061b6.js",
+      "static/chunks/92962-3e8dc1a2a8146f45.js"
     ]
   },
   "components/notifications/push-foreground.tsx -> firebase/messaging": {
     "id": 77804,
     "files": [
-      "static/chunks/24104.36ef2c10ffc8f66a.js",
-      "static/chunks/77804.d73b4e862df60329.js"
+      "static/chunks/24104.654b743baf2d33d4.js",
+      "static/chunks/77804.5251fbe8b734912e.js"
     ]
   },
   "components/reels/reels-feed-viewer.tsx -> @/lib/reels/viewed-local": {
@@ -172,13 +172,13 @@
     "id": 65503,
     "files": [
       "static/chunks/63581-c955d7d379ba599c.js",
-      "static/chunks/65503.9727442bc6eacea1.js"
+      "static/chunks/65503.17d22033377a547d.js"
     ]
   },
   "components/tools/pdf-page-preview.tsx -> pdfjs-dist/legacy/build/pdf.mjs": {
     "id": 89139,
     "files": [
-      "static/chunks/51fb665c.081b590ae0e15207.js",
+      "static/chunks/51fb665c.337c3c343745a6c2.js",
       "static/chunks/15376.3038bea37a5b16bc.js"
     ]
   },
@@ -191,15 +191,15 @@
   "lib/firebase-messaging.ts -> firebase/messaging": {
     "id": 77804,
     "files": [
-      "static/chunks/24104.36ef2c10ffc8f66a.js",
-      "static/chunks/77804.d73b4e862df60329.js"
+      "static/chunks/24104.654b743baf2d33d4.js",
+      "static/chunks/77804.5251fbe8b734912e.js"
     ]
   },
   "lib/firebase.ts -> firebase/analytics": {
     "id": 13995,
     "files": [
-      "static/chunks/24104.36ef2c10ffc8f66a.js",
-      "static/chunks/13995.c11c383d77183db2.js"
+      "static/chunks/24104.654b743baf2d33d4.js",
+      "static/chunks/13995.93541a6b39365260.js"
     ]
   },
   "lib/tools/pdf-client.ts -> pdf-lib": {

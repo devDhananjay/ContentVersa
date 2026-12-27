@@ -3,14 +3,15 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, ChartNoAxesCombined, Loader2, LogIn, Plus, Search, Star, X } from "lucide-react";
+import { Bell, ChartNoAxesCombined, Loader2, LogIn, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { displaySymbol, resolveFinanceSymbol } from "@/lib/finance/transformers";
+import { FINANCE_STOCK_POLL_MS } from "@/lib/finance/constants";
 import type { StockQuote } from "@/lib/finance/types";
 import type { StockSearchResult } from "@/lib/finance/stock-search";
-import { ChangeBadge } from "./change-badge";
+import { StockTable } from "./stock-table";
 
 interface WatchlistPanelProps {
   defaultQuotes?: StockQuote[];
@@ -32,7 +33,8 @@ export function WatchlistPanel({ defaultQuotes = [] }: WatchlistPanelProps) {
   const loadWatchlist = React.useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/finance/watchlist");
+      const res = await fetch("/api/finance/watchlist", { cache: "no-store", signal: AbortSignal.timeout(12_000) });
+      if (!res.ok) throw new Error("Watchlist unavailable");
       const data = (await res.json()) as {
         loggedIn?: boolean;
         symbols?: string[];
@@ -42,20 +44,52 @@ export function WatchlistPanel({ defaultQuotes = [] }: WatchlistPanelProps) {
       if (data.loggedIn) {
         setSymbols(data.symbols ?? []);
         setQuotes(data.quotes ?? []);
-      } else {
-        setQuotes(defaultQuotes);
       }
     } catch {
-      setLoggedIn(false);
-      setQuotes(defaultQuotes);
+      setLoggedIn((current) => current ?? false);
     } finally {
       setLoading(false);
     }
-  }, [defaultQuotes]);
+  }, []);
 
   React.useEffect(() => {
     void loadWatchlist();
   }, [loadWatchlist]);
+
+  React.useEffect(() => {
+    if (!loggedIn || !symbols.length) return;
+    const controller = new AbortController();
+    let pending = false;
+    async function refreshQuotes() {
+      if (pending || document.visibilityState !== "visible") return;
+      pending = true;
+      try {
+        const response = await fetch(`/api/finance/quotes?symbols=${encodeURIComponent(symbols.join(","))}`, {
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12_000)]),
+          cache: "no-store",
+        });
+        if (!response.ok) return;
+        const data = await response.json() as { quotes?: StockQuote[] };
+        if (!controller.signal.aborted && data.quotes?.length) {
+          const incoming = new Map(data.quotes.map((quote) => [quote.symbol, quote]));
+          setQuotes((current) => symbols.flatMap((symbol) =>
+            incoming.get(symbol) ?? current.find((quote) => quote.symbol === symbol) ?? [],
+          ));
+        }
+      } catch {
+        // Preserve the last prices during a transient quote outage.
+      } finally {
+        pending = false;
+      }
+    }
+    const timer = window.setInterval(() => void refreshQuotes(), FINANCE_STOCK_POLL_MS);
+    document.addEventListener("visibilitychange", refreshQuotes);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refreshQuotes);
+    };
+  }, [loggedIn, symbols]);
 
   React.useEffect(() => {
     const q = input.trim();
@@ -149,7 +183,7 @@ export function WatchlistPanel({ defaultQuotes = [] }: WatchlistPanelProps) {
     void addSymbol(row.symbol);
   }
 
-  if (loggedIn === null || loading) {
+  if (loggedIn === null) {
     return (
       <div className="flex items-center justify-center py-8 text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" />
@@ -157,12 +191,13 @@ export function WatchlistPanel({ defaultQuotes = [] }: WatchlistPanelProps) {
     );
   }
 
+  const visibleQuotes = loggedIn ? quotes : defaultQuotes;
   const filteredResults = results.filter((r) => !symbols.includes(r.symbol));
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2.5" aria-busy={loading}>
       {!loggedIn && (
-        <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-2.5 py-2 text-[10px] text-muted-foreground">
+        <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-2.5 py-2 text-xs text-muted-foreground">
           <Link
             href="/auth/sign-in?next=/finance"
             className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-medium hover:underline"
@@ -203,7 +238,8 @@ export function WatchlistPanel({ defaultQuotes = [] }: WatchlistPanelProps) {
               }
               if (e.key === "Escape") setOpen(false);
             }}
-            className="h-7 text-[11px] pl-7 pr-7"
+            aria-label="Search stocks"
+            className="h-9 pl-7 pr-7 text-xs"
             disabled={adding}
             autoComplete="off"
           />
@@ -248,7 +284,8 @@ export function WatchlistPanel({ defaultQuotes = [] }: WatchlistPanelProps) {
           variant="outline"
           onClick={() => void addSymbol()}
           disabled={adding || !input.trim()}
-          className="shrink-0 h-7 px-2"
+          aria-label="Add stock to watchlist"
+          className="h-9 shrink-0 px-2"
         >
           {adding ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -258,41 +295,14 @@ export function WatchlistPanel({ defaultQuotes = [] }: WatchlistPanelProps) {
         </Button>
       </div>
 
-      {quotes.length === 0 ? (
+      {visibleQuotes.length === 0 ? (
         <p className="text-[10px] text-muted-foreground text-center py-6">
           {loggedIn ? "Add stocks to your watchlist" : "Sign in to build your watchlist"}
         </p>
       ) : (
-        <ul className="space-y-0.5 max-h-[220px] overflow-y-auto">
-          {quotes.map((q) => (
-            <li
-              key={q.symbol}
-              className="flex items-center gap-1.5 rounded-md px-1.5 py-1 hover:bg-muted/40 group"
-            >
-              <Link
-                href={`/finance/stock/${displaySymbol(q.symbol)}`}
-                className="flex items-center gap-1.5 min-w-0 flex-1 text-[11px]"
-              >
-                <Star className="h-2.5 w-2.5 text-amber-500 shrink-0 fill-amber-500/30" />
-                <span className="font-medium truncate">{displaySymbol(q.symbol)}</span>
-                <span className="text-muted-foreground tabular-nums ml-auto shrink-0">
-                  ₹{q.price.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
-                </span>
-                <ChangeBadge change={q.change} changePercent={q.changePercent} size="xs" />
-              </Link>
-              {loggedIn && (
-                <button
-                  type="button"
-                  onClick={() => removeSymbol(q.symbol)}
-                  className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground p-0.5 shrink-0"
-                  aria-label={`Remove ${q.symbol}`}
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
+        <div className="max-h-[420px] overflow-y-auto">
+          <StockTable stocks={visibleQuotes} onRemove={loggedIn ? (symbol) => void removeSymbol(symbol) : undefined} />
+        </div>
       )}
     </div>
   );

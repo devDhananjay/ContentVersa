@@ -164,9 +164,9 @@ export function LiveNewsSection({ items, renderedAt }: Props) {
           </div>
           <LocaleLink
             href="/news"
-            className="hidden shrink-0 sm:inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            className="group hidden shrink-0 sm:inline-flex items-center gap-1.5 rounded-full border border-transparent px-3 py-1 text-sm font-medium text-muted-foreground transition-all duration-200 hover:border-border/60 hover:bg-card/80 hover:text-foreground hover:shadow-sm"
           >
-            {t("news.allNews")} <ArrowRight className="h-4 w-4" />
+            {t("news.allNews")} <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
           </LocaleLink>
         </div>
 

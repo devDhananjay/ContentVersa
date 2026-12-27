@@ -1,29 +1,20 @@
-import YahooFinance from "yahoo-finance2";
 import { cache } from "@/lib/redis";
-import { FINANCE_CACHE_TTL } from "./constants";
-import { toStockQuote } from "./transformers";
+import { FINANCE_MARKET_REFRESH_SECONDS } from "./constants";
+import { fetchYahooQuotes, getMarketStockQuotes } from "./yahoo";
 import type { StockQuote } from "./types";
 
-const yahooFinance = new YahooFinance({ suppressNotices: ["yahooSurvey"] });
-
-/** One Yahoo request for many symbols, with server-side cache. */
 export async function fetchQuotesCached(symbols: string[]): Promise<StockQuote[]> {
   const unique = [...new Set(symbols.map((s) => s.trim()).filter(Boolean))];
-  if (unique.length === 0) return [];
+  if (!unique.length) return [];
 
-  const cacheKey = `finance:quotes:${unique.sort().join(",")}`;
-  return cache.wrap(cacheKey, FINANCE_CACHE_TTL, () => fetchQuotesFromYahoo(unique));
-}
-
-async function fetchQuotesFromYahoo(symbols: string[]): Promise<StockQuote[]> {
-  try {
-    const raw = await yahooFinance.quote(symbols);
-    const rows = Array.isArray(raw) ? raw : [raw];
-    return rows.map(toStockQuote).filter((q): q is StockQuote => q !== null);
-  } catch (err) {
-    if (process.env.NODE_ENV === "development") {
-      console.warn("[finance] batch quote failed", err);
-    }
-    return [];
+  const shared = await getMarketStockQuotes(unique);
+  const bySymbol = new Map(shared.map((quote) => [quote.symbol, quote]));
+  const missing = unique.filter((symbol) => !bySymbol.has(symbol)).sort();
+  if (missing.length) {
+    const fallback = await cache.wrap(`finance:quotes:v2:${missing.join(",")}`, FINANCE_MARKET_REFRESH_SECONDS, () =>
+      fetchYahooQuotes(missing),
+    );
+    for (const quote of fallback) bySymbol.set(quote.symbol, quote);
   }
+  return unique.flatMap((symbol) => bySymbol.get(symbol) ?? []);
 }
