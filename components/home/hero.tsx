@@ -175,28 +175,43 @@ export function Hero({ trendingContent }: Props) {
           >
             {/* Advertise CTA — compact luxury pill above the editorial eyebrow */}
             <div className="flex justify-center">
-              <LocaleLink
-                href="/advertise"
-                className={cn(
-                  "group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full py-1.5 pl-1.5 pr-3",
-                  "border border-[#d8b98e]/75 bg-gradient-to-r from-white via-[#fcfaf6] to-[#faf0df] shadow-[0_8px_24px_-12px_rgba(112,76,32,0.35)] backdrop-blur-md",
-                  "transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-0.5 hover:border-[#c89f68] hover:shadow-[0_12px_28px_-12px_rgba(112,76,32,0.45)]",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45",
-                  cinematic && "dark:border-[#f0c992]/35 dark:from-[#20212b] dark:via-[#262732] dark:to-[#20212b] dark:shadow-[0_10px_28px_-12px_rgba(0,0,0,0.65)]"
-                )}
-              >
-                <span className="relative z-[1] flex h-7 w-7 shrink-0 items-center justify-center">
+              <div className="group relative inline-flex rounded-full p-px">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 overflow-hidden rounded-full opacity-80 transition-opacity duration-300 group-hover:opacity-100"
+                >
+                  <div className="absolute left-1/2 top-1/2 aspect-square w-[160%] -translate-x-1/2 -translate-y-1/2">
+                    <div
+                      className="h-full w-full animate-[spin_6s_linear_infinite] motion-reduce:animate-none"
+                      style={{
+                        background:
+                          "conic-gradient(from 0deg, #F59E0B 0deg, #F43F5E 72deg, #8B5CF6 144deg, #0EA5E9 216deg, #10B981 288deg, #F59E0B 360deg)",
+                      }}
+                    />
+                  </div>
+                </div>
+                <LocaleLink
+                  href="/advertise"
+                  className={cn(
+                    "relative z-[1] inline-flex items-center gap-2 overflow-hidden rounded-full py-1 pl-1 pr-2.5",
+                    "bg-gradient-to-r from-white via-[#fcfaf6] to-[#faf0df] shadow-[0_8px_24px_-12px_rgba(112,76,32,0.35)]",
+                    "transition-[transform,box-shadow] duration-300 group-hover:-translate-y-0.5 group-hover:shadow-[0_12px_28px_-12px_rgba(112,76,32,0.45)]",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45",
+                    cinematic && "dark:from-[#20212b] dark:via-[#262732] dark:to-[#20212b] dark:shadow-[0_10px_28px_-12px_rgba(0,0,0,0.65)]"
+                  )}
+                >
+                <span className="relative z-[1] flex h-6 w-6 shrink-0 items-center justify-center">
                   <span className="hidden md:inline-flex absolute inset-0 rounded-full bg-[#94601f]/25 animate-ping motion-reduce:animate-none dark:bg-[#f0c992]/30" />
-                  <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-[#20212b] text-[#f4c98d] shadow-sm dark:bg-[#f0c992] dark:text-[#20212b]" aria-hidden>
-                    <Megaphone className="h-3.5 w-3.5" strokeWidth={2.2} />
+                  <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-[#20212b] text-[#f4c98d] shadow-sm dark:bg-[#f0c992] dark:text-[#20212b]" aria-hidden>
+                    <Megaphone className="h-3 w-3" strokeWidth={2.2} />
                   </span>
                 </span>
 
                 <span className="relative z-[1] flex flex-col items-start gap-0.5 text-left leading-none">
-                  <span className="font-display text-xs font-bold tracking-tight text-foreground">
+                  <span className="font-display text-[11px] font-bold tracking-tight bg-gradient-to-r from-[#D97706] via-[#E11D48] to-[#7C3AED] bg-clip-text text-transparent dark:from-[#F59E0B] dark:via-[#F43F5E] dark:to-[#10B981]">
                     {t("home.advertise")}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#94601f] dark:text-[#e8bf87]">
+                  <span className="inline-flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#94601f] dark:text-[#e8bf87]">
                     <span className="h-1 w-1 rounded-full bg-[#94601f] dark:bg-[#f0c992]" />
                     {t("home.advertiseSub")}
                   </span>
@@ -204,16 +219,17 @@ export function Hero({ trendingContent }: Props) {
 
                 <span
                   className={cn(
-                    "relative z-[1] flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
+                    "relative z-[1] flex h-4 w-4 shrink-0 items-center justify-center rounded-full",
                     "bg-[#faf0df] text-[#8c5a20] transition-colors duration-300",
                     "group-hover:bg-[#20212b] group-hover:text-[#f4c98d] dark:bg-white/10 dark:text-[#efc995] dark:group-hover:bg-[#f0c992] dark:group-hover:text-[#20212b]"
                   )}
                 >
                   <ArrowRight
-                    className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5"
+                    className="h-2.5 w-2.5 transition-transform duration-300 group-hover:translate-x-0.5"
                   />
                 </span>
-              </LocaleLink>
+                </LocaleLink>
+              </div>
             </div>
 
             {/* Badge */}

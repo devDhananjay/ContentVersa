@@ -22,13 +22,22 @@ export default async function AdminSeoPage({ searchParams }: {
             <ArrowLeft className="h-4 w-4" /> Admin home
           </Button>
         </Link>
-        <h1 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight flex items-center gap-3">
-          <LineChart className="h-8 w-8 text-emerald-500" />
-          SEO pipeline (P2)
-        </h1>
-        <p className="text-muted-foreground mt-1">
-          Curated topics and refresh queue — review before deploy, no mass auto-publish.
-        </p>
+        <div className="flex items-start gap-3.5 rounded-[1.5rem] border border-[#e5d9c7] bg-gradient-to-r from-[hsl(var(--saffron)/0.14)] via-[#faf7f1] to-card p-5 shadow-sm sm:p-6 dark:border-white/10 dark:via-card">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#20212b] text-[#f4c98d] shadow-md dark:bg-[#f0c992] dark:text-[#20212b]" aria-hidden="true">
+            <LineChart className="size-5" />
+          </span>
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#94601f] dark:text-[#e8bf87]">
+              Search &amp; Growth
+            </p>
+            <h1 className="font-display text-2xl md:text-3xl font-extrabold tracking-tight">
+              SEO pipeline (P2)
+            </h1>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              Curated topics and refresh queue — review before deploy, no mass auto-publish.
+            </p>
+          </div>
+        </div>
       </div>
 
       <SearchReport params={await searchParams} />

@@ -19,7 +19,7 @@ export function HubAdSense({
 
   return (
     <div
-      className={cn("container flex justify-center py-4", className)}
+      className={cn("container !my-4 flex justify-center py-7", className)}
       data-cv-ad-zone="hub-editorial"
     >
       <MrecAd slotKey="hub" />

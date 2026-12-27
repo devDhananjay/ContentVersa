@@ -118,9 +118,22 @@ export function SiteVoiceSearch({
         className={cn("relative group w-full", isHero && "mx-auto")}
       >
         {isHero ? (
-          <div className="absolute -inset-px rounded-full bg-gradient-to-r from-foreground/10 via-primary/30 to-[hsl(var(--saffron)/0.35)] opacity-50 transition-opacity duration-300 group-focus-within:opacity-90" />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-[1.25px] overflow-hidden rounded-full opacity-80 transition-all duration-300 group-focus-within:-inset-[1.75px] group-focus-within:opacity-100 group-focus-within:shadow-[0_0_16px_-4px_rgba(139,92,246,0.3)]"
+          >
+            <div className="absolute left-1/2 top-1/2 aspect-square w-[160%] -translate-x-1/2 -translate-y-1/2">
+              <div
+                className="h-full w-full animate-[spin_6s_linear_infinite] motion-reduce:animate-none"
+                style={{
+                  background:
+                    "conic-gradient(from 0deg, #F59E0B 0deg, #F43F5E 72deg, #8B5CF6 144deg, #0EA5E9 216deg, #10B981 288deg, #F59E0B 360deg)",
+                }}
+              />
+            </div>
+          </div>
         ) : null}
-        <div className="relative">
+        <div className="relative z-[1] rounded-full bg-card dark:bg-[#191b24]">
           <Search
             className={cn(
               "absolute left-3 top-1/2 z-10 -translate-y-1/2 text-muted-foreground",
@@ -147,9 +160,9 @@ export function SiteVoiceSearch({
             aria-label={t("common.search")}
             {...suggestions.combobox}
             className={cn(
-              voice.listening && "ring-2 ring-primary/25 border-primary/35",
+              voice.listening && "ring-0",
               isHero
-                ? "h-11 rounded-full border-border/55 bg-card/90 pl-11 pr-36 text-base shadow-[0_1px_0_hsl(0_0%_100%/0.7)_inset,0_14px_36px_-20px_hsl(235_30%_20%/0.32)] backdrop-blur-xl transition-[box-shadow,border-color] focus-visible:border-foreground/25 focus-visible:shadow-[0_1px_0_hsl(0_0%_100%/0.7)_inset,0_16px_40px_-18px_hsl(var(--primary)/0.28)] sm:h-12 sm:pl-12 sm:pr-40 sm:text-sm"
+                ? "h-10 rounded-full border-transparent bg-card pl-11 pr-36 text-base shadow-[0_1px_0_hsl(0_0%_100%/0.7)_inset,0_14px_36px_-20px_hsl(235_30%_20%/0.32)] backdrop-blur-xl transition-shadow focus-visible:border-transparent focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:shadow-[0_1px_0_hsl(0_0%_100%/0.7)_inset,0_16px_40px_-18px_hsl(var(--primary)/0.28)] sm:h-11 sm:pl-12 sm:pr-40 sm:text-sm dark:bg-[#191b24]"
                 : "h-11 rounded-full pl-10 pr-36 text-base sm:text-sm",
               inputClassName
             )}

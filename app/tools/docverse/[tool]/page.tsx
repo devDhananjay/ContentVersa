@@ -1,4 +1,5 @@
 import { BandAd } from "@/components/ads/band-ad";
+import { HubAdSense } from "@/components/ads/hub-adsense";
 import { ToolNextSteps } from "@/components/tools/tool-next-steps";
 import { ToolRelatedLinks } from "@/components/tools/tool-related-links";
 import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
@@ -159,6 +160,80 @@ export default async function DocverseToolPage({ params }: Props) {
     faqs: seo?.faqs,
   });
 
+  const effectiveGuide = depthGuide ?? {
+    intro: `${subhead} ${guide}`,
+    sections: [
+      {
+        heading: isHi ? "उपयोग करने के चरण (Steps)" : "Steps",
+        paragraphs: [
+          isHi
+            ? `ऊपर दिए गए ${heading} वर्कबेंच में अपनी फ़ाइल चुनें या ड्रैग-एंड-ड्रॉप करें।`
+            : `Select or drag and drop your file into the ${heading} workbench above.`,
+          isHi
+            ? "अपनी आवश्यकता के अनुसार विकल्प चुनें, प्रीव्यू देखें और तैयार फ़ाइल डाउनलोड करें।"
+            : "Adjust the available settings, review the live preview, and download the final file.",
+        ],
+      },
+      {
+        heading: isHi ? "गुणवत्ता और सुझाव (Quality & tips)" : "Quality & tips",
+        paragraphs: [
+          isHi
+            ? "बेहतर परिणाम के लिए साफ़ और उच्च-रिज़ॉल्यूशन मूल फ़ाइल का उपयोग करें।"
+            : "Start with a clear, high-resolution source file for the sharpest output.",
+          isHi
+            ? "किसी भी सरकारी या परीक्षा पोर्टल पर अपलोड करने से पहले फ़ाइल का आकार (KB/MB) और फ़ॉर्मेट ज़रूर जाँचें।"
+            : "Verify the final file size (KB/MB), dimensions, and format before uploading to any portal.",
+        ],
+      },
+      {
+        heading: isHi ? "गोपनीयता (Privacy)" : "Privacy",
+        paragraphs: [
+          usesServer
+            ? isHi
+              ? "टेक्स्ट एक्सट्रैक्शन केवल आवश्यक प्रोसेसिंग के लिए सुरक्षित रूप से किया जाता है और आपकी फ़ाइलें सहेजी नहीं जातीं।"
+              : "Text processing runs securely only to complete your request and your files are not stored."
+            : isHi
+              ? "आपकी फ़ाइलें पूरी तरह आपके डिवाइस/ब्राउज़र में प्रोसेस होती हैं — कोई भी दस्तावेज़ सर्वर पर अपलोड नहीं होता।"
+              : "Your files stay on this device and are processed locally in your browser — nothing is uploaded or stored.",
+        ],
+      },
+    ],
+    examples: [
+      {
+        title: isHi ? "आधिकारिक फॉर्म के लिए तैयारी" : "Preparing files for official portals",
+        body: isHi
+          ? `${heading} की मदद से दस्तावेज़ को पोर्टल की तय सीमा के अनुसार तैयार करें और डाउनलोड के बाद प्रीव्यू अवश्य जाँचें।`
+          : `Use ${heading} to prepare your document to match portal requirements, then inspect the downloaded output before submitting.`,
+      },
+      {
+        title: isHi ? "तेज़ और सुरक्षित वर्कफ़्लो" : "Fast, private workflow",
+        body: isHi
+          ? "बिना लॉगिन या वॉटरमार्क के तुरंत फ़ाइल तैयार करें और ज़रूरत हो तो संबंधित DocVerse टूल से आगे एडिट करें।"
+          : "Process your file without watermarks or sign-up, and chain with related DocVerse tools below if additional edits are needed.",
+      },
+    ],
+    faqs: seo?.faqs?.length
+      ? seo.faqs
+      : [
+          {
+            q: isHi ? `क्या ${heading} मुफ़्त और सुरक्षित है?` : `Is ${heading} free and private?`,
+            a: usesServer
+              ? isHi
+                ? "हाँ, यह टूल मुफ़्त है और केवल आवश्यक टेक्स्ट प्रोसेसिंग के बाद डेटा नहीं सहेजता।"
+                : "Yes, it is free to use and does not permanently store your documents."
+              : isHi
+                ? "हाँ, यह 100% मुफ़्त है और आपकी फ़ाइलें आपके ब्राउज़र से बाहर नहीं जातीं।"
+                : "Yes, it is 100% free and processes files locally inside your browser.",
+          },
+          {
+            q: isHi ? "आउटपुट डाउनलोड करने के बाद क्या जाँचें?" : "What should I check before uploading the result?",
+            a: isHi
+              ? "डाउनलोड की गई फ़ाइल को खोलकर पठनीयता, फ़ाइल साइज (KB) और फ़ॉर्मेट की पुष्टि करें।"
+              : "Open the downloaded file to confirm readability, exact file size (KB/MB), and format compatibility.",
+          },
+        ],
+  };
+
   return (
     <div className="container max-w-5xl space-y-5 py-5 sm:space-y-7 sm:py-7">
       <script
@@ -261,12 +336,13 @@ export default async function DocverseToolPage({ params }: Props) {
       </div>
       <ToolNextSteps path={`${DOCVERSE_PATH}/${tool}`} />
       <ToolSearchPerformance path={boosted ? withLocalePrefix(`${DOCVERSE_PATH}/${tool}`, locale) : `${DOCVERSE_PATH}/${tool}`} />
-      {depthGuide ? (
-        <ToolSeoContent
-          guide={depthGuide}
-          hrefFor={(p) => withLocalePrefix(p, locale)}
-        />
-      ) : null}
+      {!PRIVATE_DOCUMENT_TOOLS.has(tool) && <BandAd slotKey="horizontal" placement="docverse-after-tool" />}
+      <ToolSeoContent
+        guide={effectiveGuide}
+        hrefFor={(p) => withLocalePrefix(p, locale)}
+      />
+      {!PRIVATE_DOCUMENT_TOOLS.has(tool) && <HubAdSense className="!px-0" />}
+      {!depthGuide && seo?.faqs?.length ? null : null}
       {seo?.faqs?.length ? (
         <section className="space-y-3">
           <h2 className="text-xl font-semibold">{isHi ? "अक्सर पूछे जाने वाले प्रश्न" : "Frequently asked questions"}</h2>
@@ -290,7 +366,7 @@ export default async function DocverseToolPage({ params }: Props) {
         title={isHi ? "संबंधित टूल और गाइड" : "Related tools and guides"}
         hrefFor={(href) => withLocalePrefix(href, locale)}
       />
-      {!PRIVATE_DOCUMENT_TOOLS.has(tool) && <BandAd />}
+      {!PRIVATE_DOCUMENT_TOOLS.has(tool) && <BandAd slotKey="inArticle" placement="docverse-bottom" />}
     </div>
   );
 }

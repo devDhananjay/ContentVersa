@@ -5,6 +5,8 @@ import { BiodataMaker } from "@/components/document-builders/biodata-maker";
 import { PageBack } from "@/components/site/page-back";
 import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import { ToolEditorialAd } from "@/components/ads/tool-editorial-ad";
+import { BandAd } from "@/components/ads/band-ad";
+import { HubAdSense } from "@/components/ads/hub-adsense";
 import { buildMetadata, SITE, utilityToolJsonLd } from "@/lib/seo";
 import { BIODATA_PATH } from "@/lib/tools/document-builders";
 
@@ -25,6 +27,7 @@ export default function ShaadiVersePage() {
       <PageBack href="/tools/all" label="All tools" />
       <ToolWorkspaceHeader title={title} description={description} category="ShaadiVerse" icon={<Heart />} path={BIODATA_PATH} visitorPath={BIODATA_PATH} />
       <BiodataMaker />
+      <BandAd slotKey="horizontal" placement="shaadi-after-builder" />
       <section aria-labelledby="biodata-format" className="space-y-4 rounded-[1.75rem] border border-[#e5d9c7] bg-card p-5 shadow-[0_14px_40px_-28px_rgba(73,52,28,0.28)] sm:p-6 dark:border-white/10 dark:shadow-[0_14px_40px_-28px_rgba(0,0,0,0.75)]">
         <h2 id="biodata-format" className="flex items-center gap-2.5 font-display text-2xl font-semibold">
           <BookOpen className="size-5 shrink-0 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
@@ -40,6 +43,7 @@ export default function ShaadiVersePage() {
         <p className="text-sm leading-relaxed text-muted-foreground">The PDF shows the fields you fill in. You can leave out your photo, income or horoscope details and still download it.</p>
         <Link className="inline-flex items-center gap-2 text-sm font-semibold hover:underline" href="/tools/docverse/compress-image">Compress a photo <ArrowRight className="size-4" /></Link>
       </section>
+      <HubAdSense className="!px-0" />
       <ToolEditorialAd />
     </div>
   );

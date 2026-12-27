@@ -38,17 +38,22 @@ export function MarketStrip({ data }: { data: FinanceTickerData | null }) {
 }
 
 function GainerPill({ stock, duplicate = false }: { stock: StockQuote; duplicate?: boolean }) {
+  const up = stock.changePercent >= 0;
   return (
     <Link
       href={`/finance/stock/${displaySymbol(stock.symbol)}`}
       tabIndex={duplicate ? -1 : undefined}
       prefetch={false}
-      className="mx-2 inline-flex shrink-0 items-center gap-2 rounded-full border border-border/70 bg-card px-3 py-1 text-[10px] shadow-sm transition-colors hover:border-primary/40"
+      className={`inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md border px-2 text-[10px] leading-none transition-colors ${
+        up
+          ? "border-emerald-500/45 bg-gradient-to-r from-emerald-500/[0.08] via-card/95 to-teal-500/[0.05] hover:border-emerald-500/75"
+          : "border-rose-500/45 bg-gradient-to-r from-rose-500/[0.08] via-card/95 to-orange-500/[0.05] hover:border-rose-500/75"
+      }`}
     >
-      <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-500/80">
-        ▲
+      <span className={`text-[9px] font-bold leading-none ${up ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+        {up ? "▲" : "▼"}
       </span>
-      <span className="font-medium">{displaySymbol(stock.symbol)}</span>
+      <span className="font-semibold text-foreground">{displaySymbol(stock.symbol)}</span>
       <ChangeBadge
         change={stock.change}
         changePercent={stock.changePercent}
@@ -69,8 +74,15 @@ function IndexPill({
 }) {
   const up = changePercent >= 0;
   return (
-    <div className="flex h-6 shrink-0 items-center gap-1.5 rounded-md border border-border/70 bg-card/80 px-2 text-[10px] leading-none shadow-sm">
-      <span className="font-semibold text-muted-foreground">{label}</span>
+    <div
+      className={`inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md border px-2 text-[10px] leading-none transition-colors ${
+        up
+          ? "border-emerald-500/45 bg-gradient-to-r from-emerald-500/[0.08] via-card/95 to-teal-500/[0.05] hover:border-emerald-500/75"
+          : "border-rose-500/45 bg-gradient-to-r from-rose-500/[0.08] via-card/95 to-orange-500/[0.05] hover:border-rose-500/75"
+      }`}
+    >
+      <span aria-hidden className="text-[11px] leading-none">📈</span>
+      <span className="font-semibold text-foreground">{label}</span>
       <span className="font-bold tabular-nums text-foreground">{price.toLocaleString("en-IN", { maximumFractionDigits: 0 })}</span>
       <ChangeBadge change={0} changePercent={changePercent} size="xs" className={up ? "text-[hsl(var(--positive))]" : "text-[hsl(var(--negative))]"} />
     </div>

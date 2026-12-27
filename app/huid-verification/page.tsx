@@ -77,6 +77,7 @@ export default async function HuidVerificationPage() {
       <BandAd slotKey="horizontal" />
       <HubAdSense />
       <RelatedHubs current="goldverse" />
+      <BandAd slotKey="inArticle" placement="huid-bottom" />
     </div>
   );
 }

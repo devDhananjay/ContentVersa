@@ -306,6 +306,7 @@ export async function VerseToolShell({
       <ToolVisitorCount name={tool.title} path={`${hubPath}/${tool.slug}`} />
       <ToolShareActions title={tool.title} path={canonicalPath} />
       <ToolFeedback toolSlug={tool.slug} moduleHub={tool.hub} />
+      {tool.adEligible !== false && <BandAd slotKey="inArticle" placement="tool-bottom" />}
     </div>
   );
 }

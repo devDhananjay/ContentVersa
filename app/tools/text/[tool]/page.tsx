@@ -1,4 +1,5 @@
 import { BandAd } from "@/components/ads/band-ad";
+import { HubAdSense } from "@/components/ads/hub-adsense";
 import { ToolNextSteps } from "@/components/tools/tool-next-steps";
 import { ToolRelatedLinks } from "@/components/tools/tool-related-links";
 import { ToolShareActions } from "@/components/tools/tool-share-actions";
@@ -117,6 +118,7 @@ export default async function TextToolPage({ params }: Props) {
       </div>
       <ToolNextSteps path={`${TEXTVERSE_PATH}/${tool}`} />
       <ToolSearchPerformance path={`${TEXTVERSE_PATH}/${tool}`} />
+      <BandAd slotKey="horizontal" placement="text-after-editor" />
       <section className="space-y-2">
         <h2 className="text-xl font-semibold">How to use it</h2>
         <p className="text-sm text-muted-foreground">{guide}</p>
@@ -124,6 +126,7 @@ export default async function TextToolPage({ params }: Props) {
         {tool === "character-limits" && <a className="text-sm text-primary hover:underline" href={YOUTUBE_TITLE_SOURCE}>YouTube video title requirements</a>}
       </section>
       {depthGuide ? <ToolSeoContent guide={depthGuide} hrefFor={hrefFor} /> : null}
+      <HubAdSense className="!px-0" />
       {seoFaqs?.length ? (
         <section className="space-y-3">
           <h2 className="text-xl font-semibold">Frequently asked questions</h2>
@@ -146,7 +149,7 @@ export default async function TextToolPage({ params }: Props) {
         links={relatedLinks}
         hrefFor={hrefFor}
       />
-      <BandAd />
+      <BandAd slotKey="inArticle" placement="text-bottom" />
     </div>
   );
 }

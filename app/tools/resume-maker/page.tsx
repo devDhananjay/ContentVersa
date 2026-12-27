@@ -5,6 +5,8 @@ import { ResumeMaker } from "@/components/document-builders/resume-maker";
 import { PageBack } from "@/components/site/page-back";
 import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import { ToolEditorialAd } from "@/components/ads/tool-editorial-ad";
+import { BandAd } from "@/components/ads/band-ad";
+import { HubAdSense } from "@/components/ads/hub-adsense";
 import { buildMetadata, SITE, utilityToolJsonLd } from "@/lib/seo";
 import { RESUME_MAKER_PATH } from "@/lib/tools/document-builders";
 
@@ -26,6 +28,7 @@ export default function ResumeMakerPage() {
       <ToolWorkspaceHeader title={title} description={description} category="Career tools" icon={<FileUser />} path={RESUME_MAKER_PATH} visitorPath={RESUME_MAKER_PATH}
         detail="Fill in the form and review suggestions in this tab. Your CV details are not uploaded by the builder." />
       <ResumeMaker />
+      <BandAd slotKey="horizontal" placement="resume-after-builder" />
       <section aria-labelledby="resume-format" className="space-y-4 rounded-[1.75rem] border border-[#e5d9c7] bg-card p-5 shadow-[0_14px_40px_-28px_rgba(73,52,28,0.28)] sm:p-6 dark:border-white/10 dark:shadow-[0_14px_40px_-28px_rgba(0,0,0,0.75)]">
         <h2 id="resume-format" className="flex items-center gap-2.5 font-display text-2xl font-semibold">
           <BookOpen className="size-5 shrink-0 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
@@ -41,6 +44,7 @@ export default function ResumeMakerPage() {
         <p className="text-sm leading-relaxed text-muted-foreground">The score checks how complete your resume is. Keyword matching compares your text with the job description or the requirements you enter. Employers use their own screening criteria, so use the score as an editing checklist.</p>
         <Link className="inline-flex items-center gap-2 text-sm font-semibold hover:underline" href="/jobpilot">Open HirePilot <ArrowRight className="size-4" /></Link>
       </section>
+      <HubAdSense className="!px-0" />
       <ToolEditorialAd />
     </div>
   );

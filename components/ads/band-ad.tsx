@@ -60,7 +60,7 @@ export function BandAd({
       aria-label="Advertisement"
       data-cv-ad-zone="band"
       data-cv-ad-placement={placement}
-      className={cn("my-6 flex w-full flex-col items-center", className)}
+      className={cn("!my-4 flex w-full flex-col items-center py-6", className)}
     >
       <p className="mb-1.5 text-center text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground/70">
         Advertisement

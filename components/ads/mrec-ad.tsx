@@ -20,7 +20,7 @@ export function MrecAd({
     <aside
       aria-label={label}
       data-cv-ad-zone="mrec"
-      className={cn("mx-auto flex w-fit max-w-full flex-col items-center", className)}
+      className={cn("mx-auto !my-4 flex w-fit max-w-full flex-col items-center py-3", className)}
     >
       <p className="mb-1.5 text-center text-[9px] font-medium uppercase tracking-[0.14em] text-muted-foreground/70">
         {label === "Advertisement" ? "Ad" : label}
