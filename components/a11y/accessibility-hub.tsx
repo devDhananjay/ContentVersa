@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Accessibility, AudioLines, Palette, RotateCcw, X } from "lucide-react";
 import {
@@ -19,13 +19,15 @@ import { ScreenReaderPanel } from "@/components/a11y/screen-reader-panel";
 import { A11yFab } from "@/components/a11y/shared/a11y-fab";
 import { cn } from "@/lib/utils";
 import { useMobileModalScreen } from "@/lib/hooks/use-mobile-modal-screen";
+import { A11Y_HUB_REQUEST_OPEN_EVENT } from "@/lib/a11y/constants";
 
 export const A11Y_HUB_OPEN_EVENT = "contentverse:a11y-open";
 
 type HubTab = "reader" | "color";
 
-export function AccessibilityHub() {
+export function AccessibilityHub({ inMobileMenu = false }: { inMobileMenu?: boolean }) {
   const [open, setOpen] = useState(false);
+  const focusPanelRef = useRef(false);
   const [tab, setTab] = useState<HubTab>("reader");
   const panelRef = useRef<HTMLDivElement>(null);
   const fabRef = useRef<HTMLButtonElement>(null);
@@ -66,18 +68,48 @@ export function AccessibilityHub() {
   };
 
   useEffect(() => {
+    if (!inMobileMenu) return;
+    const onOpenRequest = () => {
+      focusPanelRef.current = true;
+      setOpen(true);
+    };
+    window.addEventListener(A11Y_HUB_REQUEST_OPEN_EVENT, onOpenRequest);
+    return () => window.removeEventListener(A11Y_HUB_REQUEST_OPEN_EVENT, onOpenRequest);
+  }, [inMobileMenu]);
+
+  useEffect(() => {
+    if (open && focusPanelRef.current) {
+      panelRef.current?.focus({ preventScroll: true });
+      focusPanelRef.current = false;
+    } else if (!open) {
+      focusPanelRef.current = false;
+    }
+  }, [open]);
+
+  const restoreFocus = useCallback(() => {
+    if (inMobileMenu && window.matchMedia("(max-width: 1279px)").matches) {
+      const trigger = document.querySelector<HTMLButtonElement>("[data-site-menu-trigger]");
+      if (trigger) {
+        trigger.focus({ preventScroll: true });
+        return;
+      }
+    }
+    fabRef.current?.focus();
+  }, [inMobileMenu]);
+
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.altKey && event.shiftKey && event.key.toLowerCase() === "a") {
         event.preventDefault();
         setOpen((value) => !value);
       } else if (event.key === "Escape" && open) {
         setOpen(false);
-        fabRef.current?.focus();
+        restoreFocus();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+  }, [open, restoreFocus]);
 
   useEffect(() => {
     if (open) {
@@ -116,6 +148,7 @@ export function AccessibilityHub() {
           ref={panelRef}
           role="dialog"
           aria-label="Accessibility"
+          tabIndex={-1}
           className={cn(
             "pointer-events-auto fixed inset-2 top-[max(0.5rem,env(safe-area-inset-top,0px))] bottom-[max(0.5rem,env(safe-area-inset-bottom,0px))] z-[90]",
             "md:inset-auto md:bottom-[4.75rem] md:right-6 md:z-[65]",
@@ -155,7 +188,7 @@ export function AccessibilityHub() {
             <Button
               onPress={() => {
                 setOpen(false);
-                fabRef.current?.focus();
+                restoreFocus();
               }}
               className="shrink-0 rounded-full bg-black/[0.07] p-1.5 outline-none hover:bg-black/[0.12] focus-visible:ring-2 focus-visible:ring-ring dark:bg-white/[0.1] dark:hover:bg-white/[0.16]"
               aria-label="Close accessibility panel"
@@ -228,7 +261,7 @@ export function AccessibilityHub() {
 
   return (
     <>
-      {panel && (mobileScreen && mounted ? createPortal(panel, document.body) : panel)}
+      {panel && ((mobileScreen || inMobileMenu) && mounted ? createPortal(panel, document.body) : panel)}
 
       <A11yFab
         ref={fabRef}
@@ -237,7 +270,7 @@ export function AccessibilityHub() {
         aria-label={open ? "Close accessibility tools" : "Open accessibility tools"}
         aria-expanded={open}
         aria-keyshortcuts="Alt+Shift+A"
-        className="relative"
+        className={cn("relative", inMobileMenu && "hidden xl:flex")}
       >
         {open ? (
           <X className="h-5 w-5" aria-hidden="true" />

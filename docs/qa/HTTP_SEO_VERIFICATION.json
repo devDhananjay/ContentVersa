@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "totalChecked": 508,
+  "regressionChecked": 8,
+  "newToolsChecked": 500,
+  "http200Count": 508,
+  "uniqueTitlesCount": 508,
+  "withCanonical": 508,
+  "withJsonLd": 508,
+  "failuresCount": 0,
+  "failures": []
+}

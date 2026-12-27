@@ -3,7 +3,7 @@
  * Dedupes by TOI source link in metaKeywords. Does not scrape TOI HTML.
  */
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { BlogStatus } from "@prisma/client";
 import { CATEGORIES } from "@/lib/data/categories";
 import { PLATFORM_OWNER_EMAIL } from "@/lib/owner";
@@ -14,14 +14,16 @@ import { MIN_NEWS_INDEXABLE_READING_MINUTES } from "@/lib/seo/crawl-policy";
 import { notifySearchEnginesOfUrls } from "@/lib/seo/ping-index";
 import {
   resetToiRewriteProviderState,
+  rewriteLocally,
   rewriteToiHeadline,
+  type RewriteArticle,
 } from "@/lib/seo/toi-news-rewrite";
 import {
   isUsefulNewsArticle,
   USEFUL_NEWS_KEYWORD,
   usefulNewsNarrative,
 } from "@/lib/seo/useful-news-format";
-import { fetchToiArticleText } from "@/lib/seo/toi-article-fetch";
+import { fetchToiArticleText, toiReportingArticleId } from "@/lib/seo/toi-article-fetch";
 import { stripSourcePromoBoilerplate } from "@/lib/seo/news-promo-filter";
 import {
   categoryHintForToiItem,
@@ -30,20 +32,20 @@ import {
   type ToiRssItem,
 } from "@/lib/seo/toi-rss";
 import { readingTime, slugify } from "@/lib/utils";
-import { resolveToiCoverForIngest } from "@/lib/seo/toi-cover";
+import { getNewsEditorialCover } from "@/lib/seo/news-editorial-cover";
 
-async function enrichWithArticleBody(item: ToiRssItem): Promise<ToiRssItem> {
+async function enrichWithArticleBody(item: ToiRssItem): Promise<ToiRssItem | null> {
   const extracted = await fetchToiArticleText(item.link);
   if (!extracted?.articleBody) {
     console.warn(`[toi-news] no article body for ${item.link}`);
-    return item;
+    return null;
   }
   return {
     ...item,
     title: extracted.headline || item.title,
     description: extracted.description || item.description,
     articleBody: extracted.articleBody,
-    imageUrl: item.imageUrl || extracted.imageUrl,
+    imageUrl: extracted.imageUrl || item.imageUrl,
     publishedAt: extracted.datePublished || item.publishedAt,
   };
 }
@@ -131,6 +133,17 @@ function autoPublishEnabled(): boolean {
   return v === "1" || v === "true" || v === "yes";
 }
 
+function prepareBriefing(article: RewriteArticle) {
+  const content = stripSourcePromoBoilerplate(article.content);
+  const excerpt = stripSourcePromoBoilerplate(article.excerpt);
+  const narrative = usefulNewsNarrative(content);
+  const words = wordCount(narrative);
+  const passesQuality = isUsefulNewsArticle(content) && (article.provider === "local"
+    ? words >= 320 && narrative.length >= 1200
+    : passesDraftQualityGate(narrative));
+  return { article: { ...article, content, excerpt }, words, passesQuality };
+}
+
 export type ToiNewsIngestResult = {
   scanned: number;
   created: number;
@@ -201,6 +214,10 @@ export async function runToiNewsIngest(options?: {
 
   for (const item of headlines) {
     if (created >= maxPerRun) break;
+    if (!toiReportingArticleId(item.link)) {
+      skipped++;
+      continue;
+    }
 
     const sourceKey = toiSourceKey(item.link);
     if (await alreadyIngested(sourceKey, item.title)) {
@@ -209,9 +226,8 @@ export async function runToiNewsIngest(options?: {
     }
 
     const enriched = await enrichWithArticleBody(item);
-    if (!enriched.articleBody && !(enriched.description && enriched.description.length > 120)) {
+    if (!enriched) {
       failed++;
-      console.warn(`[toi-news] skip — thin source: "${item.title}"`);
       continue;
     }
 
@@ -231,17 +247,12 @@ export async function runToiNewsIngest(options?: {
       continue;
     }
 
-    const article = rewrite.article;
-    article.content = stripSourcePromoBoilerplate(article.content || "");
-    article.excerpt = stripSourcePromoBoilerplate(article.excerpt || "");
-    const narrative = usefulNewsNarrative(article.content || "");
-    const words = wordCount(narrative);
-    const okQuality =
-      isUsefulNewsArticle(article.content || "") &&
-      (article.provider === "local"
-        ? words >= 320 && narrative.length >= 1200
-        : Boolean(narrative && passesDraftQualityGate(narrative)));
-    if (!okQuality) {
+    let briefing = prepareBriefing(rewrite.article);
+    if (!briefing.passesQuality && briefing.article.provider !== "local") {
+      briefing = prepareBriefing(rewriteLocally(enriched, categorySlug));
+    }
+    const { article, words, passesQuality } = briefing;
+    if (!passesQuality) {
       failed++;
       console.warn(
         `[toi-news] quality fail (${words} words, ${article.provider}): "${item.title}"`
@@ -263,10 +274,12 @@ export async function runToiNewsIngest(options?: {
     ]);
     const status = publish ? BlogStatus.PUBLISHED : BlogStatus.DRAFT;
     const now = new Date();
-    const rawCover = enriched.imageUrl || item.imageUrl || null;
-    const coverImage = rawCover
-      ? await resolveToiCoverForIngest(rawCover)
-      : null;
+    const coverImage = getNewsEditorialCover({
+      title: article.title,
+      category: categorySlug,
+      sourceUrl: item.link,
+      coverImage: enriched.imageUrl,
+    });
 
     await prisma.blog.create({
       data: {
@@ -290,7 +303,7 @@ export async function runToiNewsIngest(options?: {
           USEFUL_NEWS_KEYWORD,
           "toi-rss",
           `toi-feed:${item.feedKey}`,
-          enriched.articleBody ? "toi-full-article" : "toi-rss-only",
+          "toi-full-article",
           `toi-provider:${article.provider}`,
           `toi-src:${item.link}`,
           categorySlug,
@@ -326,6 +339,7 @@ export async function runToiNewsIngest(options?: {
 
   if (published > 0 && slugs.length) {
     try {
+      revalidateTag("live-news");
       revalidatePath("/");
       revalidatePath("/news");
       revalidatePath("/sitemap.xml");

@@ -1,0 +1,71 @@
+{
+  "accuracyChecks": [
+    {
+      "slug": "ielts-band-score-calculator",
+      "name": "IELTS (7.5+7.0+6.5+7.5)/4 = 7.0",
+      "pass": true,
+      "detail": "Exact match"
+    },
+    {
+      "slug": "ohms-law-power-circuit-calc",
+      "name": "12V / 240Ω = 50 mA & 0.6 W",
+      "pass": true,
+      "detail": "Exact match"
+    },
+    {
+      "slug": "apr-vs-apy-effective-rate",
+      "name": "12% APR monthly = 12.683% APY",
+      "pass": true,
+      "detail": "Exact match"
+    },
+    {
+      "slug": "chmod-unix-permission-calculator",
+      "name": "755 = -rwxr-xr-x",
+      "pass": true,
+      "detail": "Exact match"
+    },
+    {
+      "slug": "leap-year-birthday-planner",
+      "name": "2024 is leap year",
+      "pass": true,
+      "detail": "Exact match"
+    },
+    {
+      "slug": "ph-poh-hydronium-calculator",
+      "name": "pH 3 => pOH 11, Acidic",
+      "pass": true,
+      "detail": "Exact match"
+    },
+    {
+      "slug": "indian-financial-year-ay-finder",
+      "name": "2026-04-15 is FY 2026-27",
+      "pass": true,
+      "detail": "Exact match"
+    },
+    {
+      "slug": "net-promoter-score-nps-calc",
+      "name": "50 Promoters, 30 Passives, 20 Detractors => NPS 30",
+      "pass": true,
+      "detail": "Exact match"
+    },
+    {
+      "slug": "iban-bic-format-validator",
+      "name": "Valid UK IBAN MOD-97",
+      "pass": true,
+      "detail": "[{\"label\":\"MOD-97 Checksum\",\"value\":\"VALID (Remainder = 1)\",\"highlight\":true},{\"label\":\"Country Code\",\"value\":\"GB\"},{\"label\":\"Length\",\"value\":\"22 chars\"}]"
+    },
+    {
+      "slug": "wcag-contrast-ratio-checker",
+      "name": "#000 vs #fff = 21:1",
+      "pass": true,
+      "detail": "[{\"label\":\"WCAG Contrast Ratio\",\"value\":\"21:1\",\"highlight\":true},{\"label\":\"Normal Text AA (4.5:1)\",\"value\":\"PASS\"},{\"label\":\"Normal Text AAA (7:1)\",\"value\":\"PASS\"},{\"label\":\"Large Text / UI (3:1)\",\"value\":\"PASS\"}]"
+    },
+    {
+      "slug": "cidr-subnet-mask-calculator",
+      "name": "10.0.0.5/24 => 254 hosts",
+      "pass": true,
+      "detail": "[{\"label\":\"Network Address\",\"value\":\"10.0.0.0/24\",\"highlight\":true},{\"label\":\"Subnet Mask\",\"value\":\"255.255.255.0\"},{\"label\":\"Broadcast IP\",\"value\":\"10.0.0.255\"},{\"label\":\"Usable Hosts\",\"value\":\"254\"}]"
+    }
+  ],
+  "totalEdgeCaseRuns": 3000
+}

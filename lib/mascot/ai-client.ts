@@ -5,6 +5,7 @@ export interface MascotAIReply {
   emotion: MascotEmotion;
   gesture: MascotGesture;
   links: { label: string; href: string }[];
+  voiceTicket?: string;
 }
 
 export function inferEmotionFromText(text: string): {
@@ -36,16 +37,22 @@ export function inferEmotionFromText(text: string): {
 export async function askMascotAI(
   message: string,
   history: { role: "user" | "assistant"; content: string }[] = [],
-  pagePath = "/ai"
+  pagePath = "/ai",
+  replyLocale?: "en" | "hi",
+  signal?: AbortSignal,
+  voice = false,
 ): Promise<MascotAIReply> {
   const res = await fetch("/api/help/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       message,
-      history: history.slice(-8),
+      history: history.slice(-8).map(({ role, content }) => ({ role, content: content.slice(0, 2000) })),
       pagePath,
+      replyLocale,
+      voice,
     }),
+    signal,
   });
   if (!res.ok) {
     throw new Error(`AI request failed (${res.status})`);
@@ -53,6 +60,7 @@ export async function askMascotAI(
   const data = (await res.json()) as {
     reply?: string;
     links?: { label: string; href: string }[];
+    voiceTicket?: string;
   };
   const reply = data.reply || "Here is what I found for you!";
   const inferred = inferEmotionFromText(reply);
@@ -61,5 +69,6 @@ export async function askMascotAI(
     emotion: inferred.emotion,
     gesture: inferred.gesture,
     links: data.links ?? [],
+    voiceTicket: data.voiceTicket,
   };
 }

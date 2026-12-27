@@ -2,10 +2,9 @@
 
 import * as React from "react";
 import * as THREE from "three";
-import { buildVersieRig, applyHeadphoneStyle, updateVersieRigPose, type VersieRig } from "@/lib/mascot/build-versie-rig";
+import { buildVersieRig, applyHeadphoneStyle, updateVersieRigPose, type VersieLook, type VersieRig } from "@/lib/mascot/build-versie-rig";
 import type { MascotEngine } from "@/lib/mascot/engine";
 import type { BackdropTheme, CameraPreset, HeadphoneStyle, RenderQuality } from "@/lib/mascot/types";
-import { VersieCartoon } from "@/components/ai/muse-mascot";
 import { cn } from "@/lib/utils";
 
 const CAMERA_PRESETS: Record<CameraPreset, { pos: [number, number, number]; look: [number, number, number] }> = {
@@ -13,7 +12,20 @@ const CAMERA_PRESETS: Record<CameraPreset, { pos: [number, number, number]; look
   threeQuarter: { pos: [1.35, 1.38, 3.05], look: [0, 1.04, 0] },
   closeUp: { pos: [0, 1.35, 2.05], look: [0, 1.28, 0.15] },
   side: { pos: [2.7, 1.22, 1.5], look: [0, 1.05, 0] },
+  fullBody: { pos: [0, 1.08, 3.55], look: [0, 0.95, 0] },
 };
+
+const MUSE_CAMERA_PRESETS: Partial<typeof CAMERA_PRESETS> = {
+  front: { pos: [0, 1.15, 5.05], look: [0, 1.13, 0] },
+  fullBody: { pos: [0, 1.18, 5.2], look: [0, 1.13, 0] },
+  threeQuarter: { pos: [1.35, 1.43, 3.65], look: [0, 1.13, 0] },
+  side: { pos: [3.45, 1.42, 1.95], look: [0, 1.13, 0] },
+  closeUp: { pos: [0, 1.51, 2.35], look: [0, 1.51, 0.2] },
+};
+
+function cameraPresetFor(preset: CameraPreset, look: VersieLook) {
+  return (look === "muse" ? MUSE_CAMERA_PRESETS[preset] : undefined) ?? CAMERA_PRESETS[preset];
+}
 
 const BACKDROP_CLASSES: Record<BackdropTheme, string> = {
   ivory: "bg-gradient-to-br from-[#FAF7F1] via-[#F4EFE4] to-[#EAE2D3] dark:from-[#1A1B24] dark:via-[#14151D] dark:to-[#0F1016]",
@@ -30,6 +42,8 @@ export function Versie3DCanvas({
   backdrop = "ivory",
   quality = "balanced",
   interactiveOrbit = true,
+  look = "muse",
+  maxFps,
   className,
 }: {
   engine: MascotEngine;
@@ -39,6 +53,8 @@ export function Versie3DCanvas({
   backdrop?: BackdropTheme;
   quality?: RenderQuality;
   interactiveOrbit?: boolean;
+  look?: VersieLook;
+  maxFps?: number;
   className?: string;
 }) {
   const hostRef = React.useRef<HTMLDivElement>(null);
@@ -95,17 +111,19 @@ export function Versie3DCanvas({
     host.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 30);
-    const initial = CAMERA_PRESETS[presetRef.current];
+    const baseFov = look === "muse" ? 38 : 36;
+    const camera = new THREE.PerspectiveCamera(baseFov, 1, 0.1, 30);
+    const initial = cameraPresetFor(presetRef.current, look);
     camera.position.set(...initial.pos);
     camera.lookAt(...initial.look);
     cameraRef.current = camera;
 
     // 3-point soft studio lighting
-    const hemi = new THREE.HemisphereLight("#FFF9EE", "#9AA5CE", 1.15);
+    const museLook = look === "muse";
+    const hemi = new THREE.HemisphereLight(museLook ? "#FFF6E8" : "#FFF9EE", museLook ? "#C9B8A4" : "#9AA5CE", museLook ? 1.22 : 1.15);
     scene.add(hemi);
 
-    const key = new THREE.DirectionalLight("#FFF5E6", 1.85);
+    const key = new THREE.DirectionalLight("#FFF5E6", museLook ? 1.72 : 1.85);
     key.position.set(2.4, 4.2, 3.2);
     key.castShadow = quality !== "low";
     key.shadow.bias = -0.0005;
@@ -113,7 +131,7 @@ export function Versie3DCanvas({
     key.shadow.mapSize.set(quality === "high" ? 1024 : 512, quality === "high" ? 1024 : 512);
     scene.add(key);
 
-    const rim = new THREE.DirectionalLight("#818CF8", 0.9);
+    const rim = new THREE.DirectionalLight(museLook ? "#F3D7B8" : "#818CF8", museLook ? 0.55 : 0.9);
     rim.position.set(-2.5, 2.2, -2.5);
     scene.add(rim);
 
@@ -126,7 +144,7 @@ export function Versie3DCanvas({
     shadowPlane.receiveShadow = true;
     scene.add(shadowPlane);
 
-    const rig = buildVersieRig();
+    const rig = buildVersieRig(look);
     applyHeadphoneStyle(rig, headphoneStyle);
     scene.add(rig.root);
     rigRef.current = rig;
@@ -135,6 +153,11 @@ export function Versie3DCanvas({
       const w = host.clientWidth || 300;
       const h = host.clientHeight || 300;
       camera.aspect = w / h;
+      if (museLook) {
+        const halfFov = THREE.MathUtils.degToRad(baseFov / 2);
+        const portraitScale = Math.max(1, 0.65 / camera.aspect);
+        camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(halfFov) * portraitScale));
+      }
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
     };
@@ -155,6 +178,7 @@ export function Versie3DCanvas({
     let rafId = 0;
     let lastMs = performance.now();
     let elapsed = 0;
+    const minFrameMs = maxFps ? 1000 / maxFps : 0;
 
     const frame = (now: number) => {
       rafId = requestAnimationFrame(frame);
@@ -162,6 +186,7 @@ export function Versie3DCanvas({
         lastMs = now;
         return;
       }
+      if (now - lastMs < minFrameMs) return;
       const dt = Math.min((now - lastMs) / 1000, 0.08);
       lastMs = now;
       elapsed += dt;
@@ -173,7 +198,7 @@ export function Versie3DCanvas({
       const targetYaw = yawPropRef.current + dragRef.current.yawOffset;
       rig.root.rotation.y = THREE.MathUtils.damp(rig.root.rotation.y, targetYaw, 10, dt);
 
-      const camTarget = CAMERA_PRESETS[presetRef.current];
+      const camTarget = cameraPresetFor(presetRef.current, look);
       camera.position.x = THREE.MathUtils.damp(camera.position.x, camTarget.pos[0], 7, dt);
       camera.position.y = THREE.MathUtils.damp(camera.position.y, camTarget.pos[1], 7, dt);
       camera.position.z = THREE.MathUtils.damp(camera.position.z, camTarget.pos[2], 7, dt);
@@ -198,12 +223,14 @@ export function Versie3DCanvas({
       cameraRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [engine, quality]);
+  }, [engine, quality, look, maxFps]);
 
   if (webglFailed) {
     return (
       <div className={cn("flex items-center justify-center rounded-2xl", BACKDROP_CLASSES[backdrop], className)}>
-        <VersieCartoon pose="wave" className="h-44 w-44" />
+        {backdrop !== "transparent" && (
+          <p className="px-3 text-center text-xs text-muted-foreground">3D preview unavailable</p>
+        )}
       </div>
     );
   }

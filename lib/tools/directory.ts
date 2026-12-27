@@ -1,6 +1,6 @@
 import { BIODATA_PATH, RESUME_MAKER_PATH } from "./document-builders";
 import { DOCVERSE_PATH, docverseTools } from "./docverse";
-import { FINANCE_TOOLS_PATH, financeTools } from "./finance-tools";
+import { allFinanceToolsMeta, FINANCE_TOOLS_PATH } from "./finance-tools";
 import { allBusinessToolsMeta, BUSINESS_TOOLS_PATH } from "./business-tools";
 import { allEducationToolsMeta, EDUCATION_TOOLS_PATH } from "./education-tools";
 import { allIndiaToolsMeta, INDIA_TOOLS_PATH } from "./india-tools";
@@ -74,7 +74,7 @@ export const directoryTools: DirectoryTool[] = [
     category: "Writing",
     terms: tool.keywords,
   })),
-  ...financeTools.map((tool): DirectoryTool => ({
+  ...allFinanceToolsMeta.map((tool): DirectoryTool => ({
     path: `${FINANCE_TOOLS_PATH}/${tool.slug}`,
     title: tool.title,
     description: tool.description,

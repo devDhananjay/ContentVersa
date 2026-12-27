@@ -2,10 +2,10 @@
   "version": 1,
   "functions": {
     "/api/admin/adsense/connect": {},
-    "/api/admin/meta/schedule": {
+    "/api/admin/meta/schedule/preview": {
       "maxDuration": 180
     },
-    "/api/admin/meta/schedule/preview": {
+    "/api/admin/meta/schedule": {
       "maxDuration": 180
     },
     "/api/auth/firebase": {},

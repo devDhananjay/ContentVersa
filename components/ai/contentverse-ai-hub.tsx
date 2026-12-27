@@ -115,9 +115,9 @@ export function ContentVerseAiHub() {
     setBusy(true);
 
     try {
-      const history = [...messages, userMsg].slice(-10).map((m) => ({
+      const history = messages.slice(-10).map((m) => ({
         role: m.role,
-        content: m.content,
+        content: m.content.slice(0, 8000),
       }));
       const res = await fetch("/api/ai/chat", {
         method: "POST",
@@ -190,7 +190,7 @@ export function ContentVerseAiHub() {
           <div>
             <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[hsl(var(--accent))] dark:text-[hsl(var(--saffron))]">
               <Sparkles className="h-3.5 w-3.5" />
-              ContentVerse India AI · {modeUi.title}
+              Versie · {modeUi.title}
             </p>
             <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
               {modeUi.description}

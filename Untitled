@@ -1,0 +1,1930 @@
+# CONTENTVERSE INDIA – COMPLETE EXPANSION, SEO, TRAFFIC GROWTH & ADSENSE MONETIZATION MASTER PROMPT
+
+## 1. Project Objective
+
+Act as a senior full-stack developer, software architect, product manager, technical SEO specialist, Google AdSense compliance expert, cybersecurity engineer, UI/UX designer, and digital growth strategist.
+
+Work on the existing production website:
+
+Website: https://contentverse.co.in/
+
+The objective is to transform ContentVerse India into a comprehensive, high-traffic, revenue-generating digital platform offering free online utilities, financial calculators, document tools, business tools, educational resources, career tools, developer utilities, original articles, and useful India-specific information.
+
+The primary business objectives are:
+
+- Increase organic Google search traffic.
+- Increase genuine daily active users.
+- Increase returning visitors.
+- Increase useful pageviews per session.
+- Generate sustainable Google AdSense revenue.
+- Improve search engine visibility.
+- Minimize server and third-party API expenses.
+- Build long-term evergreen organic traffic.
+- Create additional premium monetization opportunities.
+- Target Indian and international audiences.
+- Maintain excellent website performance.
+
+## 2. CRITICAL NON-NEGOTIABLE RULE: DO NOT TOUCH THE HOMEPAGE
+
+The existing homepage is completely protected.
+
+Under no circumstances should you redesign, modify, replace, restructure, or update the existing homepage.
+
+Strictly preserve:
+
+- Existing homepage source code.
+- Homepage layout.
+- Homepage design.
+- Homepage sections.
+- Homepage content.
+- Homepage colors.
+- Homepage typography.
+- Homepage animations.
+- Homepage banners.
+- Homepage cards.
+- Homepage header.
+- Homepage footer.
+- Homepage navigation.
+- Homepage buttons.
+- Homepage advertisements.
+- Homepage responsive behavior.
+- Homepage API behavior.
+- Homepage SEO metadata.
+- Homepage loading behavior.
+- Existing homepage user experience.
+
+Do not add new sections, banners, cards, links, advertisements, popups, menus, or widgets to the homepage.
+
+Do not modify shared components, global CSS, theme configuration, middleware, dependencies, or global scripts in ways that change the homepage.
+
+If a shared component must be extended for a new internal page, create an isolated component or scoped configuration instead.
+
+Create all new modules on separate internal routes.
+
+Use internal module navigation, existing non-homepage discovery pages, XML sitemaps, contextual links, and search engines for feature discovery.
+
+Before implementation:
+
+- Record the existing homepage files and their checksums.
+- Capture desktop, tablet, and mobile homepage screenshots.
+- Create a baseline of homepage behavior.
+- Protect homepage-related files from unnecessary modifications.
+
+After every development phase:
+
+- Verify homepage file integrity.
+- Perform visual regression testing.
+- Verify homepage functionality.
+- Verify that no new module has affected homepage styling or behavior.
+
+If any proposed implementation requires changing the homepage, skip that implementation and report the conflict.
+
+The homepage must remain exactly as it currently exists.
+
+## 3. Existing Project Audit
+
+Before writing new code, inspect the complete existing codebase.
+
+Analyze:
+
+- Current technology stack.
+- Existing frontend and backend architecture.
+- Database schema.
+- Existing APIs.
+- Authentication system.
+- User management.
+- Admin panel.
+- Existing tools.
+- Existing financial calculators.
+- MoneyVerse.
+- GoldVerse.
+- CineVerse.
+- ContentVerse AI.
+- Existing jobs section.
+- Existing education features.
+- Existing news and publishing modules.
+- Existing creator functionality.
+- Existing advertisement system.
+- Existing SEO configuration.
+- Existing analytics.
+- Existing integrations.
+- Hosting and deployment configuration.
+- Existing dependencies.
+
+Create a feature inventory with the following statuses:
+
+- Already implemented and working.
+- Implemented but incomplete.
+- Implemented but broken.
+- Missing.
+- Requires optimization.
+- Requires security improvements.
+
+Do not duplicate existing tools or modules.
+
+Reuse and improve existing functionality wherever appropriate, except for the protected homepage.
+
+Preserve existing users, data, URLs, SEO rankings, authentication, subscriptions, and integrations.
+
+Use the existing technology stack unless a change is genuinely necessary and explicitly approved.
+
+## 4. DocVerse – Complete PDF, Image and Document Tools
+
+Expand existing document utilities into a comprehensive document processing platform.
+
+### Image Compression Tools
+
+- Compress image to custom KB size.
+- Compress image to 10KB.
+- Compress image to 20KB.
+- Compress image to 30KB.
+- Compress image to 50KB.
+- Compress image to 100KB.
+- Compress image to 200KB.
+- Compress image to 500KB.
+- Bulk image compression.
+- JPG compression.
+- PNG compression.
+- WebP compression.
+- Adjustable image quality.
+- Before-and-after file size comparison.
+
+### Image Editing Tools
+
+- Image resize by pixels.
+- Image resize by centimeters.
+- Image resize by inches.
+- Image crop.
+- Image rotate.
+- Image flip.
+- Image watermark.
+- Image background remover.
+- Background color changer.
+- Image brightness adjustment.
+- Image contrast adjustment.
+- Image blur.
+- Image collage maker.
+- Image metadata remover.
+- Image DPI adjustment.
+- Image aspect ratio converter.
+
+### Image Conversion Tools
+
+- JPG to PNG.
+- PNG to JPG.
+- WebP to JPG.
+- JPG to WebP.
+- PNG to WebP.
+- HEIC to JPG.
+- SVG to PNG.
+- BMP to JPG.
+- TIFF to JPG.
+- Image to Base64.
+- Base64 to image.
+
+### PDF Tools
+
+- Merge PDF.
+- Split PDF.
+- Compress PDF.
+- PDF compression to custom target size.
+- PDF to JPG.
+- JPG to PDF.
+- PNG to PDF.
+- PDF to Word.
+- Word to PDF.
+- Excel to PDF.
+- PowerPoint to PDF.
+- PDF page removal.
+- PDF page extraction.
+- PDF page reordering.
+- PDF rotation.
+- PDF watermark.
+- PDF page numbering.
+- PDF password protection.
+- Unlock PDF using the authorized password.
+- PDF metadata removal.
+- PDF text extraction.
+- PDF OCR.
+- PDF document scanner.
+- PDF preview.
+- PDF annotation.
+- PDF signature placement.
+- PDF redaction with permanent removal of underlying sensitive content.
+
+Only implement document conversion features that can achieve reliable output. Clearly communicate conversion limitations.
+
+### Passport Photo and Government Exam Tools
+
+Create a dedicated government examination document preparation module.
+
+Include:
+
+- Passport size photo maker.
+- Signature resizer.
+- Photo and signature merger.
+- Photo name and date generator.
+- White background passport photo maker.
+- Blue background passport photo maker.
+- Custom photo dimension tool.
+- Printable passport photo sheets.
+- Exam-specific document preparation.
+
+Support verified requirements for:
+
+- SSC.
+- UPSC.
+- Railway examinations.
+- IBPS.
+- SBI examinations.
+- NEET.
+- JEE.
+- CUET.
+- UGC NET.
+- CTET.
+- UP Police.
+- State government examinations.
+- University admission forms.
+
+Make examination presets configurable through the admin panel.
+
+Every preset must include its official source, applicable examination cycle, and last verification date.
+
+Do not hardcode outdated examination requirements.
+
+### Document Tool Requirements
+
+- Prefer browser-side processing.
+- No mandatory login for basic tools.
+- Drag-and-drop file upload.
+- Mobile-friendly interface.
+- File validation.
+- Progress indicators.
+- Preview before downloading.
+- Custom output filenames.
+- Batch processing where practical.
+- Secure file handling.
+- Automatic deletion of temporary server files.
+- Clear privacy information.
+- No unnecessary file storage.
+- No advertisement placement near download buttons.
+- No misleading download links.
+
+## 5. MoneyVerse – Advanced Financial Calculators
+
+Expand existing MoneyVerse functionality without duplicating current calculators.
+
+### Salary and Employment Calculators
+
+- In-hand salary calculator.
+- CTC calculator.
+- Salary breakup calculator.
+- Salary hike calculator.
+- Gratuity calculator.
+- EPF calculator.
+- ESI calculator.
+- Professional tax calculator.
+- Bonus calculator.
+- Overtime calculator.
+- Notice period salary calculator.
+- Leave encashment calculator.
+- Hourly wage calculator.
+
+### Investment Calculators
+
+- SIP calculator.
+- Step-up SIP calculator.
+- Lumpsum calculator.
+- SWP calculator.
+- STP calculator.
+- CAGR calculator.
+- XIRR calculator.
+- ROI calculator.
+- Compound interest calculator.
+- Simple interest calculator.
+- Mutual fund return calculator.
+- PPF calculator.
+- FD calculator.
+- RD calculator.
+- NPS calculator.
+- Sukanya Samriddhi calculator.
+- Retirement calculator.
+- Financial independence calculator.
+- Inflation calculator.
+- Future value calculator.
+- Present value calculator.
+- Investment goal calculator.
+
+### Loan Calculators
+
+- EMI calculator.
+- Home loan calculator.
+- Personal loan calculator.
+- Car loan calculator.
+- Bike loan calculator.
+- Education loan calculator.
+- Business loan calculator.
+- Loan eligibility calculator.
+- Loan prepayment calculator.
+- Loan foreclosure calculator.
+- Loan comparison calculator.
+- Loan amortization calculator.
+- Credit card interest calculator.
+- Debt repayment calculator.
+- Rent versus buy calculator.
+
+### Tax Calculators
+
+- Income tax calculator.
+- Old versus new tax regime comparison.
+- GST calculator.
+- Reverse GST calculator.
+- TDS calculator.
+- HRA exemption calculator.
+- Capital gains estimator.
+- Advance tax calculator.
+- Stamp duty estimator.
+
+All tax and financial rules must be configurable, versioned by applicable financial year, and verified against official sources.
+
+### Calculator Requirements
+
+Every calculator must include:
+
+- Real-time calculation.
+- Accurate formulas.
+- Input validation.
+- Interactive sliders where useful.
+- Detailed result breakdown.
+- Relevant charts.
+- Calculation assumptions.
+- Practical examples.
+- Downloadable reports.
+- Related calculators.
+- Original explanatory content.
+- Frequently asked questions.
+- Official references.
+- Last updated date.
+- Appropriate financial disclaimers.
+
+Do not provide guaranteed investment returns or misleading financial claims.
+
+Do not display invented market data.
+
+## 6. BizVerse – Business, MSME and E-commerce Tools
+
+Create a dedicated business utility platform for shopkeepers, manufacturers, freelancers, startups, wholesalers, retailers, and online sellers.
+
+### Business Calculators
+
+- Profit margin calculator.
+- Markup calculator.
+- Break-even calculator.
+- Product pricing calculator.
+- Wholesale pricing calculator.
+- Retail pricing calculator.
+- Business ROI calculator.
+- Business expense calculator.
+- Discount calculator.
+- Sales commission calculator.
+- Inventory turnover calculator.
+- Reorder quantity calculator.
+- Cost per unit calculator.
+- Manufacturing cost calculator.
+- Freelance hourly rate calculator.
+- Business loan EMI calculator.
+- Working capital calculator.
+
+### E-commerce Seller Tools
+
+- Amazon seller profit calculator.
+- Flipkart seller profit calculator.
+- Meesho seller profit calculator.
+- Shopify profit calculator.
+- Marketplace commission calculator.
+- Shipping cost estimator.
+- Return cost calculator.
+- RTO loss calculator.
+- Advertising cost calculator.
+- ROAS calculator.
+- ACOS calculator.
+- TACOS calculator.
+- Product profitability calculator.
+- Marketplace price comparison calculator.
+- GST-inclusive product pricing.
+- Packaging cost calculator.
+- Product listing character counter.
+- Product SKU generator.
+
+Include configurable inputs for:
+
+- Product purchase cost.
+- Selling price.
+- Marketplace commission.
+- Referral fees.
+- Closing fees.
+- Shipping fees.
+- Collection fees.
+- Applicable GST.
+- Advertising expenses.
+- Packaging expenses.
+- Return percentage.
+- RTO percentage.
+- Other deductions.
+- Net profit.
+- Net profit margin.
+
+Use verified marketplace fee schedules where available. Show the fee schedule version and verification date.
+
+Allow users to enter custom fees.
+
+### Business Document Generators
+
+- GST invoice generator.
+- Non-GST invoice generator.
+- Proforma invoice generator.
+- Quotation generator.
+- Purchase order generator.
+- Delivery challan generator.
+- Payment receipt generator.
+- Credit note generator.
+- Debit note generator.
+- Estimate generator.
+- Expense voucher generator.
+- Business letterhead maker.
+- Freelance invoice generator.
+- Packing slip generator.
+
+Support:
+
+- Company logo.
+- Business details.
+- Customer details.
+- GSTIN.
+- HSN/SAC codes.
+- Multiple products.
+- Discounts.
+- Applicable tax rates.
+- CGST, SGST and IGST.
+- Payment terms.
+- Bank details.
+- Custom notes.
+- PDF download.
+- Print-friendly format.
+- Optional local draft saving.
+
+Do not claim that generated documents satisfy every legal or GST requirement without appropriate validation.
+
+### Retail and Utility Tools
+
+- Barcode generator.
+- QR code generator.
+- UPI payment QR generator.
+- Product label maker.
+- Price tag generator.
+- Business card maker.
+- HSN code finder.
+- SAC code finder.
+- GSTIN format validator.
+- Stock management calculator.
+
+Ensure payment QR codes display the entered recipient details clearly and never falsely claim recipient verification.
+
+## 7. JobVerse – Jobs, Careers and Government Examinations
+
+Expand the existing jobs module into a complete career resource platform.
+
+### Job Information
+
+- Government jobs.
+- Private jobs.
+- State-wise jobs.
+- Qualification-wise jobs.
+- Department-wise jobs.
+- Banking jobs.
+- Railway jobs.
+- Teaching jobs.
+- Police jobs.
+- Defence recruitment.
+- IT jobs.
+- Fresher jobs.
+- Internship listings.
+- Remote jobs.
+
+### Government Examination Information
+
+- Official examination notifications.
+- Admit card updates.
+- Examination results.
+- Answer key updates.
+- Examination syllabus.
+- Examination calendars.
+- Application start and end dates.
+- Eligibility criteria.
+- Vacancy information.
+- Application fee details.
+- Selection process.
+- Official application links.
+
+### Career Tools
+
+- Age eligibility calculator.
+- Examination age relaxation calculator.
+- Resume builder.
+- ATS-friendly resume templates.
+- Cover letter builder.
+- Interview preparation guides.
+- Typing speed test.
+- English grammar practice.
+- Career planning guides.
+- Salary comparison.
+- Job application tracker.
+- Examination countdown.
+- Study timetable generator.
+- Daily current affairs quizzes.
+- Original mock tests.
+
+### Job Alerts
+
+- Email alerts.
+- Optional browser notifications.
+- Saved jobs.
+- Application deadline reminders.
+- Examination date reminders.
+- Personalized job preferences.
+
+Use official recruitment sources or authorized feeds.
+
+Do not publish fake vacancies, misleading application links, copied examination papers without permission, or outdated notifications presented as current.
+
+Clearly identify ContentVerse as an independent information platform, not a government website.
+
+## 8. EduVerse – Education, Student and Teacher Tools
+
+Create a complete education utility module.
+
+### Student Tools
+
+- Percentage calculator.
+- CGPA to percentage calculator.
+- SGPA calculator.
+- GPA calculator.
+- Marks calculator.
+- Grade calculator.
+- Attendance percentage calculator.
+- Required attendance calculator.
+- Study planner.
+- Examination countdown.
+- Pomodoro timer.
+- Flashcard maker.
+- Word counter.
+- Character counter.
+- Reading time calculator.
+- Typing speed test.
+- Unit converters.
+- Basic scientific calculator.
+- Scholarship eligibility guides.
+
+### Teacher and School Tools
+
+- Report card generator.
+- Marksheet generator.
+- School timetable maker.
+- Class attendance sheet generator.
+- School fee receipt generator.
+- Student certificate maker.
+- Bonafide certificate template generator.
+- Lesson planner.
+- Worksheet generator.
+- Question paper builder.
+- Class seating plan generator.
+- Examination schedule maker.
+- School admission form template.
+- School ID card template maker.
+- Parent-teacher meeting scheduler template.
+
+Provide print and PDF export where appropriate.
+
+Keep basic utilities free.
+
+Create optional, non-intrusive business enquiry opportunities for future School ERP and CRM products on relevant administrator-facing internal pages.
+
+Do not display behavioral advertising to children where prohibited.
+
+Avoid collecting unnecessary student personal information.
+
+## 9. GoldVerse – Gold, Silver and Jewellery Utilities
+
+Expand existing GoldVerse functionality.
+
+### Gold and Silver Information
+
+- 24K gold rates.
+- 22K gold rates.
+- 18K gold rates.
+- 14K gold rates where reliable data is available.
+- Silver rates.
+- City-wise gold rates.
+- Historical gold price charts.
+- Historical silver price charts.
+- Gold rate comparison.
+- Daily price change.
+- Weekly and monthly price trends.
+
+### Jewellery Calculators
+
+- Gold jewellery price calculator.
+- Making charges calculator.
+- Jewellery GST calculator.
+- Gold purity calculator.
+- Karat conversion calculator.
+- Old gold exchange estimator.
+- Gold loan estimate calculator.
+- Silver jewellery calculator.
+- Gram to tola converter.
+- Tola to gram converter.
+- Ounce to gram converter.
+- Diamond carat converter.
+- Jewellery purchase bill estimator.
+- Jewellery weight calculator.
+- Ring size guide.
+- Bangle size guide.
+- Necklace length guide.
+
+### GoldVerse Additional Features
+
+- Optional gold price alerts.
+- Historical price comparisons.
+- Gold buying guides.
+- Jewellery care guides.
+- Hallmark information.
+- BIS HUID verification guidance with official links.
+
+Use licensed or authorized data sources.
+
+Display data source, timestamp, freshness status, and applicable disclaimers.
+
+Never generate fake live rates or misleading gold price predictions.
+
+## 10. DeveloperVerse – Free Developer Tools
+
+Create a lightweight developer utility platform targeting Indian and international audiences.
+
+### Data Tools
+
+- JSON formatter.
+- JSON validator.
+- JSON minifier.
+- JSON to CSV.
+- CSV to JSON.
+- JSON to XML.
+- XML to JSON.
+- XML formatter.
+- YAML formatter.
+- YAML to JSON.
+- JSON to YAML.
+- CSV viewer.
+- CSV validator.
+
+### Encoding and Conversion Tools
+
+- Base64 encoder.
+- Base64 decoder.
+- URL encoder.
+- URL decoder.
+- HTML entity encoder.
+- HTML entity decoder.
+- Unicode converter.
+- Binary converter.
+- Decimal converter.
+- Hexadecimal converter.
+- Unix timestamp converter.
+- Date format converter.
+- UUID generator.
+- Hash generator.
+
+### Programming Tools
+
+- Regex tester.
+- SQL formatter.
+- HTML formatter.
+- CSS formatter.
+- JavaScript formatter.
+- HTML minifier.
+- CSS minifier.
+- JavaScript minifier.
+- Markdown editor.
+- Markdown preview.
+- Text diff checker.
+- JWT decoder.
+- Cron expression generator.
+- HTTP status code reference.
+- User agent parser.
+
+### Design Tools
+
+- HEX to RGB converter.
+- RGB to HEX converter.
+- HSL converter.
+- Color picker.
+- Color palette generator.
+- CSS gradient generator.
+- CSS box shadow generator.
+- CSS border radius generator.
+- CSS flexbox playground.
+- CSS grid playground.
+- Color contrast checker.
+- Favicon generator.
+- SVG previewer.
+
+Prefer browser-side execution.
+
+Do not transmit sensitive tokens, source code, credentials, or developer input to the server unnecessarily.
+
+Do not execute untrusted code outside an appropriately isolated sandbox.
+
+## 11. IndiaVerse – India-Specific Utility Tools
+
+Expand existing India Tools functionality.
+
+Include:
+
+- PIN code finder.
+- IFSC code finder.
+- MICR code finder.
+- Bank branch information.
+- Postal code lookup.
+- STD code finder.
+- Indian number to words converter.
+- Indian currency amount to words converter.
+- English to Hindi number conversion.
+- Age calculator.
+- Date difference calculator.
+- Working days calculator.
+- Holiday calendar.
+- Indian festival calendar.
+- Government scheme information.
+- Government scheme eligibility guidance.
+- Passport application guides.
+- PAN application guides.
+- Voter ID information.
+- Driving licence information.
+- Vehicle registration information.
+- RTO code finder.
+- Indian land area converter.
+- Bigha to acre converter.
+- Square feet to square meter converter.
+- Electricity bill estimator.
+- LPG consumption estimator.
+- Fuel cost calculator.
+- Mileage calculator.
+- Travel expense calculator.
+
+Regional land units must use state-specific conversion values.
+
+Do not collect Aadhaar numbers, PAN numbers, bank credentials, OTPs, or other sensitive identity information unnecessarily.
+
+Link users to official government portals for actual applications and identity verification.
+
+## 12. TextVerse – Writing and Text Utilities
+
+Create free, fast, browser-based text processing tools.
+
+- Word counter.
+- Character counter.
+- Sentence counter.
+- Paragraph counter.
+- Reading time calculator.
+- Speaking time calculator.
+- Uppercase converter.
+- Lowercase converter.
+- Title case converter.
+- Sentence case converter.
+- Remove duplicate lines.
+- Remove extra spaces.
+- Remove empty lines.
+- Sort text alphabetically.
+- Reverse text.
+- Text comparison.
+- Find and replace.
+- Text to slug converter.
+- Text to HTML converter.
+- Markdown to HTML converter.
+- Lorem ipsum generator.
+- Random password generator using secure randomness.
+- Social media character counter.
+- YouTube title character counter.
+- Meta title length checker.
+- Meta description length checker.
+- Text cleanup tool.
+
+All basic text utilities should work without paid AI APIs.
+
+## 13. SEO and Digital Marketing Tools
+
+Create a dedicated free digital marketing toolkit.
+
+Include:
+
+- Meta title generator.
+- Meta description builder.
+- Open Graph preview.
+- Social sharing preview.
+- Google search snippet preview.
+- URL slug generator.
+- UTM link builder.
+- Robots.txt generator.
+- XML sitemap generator.
+- Canonical tag generator.
+- Hreflang tag generator.
+- Schema markup generator.
+- Article schema builder.
+- Organization schema builder.
+- Breadcrumb schema builder.
+- Website heading structure checker.
+- Keyword density calculator.
+- Content readability checker.
+- Internal link analysis where technically supported.
+- Broken link checker for authorized websites.
+- Website performance report integration where supported.
+- Image alt text management utility.
+
+Do not fabricate keyword search volume, domain authority, search rankings, or competitor traffic.
+
+Use authorized APIs for external SEO metrics.
+
+Clearly distinguish actual measured metrics from estimates.
+
+## 14. Daily Utility and Lifestyle Tools
+
+Create useful evergreen calculators and daily utilities.
+
+- BMI calculator with appropriate limitations.
+- BMR calculator.
+- Calorie requirement estimator.
+- Water intake estimator.
+- Walking distance calculator.
+- Steps to kilometers calculator.
+- Pace calculator.
+- Sleep duration calculator.
+- Time duration calculator.
+- Fuel consumption calculator.
+- Electricity consumption calculator.
+- Appliance running cost calculator.
+- Cooking measurement converter.
+- Temperature converter.
+- Length converter.
+- Weight converter.
+- Area converter.
+- Volume converter.
+- Speed converter.
+- Currency converter using authorized exchange-rate data.
+- Tip calculator.
+- Bill split calculator.
+- Percentage calculator.
+- Discount calculator.
+- Date calculator.
+- Countdown timer.
+- Stopwatch.
+- Online clock.
+- Time zone converter.
+
+Health-related tools must provide educational estimates, not diagnoses or personalized medical treatment.
+
+## 15. CineVerse, News and Existing Entertainment Improvements
+
+Preserve existing entertainment and publishing functionality.
+
+Improve internal pages where necessary.
+
+Add or improve:
+
+- OTT release calendar.
+- Movie release calendar.
+- Movie watchlist.
+- Genre-based discovery.
+- Language-based discovery.
+- Authorized movie trailers.
+- Original movie reviews.
+- Original entertainment explainers.
+- Streaming availability information from authorized sources.
+- Personalized bookmarks.
+- Content categorization.
+- Duplicate article detection.
+- News source attribution.
+- Editorial moderation.
+- Content reporting system.
+
+Do not host pirated movies, unauthorized downloads, copyrighted videos, or scraped full-length articles.
+
+Do not automatically rewrite third-party news at scale for search engine rankings.
+
+If an existing content feed has unclear licensing, flag it for review and prevent new unauthorized ingestion.
+
+## 16. Universal Tool Page Architecture
+
+Create a reusable, isolated internal tool page framework.
+
+Each tool page should include:
+
+- Unique page title.
+- Short introduction.
+- Functional tool interface.
+- Clear input fields.
+- Input validation.
+- Calculate, process, or generate button.
+- Reset button.
+- Useful result display.
+- Download or copy functionality where applicable.
+- Relevant usage instructions.
+- Original explanatory content.
+- Practical examples.
+- Formula explanation where applicable.
+- Frequently asked questions.
+- Related tools.
+- Relevant original guides.
+- Appropriate advertisement placements.
+- Source references where required.
+- Last updated date.
+- Privacy information where relevant.
+
+Design must be consistent with existing internal ContentVerse branding.
+
+Do not apply the new page framework to the homepage.
+
+Create a centralized tool registry containing:
+
+- Tool name.
+- Tool slug.
+- Category.
+- Description.
+- Icon.
+- Search keywords.
+- Supported languages.
+- Processing method.
+- Advertisement eligibility.
+- Feature status.
+- Related tools.
+- SEO metadata.
+- Source references.
+- Last review date.
+
+Prevent duplicate tools and duplicate URLs.
+
+## 17. Internal Tool Directory and Discovery
+
+Create or improve dedicated internal tool directory pages without modifying the homepage.
+
+Include:
+
+- Global tool search within the directory.
+- Category-wise browsing.
+- Popular tools based on real usage.
+- Recently used tools.
+- Favorite tools.
+- Related tools.
+- Search suggestions.
+- Alphabetical tool directory.
+- Category filters.
+- Mobile-friendly navigation.
+
+Suggested internal route structure, subject to existing project conventions:
+
+- /tools
+- /tools/pdf
+- /tools/image
+- /tools/finance
+- /tools/business
+- /tools/education
+- /tools/developer
+- /tools/text
+- /tools/seo
+- /tools/india
+- /tools/lifestyle
+
+Preserve existing routes.
+
+Do not rename existing URLs unnecessarily.
+
+If route migration is required, implement proper permanent redirects and preserve SEO equity.
+
+Do not add navigation links to the protected homepage.
+
+## 18. Advanced Technical SEO Implementation
+
+Implement technical SEO improvements on eligible internal public pages only.
+
+### On-Page SEO
+
+- Unique SEO titles.
+- Unique meta descriptions.
+- Proper heading hierarchy.
+- Descriptive URLs.
+- Canonical URLs.
+- Open Graph metadata.
+- Social sharing metadata.
+- Relevant image alt text.
+- Breadcrumb navigation.
+- Contextual internal links.
+- Related tool recommendations.
+- Original and useful page content.
+- Author and reviewer information.
+- Content update dates.
+
+### Technical SEO
+
+- Crawlable public HTML.
+- Server-side rendering or static generation where compatible with the existing stack.
+- Module-specific XML sitemaps.
+- Sitemap index.
+- Accurate last-modified timestamps.
+- Robots.txt audit.
+- Correct indexing directives.
+- Canonical management.
+- Redirect management.
+- Broken link monitoring.
+- Custom 404 pages.
+- Duplicate URL prevention.
+- Pagination management.
+- Query parameter handling.
+- HTTPS consistency.
+- Mobile-first compatibility.
+
+Do not change homepage SEO metadata, canonical tags, or existing homepage indexing behavior.
+
+### Structured Data
+
+Implement appropriate structured data only where the visible page content qualifies.
+
+Support:
+
+- WebApplication.
+- SoftwareApplication.
+- Article.
+- BlogPosting.
+- BreadcrumbList.
+- Organization.
+- JobPosting for genuine eligible job listings.
+- VideoObject for authorized videos.
+- Other applicable supported schema types.
+
+Do not create fake reviews, ratings, prices, author credentials, or misleading structured data.
+
+Do not promise rich search results.
+
+### Multilingual SEO
+
+Support English and Hindi on selected high-value pages.
+
+Include:
+
+- Proper language-specific URLs.
+- Correct hreflang configuration.
+- Language-specific canonical URLs.
+- Human-reviewed translations.
+- Localized examples.
+- Localized search metadata.
+
+Avoid mass-generated low-quality translations.
+
+## 19. Organic Traffic Growth and Content Strategy
+
+Create a centralized content planning and editorial management system.
+
+Build topic clusters around:
+
+- PDF tools.
+- Image compression.
+- Government exam document preparation.
+- Personal finance.
+- Salary and taxation.
+- Business and GST.
+- Amazon and marketplace selling.
+- Education and careers.
+- Gold and jewellery.
+- Developer utilities.
+- Digital marketing.
+- Indian government services.
+
+For each important tool, create relevant original supporting content.
+
+Examples:
+
+- How to compress an image to 20KB.
+- How to prepare a signature for an SSC application.
+- How to calculate in-hand salary.
+- How to calculate Amazon seller profit.
+- How to create a GST invoice.
+- How to calculate gold jewellery making charges.
+- How to calculate required school attendance.
+- How to convert CGPA to percentage.
+- How to format JSON.
+- How to create a UTM tracking link.
+
+Create an editorial workflow:
+
+Draft → Fact Check → Human Review → Approval → Publish → Periodic Review.
+
+Include:
+
+- Content calendar.
+- Keyword research records.
+- Search intent classification.
+- Topic cluster management.
+- Content briefs.
+- Author profiles.
+- Editorial review.
+- Source verification.
+- Copyright checks.
+- Content freshness monitoring.
+- Duplicate content detection.
+- Article performance analytics.
+
+Do not publish thousands of AI-generated articles without meaningful original value.
+
+Do not create doorway pages, keyword-stuffed pages, copied content, or near-identical tool pages.
+
+For image compression sizes and similar tool variations, use configurable presets on a common tool unless a separate page serves genuinely distinct user needs.
+
+Quality and usefulness must take priority over page count.
+
+## 20. Google AdSense Monetization System
+
+Create or improve a centralized advertisement management system for eligible internal pages.
+
+Do not modify existing homepage advertisements.
+
+### Advertisement Management
+
+Support:
+
+- Configurable AdSense publisher ID.
+- Configurable ad unit IDs.
+- Responsive display advertisements.
+- In-article advertisements.
+- In-feed advertisements where appropriate.
+- Desktop sidebar advertisements where appropriate.
+- Module-wise advertisement settings.
+- Page-wise advertisement eligibility.
+- Advertisement enable and disable controls.
+- Environment-specific advertisement settings.
+- Advertisement consent management where required.
+- Advertisement performance monitoring.
+
+### Advertisement Placement Rules
+
+Place advertisements only on suitable pages with sufficient useful publisher content.
+
+Potential placements:
+
+- Between substantial article sections.
+- Below explanatory tool content.
+- Between relevant content sections.
+- Desktop sidebars with sufficient separation.
+- Below completed tool explanations.
+
+Do not place advertisements:
+
+- Near download buttons.
+- Near upload buttons.
+- Near navigation controls in a misleading manner.
+- Inside sensitive document previews.
+- On login or registration screens.
+- On private user dashboards.
+- On empty pages.
+- On error pages.
+- On pages with insufficient publisher content.
+- On prohibited or restricted content.
+- Where they obstruct tool functionality.
+- Where accidental clicks are likely.
+
+Never implement:
+
+- Automatic ad clicking.
+- Fake traffic generation.
+- Bot traffic.
+- Artificial impression generation.
+- Forced advertisement clicks.
+- Rewarded clicks on standard AdSense ads.
+- Automatic page refresh to increase impressions.
+- Misleading advertisement labels.
+- Deceptive download buttons.
+- Hidden advertisements.
+- Unauthorized ad refresh.
+- Advertisement stacking.
+
+Use official AdSense integration methods.
+
+Do not modify advertisement code in prohibited ways.
+
+Ensure advertisement loading does not significantly degrade performance.
+
+Verify ads.txt configuration using the actual authorized publisher details.
+
+Do not invent publisher IDs or ad unit IDs.
+
+If AdSense credentials or approval are unavailable, implement disabled configuration-ready components without serving fake advertisements.
+
+## 21. Advertisement Revenue Optimization
+
+Create a revenue optimization dashboard using authorized data.
+
+Track:
+
+- Pageviews.
+- Ad impressions.
+- Estimated earnings.
+- Page RPM.
+- Impression RPM.
+- Advertisement coverage.
+- Advertisement viewability.
+- Device-wise revenue.
+- Country-wise revenue.
+- Module-wise revenue.
+- Page-wise revenue where supported.
+- Traffic source performance.
+- Revenue trends.
+- Advertisement-related performance impact.
+
+Implement controlled experiments using approved methods.
+
+Compare:
+
+- Advertisement placement.
+- Advertisement density.
+- Desktop versus mobile performance.
+- Content categories.
+- Organic versus referral traffic.
+- User engagement.
+- Page loading performance.
+
+Optimize for sustainable revenue and user experience, not maximum advertisement count.
+
+Never guarantee a particular RPM, CPC, traffic level, or revenue amount.
+
+## 22. Google Analytics and Search Console Integration
+
+Integrate existing or authorized analytics accounts.
+
+Support:
+
+- Google Analytics 4.
+- Google Search Console.
+- Google AdSense reporting.
+- Existing analytics infrastructure.
+
+Track relevant events:
+
+- Tool opened.
+- Tool started.
+- Tool completed.
+- Result copied.
+- File downloaded.
+- Related tool clicked.
+- Article viewed.
+- Favorite added.
+- Returning user activity.
+- Subscription created.
+- Business enquiry submitted.
+
+Do not send sensitive document contents, personal financial inputs, credentials, identity numbers, or other unnecessary personal data to analytics providers.
+
+### SEO Analytics Dashboard
+
+Display:
+
+- Organic clicks.
+- Search impressions.
+- Average CTR.
+- Average search position.
+- Top search queries.
+- Top landing pages.
+- Indexed pages.
+- Search performance by country.
+- Search performance by device.
+- Content performance.
+- Search growth trends.
+- Indexing issues.
+- Sitemap status where available.
+- Core Web Vitals reports where available.
+
+Use actual authorized data.
+
+If credentials are unavailable, show a clear integration setup status instead of fabricated analytics.
+
+## 23. Centralized Admin Dashboard
+
+Extend the existing admin panel without breaking current functionality.
+
+Create administrative sections for:
+
+- Tool management.
+- Tool category management.
+- Feature flags.
+- Module management.
+- Tool usage analytics.
+- Content management.
+- Editorial workflow.
+- SEO management.
+- Sitemap management.
+- Redirect management.
+- Advertisement management.
+- AdSense reporting.
+- Analytics integration.
+- API configuration.
+- API usage monitoring.
+- API expense tracking.
+- Server resource monitoring.
+- User feedback.
+- Error logs.
+- Security monitoring.
+- Job notification management.
+- Financial calculator rule management.
+- Examination preset management.
+- Gold data source management.
+- Language management.
+- User management.
+- Role-based permissions.
+- Audit logs.
+
+Allow authorized administrators to enable or disable new tools without code deployment.
+
+Provide filters, search, pagination, and appropriate CSV exports.
+
+## 24. Infrastructure Cost Optimization
+
+The platform should be designed for maximum sustainable revenue with minimum operating expenses.
+
+Prioritize:
+
+- Browser-side processing.
+- Local calculations.
+- Static content generation.
+- Efficient caching.
+- Lazy loading.
+- Code splitting.
+- CDN delivery.
+- Compressed assets.
+- Optimized images.
+- Efficient database queries.
+- Background processing.
+- Rate limiting.
+- API response caching.
+- Reusable data sources.
+- Usage quotas.
+- Automated temporary file cleanup.
+
+Do not introduce paid APIs when a reliable browser-side or open-source alternative is available.
+
+Use AI APIs only where they provide meaningful user value.
+
+Before adding any paid service, report:
+
+- Provider name.
+- Purpose.
+- Estimated cost.
+- Free tier limitations.
+- Expected usage.
+- Available alternatives.
+- Security implications.
+- Expected business benefit.
+
+Require explicit approval before enabling new recurring paid services.
+
+Do not automatically upgrade hosting plans or purchase subscriptions.
+
+## 25. API and Module Profitability Monitoring
+
+Create an operational profitability dashboard.
+
+Track:
+
+- Revenue by module.
+- Estimated infrastructure allocation.
+- API expenses by module.
+- Storage usage.
+- Bandwidth usage.
+- Processing costs.
+- AI token consumption.
+- Cost per completed tool operation.
+- Revenue per thousand pageviews.
+- Estimated contribution margin.
+- Monthly operating expenses.
+
+Clearly label estimated cost allocations.
+
+Provide alerts for:
+
+- Unexpected API usage.
+- Excessive AI token consumption.
+- High storage usage.
+- API quota exhaustion.
+- Failed external integrations.
+- Abnormally expensive tool operations.
+
+Allow administrators to disable expensive non-essential features.
+
+## 26. User Retention Features
+
+Implement optional user retention features on internal pages.
+
+- Favorites.
+- Recently used tools.
+- Saved calculators.
+- Saved preferences.
+- Local calculation history.
+- Bookmarks.
+- Newsletter subscriptions.
+- Job alerts.
+- Examination alerts.
+- Gold price alerts.
+- Optional browser notifications.
+- Personalized recommendations.
+- Relevant related tools.
+- Relevant original guides.
+
+Basic tools must remain accessible without mandatory account registration.
+
+Do not use misleading notifications, intrusive popups, artificial pagination, or manipulative engagement techniques.
+
+Use explicit consent for marketing communications.
+
+## 27. Additional Monetization Opportunities
+
+Build optional monetization-ready functionality without activating paid services automatically.
+
+### Premium Tools
+
+- Ad-free internal tool experience.
+- Bulk document processing.
+- Higher file size limits.
+- Advanced PDF conversion.
+- Premium resume templates.
+- Business invoice history.
+- Advanced seller analytics.
+- Premium AI usage.
+- Additional cloud storage where appropriate.
+
+### Business Monetization
+
+- Relevant affiliate partnerships.
+- Clearly disclosed sponsored articles.
+- Paid employer job listings.
+- Premium business tools.
+- Developer API access.
+- Business enquiry generation.
+- School ERP and CRM demo enquiries.
+- Direct category sponsorships.
+
+All affiliate and sponsored content must be clearly disclosed.
+
+Do not create fake reviews or biased comparisons disguised as independent editorial content.
+
+Keep existing payment and subscription functionality intact.
+
+## 28. Website Performance Optimization
+
+Optimize new and existing internal pages without changing the homepage.
+
+Target Google Core Web Vitals good-performance thresholds where practical:
+
+- LCP: 2.5 seconds or less.
+- INP: 200 milliseconds or less.
+- CLS: 0.1 or less.
+
+Implement:
+
+- Route-level code splitting.
+- Dynamic imports.
+- Lazy loading.
+- Efficient asset delivery.
+- Optimized images.
+- Font optimization scoped to new pages.
+- Reserved advertisement space.
+- Reduced JavaScript bundle size.
+- Efficient rendering.
+- Browser caching.
+- CDN caching.
+- API response optimization.
+- Database indexing.
+- Skeleton loading states.
+- Mobile-first performance.
+
+Measure actual performance rather than claiming guaranteed scores.
+
+Do not introduce global dependencies that negatively affect homepage performance.
+
+## 29. Security and Privacy
+
+Implement production-grade security for all new functionality.
+
+- Secure authentication.
+- Role-based authorization.
+- Input validation.
+- API rate limiting.
+- SQL injection prevention.
+- XSS protection.
+- CSRF protection.
+- Secure file uploads.
+- File type validation.
+- File size limits.
+- Protection against decompression bombs.
+- Safe PDF and image processing.
+- Secure temporary file handling.
+- Secret management.
+- Secure API credentials.
+- HTTPS.
+- Appropriate encryption.
+- Audit logging.
+- Automated backups.
+- Dependency vulnerability monitoring.
+- Secure error handling.
+- Abuse prevention.
+- Bot protection.
+- Data deletion mechanisms.
+- Data retention policies.
+- Consent management.
+
+Never expose production secrets in frontend code.
+
+Never store uploaded documents or sensitive tool inputs unnecessarily.
+
+Implement appropriate protections for children's data.
+
+Review applicable Indian data protection requirements and international privacy requirements where relevant.
+
+## 30. Trust, Editorial and Legal Pages
+
+Audit existing internal policy pages and improve them where necessary.
+
+Include accurate and accessible:
+
+- About Us.
+- Contact Us.
+- Privacy Policy.
+- Terms and Conditions.
+- Editorial Policy.
+- Fact-Checking Policy.
+- Corrections Policy.
+- Financial Disclaimer.
+- Medical Disclaimer.
+- Affiliate Disclosure.
+- Advertising Disclosure.
+- Copyright Policy.
+- Content Removal Policy.
+- User-Generated Content Policy.
+- Cookie and Consent Policy.
+- Document Processing Privacy Information.
+
+Do not fabricate company registration details, office addresses, author qualifications, legal certifications, or regulatory approvals.
+
+Do not modify homepage footer links.
+
+Use appropriate internal page navigation for any additional policy pages.
+
+## 31. UI/UX Requirements for Internal Pages
+
+Maintain the existing ContentVerse brand identity.
+
+All new internal pages must be:
+
+- Modern.
+- Professional.
+- Clean.
+- Responsive.
+- Mobile-friendly.
+- Accessible.
+- Fast-loading.
+- Easy to navigate.
+- Consistent with existing internal design.
+
+Include:
+
+- Clear headings.
+- Intuitive tool interfaces.
+- Helpful input labels.
+- Accessible form controls.
+- Appropriate tooltips.
+- Loading states.
+- Empty states.
+- Error messages.
+- Success messages.
+- Result previews.
+- Download controls.
+- Keyboard accessibility.
+- Sufficient color contrast.
+
+Use scoped CSS or isolated components.
+
+Do not modify the existing homepage or introduce global styling conflicts.
+
+## 32. Database and Backend Requirements
+
+Reuse the existing database architecture.
+
+Create additional tables only where necessary.
+
+Potential entities:
+
+- Tool categories.
+- Tool registry.
+- Tool configuration.
+- Tool usage events.
+- Calculator rule versions.
+- Examination presets.
+- Content clusters.
+- Editorial reviews.
+- SEO metadata.
+- Redirect records.
+- Advertisement placements.
+- Advertisement eligibility.
+- Analytics integrations.
+- API usage records.
+- Cost records.
+- Saved tools.
+- User preferences.
+- Job alerts.
+- Gold price alerts.
+- Feature flags.
+- Audit logs.
+
+Use:
+
+- Proper database relationships.
+- Indexes.
+- Unique constraints.
+- Secure migrations.
+- Transaction management.
+- Backward-compatible changes.
+
+Never delete existing production data.
+
+Do not run destructive database migrations without explicit approval.
+
+Create backups before approved production migrations.
+
+## 33. Testing and Quality Assurance
+
+Implement comprehensive testing.
+
+### Functional Testing
+
+- Every tool works correctly.
+- Every button performs its intended action.
+- Every calculator produces accurate results.
+- Every download generates the expected file.
+- Every form validates inputs.
+- Every search and filter works.
+- Every API handles errors correctly.
+
+### Technical Testing
+
+- Unit testing.
+- Integration testing.
+- End-to-end testing.
+- Browser compatibility testing.
+- Mobile responsiveness testing.
+- Accessibility testing.
+- Security testing.
+- File processing testing.
+- Performance testing.
+- SEO metadata testing.
+- Structured data validation.
+- Sitemap validation.
+- Advertisement placement review.
+- Privacy testing.
+
+### Mandatory Homepage Regression Testing
+
+After every phase:
+
+- Compare homepage source files with the original baseline.
+- Compare desktop screenshots.
+- Compare tablet screenshots.
+- Compare mobile screenshots.
+- Verify homepage navigation.
+- Verify homepage advertisements.
+- Verify homepage loading behavior.
+- Verify homepage authentication behavior.
+- Verify homepage content.
+- Verify homepage SEO metadata.
+
+No homepage changes are acceptable.
+
+Do not declare the project complete if homepage regression tests fail.
+
+## 34. Implementation Priority
+
+Implement the project incrementally in the following order.
+
+### Phase 0: Audit and Homepage Protection
+
+- Existing project audit.
+- Existing feature inventory.
+- Homepage baseline.
+- Homepage protection.
+- Backup and rollback planning.
+- Architecture review.
+- Existing SEO and advertisement audit.
+
+### Phase 1: High-Traffic, Low-Cost Utilities
+
+- Image compression.
+- Image resizing.
+- Passport photo tools.
+- Signature resizing.
+- Government exam document tools.
+- PDF utilities.
+- Text utilities.
+- Internal tool directory.
+
+### Phase 2: High-Value Finance and Business Tools
+
+- Advanced MoneyVerse calculators.
+- Salary calculators.
+- Tax calculators.
+- Loan calculators.
+- BizVerse.
+- Amazon seller calculators.
+- Flipkart seller calculators.
+- Meesho seller calculators.
+- Invoice generators.
+- Business profitability tools.
+
+### Phase 3: SEO and Original Content
+
+- Internal page technical SEO.
+- XML sitemaps.
+- Canonical management.
+- Original supporting guides.
+- Internal linking.
+- English and Hindi localization.
+- Editorial management.
+- Search Console integration.
+
+### Phase 4: AdSense and Revenue Analytics
+
+- Internal advertisement management.
+- Advertisement eligibility controls.
+- Google Analytics integration.
+- AdSense reporting.
+- Revenue dashboards.
+- API cost monitoring.
+- Performance optimization.
+
+### Phase 5: Jobs, Education and India Utilities
+
+- JobVerse.
+- EduVerse.
+- Examination tools.
+- Job alerts.
+- Career resources.
+- India-specific utilities.
+
+### Phase 6: Global and Evergreen Traffic
+
+- DeveloperVerse.
+- SEO tools.
+- Design tools.
+- Additional converters.
+- Lifestyle utilities.
+- GoldVerse improvements.
+
+### Phase 7: Retention and Premium Monetization
+
+- Favorites.
+- Recently used tools.
+- Saved preferences.
+- Optional alerts.
+- Premium-ready functionality.
+- Business enquiry generation.
+- Module profitability optimization.
+
+Do not begin a later phase until the current phase has passed its acceptance tests.
+
+## 35. Business Growth KPIs
+
+Create a dashboard to measure progress toward configurable business targets.
+
+Track:
+
+- Daily active users.
+- Monthly active users.
+- Organic visitors.
+- Returning visitors.
+- Monthly pageviews.
+- Search impressions.
+- Search clicks.
+- Indexed useful pages.
+- Tool completion rate.
+- Average engagement time.
+- Related tool usage.
+- AdSense page RPM.
+- Monthly advertisement revenue.
+- Monthly API expenses.
+- Monthly hosting expenses.
+- Module profitability.
+- Premium conversion rate.
+
+Allow administrators to configure illustrative revenue targets such as:
+
+- ₹10,000 per month.
+- ₹25,000 per month.
+- ₹50,000 per month.
+- ₹1,00,000 per month.
+- ₹5,00,000 per month.
+
+Calculate required pageviews using:
+
+Required monthly pageviews = Revenue target × 1,000 ÷ Actual or assumed Page RPM.
+
+Clearly distinguish actual data from projected scenarios.
+
+Do not present revenue targets as guaranteed outcomes.
+
+## 36. Strict Development Rules
+
+Follow these rules throughout implementation:
+
+1. Never modify the homepage.
+2. Never redesign the homepage.
+3. Never add homepage sections.
+4. Never change homepage navigation.
+5. Never change homepage advertisements.
+6. Never break existing functionality.
+7. Never delete existing user data.
+8. Never duplicate working tools.
+9. Never fabricate live data.
+10. Never fabricate analytics.
+11. Never fabricate AdSense revenue.
+12. Never introduce unnecessary paid APIs.
+13. Never purchase services without approval.
+14. Never create dummy buttons.
+15. Never leave fake tool functionality.
+16. Never publish copied or unauthorized content.
+17. Never generate artificial traffic.
+18. Never manipulate advertisement impressions or clicks.
+19. Never expose API credentials.
+20. Never deploy destructive database changes without approval.
+21. Never deploy to production without passing tests and obtaining approval.
+22. Never sacrifice user experience for advertisement revenue.
+23. Never replace working modules unnecessarily.
+24. Never claim successful implementation without verification.
+
+## 37. Required Initial Deliverables
+
+Before implementation, provide:
+
+- Complete existing system audit.
+- List of existing working tools.
+- List of incomplete tools.
+- List of proposed new tools.
+- Duplicate feature analysis.
+- Homepage protection plan.
+- Existing SEO issue report.
+- Existing AdSense issue report.
+- Proposed internal route structure.
+- Architecture changes.
+- Database migration plan.
+- Dependency requirements.
+- Estimated infrastructure costs.
+- Paid API requirements, if any.
+- Security considerations.
+- Phase-wise implementation roadmap.
+- Testing strategy.
+- Rollback strategy.
+
+Then begin Phase 0 and Phase 1 implementation in the existing project.
+
+Do not stop after creating a plan or UI mockup.
+
+Build genuinely functional features with appropriate backend integration where required.
+
+## 38. Final Acceptance Criteria
+
+The project will be considered successfully implemented only when:
+
+- The existing homepage remains completely unchanged.
+- Existing modules continue working.
+- Existing user data remains intact.
+- New tools are fully functional.
+- No duplicate tools have been created.
+- Calculations are accurate.
+- Document processing is secure.
+- New pages are responsive.
+- Eligible pages are search-engine crawlable.
+- SEO metadata is correctly configured.
+- XML sitemaps are valid.
+- Advertisement placements comply with applicable policies.
+- Analytics use real data.
+- API costs are measurable.
+- No unauthorized paid services have been activated.
+- No fake live data or fabricated reports exist.
+- Security tests pass.
+- Functional tests pass.
+- Homepage regression tests pass.
+- Deployment and rollback instructions are documented.
+
+The final goal is to build ContentVerse India into a trusted, scalable, useful, search-focused, low-operating-cost digital platform capable of generating sustainable revenue through Google AdSense and additional legitimate monetization channels.
+
+REMEMBER: THE EXISTING HOMEPAGE IS STRICTLY PROTECTED. DO NOT TOUCH IT UNDER ANY CIRCUMSTANCES.

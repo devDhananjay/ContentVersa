@@ -21,6 +21,7 @@ import { FloatingActions } from "@/components/blog/floating-actions";
 import { NewsIn60Short } from "@/components/blog/news-in-60-short";
 import { ArticleFeedback } from "@/components/blog/article-feedback";
 import { RecommendedBlogs } from "@/components/blog/recommended-blogs";
+import { NextUpPrompt } from "@/components/blog/next-up-prompt";
 import { ContentRecommendations } from "@/components/seo/content-recommendations";
 import { CommunityJoinCta } from "@/components/seo/community-join-cta";
 import { getContentRecommendations } from "@/lib/seo/content-recommendations";
@@ -30,10 +31,12 @@ import { TrackBlogRead } from "@/components/blog/track-reading";
 import { renderMarkdown, extractTOC } from "@/components/blog/markdown";
 import { getBlogBySlugForViewer } from "@/lib/data/blog-db";
 import { getBlogEngagement } from "@/lib/data/blog-engagement";
+import { getRelatedNewsBriefings } from "@/lib/data/live-news";
 import { getCurrentUser } from "@/lib/auth";
 import { resolveUserId } from "@/lib/auth/resolve-user-id";
 import { isDatabaseConfigured, safeDbQuery } from "@/lib/prisma";
 import { shouldSkipImageOptimization } from "@/lib/upload";
+import { ArticleAdSlot } from "@/components/ads/article-ad-slot";
 import {
   formatNumber,
   getInitials,
@@ -47,8 +50,8 @@ import { getReviewedArticleSearchCopy } from "@/lib/seo/article-search-copy";
 import { redirectTargetFromCanonical } from "@/lib/seo/content-redirects";
 import { CATEGORIES } from "@/lib/data/categories";
 import { resolveBlogCoverImage } from "@/lib/upload";
-import { CoverBrandBadge } from "@/components/media/cover-brand-badge";
-import { isContentVerseBrandCover } from "@/lib/seo/toi-cover-url";
+import { NEWS_BRAND_COVER } from "@/lib/seo/toi-cover-url";
+import { isNewsIllustration } from "@/lib/seo/news-editorial-cover";
 import { SeriesNav } from "@/components/blog/series-nav";
 import { AdSlot } from "@/components/ads/ad-slot";
 import { GoogleAdSense } from "@/components/ads/google-adsense";
@@ -67,6 +70,7 @@ import {
   USEFUL_NEWS_KEYWORD,
 } from "@/lib/seo/useful-news-format";
 import { UsefulNewsArticle } from "@/components/news/useful-news-article";
+import { NewsReadingLinks } from "@/components/news/news-reading-links";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { getDictionary, t } from "@/lib/i18n/get-dictionary";
 import { resolveLocalizedBlog } from "@/lib/i18n/blog-translations";
@@ -197,7 +201,7 @@ export default async function BlogPage({
 
   const isPublic = blog.status === "PUBLISHED";
   const category = CATEGORIES.find((c) => c.slug === blog.category);
-  const isToiBriefing = Boolean(blog.metaKeywords?.includes("toi-rewrite"));
+  const isToiBriefing = isToiNewsBriefing(blog.metaKeywords);
   const isUsefulNews = Boolean(blog.metaKeywords?.includes(USEFUL_NEWS_KEYWORD));
   const rawBody = localized.content;
   const bodyContent = stripSourcePromoBoilerplate(
@@ -207,7 +211,10 @@ export default async function BlogPage({
   const toc = extractTOC(bodyContent);
   const url = `${SITE.url}${withLocalePrefix(`/blog/${blog.slug}`, locale)}`;
 
-  const { disabledPaths, fallbackLinks } = await getRecommendationOptions();
+  const [{ disabledPaths, fallbackLinks }, relatedNews] = await Promise.all([
+    getRecommendationOptions(),
+    isPublic && isToiBriefing ? getRelatedNewsBriefings(blog) : null,
+  ]);
   const contextualLinks = getContentRecommendations(
     {
       title: blog.title,
@@ -483,20 +490,26 @@ export default async function BlogPage({
         </header>
 
         {coverSrc && (
-          <div className="relative aspect-[16/9] mb-10 overflow-hidden rounded-3xl">
-            <Image
-              src={coverSrc}
-              alt={blog.title}
-              fill
-              priority
-              sizes="(min-width: 1280px) 1024px, 100vw"
-              className="object-cover"
-              unoptimized={shouldSkipImageOptimization(coverSrc)}
-            />
-            {isToiBriefing && !isContentVerseBrandCover(coverSrc) ? (
-              <CoverBrandBadge size="lg" />
-            ) : null}
-          </div>
+          <figure className="mb-10">
+            <div className="relative aspect-video overflow-hidden rounded-3xl">
+              <Image
+                src={coverSrc}
+                alt={isToiBriefing ? "" : blog.title}
+                fill
+                priority
+                sizes="(min-width: 1280px) 1024px, 100vw"
+                className="object-cover"
+                unoptimized={shouldSkipImageOptimization(coverSrc) || isToiBriefing}
+              />
+            </div>
+            {isToiBriefing && coverSrc !== NEWS_BRAND_COVER && (
+              <figcaption className="mt-2 text-xs text-muted-foreground">
+                {isNewsIllustration(coverSrc)
+                  ? (locale === "hi" ? "संपादकीय चित्रण" : "Editorial illustration")
+                  : (locale === "hi" ? "तस्वीर स्रोत रिपोर्ट से" : "Image from the source report")}
+              </figcaption>
+            )}
+          </figure>
         )}
 
         {showAds && adSlots.mobileTop ? <MobileTopAd /> : null}
@@ -517,13 +530,7 @@ export default async function BlogPage({
             {usefulSections ? (
               <UsefulNewsArticle
                 content={bodyContent}
-                midAd={
-                  showAds && adSlots.midArticle ? (
-                    <AdSlot variant="mrec">
-                      <GoogleAdSense slotKey="inArticle" width={300} height={250} />
-                    </AdSlot>
-                  ) : null
-                }
+                midAd={showAds && adSlots.midArticle ? <ArticleAdSlot /> : null}
               />
             ) : (() => {
               const parts = bodyContent.split(/\n\n+/);
@@ -571,6 +578,18 @@ export default async function BlogPage({
               return <>{nodes}</>;
             })()}
 
+            {relatedNews && (
+              <>
+                <NewsReadingLinks {...relatedNews} locale={locale} />
+                <ContentRecommendations
+                  links={contextualLinks}
+                  fallbackLinks={fallbackLinks}
+                  source="news-story"
+                  className="mt-7"
+                />
+              </>
+            )}
+
             <div className="mt-10 flex flex-wrap gap-2">
               {blog.tags.map((tag) => (
                 <Link
@@ -612,12 +631,14 @@ export default async function BlogPage({
               </div>
             )}
 
-            <ContentRecommendations
-              links={contextualLinks}
-              fallbackLinks={fallbackLinks}
-              source={isToiBriefing ? "news-story" : "article"}
-              className="mt-8"
-            />
+            {!relatedNews && (
+              <ContentRecommendations
+                links={contextualLinks}
+                fallbackLinks={fallbackLinks}
+                source={isToiBriefing ? "news-story" : "article"}
+                className="mt-8"
+              />
+            )}
 
             <div className="mt-6">
               <CommunityJoinCta compact />
@@ -704,7 +725,7 @@ export default async function BlogPage({
           <StickyWhatsAppShare url={url} title={localized.title} />
         ) : null}
 
-        {isPublic ? (
+        {isPublic && !isToiBriefing ? (
           <ArticleNextSteps
             isNews={isToiBriefing || isUsefulNews}
             context={{
@@ -714,9 +735,13 @@ export default async function BlogPage({
             }}
           />
         ) : null}
-        <Suspense fallback={null}>
-          <RecommendedBlogs slug={slug} />
-        </Suspense>
+        {relatedNews ? (
+          <NextUpPrompt next={relatedNews.articles[0] ?? null} />
+        ) : (
+          <Suspense fallback={null}>
+            <RecommendedBlogs slug={slug} />
+          </Suspense>
+        )}
         {showAds ? <MultiplexAd /> : null}
       </article>
     </>

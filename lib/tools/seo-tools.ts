@@ -1,10 +1,13 @@
 import type { VerseToolMeta } from "./verse-types";
+import { global500SeoCalc, global500SeoInteractive } from "./packs/global500";
+import { global1000SeoCalc, global1000SeoInteractive } from "./packs/global1000/seo";
+import { global3000MetaForHub } from "./packs/global3000/hub-meta";
 
 export const SEO_TOOLS_PATH = "/tools/seo";
 const UPDATED = "2026-12-10";
 
 export interface SeoToolDef extends VerseToolMeta {
-  kind: "meta-serp" | "utm-builder" | "robots-sitemap" | "schema-builder" | "content-audit";
+  kind: "meta-serp" | "utm-builder" | "robots-sitemap" | "schema-builder" | "content-audit" | "global500" | "global1000" | "global3000";
 }
 
 export const seoTools: SeoToolDef[] = [
@@ -55,6 +58,18 @@ export const seoTools: SeoToolDef[] = [
     lastUpdated: UPDATED,
     disclaimer: "Measures exact text/HTML metrics of your pasted content only; does not fabricate search volume or rankings.",
   },
+  ...[...global500SeoCalc, ...global500SeoInteractive].map((t): SeoToolDef => ({
+    ...t,
+    kind: "global500",
+  })),
+  ...[...global1000SeoCalc, ...global1000SeoInteractive].map((t): SeoToolDef => ({
+    ...t,
+    kind: "global1000",
+  })),
+  ...global3000MetaForHub("seo").map((t): SeoToolDef => ({
+    ...t,
+    kind: "global3000",
+  })),
 ];
 
 export const seoToolsMap = new Map(seoTools.map((t) => [t.slug, t]));

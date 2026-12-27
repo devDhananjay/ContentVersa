@@ -3,21 +3,22 @@ import { notFound } from "next/navigation";
 import { VerseToolShell } from "@/components/tools/verse-tool-shell";
 import { buildMetadata } from "@/lib/seo";
 import { getActiveFinanceRules } from "@/lib/tools/finance-rules-store";
-import { FINANCE_TOOLS_PATH, financeTools, financeToolsMap } from "@/lib/tools/finance-tools";
+import { FINANCE_TOOLS_PATH, allFinanceToolsMeta, financeTools, financeToolsMap } from "@/lib/tools/finance-tools";
+import { global3000MetaMap } from "@/lib/tools/packs/global3000/manifest";
 import { FinanceCalcClient } from "../finance-calc-client";
 
 type Props = { params: Promise<{ tool: string }> };
 
 export const dynamic = "force-dynamic";
-export const dynamicParams = false;
+export const dynamicParams = true;
 
 export function generateStaticParams() {
-  return financeTools.map((t) => ({ tool: t.slug }));
+  return allFinanceToolsMeta.filter((t) => !global3000MetaMap.has(t.slug)).map((t) => ({ tool: t.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { tool: slug } = await params;
-  const tool = financeToolsMap.get(slug);
+  const tool = financeToolsMap.get(slug) ?? allFinanceToolsMeta.find((t) => t.slug === slug);
   if (!tool) notFound();
   return buildMetadata({
     title: tool.title,
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function FinanceToolPage({ params }: Props) {
   const { tool: slug } = await params;
-  const tool = financeToolsMap.get(slug);
+  const tool = financeToolsMap.get(slug) ?? allFinanceToolsMeta.find((t) => t.slug === slug);
   if (!tool) notFound();
   const rules = slug === "rent-vs-buy" ? undefined : await getActiveFinanceRules();
   const related = slug === "rent-vs-buy"

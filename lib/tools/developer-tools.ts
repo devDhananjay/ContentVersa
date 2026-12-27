@@ -1,10 +1,13 @@
 import type { VerseToolMeta } from "./verse-types";
+import { global500DeveloperCalc, global500DeveloperInteractive } from "./packs/global500";
+import { global1000DeveloperAll } from "./packs/global1000/developer";
+import { global3000MetaForHub } from "./packs/global3000/hub-meta";
 
 export const DEV_TOOLS_PATH = "/tools/developer";
 const UPDATED = "2026-12-10";
 
 export interface DevToolDef extends VerseToolMeta {
-  kind: "json-data" | "encoding-hash" | "programming" | "design-css" | "security-diff-sandbox";
+  kind: "json-data" | "encoding-hash" | "programming" | "design-css" | "security-diff-sandbox" | "global500" | "global1000" | "global3000";
 }
 
 export const developerTools: DevToolDef[] = [
@@ -54,6 +57,18 @@ export const developerTools: DevToolDef[] = [
     keywords: ["file checksum sha256", "json diff checker", "html playground sandbox", "mime type reference"],
     lastUpdated: UPDATED,
   },
+  ...[...global500DeveloperCalc, ...global500DeveloperInteractive].map((t): DevToolDef => ({
+    ...t,
+    kind: "global500",
+  })),
+  ...global1000DeveloperAll.map((t): DevToolDef => ({
+    ...t,
+    kind: "global1000",
+  })),
+  ...global3000MetaForHub("developer").map((t): DevToolDef => ({
+    ...t,
+    kind: "global3000",
+  })),
 ];
 
 export const devToolsMap = new Map(developerTools.map((t) => [t.slug, t]));

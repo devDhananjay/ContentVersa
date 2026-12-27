@@ -1,6 +1,8 @@
 import { BlogStatus } from "@prisma/client";
 import { isDatabaseConfigured, prisma } from "@/lib/prisma";
 import { SITE } from "@/lib/seo";
+import { toiNonReportingBriefingFilters } from "@/lib/seo/toi-article-fetch";
+import { getNewsEditorialCover, getNewsSourceUrl } from "@/lib/seo/news-editorial-cover";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 300;
@@ -14,12 +16,6 @@ function esc(str: string) {
     .replace(/'/g, "&apos;");
 }
 
-function absUrl(url: string | null | undefined, base: string): string | null {
-  if (!url) return null;
-  if (url.startsWith("http://") || url.startsWith("https://")) return url;
-  return `${base}${url.startsWith("/") ? url : `/${url}`}`;
-}
-
 /** GET /news-feed.xml — Standard RSS 2.0 feed for Google Publisher Center & RSS readers. */
 export async function GET() {
   const base = SITE.url.replace(/\/+$/, "");
@@ -28,6 +24,7 @@ export async function GET() {
         where: {
           status: BlogStatus.PUBLISHED,
           metaKeywords: { contains: "toi-rewrite" },
+          NOT: toiNonReportingBriefingFilters,
         },
         orderBy: { publishedAt: "desc" },
         take: 50,
@@ -36,7 +33,8 @@ export async function GET() {
           title: true,
           excerpt: true,
           coverImage: true,
-          ogImage: true,
+          metaKeywords: true,
+          category: { select: { slug: true } },
           publishedAt: true,
         },
       })
@@ -46,8 +44,8 @@ export async function GET() {
     .map((b) => {
       const link = `${base}/blog/${b.slug}`;
       const pubDate = (b.publishedAt ?? new Date()).toUTCString();
-      const img = absUrl(b.ogImage || b.coverImage, base);
-      const mediaTag = img ? `<media:content url="${esc(img)}" medium="image" />` : "";
+      const cover = getNewsEditorialCover({ title: b.title, category: b.category?.slug, sourceUrl: getNewsSourceUrl(b.metaKeywords), coverImage: b.coverImage });
+      const mediaTag = `<media:content url="${esc(new URL(cover, base).href)}" medium="image" />`;
       return `<item><title>${esc(b.title)}</title><link>${esc(link)}</link><guid isPermaLink="true">${esc(link)}</guid><pubDate>${esc(pubDate)}</pubDate><description>${esc(b.excerpt || b.title)}</description>${mediaTag}</item>`;
     })
     .join("");

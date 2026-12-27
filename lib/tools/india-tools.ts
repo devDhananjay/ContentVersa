@@ -5,6 +5,9 @@ import { specializedIndiaTools } from "./packs/specialized-indian-tools";
 import { matrixIndiaPack } from "./packs/converter-calculator-matrix";
 import { exp500India } from "./packs/expansion-500-pack";
 import { topNotchIndiaTools } from "./packs/top-notch-missing-tools";
+import { global500IndiaCalc, global500IndiaInteractive } from "./packs/global500";
+import { global1000IndiaCalc } from "./packs/global1000/india";
+import { global3000MetaForHub } from "./packs/global3000/hub-meta";
 
 export const INDIA_TOOLS_PATH = "/tools/india";
 const UPDATED = "2026-12-10";
@@ -587,8 +590,8 @@ export const indiaInteractiveTools: IndiaPortalTool[] = [
   },
 ];
 
-export const allIndiaToolsMeta: VerseToolMeta[] = [...indiaCalcTools, ...indiaExtraPack, ...specializedIndiaTools, ...matrixIndiaPack, ...exp500India, ...topNotchIndiaTools, ...indiaInteractiveTools];
-export const indiaCalcMap = new Map([...indiaCalcTools, ...indiaExtraPack, ...specializedIndiaTools, ...matrixIndiaPack, ...exp500India, ...topNotchIndiaTools].map((t) => [t.slug, t]));
+export const allIndiaToolsMeta: VerseToolMeta[] = [...indiaCalcTools, ...indiaExtraPack, ...specializedIndiaTools, ...matrixIndiaPack, ...exp500India, ...topNotchIndiaTools, ...global500IndiaCalc, ...global500IndiaInteractive, ...global1000IndiaCalc, ...global3000MetaForHub("india"), ...indiaInteractiveTools];
+export const indiaCalcMap = new Map([...indiaCalcTools, ...indiaExtraPack, ...specializedIndiaTools, ...matrixIndiaPack, ...exp500India, ...topNotchIndiaTools, ...global500IndiaCalc].map((t) => [t.slug, t]));
 
 export const existingIndiaLinks = [
   { title: "PIN Code Finder", path: "/tools/pincode-finder", description: "India Post office & PIN lookup" },

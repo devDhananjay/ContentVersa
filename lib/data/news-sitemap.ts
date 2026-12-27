@@ -11,6 +11,7 @@ import {
   MIN_NEWS_INDEXABLE_READING_MINUTES,
 } from "@/lib/seo/crawl-policy";
 import { isRedirectedPath } from "@/lib/seo/content-redirects";
+import { toiNonReportingBriefingFilters } from "@/lib/seo/toi-article-fetch";
 
 export type NewsSitemapRow = {
   loc: string;
@@ -76,7 +77,7 @@ export async function getNewsSitemapRows(
       readingTime: { gte: MIN_NEWS_INDEXABLE_READING_MINUTES },
       publishedAt: { gte: since, lte: now },
       // Drop pure world wire from the News sitemap intake.
-      NOT: { metaKeywords: { contains: "toi-feed:world" } },
+      NOT: [{ metaKeywords: { contains: "toi-feed:world" } }, ...toiNonReportingBriefingFilters],
     },
     select: {
       slug: true,

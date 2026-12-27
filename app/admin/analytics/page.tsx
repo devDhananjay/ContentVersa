@@ -7,6 +7,7 @@ import { Users2, FileText, Eye, Globe, CheckCircle2, AlertTriangle, Search, Down
 import { StatCard } from "@/components/dashboard/stat-card";
 import { TrafficChart } from "@/components/admin/traffic-chart";
 import { getPlatformAnalytics, getToolIntelligenceSummary } from "@/lib/data/admin-platform-stats";
+import { getVersieMetrics } from "@/lib/versie/metrics";
 import { formatNumber } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +32,7 @@ export default async function AdminAnalyticsPage() {
       <Suspense fallback={<p role="status" className="rounded-2xl border bg-card p-6 text-sm text-muted-foreground">Loading platform traffic…</p>}>
         <PlatformTraffic />
       </Suspense>
+      <Suspense fallback={null}><VersieUsage /></Suspense>
       <Suspense fallback={<p role="status" className="mt-12 rounded-2xl border bg-card p-6 text-sm text-muted-foreground">Loading tool activity…</p>}>
         <ToolIntelligence />
       </Suspense>
@@ -187,6 +189,30 @@ async function ToolIntelligence() {
           </div>
         )}
       </div>
+    </section>
+  );
+}
+
+async function VersieUsage() {
+  const metrics = await getVersieMetrics();
+  if (!metrics) return null;
+  const values = [
+    ["Requests", metrics.requests], ["Voice questions", metrics.dictated],
+    ["Calculator runs", metrics.executions], ["Unavailable or interrupted", metrics.unavailable],
+    ["Average response (ms)", metrics.averageMs], ["Gemini tokens", metrics.tokens],
+  ] as const;
+  return (
+    <section className="mt-10 space-y-4 rounded-2xl border bg-card p-5" aria-label="Versie usage">
+      <h2 className="text-lg font-semibold">Versie AI · last 7 UTC days</h2>
+      <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
+        {values.map(([label, value]) => <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="font-semibold">{formatNumber(value)}</dd></div>)}
+      </dl>
+      {metrics.topLinks.length > 0 && (
+        <div className="text-sm">
+          <h3 className="font-semibold">Most recommended tool pages</h3>
+          <ul className="mt-1 space-y-1">{metrics.topLinks.map(({ path, count }) => <li key={path}>{path} · {formatNumber(count)}</li>)}</ul>
+        </div>
+      )}
     </section>
   );
 }

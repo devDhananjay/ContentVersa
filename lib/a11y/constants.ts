@@ -1,3 +1,5 @@
+export const A11Y_HUB_REQUEST_OPEN_EVENT = "contentverse:a11y-request-open";
+
 /** Regions excluded from automated reading (toolbar, live regions, etc.). */
 export const A11Y_EXCLUDE_SELECTOR = [
   "[data-a11y-exclude]",

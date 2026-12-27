@@ -2,7 +2,7 @@
 
 import { MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { openHelpChat } from "@/components/help/help-chat-widget";
+import { openHelpChat } from "@/lib/help/chat-events";
 
 export function AskAboutTrend({ title }: { title: string }) {
   return (

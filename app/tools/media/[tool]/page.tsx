@@ -5,14 +5,19 @@ import { buildMetadata } from "@/lib/seo";
 import { isToolActive } from "@/lib/tools/feature-flags";
 import { MEDIA_TOOLS_PATH, mediaTools, mediaToolsMap } from "@/lib/tools/media-tools";
 import { SubtitleConverterTool, VideoThumbnailExtractorTool } from "@/components/media/media-tools";
+import { Global500ToolRenderer } from "@/components/tools/global500-tool-renderer";
+import Global1000MediaRenderer from "@/components/tools/global1000/media-renderer";
+import { getGlobal3000Meta } from "@/lib/tools/packs/global3000/manifest";
+import { RenderGlobal3000Tool } from "@/components/tools/global3000/render-g3000-tool";
 
 type Props = { params: Promise<{ tool: string }> };
 
 export const dynamic = "force-dynamic";
-export const dynamicParams = false;
+import { global3000MetaMap } from "@/lib/tools/packs/global3000/manifest";
+export const dynamicParams = true;
 
 export function generateStaticParams() {
-  return mediaTools.map((t) => ({ tool: t.slug }));
+  return mediaTools.filter((t) => !global3000MetaMap.has(t.slug)).map((t) => ({ tool: t.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -39,7 +44,17 @@ export default async function MediaToolPage({ params }: Props) {
       hubPath={MEDIA_TOOLS_PATH}
       related={mediaTools.filter((t) => t.slug !== slug)}
     >
-      {tool.kind === "subtitle-converter" ? <SubtitleConverterTool /> : <VideoThumbnailExtractorTool />}
+      {tool.kind === "subtitle-converter" ? (
+        <SubtitleConverterTool />
+      ) : tool.kind === "video-thumbnail" ? (
+        <VideoThumbnailExtractorTool />
+      ) : tool.kind === "global1000" ? (
+        <Global1000MediaRenderer slug={slug} />
+      ) : tool.kind === "global3000" ? (
+        <RenderGlobal3000Tool slug={slug} packId={getGlobal3000Meta(slug, "media")?.packId ?? ""} />
+      ) : (
+        <Global500ToolRenderer slug={slug} />
+      )}
     </VerseToolShell>
   );
 }

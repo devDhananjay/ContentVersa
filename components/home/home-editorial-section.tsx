@@ -58,7 +58,7 @@ export async function HomeEditorialSection() {
 
   return (
     <section
-      className="border-y border-border/60 bg-muted/40"
+      className="border-y border-border/60"
       aria-labelledby="about-contentverse-heading"
     >
       <div className="container max-w-7xl py-12 md:py-16">

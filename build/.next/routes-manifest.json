@@ -1352,6 +1352,12 @@
       "namedRegex": "^/ai/playground(?:/)?$"
     },
     {
+      "page": "/ai/versie-demo",
+      "regex": "^/ai/versie\\-demo(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/ai/versie\\-demo(?:/)?$"
+    },
+    {
       "page": "/apple-icon.png",
       "regex": "^/apple\\-icon\\.png(?:/)?$",
       "routeKeys": {},

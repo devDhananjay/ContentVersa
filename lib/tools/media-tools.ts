@@ -1,10 +1,13 @@
 import type { VerseToolMeta } from "./verse-types";
+import { global500MediaCalc, global500MediaInteractive } from "./packs/global500";
+import { global1000MediaCalc, global1000MediaInteractive } from "./packs/global1000/media";
+import { global3000MetaForHub } from "./packs/global3000/hub-meta";
 
 export const MEDIA_TOOLS_PATH = "/tools/media";
 const UPDATED = "2026-12-11";
 
 export interface MediaToolDef extends VerseToolMeta {
-  kind: "subtitle-converter" | "video-thumbnail";
+  kind: "subtitle-converter" | "video-thumbnail" | "global500" | "global1000" | "global3000";
 }
 
 export const mediaTools: MediaToolDef[] = [
@@ -27,6 +30,18 @@ export const mediaTools: MediaToolDef[] = [
     lastUpdated: UPDATED,
     disclaimer: "Processes only your own local video files in-browser; ContentVerse does not download media from third-party platforms.",
   },
+  ...[...global500MediaCalc, ...global500MediaInteractive].map((t): MediaToolDef => ({
+    ...t,
+    kind: "global500",
+  })),
+  ...[...global1000MediaCalc, ...global1000MediaInteractive].map((t): MediaToolDef => ({
+    ...t,
+    kind: "global1000",
+  })),
+  ...global3000MetaForHub("media").map((t): MediaToolDef => ({
+    ...t,
+    kind: "global3000",
+  })),
 ];
 
 export const mediaToolsMap = new Map(mediaTools.map((t) => [t.slug, t]));

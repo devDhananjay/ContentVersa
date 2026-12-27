@@ -2,15 +2,14 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  MessageCircle,
   X,
   Send,
   Loader2,
   Sparkles,
-  BookOpen,
   ExternalLink,
   Mail,
   Copy,
@@ -29,8 +28,17 @@ import { HELP_SUGGESTIONS, detectLocale } from "@/lib/help/chat-knowledge";
 import { SHOW_THIRD_PARTY_CREDITS } from "@/lib/site/third-party-credits";
 import { AccessibilityHub } from "@/components/a11y/accessibility-hub";
 import { shouldAutoFocusModalInput, useMobileKeyboardOpen, useMobileModalScreen } from "@/lib/hooks/use-mobile-modal-screen";
+import { MascotEngine } from "@/lib/mascot/engine";
+import { MascotSpeechController } from "@/lib/mascot/speech";
+import { VERSIE_GREETING_RECORDING, versieGreetingMouthAt } from "@/lib/mascot/versie-recording";
 
-export const HELP_CHAT_OPEN_EVENT = "contentverse:help-chat-open";
+import { HELP_CHAT_OPEN_EVENT } from "@/lib/help/chat-events";
+export { openHelpChat } from "@/lib/help/chat-events";
+
+const VersieDockCanvas = dynamic(
+  () => import("@/components/mascot/versie-3d-canvas").then((module) => module.Versie3DCanvas),
+  { ssr: false },
+);
 
 type ChatMessage = {
   id: string;
@@ -44,16 +52,16 @@ type Locale = "en" | "hi";
 
 const COPY = {
   en: {
-    title: "ContentVerse India AI",
-    subtitle: "Ask · summarise · resume · bank PDF",
-    placeholder: "Ask ContentVerse India AI…",
+    title: "Versie · ContentVerse AI",
+    subtitle: "Ask questions, find tools, or explore ContentVerse",
+    placeholder: "Ask Versie…",
     send: "Send",
-    thinking: "ContentVerse India AI is thinking…",
+    thinking: "Versie is thinking…",
     poweredFaq: "Instant answer",
     poweredSearch: "From site search",
     poweredAi: SHOW_THIRD_PARTY_CREDITS ? "Gemini AI" : "AI",
     close: "Close help",
-    open: "Open ContentVerse India AI",
+    open: "Ask Versie",
     newsletterTitle: "Weekly newsletter",
     newsletterHint: "Trending reads — opt in only",
     newsletterPlaceholder: "your@email.com",
@@ -61,16 +69,16 @@ const COPY = {
     newsletterSuccess: "Subscribed! Check your inbox.",
   },
   hi: {
-    title: "ContentVerse India AI",
-    subtitle: "पूछें · सार · resume · bank PDF",
-    placeholder: "ContentVerse India AI से पूछें…",
+    title: "वर्सी · ContentVerse AI",
+    subtitle: "सवाल पूछें, टूल ढूँढें या ContentVerse खोजें",
+    placeholder: "वर्सी से पूछें…",
     send: "भेजें",
-    thinking: "ContentVerse India AI सोच रहा है…",
+    thinking: "वर्सी सोच रहा है…",
     poweredFaq: "तुरंत जवाब",
     poweredSearch: "साइट खोज से",
     poweredAi: SHOW_THIRD_PARTY_CREDITS ? "Gemini AI" : "AI",
     close: "बंद करें",
-    open: "ContentVerse India AI खोलें",
+    open: "वर्सी से पूछें",
     newsletterTitle: "Weekly newsletter",
     newsletterHint: "Trending reads — सिर्फ opt-in",
     newsletterPlaceholder: "your@email.com",
@@ -213,6 +221,8 @@ function NewsletterMiniForm({
 
 export function HelpChatWidget() {
   const pathname = usePathname();
+  const engine = React.useMemo(() => new MascotEngine(), []);
+  const speech = React.useMemo(() => new MascotSpeechController(engine), [engine]);
   const [open, setOpen] = React.useState(false);
   const [locale, setLocale] = React.useState<Locale>("en");
   const [input, setInput] = React.useState("");
@@ -234,6 +244,23 @@ export function HelpChatWidget() {
   const [composerFocused, setComposerFocused] = React.useState(false);
   const hideSuggestionChips = mobileScreen && (keyboardOpen || composerFocused);
   const [mounted, setMounted] = React.useState(false);
+  const hidden = pathname.startsWith("/admin");
+
+  React.useEffect(() => () => speech.dispose(), [speech]);
+
+  React.useEffect(() => {
+    if (open && !hidden) {
+      speech.stopSpeaking();
+      engine.wave();
+      return;
+    }
+    speech.stopSpeaking();
+    recognitionRef.current?.stop();
+    recognitionRef.current = null;
+    setListening(false);
+    setSpeakingId(null);
+    if (!hidden) engine.wave();
+  }, [engine, hidden, open, speech]);
 
   React.useEffect(() => {
     setMounted(true);
@@ -265,7 +292,6 @@ export function HelpChatWidget() {
   }, []);
 
   const t = COPY[locale];
-  const hidden = pathname.startsWith("/admin");
 
   const loadWelcome = React.useCallback(async (welcomeLocale?: Locale) => {
     if (welcomeLoadingRef.current) return;
@@ -347,10 +373,13 @@ export function HelpChatWidget() {
         content: trimmed,
       };
 
-      const history = [...messages.filter((m) => m.id !== "welcome"), userMsg];
+      const history = messages.filter((m) => m.id !== "welcome");
       setMessages((prev) => [...prev.filter((m) => m.id !== "welcome"), userMsg]);
       setInput("");
       setLoading(true);
+      speech.stopSpeaking();
+      setSpeakingId(null);
+      engine.startThinking();
 
       try {
         const res = await fetch("/api/help/chat", {
@@ -360,7 +389,7 @@ export function HelpChatWidget() {
             message: trimmed,
             history: history
               .slice(-10)
-              .map((m) => ({ role: m.role, content: m.content })),
+              .map((m) => ({ role: m.role, content: m.content.slice(0, 2000) })),
             pagePath: pathname,
             locale: msgLocale,
           }),
@@ -378,7 +407,10 @@ export function HelpChatWidget() {
             id: `a-${Date.now()}`,
             role: "assistant",
             content:
-              data.reply ||
+              (res.ok ? data.reply : undefined) ||
+              (res.status === 429
+                ? (msgLocale === "hi" ? "अभी सवालों की सीमा पूरी हो गई है। थोड़ी देर बाद फिर पूछें।" : "You've reached the message limit. Please try again later.")
+                : undefined) ||
               (msgLocale === "hi"
                 ? "कुछ गलत हो गया। /contact पर लिखें।"
                 : "Something went wrong. Try /contact."),
@@ -402,9 +434,13 @@ export function HelpChatWidget() {
         ]);
       } finally {
         setLoading(false);
+        if (!engine.getSnapshot().speaking) {
+          engine.resetToIdle();
+          engine.playGesture("nodYes");
+        }
       }
     },
-    [loading, messages, pathname]
+    [engine, loading, messages, pathname, speech]
   );
 
   React.useEffect(() => {
@@ -462,23 +498,27 @@ export function HelpChatWidget() {
   };
 
   const toggleSpeakReply = (id: string, text: string) => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      toast.error(locale === "hi" ? "Audio इस ब्राउज़र में उपलब्ध नहीं है" : "Voice playback not supported");
-      return;
-    }
-    window.speechSynthesis.cancel();
+    speech.stopSpeaking();
     if (speakingId === id) {
       setSpeakingId(null);
       return;
     }
-    const clean = text.replace(/\*\*/g, "").replace(/`/g, "");
-    const u = new SpeechSynthesisUtterance(clean);
-    u.lang = /[\u0900-\u097F]/.test(clean) ? "hi-IN" : "en-IN";
-    u.rate = 1.02;
-    u.onend = () => setSpeakingId(null);
-    u.onerror = () => setSpeakingId(null);
+    if (id !== "welcome" && !speech.isTtsSupported()) {
+      toast.error(locale === "hi" ? "Audio इस ब्राउज़र में उपलब्ध नहीं है" : "Voice playback not supported");
+      setSpeakingId(null);
+      return;
+    }
+    const done = () => setSpeakingId(null);
     setSpeakingId(id);
-    window.speechSynthesis.speak(u);
+    if (id === "welcome") {
+      speech.playRecording(VERSIE_GREETING_RECORDING, {
+        mouthAt: versieGreetingMouthAt,
+        onEnd: done,
+        onError: done,
+      });
+      return;
+    }
+    speech.speak(text, { onEnd: done });
   };
 
   const toggleVoiceInput = () => {
@@ -545,24 +585,20 @@ export function HelpChatWidget() {
           )}
         >
           <header className="flex items-start justify-between gap-2 border-b border-border/80 px-4 py-3 bg-gradient-to-r from-[hsl(var(--saffron)/0.14)] via-[hsl(var(--primary)/0.05)] to-transparent">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary/15 text-primary shrink-0">
-                  <BookOpen className="h-3.5 w-3.5" />
-                </span>
-                <p className="font-semibold text-sm truncate">{t.title}</p>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  Live
-                </span>
+            <div className="flex min-w-0 items-center gap-2">
+              <div aria-hidden="true" className="h-14 w-14 shrink-0 pointer-events-none">
+                <VersieDockCanvas engine={engine} cameraPreset="front" quality="low" backdrop="transparent" interactiveOrbit={false} maxFps={24} className="h-full w-full" />
               </div>
-              <p className="text-[11px] text-muted-foreground mt-1">{t.subtitle}</p>
-              <Link
-                href="/ai"
-                className="mt-1 inline-flex text-[11px] font-medium text-primary hover:underline"
-              >
-                Open full ContentVerse India AI →
-              </Link>
+              <div className="min-w-0">
+                <p className="font-semibold text-sm truncate">{t.title}</p>
+                <p className="text-[11px] text-muted-foreground mt-1">{t.subtitle}</p>
+                <Link
+                  href="/ai"
+                  className="mt-1 inline-flex text-[11px] font-medium text-primary hover:underline"
+                >
+                  Open full ContentVerse India AI →
+                </Link>
+              </div>
             </div>
             <div className="flex items-center gap-1 shrink-0">
               <div className="flex rounded-lg border border-border/70 bg-background/70 overflow-hidden text-[10px] font-semibold">
@@ -847,28 +883,32 @@ export function HelpChatWidget() {
     <>
       {dialog && (mobileScreen && mounted ? createPortal(dialog, document.body) : dialog)}
 
-      <div className="pointer-events-auto flex items-center gap-2.5">
-        <Button
-          type="button"
-          variant="gradient"
-          size="icon"
-          className="h-11 w-11 rounded-full shadow-neon"
-          aria-label={open ? t.close : t.open}
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
-        </Button>
+      <div className="pointer-events-auto flex items-end gap-2.5 print:hidden">
+        {open ? (
+          <Button type="button" variant="gradient" size="icon" className="h-11 w-11 rounded-full" aria-label={t.close} onClick={() => setOpen(false)}>
+            <X className="h-5 w-5" />
+          </Button>
+        ) : (
+          <button
+            type="button"
+            aria-label={t.open}
+            aria-haspopup="dialog"
+            aria-expanded={false}
+            onClick={() => setOpen(true)}
+            onMouseEnter={() => engine.wave()}
+            onFocus={() => engine.wave()}
+            className="group flex flex-col items-center rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span aria-hidden="true" className="pointer-events-none block h-14 w-14 motion-safe:transition-transform motion-safe:group-hover:-translate-y-1 md:h-24 md:w-24">
+              <VersieDockCanvas engine={engine} cameraPreset="threeQuarter" quality="low" backdrop="transparent" interactiveOrbit={false} maxFps={24} className="h-full w-full" />
+            </span>
+            <span className="hidden rounded-full border border-border/80 bg-background px-3 py-1 text-xs font-semibold text-foreground shadow-sm md:block">
+              {t.open}
+            </span>
+          </button>
+        )}
         <AccessibilityHub />
       </div>
     </>
-  );
-}
-
-export function openHelpChat(opts?: { prompt?: string }) {
-  window.dispatchEvent(
-    new CustomEvent(HELP_CHAT_OPEN_EVENT, {
-      detail: opts?.prompt ? { prompt: opts.prompt } : undefined,
-    })
   );
 }

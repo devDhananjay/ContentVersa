@@ -233,18 +233,22 @@ export function faqAnswer(entry: HelpFaqEntry, locale: "en" | "hi") {
 }
 
 export function matchFaq(query: string): { entry: HelpFaqEntry; score: number } | null {
-  const q = query.toLowerCase().trim();
+  const normalize = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+  const q = normalize(query);
   if (!q) return null;
+  const siteQuestion = /\b(contentverse|here|on this site|on your site|how (?:do|can) i|where (?:can|do) i|where is|login|sign in|subscribe|unsubscribe|dashboard|premium|publish (?:my |an? )?(?:article|blog))\b|कैसे|कहाँ|कहां|वेबसाइट/.test(q);
+  const standaloneTopic = q.split(" ").length <= 3;
+  if (!siteQuestion && !standaloneTopic) return null;
+  if (!siteQuestion && /^(what|why|how|explain|define|who|when)\b/.test(q)) return null;
 
   let best: { entry: HelpFaqEntry; score: number } | null = null;
 
   for (const entry of HELP_FAQ) {
     let score = 0;
     for (const kw of entry.keywords) {
-      const k = kw.toLowerCase();
-      if (q.includes(k) || k.includes(q)) score += k.length >= 4 ? 3 : 1;
+      const k = normalize(kw);
+      if (` ${q} `.includes(` ${k} `)) score += k.length >= 4 ? 3 : 1;
     }
-    if (entry.id.replace(/-/g, " ").split(" ").some((w) => q.includes(w))) score += 1;
     if (score > 0 && (!best || score > best.score)) best = { entry, score };
   }
 
@@ -252,24 +256,21 @@ export function matchFaq(query: string): { entry: HelpFaqEntry; score: number } 
 }
 
 export function looksLikeContentSearch(query: string) {
-  const q = query.toLowerCase();
-  return (
-    /article|blog|read|find|search|show|latest|trending|about|on|par|ke bare|खोज|दिखाओ|लेख/.test(q) ||
-    q.split(/\s+/).length <= 4
-  );
+  if (/\b(write|draft|publish|post|create)\b/i.test(query)) return false;
+  return /\b(articles?|blogs?|news|headlines?|search contentverse|search (?:for|the site)|find (?:me )?(?:a |the )?(?:tool|guide|job))\b|खबर|खोज|ब्लॉग|लेख दिखा/i.test(query);
 }
 
 export function defaultFallback(locale: "en" | "hi") {
   if (locale === "hi") {
     return {
       reply:
-        "मैं ContentVerse India सहायक हूँ। ऊपर quick buttons try करें या Finance, Reels, लेख लिखना, Premium जैसा सवाल पूछें।",
+        "अभी इस सवाल का भरोसेमंद जवाब नहीं मिल पाया। सवाल को थोड़ा और स्पष्ट करके पूछें या ContentVerse पर खोजें।",
       links: SITE_LINKS.slice(0, 5),
     };
   }
   return {
     reply:
-      "I'm the ContentVerse India helper. Try the quick buttons above or ask about Finance, Reels, writing, Premium, or newsletter.",
+      "I couldn't get a reliable answer right now. Try rephrasing or search ContentVerse for related pages.",
     links: SITE_LINKS.slice(0, 5),
   };
 }
@@ -278,7 +279,7 @@ export function staticWelcome(locale: "en" | "hi") {
   if (locale === "hi") {
     return {
       reply:
-        "Hello! **नमस्ते!** 🙏 ContentVerse India में आपका स्वागत है।\n\nमैं आपका site guide हूँ — blogs, reels, finance, jobs या लेख लिखने में मदद करूँगा।\n\n📬 **Newsletter:** हर हफ़्ते trending reads पाने के लिए नीचे email दें (सिर्फ opt-in, कभी भी unsubscribe)।",
+        "**नमस्ते! मैं वर्सी हूँ**, आपका ContentVerse AI साथी। कोई सवाल पूछें, सही टूल ढूँढें या खबरें और गाइड खोजें।",
       links: [
         { label: "Newsletter subscribe", href: "/#newsletter" },
         { label: "Explore blogs", href: "/blogs" },
@@ -288,7 +289,7 @@ export function staticWelcome(locale: "en" | "hi") {
   }
   return {
     reply:
-      "Hello! **Namaste!** 🙏 Welcome to ContentVerse India.\n\nI'm your site guide — ask me about blogs, reels, finance, jobs, or how to start writing.\n\n📬 **Newsletter:** Get weekly trending reads & creator picks — opt in below (unsubscribe anytime).",
+      "**Namaste! I'm Versie**, your ContentVerse AI buddy. Ask a question, find the right tool, or explore news and guides.",
     links: [
       { label: "Newsletter section", href: "/#newsletter" },
       { label: "Explore blogs", href: "/blogs" },

@@ -1,7 +1,7 @@
 "use client";
 
 import { Content } from "@radix-ui/react-dialog";
-import { Bell, ChevronRight, CloudSun, Compass, LayoutDashboard, LogIn, LogOut, PenSquare, Search, Settings, Shield, X } from "lucide-react";
+import { Accessibility, Bell, ChevronRight, CloudSun, Compass, LayoutDashboard, LogIn, LogOut, PenSquare, Search, Settings, Shield, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useSession } from "@/components/auth/use-session";
 import { useSignOut } from "@/components/auth/sign-out-button";
@@ -49,7 +49,13 @@ function MobileMenuLink({ link, destination = link.href }: { link: NavLinkItem; 
   );
 }
 
-export function SiteMobileMenu() {
+export function SiteMobileMenu({
+  onOpenAccessibility,
+  onCloseAutoFocus,
+}: {
+  onOpenAccessibility: () => void;
+  onCloseAutoFocus: (event: Event) => void;
+}) {
   const { t } = useDictionary();
   const { user, loading } = useSession();
   const { signOut, loading: signingOut } = useSignOut();
@@ -59,9 +65,10 @@ export function SiteMobileMenu() {
       <DialogOverlay className="z-[70] bg-slate-950/15 backdrop-blur-[7px] dark:bg-black/30 xl:hidden animate-none" />
       <Content
         aria-describedby={undefined}
+        onCloseAutoFocus={onCloseAutoFocus}
         className="site-mobile-menu fixed z-[71] flex min-h-0 flex-col overflow-hidden rounded-3xl border text-foreground xl:hidden"
       >
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-foreground/10 px-4 py-3">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border/80 bg-gradient-to-r from-[hsl(var(--saffron)/0.14)] via-[hsl(var(--primary)/0.05)] to-transparent px-4 py-3">
           <DialogTitle className="flex items-center gap-2.5 font-display text-xl font-bold tracking-tight">
             <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
               <Compass aria-hidden="true" className="size-5" />
@@ -83,6 +90,18 @@ export function SiteMobileMenu() {
               <ThemeToggle />
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={onOpenAccessibility}
+            aria-haspopup="dialog"
+            data-a11y-exclude
+            className="flex min-h-11 w-full items-center gap-2.5 site-mobile-menu-surface rounded-2xl border px-3 text-left text-sm font-medium hover:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          >
+            <Accessibility aria-hidden="true" className="size-4 text-primary" />
+            <span className="flex-1">{t("nav.accessibility", "Accessibility")}</span>
+            <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground/75" />
+          </button>
 
           <DialogClose asChild>
             <LocaleLink

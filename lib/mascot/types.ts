@@ -45,7 +45,7 @@ export type MascotGesture =
   | "nodYes"
   | "shakeNo";
 
-export type CameraPreset = "front" | "threeQuarter" | "closeUp" | "side";
+export type CameraPreset = "front" | "threeQuarter" | "closeUp" | "side" | "fullBody";
 export type BackdropTheme = "ivory" | "studioDark" | "saffron" | "transparent";
 export type HeadphoneStyle = "none" | "charcoal" | "saffron" | "indigo" | "pearl";
 export type RenderQuality = "high" | "balanced" | "low";

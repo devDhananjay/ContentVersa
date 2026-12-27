@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { HeroVideoBackground } from "@/components/home/hero-video-background";
-import { AmbientPageBackground } from "@/components/site/ambient-page-background";
 import { isHomeHeroVideoEnabled } from "@/lib/site/home-hero-video";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +25,6 @@ export function HomeHeroShell({ children }: { children: React.ReactNode }) {
           <HeroVideoBackground className="h-full w-full" />
         </div>
       ) : null}
-      <AmbientPageBackground className={cn(cinematic && "dark:hidden")} />
       <div
         className={cn(
           "relative z-[2] [transform:translate3d(0,0,0)]",

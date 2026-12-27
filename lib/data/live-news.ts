@@ -11,11 +11,9 @@ import {
   toiSourceKey,
   type ToiRssItem,
 } from "@/lib/seo/toi-rss";
-import { resolveNewsDisplayCover } from "@/lib/seo/toi-cover-url";
-
-function newsCoverUrl(url: string | null | undefined): string | null {
-  return resolveNewsDisplayCover(url);
-}
+import { getNewsEditorialCover, getNewsSourceUrl } from "@/lib/seo/news-editorial-cover";
+import { toiNonReportingBriefingFilters, toiReportingArticleId } from "@/lib/seo/toi-article-fetch";
+import { tokenizeSearch } from "@/lib/search/smart-match";
 
 export type LiveNewsCard = {
   id: string;
@@ -59,11 +57,6 @@ function feedLabel(key: string): string {
   return FEED_LABELS[key] ?? key;
 }
 
-function categoryLabelFromSlug(slug: string | null | undefined): string {
-  if (!slug) return "India";
-  return slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-}
-
 type ToiBlogRow = {
   id: string;
   slug: string;
@@ -89,7 +82,9 @@ async function loadToiBriefings(
     prisma.blog.findMany({
       where: {
         status: "PUBLISHED",
+        author: { banned: false },
         metaKeywords: { contains: "toi-rewrite" },
+        NOT: toiNonReportingBriefingFilters,
         ...(since
           ? {
               OR: [
@@ -340,19 +335,12 @@ function buildCards(
   briefs: ToiBlogRow[],
   limit: number
 ): LiveNewsCard[] {
-  const bySource = new Map<string, ToiBlogRow>();
-  for (const b of briefs) {
-    const key = sourceKeyFromKeywords(b.metaKeywords);
-    if (key) bySource.set(key, b);
-  }
-
-  const usedBriefIds = new Set<string>();
+  const briefSourceKeys = new Set<string>();
   const cards: LiveNewsCard[] = [];
 
-  // Prefer our published briefings first so home clicks stay on ContentVerse.
   for (const brief of briefs) {
-    if (cards.length >= limit) break;
-    usedBriefIds.add(brief.id);
+    const sourceKey = sourceKeyFromKeywords(brief.metaKeywords);
+    if (sourceKey) briefSourceKeys.add(sourceKey);
     const fk =
       feedKeyFromKeywords(brief.metaKeywords) ||
       brief.category?.slug ||
@@ -369,53 +357,31 @@ function buildCards(
         brief.publishedAt?.toISOString() || brief.createdAt.toISOString(),
       hasBriefing: true,
       isExternal: false,
-      imageUrl: newsCoverUrl(brief.coverImage),
+      imageUrl: getNewsEditorialCover({ title: brief.title, category: brief.category?.slug, sourceUrl: getNewsSourceUrl(brief.metaKeywords), coverImage: brief.coverImage }),
     });
   }
 
   for (const item of rss) {
-    if (cards.length >= limit) break;
+    if (!toiReportingArticleId(item.link)) continue;
     const key = toiSourceKey(item.link);
-    const brief = bySource.get(key);
-    if (brief) {
-      if (usedBriefIds.has(brief.id)) continue;
-      usedBriefIds.add(brief.id);
-      cards.push({
-        id: brief.id,
-        title: brief.title,
-        href: `/blog/${brief.slug}`,
-        excerpt: (brief.excerpt || item.description || "").slice(0, 140),
-        categoryLabel:
-          brief.category?.name ?? categoryLabelFromSlug(brief.category?.slug),
-        feedLabel: feedLabel(item.feedKey),
-        feedKey: item.feedKey,
-        publishedAt:
-          brief.publishedAt?.toISOString() ||
-          item.publishedAt ||
-          brief.createdAt.toISOString(),
-        hasBriefing: true,
-        isExternal: false,
-        imageUrl: newsCoverUrl(brief.coverImage || item.imageUrl),
-      });
-    } else {
-      // No briefing yet — send to /news hub (never off-site TOI).
-      cards.push({
-        id: `rss-${key}`,
-        title: item.title,
-        href: "/news",
-        excerpt: (
-          item.description ||
-          "Live headline — ContentVerse briefing updating shortly."
-        ).slice(0, 140),
-        categoryLabel: feedLabel(item.feedKey),
-        feedLabel: feedLabel(item.feedKey),
-        feedKey: item.feedKey,
-        publishedAt: item.publishedAt || new Date().toISOString(),
-        hasBriefing: false,
-        isExternal: false,
-        imageUrl: newsCoverUrl(item.imageUrl),
-      });
-    }
+    if (briefSourceKeys.has(key)) continue;
+    const publishedAt = item.publishedAt ?? "";
+    cards.push({
+      id: `rss-${key}`,
+      title: item.title,
+      href: "/news",
+      excerpt: (
+        item.description ||
+        "Live headline — ContentVerse briefing updating shortly."
+      ).slice(0, 140),
+      categoryLabel: feedLabel(item.feedKey),
+      feedLabel: feedLabel(item.feedKey),
+      feedKey: item.feedKey,
+      publishedAt: Number.isFinite(Date.parse(publishedAt)) ? publishedAt : "",
+      hasBriefing: false,
+      isExternal: false,
+      imageUrl: getNewsEditorialCover({ title: item.title, sourceUrl: item.link, coverImage: item.imageUrl }),
+    });
   }
 
   return cards
@@ -451,7 +417,7 @@ async function fetchLiveNewsUncached(
 export async function getLiveNewsForHome(limit = 8): Promise<LiveNewsCard[]> {
   const cached = unstable_cache(
     () => fetchLiveNewsUncached(limit),
-    [`live-news-home-v4-${limit}`],
+    [`live-news-home-v8-${limit}`],
     { revalidate: 120, tags: ["live-news"] }
   );
   try {
@@ -464,6 +430,48 @@ export async function getLiveNewsForHome(limit = 8): Promise<LiveNewsCard[]> {
 
 const NEWS_DESK_MONTH_HOURS = 24 * 30;
 
+function newsDesk(metaKeywords?: string | null, category?: string | null): string | undefined {
+  const source = getNewsSourceUrl(metaKeywords);
+  const desk = source?.match(/^https:\/\/[^/]+\/([^/]+)\//)?.[1];
+  return desk && desk !== "articleshow" ? desk : category === "lifestyle" ? undefined : category ?? undefined;
+}
+
+export async function getRelatedNewsBriefings(input: {
+  slug: string;
+  title: string;
+  category?: string | null;
+  metaKeywords?: string | null;
+}) {
+  const loadRecent = () => loadToiBriefings(180, { sinceHours: NEWS_DESK_MONTH_HOURS });
+  const cachedRecent = unstable_cache(
+    loadRecent,
+    ["related-news-recent-v1"],
+    { revalidate: 300, tags: ["live-news"] },
+  );
+  const briefings = await cachedRecent().catch(() => loadRecent().catch(() => []));
+  const currentSource = sourceKeyFromKeywords(input.metaKeywords ?? null);
+  const topic = newsDesk(input.metaKeywords, input.category);
+  const terms = new Set(tokenizeSearch(input.title).filter((word) => word.length >= 4 && !/^\d+$/.test(word)));
+  const ranked = briefings
+    .filter((brief) => brief.slug !== input.slug && (!currentSource || currentSource !== sourceKeyFromKeywords(brief.metaKeywords)))
+    .map((brief) => {
+      const overlap = [...new Set(tokenizeSearch(brief.title))].filter((word) => terms.has(word)).length;
+      const sameDesk = Boolean(topic && topic === newsDesk(brief.metaKeywords, brief.category?.slug));
+      return { brief, score: overlap >= 2 || sameDesk ? overlap + Number(sameDesk) * 2 : 0 };
+    })
+    .sort((a, b) => b.score - a.score);
+  const related = ranked.filter(({ score }) => score > 0);
+  return {
+    related: related.length > 0,
+    articles: (related.length ? related : ranked).slice(0, 3).map(({ brief }) => ({
+      slug: brief.slug,
+      href: `/blog/${brief.slug}`,
+      title: brief.title,
+      excerpt: brief.excerpt,
+    })),
+  };
+}
+
 /**
  * Same trending chips as /news — derived from briefing titles (not Google Trends).
  * Cached so the home hero can reuse them without re-scanning the desk.
@@ -474,7 +482,7 @@ export async function getNewsTrendingKeywords(topN = 5): Promise<string[]> {
       const briefings = await loadToiBriefings(600, { sinceHours: NEWS_DESK_MONTH_HOURS });
       return extractTrendingKeywords(briefings.map((item) => item.title), topN);
     },
-    [`news-trending-keywords-v2-${topN}`],
+    [`news-trending-keywords-v3-${topN}`],
     { revalidate: 300, tags: ["live-news"] }
   );
   try {

@@ -4,6 +4,9 @@ import { specializedFinanceTools } from "./packs/specialized-indian-tools";
 import { matrixFinancePack } from "./packs/converter-calculator-matrix";
 import { exp500Finance } from "./packs/expansion-500-pack";
 import { topNotchFinanceTools } from "./packs/top-notch-missing-tools";
+import { global500FinanceCalc, global500FinanceInteractive } from "./packs/global500";
+import { global1000FinanceCalc } from "./packs/global1000/finance";
+import { global3000MetaForHub } from "./packs/global3000/hub-meta";
 import type { CalcToolDef } from "./verse-types";
 
 export const FINANCE_TOOLS_PATH = "/tools/finance";
@@ -1873,8 +1876,10 @@ export const financeTools: CalcToolDef[] = [
   ...matrixFinancePack,
   ...exp500Finance,
   ...topNotchFinanceTools,
+  ...global500FinanceCalc,
 ];
 
+export const allFinanceToolsMeta = [...financeTools, ...global500FinanceInteractive, ...global1000FinanceCalc, ...global3000MetaForHub("finance")];
 export const financeToolsMap = new Map(financeTools.map((t) => [t.slug, t]));
 
 export const existingFinanceLinks = [

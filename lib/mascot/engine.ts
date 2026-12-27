@@ -82,6 +82,10 @@ export class MascotEngine {
     inactivitySeconds: 0,
   };
   private sleepAfterSeconds = 45;
+
+  setSleepAfterSeconds(seconds: number) {
+    this.sleepAfterSeconds = Math.max(8, seconds);
+  }
   private lastActivityMs = Date.now();
 
   subscribe(listener: Listener): () => void {

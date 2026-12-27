@@ -1,0 +1,43 @@
+{
+  "generatedAt": "2026-12-26T19:25:00Z",
+  "overallStatus": "PASS",
+  "checks": {
+    "typecheck": {
+      "command": "npx tsc --noEmit",
+      "status": "PASS",
+      "errors": 0
+    },
+    "global3000Validation": {
+      "command": "npx tsx scripts/validate-global3000.ts",
+      "status": "PASS",
+      "global3000MetaCount": 3014,
+      "packCount": 112,
+      "calcTested": 2786,
+      "interTested": 228,
+      "totalCatalogEntries": 5049,
+      "totalNonHubTools": 5035,
+      "errorCount": 0
+    },
+    "catalog500PlusTest": {
+      "command": "npx tsx scripts/tests/catalog-500-plus.ts",
+      "status": "PASS",
+      "totalCatalog": 5049,
+      "hubs": 14,
+      "nonHubTools": 5035,
+      "uniquePaths": 5049,
+      "calculatorsTested": 679
+    },
+    "versieAiTest": {
+      "command": "npx tsx scripts/tests/versie-ai.ts",
+      "status": "PASS",
+      "tests": 134,
+      "pass": 134,
+      "fail": 0
+    },
+    "homepageIntegrity": {
+      "command": "shasum -a 256 app/page.tsx",
+      "status": "PASS",
+      "sha256": "0e7d9ed90705219330eb8a573f15626b46cc1f4eea0ccd1280d5d41598bb7aca"
+    }
+  }
+}

@@ -1,0 +1,5005 @@
+{
+  "totalDiscovered": 500,
+  "tools": [
+    {
+      "id": "cv-g500-001",
+      "slug": "grocery-budget-planner",
+      "name": "Monthly Grocery Budget & Per-Meal Cost Planner",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/grocery-budget-planner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-002",
+      "slug": "subscription-renewal-audit",
+      "name": "Subscription Annual Cost & Renewal Analyzer",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/subscription-renewal-audit",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-003",
+      "slug": "mobile-data-usage-estimator",
+      "name": "Mobile Data Usage & Monthly Plan Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/mobile-data-usage-estimator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-004",
+      "slug": "daily-commute-cost-analyzer",
+      "name": "Daily Commute Cost & Time Analyzer (Car vs Metro vs Bike)",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/daily-commute-cost-analyzer",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-005",
+      "slug": "queue-waiting-time-estimator",
+      "name": "Queue Waiting Time & Service Rate Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/queue-waiting-time-estimator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-006",
+      "slug": "product-warranty-expiry-checker",
+      "name": "Product Warranty Expiry & Remaining Coverage Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/product-warranty-expiry-checker",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-007",
+      "slug": "laundry-load-cost-calculator",
+      "name": "Laundry Machine Water, Detergent & Electricity Cost Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/laundry-load-cost-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-008",
+      "slug": "battery-charge-time-estimator",
+      "name": "Phone, Laptop & EV Battery Charging Time Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/battery-charge-time-estimator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-009",
+      "slug": "luggage-weight-allowance-checker",
+      "name": "Flight Baggage Weight & Excess Fee Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/luggage-weight-allowance-checker",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-010",
+      "slug": "tire-pressure-unit-converter",
+      "name": "Tire Pressure Converter (PSI, Bar, kPa, kg/cm²)",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/tire-pressure-unit-converter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-011",
+      "slug": "noise-exposure-safety-checker",
+      "name": "Daily Noise Exposure & Hearing Safety Limit Checker",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/noise-exposure-safety-checker",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-012",
+      "slug": "paper-ream-print-cost-calculator",
+      "name": "Home & Office Printing Cost Per Page & Toner Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/paper-ream-print-cost-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-013",
+      "slug": "pet-food-portion-cost-calculator",
+      "name": "Pet Daily Food Portion & Monthly Care Cost Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/pet-food-portion-cost-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-014",
+      "slug": "tip-etiquette-country-calculator",
+      "name": "Global Tipping Etiquette & Bill Split Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/tip-etiquette-country-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-015",
+      "slug": "greywater-garden-reuse-estimator",
+      "name": "Household Greywater Reuse & Garden Irrigation Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/greywater-garden-reuse-estimator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-016",
+      "slug": "solar-inverter-backup-runtime",
+      "name": "Inverter & UPS Battery Backup Runtime Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/solar-inverter-backup-runtime",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-017",
+      "slug": "ac-tonnage-room-size-calculator",
+      "name": "Room Air Conditioner Tonnage & BTU Size Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/ac-tonnage-room-size-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-018",
+      "slug": "ceiling-fan-room-cfm-sizer",
+      "name": "Ceiling Fan Blade Span & Room Airflow Sizer",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/ceiling-fan-room-cfm-sizer",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-019",
+      "slug": "moving-box-truck-volume-estimator",
+      "name": "House Shifting Box Count & Truck Volume Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/moving-box-truck-volume-estimator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-020",
+      "slug": "storage-unit-size-estimator",
+      "name": "Self-Storage & Closet Space Volume Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/storage-unit-size-estimator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-021",
+      "slug": "event-seating-catering-planner",
+      "name": "Party & Event Food, Drink & Seating Planner",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/event-seating-catering-planner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-022",
+      "slug": "coffee-water-brew-ratio-calculator",
+      "name": "Coffee-to-Water Brew Ratio & Grind Weight Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/coffee-water-brew-ratio-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-023",
+      "slug": "shoe-size-international-converter",
+      "name": "Global Shoe Size Converter (US, UK, EU, India, CM)",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/shoe-size-international-converter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-024",
+      "slug": "ring-bracelet-size-converter",
+      "name": "Ring & Bangle Size Converter (US, UK, India, mm)",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/ring-bracelet-size-converter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-025",
+      "slug": "screen-viewing-distance-calculator",
+      "name": "TV & Monitor Optimal Viewing Distance & PPI Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/screen-viewing-distance-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-026",
+      "slug": "wifi-download-transfer-time",
+      "name": "File Download & Upload Time Calculator (Mbps vs MB/s)",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/wifi-download-transfer-time",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-027",
+      "slug": "photo-print-dpi-aspect-sizer",
+      "name": "Photo Print Size & Megapixel Quality Checker",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/photo-print-dpi-aspect-sizer",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-028",
+      "slug": "reading-glasses-diopter-estimator",
+      "name": "Reading Print Magnification & Focal Distance Helper",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/reading-glasses-diopter-estimator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-029",
+      "slug": "parcel-volumetric-weight-calculator",
+      "name": "Courier Volumetric & Chargeable Weight Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/parcel-volumetric-weight-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-030",
+      "slug": "habit-streak-consistency-score",
+      "name": "Habit Consistency Rate & 21/66/90-Day Streak Planner",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/habit-streak-consistency-score",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-031",
+      "slug": "world-meeting-time-overlap",
+      "name": "International Meeting Time Overlap & Fair Slot Finder",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/world-meeting-time-overlap",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-032",
+      "slug": "iso-week-number-finder",
+      "name": "ISO Week Number, Day of Year & Quarter Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/iso-week-number-finder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-033",
+      "slug": "billing-cycle-proration-days",
+      "name": "Subscription & Rent Proration Days Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/billing-cycle-proration-days",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-034",
+      "slug": "countdown-milestone-date-adder",
+      "name": "Add or Subtract Days, Weeks & Months to Date Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/countdown-milestone-date-adder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-035",
+      "slug": "shift-rotation-hours-calculator",
+      "name": "Work Shift Hours, Break Deduction & Overtime Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/shift-rotation-hours-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-036",
+      "slug": "leap-year-birthday-planner",
+      "name": "Leap Year Checker & Next Century Leap Years List",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/leap-year-birthday-planner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-037",
+      "slug": "flight-jet-lag-recovery-planner",
+      "name": "Flight Time Zone Crossing & Jet Lag Adjustment Planner",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/flight-jet-lag-recovery-planner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-038",
+      "slug": "age-gap-two-dates-calculator",
+      "name": "Exact Age Difference Between Two Birthdates",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/age-gap-two-dates-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-039",
+      "slug": "quarter-fiscal-dates-finder",
+      "name": "Calendar & Fiscal Quarter Start/End Date Finder",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/quarter-fiscal-dates-finder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-040",
+      "slug": "time-duration-sum-calculator",
+      "name": "Hours, Minutes & Seconds Duration Adder",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/time-duration-sum-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-041",
+      "slug": "decimal-hours-to-hhmm",
+      "name": "Decimal Hours to Hours:Minutes Converter (Payroll)",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/decimal-hours-to-hhmm",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-042",
+      "slug": "visa-90-180-stay-calculator",
+      "name": "90/180-Day Visa Stay & Passport Validity Checker",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/visa-90-180-stay-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-043",
+      "slug": "pregnancy-due-date-trimester",
+      "name": "Pregnancy Due Date & Trimester Milestone Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/pregnancy-due-date-trimester",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-044",
+      "slug": "anniversary-milestone-finder",
+      "name": "1000-Day & 10,000-Day Life Milestone Date Finder",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/anniversary-milestone-finder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-045",
+      "slug": "pomodoro-session-schedule-builder",
+      "name": "Pomodoro & Deep Work Session End-Time Planner",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/pomodoro-session-schedule-builder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-046",
+      "slug": "business-sla-deadline-calculator",
+      "name": "Business Hours SLA & Turnaround Deadline Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/business-sla-deadline-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-047",
+      "slug": "weekday-occurrences-in-year",
+      "name": "Count Mondays/Fridays/Weekends Between Dates",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/weekday-occurrences-in-year",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-048",
+      "slug": "unix-epoch-batch-converter",
+      "name": "Unix Epoch (Seconds/ms) & ISO-8601 Date Converter",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/unix-epoch-batch-converter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-049",
+      "slug": "golden-hour-solar-noon-estimator",
+      "name": "Solar Noon, Day Length & Golden Hour Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/golden-hour-solar-noon-estimator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-050",
+      "slug": "recurring-event-dates-generator",
+      "name": "Recurring Event & Bi-Weekly Payday Date Generator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/recurring-event-dates-generator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-051",
+      "slug": "job-loss-survival-budget",
+      "name": "Bare-Bones Survival Budget & Cash Runway Trim Planner",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/job-loss-survival-budget",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-052",
+      "slug": "payday-loan-true-apr-trap",
+      "name": "Payday & Short-Term Loan True Annualized APR Calculator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/payday-loan-true-apr-trap",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-053",
+      "slug": "net-worth-assets-liabilities",
+      "name": "Personal Net Worth & Liquid Assets Calculator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/net-worth-assets-liabilities",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-054",
+      "slug": "sinking-fund-goal-planner",
+      "name": "Sinking Fund Monthly Savings Planner",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/sinking-fund-goal-planner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-055",
+      "slug": "stock-average-price-calculator",
+      "name": "Stock Average Buy Price & Break-Even Calculator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/stock-average-price-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-056",
+      "slug": "dividend-yield-drip-estimator",
+      "name": "Dividend Yield, Annual Income & DRIP Growth Estimator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/dividend-yield-drip-estimator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-057",
+      "slug": "lease-vs-buy-car-comparison",
+      "name": "Lease vs Buy Car Total Cost Comparison",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/lease-vs-buy-car-comparison",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-058",
+      "slug": "bond-yield-to-maturity-ytm",
+      "name": "Bond Yield to Maturity (YTM) & Current Yield Estimator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/bond-yield-to-maturity-ytm",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-059",
+      "slug": "sequence-of-returns-buffer",
+      "name": "Retirement Sequence-of-Returns Crash Buffer Calculator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/sequence-of-returns-buffer",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-060",
+      "slug": "credit-utilization-score-impact",
+      "name": "Credit Card Utilization Ratio & Paydown Target Calculator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/credit-utilization-score-impact",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-061",
+      "slug": "balance-transfer-fee-savings",
+      "name": "Credit Card Balance Transfer Savings Calculator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/balance-transfer-fee-savings",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-062",
+      "slug": "savings-rate-fire-years",
+      "name": "Savings Rate to Financial Independence Years Calculator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/savings-rate-fire-years",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-063",
+      "slug": "cd-fd-laddering-planner",
+      "name": "Fixed Deposit / CD Laddering Maturity Planner",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/cd-fd-laddering-planner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-064",
+      "slug": "forex-pip-position-size",
+      "name": "Forex Position Size & Risk-Per-Trade Calculator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/forex-pip-position-size",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-065",
+      "slug": "crypto-dca-portfolio-tracker",
+      "name": "Dollar-Cost Averaging (DCA) Average Entry & Target Calculator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/crypto-dca-portfolio-tracker",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-066",
+      "slug": "apr-vs-apy-effective-rate",
+      "name": "APR to APY Effective Annual Yield Converter",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/apr-vs-apy-effective-rate",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-067",
+      "slug": "biweekly-mortgage-payoff-savings",
+      "name": "Bi-Weekly vs Monthly Loan Payment Savings Calculator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/biweekly-mortgage-payoff-savings",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-068",
+      "slug": "student-loan-repayment-planner",
+      "name": "Student Loan Standard vs Accelerated Payoff Planner",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/student-loan-repayment-planner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-069",
+      "slug": "side-hustle-net-tax-reserve",
+      "name": "Side Hustle Net Profit & Quarterly Tax Reserve Estimator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/side-hustle-net-tax-reserve",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-070",
+      "slug": "cost-of-waiting-investment-delay",
+      "name": "Cost of Delaying Investing Calculator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/cost-of-waiting-investment-delay",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-071",
+      "slug": "latte-factor-daily-spend-wealth",
+      "name": "Daily Small Spend Opportunity Cost (Latte Factor) Calculator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/latte-factor-daily-spend-wealth",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-072",
+      "slug": "50-30-20-budget-rule-allocator",
+      "name": "50/30/20 Budget Rule & Custom Income Allocator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/50-30-20-budget-rule-allocator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-073",
+      "slug": "hourly-pay-vs-salary-equivalent",
+      "name": "Hourly Wage to Annual Salary & PTO Adjusted Converter",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/hourly-pay-vs-salary-equivalent",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-074",
+      "slug": "real-estate-cap-rate-cashflow",
+      "name": "Rental Property Cap Rate, Cash-on-Cash & Yield Calculator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/real-estate-cap-rate-cashflow",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-075",
+      "slug": "mortgage-points-breakeven",
+      "name": "Mortgage Discount Points & Refinance Break-Even Calculator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/mortgage-points-breakeven",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-076",
+      "slug": "currency-markup-card-fee",
+      "name": "International Card Forex Markup vs Zero-Fee Card Calculator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/currency-markup-card-fee",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-077",
+      "slug": "child-education-inflation-corpus",
+      "name": "Child Higher Education Inflation & Monthly SIP Planner",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/child-education-inflation-corpus",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-078",
+      "slug": "paycheck-raise-impact-calculator",
+      "name": "Raise & Promotion Take-Home Impact Calculator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/paycheck-raise-impact-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-079",
+      "slug": "portfolio-rebalance-calculator",
+      "name": "Portfolio Asset Allocation & Rebalance Trade Calculator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/portfolio-rebalance-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-080",
+      "slug": "sinking-vs-emi-cash-purchase",
+      "name": "Save-and-Buy Cash vs No-Cost EMI True Cost Analyzer",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/sinking-vs-emi-cash-purchase",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-081",
+      "slug": "credit-card-reward-points-value",
+      "name": "Credit Card Reward Points & Cashback Rate Calculator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/credit-card-reward-points-value",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-082",
+      "slug": "sales-tax-vat-reverse-checkout",
+      "name": "Pre-Tax Price & Sales Tax / VAT Checkout Calculator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/sales-tax-vat-reverse-checkout",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-083",
+      "slug": "family-monthly-budget-splitter",
+      "name": "Proportional Couple & Family Expense Splitter",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/family-monthly-budget-splitter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-084",
+      "slug": "childcare-vs-second-income-check",
+      "name": "Childcare Cost vs Second Income Net Benefit Calculator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/childcare-vs-second-income-check",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-085",
+      "slug": "elder-care-monthly-budget",
+      "name": "Senior & Parent Care Monthly Budget Planner",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/elder-care-monthly-budget",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-086",
+      "slug": "unit-price-grocery-comparator",
+      "name": "Unit Price Comparator (Per 100g / Liter / Piece Value Finder)",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/unit-price-grocery-comparator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-087",
+      "slug": "stacked-discount-coupon-calc",
+      "name": "Stacked Discounts, Coupon + Bank Cashback Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/stacked-discount-coupon-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-088",
+      "slug": "shrinkflation-price-hike-checker",
+      "name": "Shrinkflation True Price Increase Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/shrinkflation-price-hike-checker",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-089",
+      "slug": "buy-in-bulk-spoilage-breakeven",
+      "name": "Bulk Purchase Savings vs Spoilage Break-Even Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/buy-in-bulk-spoilage-breakeven",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-090",
+      "slug": "cost-per-wear-value-calculator",
+      "name": "Cost Per Wear & Purchase Longevity Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/cost-per-wear-value-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-091",
+      "slug": "membership-warehouse-roi",
+      "name": "Paid Membership (Prime / Costco / Club) Break-Even Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/membership-warehouse-roi",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-092",
+      "slug": "impulse-buy-work-hours-converter",
+      "name": "Purchase Price to Work-Hours Cost Converter",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/impulse-buy-work-hours-converter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-093",
+      "slug": "bogo-half-off-discount-percent",
+      "name": "BOGO, Buy-2-Get-1 & Combo Offer True Discount Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/bogo-half-off-discount-percent",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-094",
+      "slug": "appliance-star-rating-payback",
+      "name": "5-Star vs 3-Star Energy Appliance Payback Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/appliance-star-rating-payback",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-095",
+      "slug": "gift-budget-per-person-planner",
+      "name": "Holiday & Wedding Gift Budget Allocator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/gift-budget-per-person-planner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-096",
+      "slug": "used-vs-new-depreciation-check",
+      "name": "New vs Used Item Depreciation & Value Checker",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/used-vs-new-depreciation-check",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-097",
+      "slug": "loyalty-cashback-break-even",
+      "name": "Minimum Order Free-Shipping vs Extra Item Checker",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/loyalty-cashback-break-even",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-098",
+      "slug": "coffee-home-vs-cafe-savings",
+      "name": "Home Brew vs Cafe Annual Savings Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/coffee-home-vs-cafe-savings",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-099",
+      "slug": "pocket-money-allowance-planner",
+      "name": "Kids Allowance & Save-Spend-Give Jar Planner",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/pocket-money-allowance-planner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-100",
+      "slug": "family-vacation-savings-tracker",
+      "name": "Family Trip Budget & Per-Person Savings Planner",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/family-vacation-savings-tracker",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-101",
+      "slug": "required-final-exam-score",
+      "name": "Required Final Exam Score Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/required-final-exam-score",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-102",
+      "slug": "reading-completion-time-estimator",
+      "name": "Book & Textbook Reading Completion Time Estimator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/reading-completion-time-estimator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-103",
+      "slug": "spaced-repetition-revision-dates",
+      "name": "Spaced Repetition (1-3-7-21-30 Day) Revision Scheduler",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/spaced-repetition-revision-dates",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-104",
+      "slug": "academic-workload-hours-planner",
+      "name": "Semester Credit Hours & Weekly Study Workload Planner",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/academic-workload-hours-planner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-105",
+      "slug": "cumulative-gpa-target-planner",
+      "name": "Cumulative GPA Recovery & Target Semester Planner",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/cumulative-gpa-target-planner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-106",
+      "slug": "weighted-assignment-grade-calc",
+      "name": "Weighted Syllabus & Assignment Grade Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/weighted-assignment-grade-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-107",
+      "slug": "citation-reading-speed-check",
+      "name": "Lecture Playback Speed & Time Saved Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/citation-reading-speed-check",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-108",
+      "slug": "exam-question-pacing-timer",
+      "name": "Exam Section Time Allocation & Per-Question Pacer",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/exam-question-pacing-timer",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-109",
+      "slug": "mcq-guessing-expected-value",
+      "name": "MCQ Guessing Expected Value & Elimination Odds Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/mcq-guessing-expected-value",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-110",
+      "slug": "flashcard-daily-deck-planner",
+      "name": "Flashcard Deck Daily New-Cards & Review Load Estimator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/flashcard-daily-deck-planner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-111",
+      "slug": "scholarship-net-tuition-calc",
+      "name": "College Scholarship & Net Tuition Cost Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/scholarship-net-tuition-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-112",
+      "slug": "ielts-band-score-calculator",
+      "name": "IELTS Overall Band Score & Rounding Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/ielts-band-score-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-113",
+      "slug": "sat-act-score-concordance",
+      "name": "SAT to ACT Official Score Concordance Converter",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/sat-act-score-concordance",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-114",
+      "slug": "thesis-word-count-daily-target",
+      "name": "Thesis / Dissertation Daily Word Count Planner",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/thesis-word-count-daily-target",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-115",
+      "slug": "lab-percent-error-calculator",
+      "name": "Lab Experiment Percent Error & Percent Difference Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/lab-percent-error-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-116",
+      "slug": "dilution-molarity-c1v1-calc",
+      "name": "Chemistry Solution Dilution (C1V1 = C2V2) Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/dilution-molarity-c1v1-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-117",
+      "slug": "simultaneous-linear-2x2-solver",
+      "name": "2-Variable Simultaneous Linear Equations (ax + by = c) Solver",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/simultaneous-linear-2x2-solver",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-118",
+      "slug": "linear-regression-slope-calc",
+      "name": "Two-Point Line Slope, Intercept & Distance Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/linear-regression-slope-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-119",
+      "slug": "matrix-2x2-3x3-determinant",
+      "name": "2x2 Matrix Determinant, Trace & Inverse Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/matrix-2x2-3x3-determinant",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-120",
+      "slug": "binomial-probability-pmf-calc",
+      "name": "Binomial Distribution Probability P(X = k) Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/binomial-probability-pmf-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-121",
+      "slug": "z-score-normal-percentile",
+      "name": "Statistics Z-Score & Standard Deviation Percentile Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/z-score-normal-percentile",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-122",
+      "slug": "sample-size-margin-of-error",
+      "name": "Survey Sample Size & Margin of Error Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/sample-size-margin-of-error",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-123",
+      "slug": "gpa-4-to-10-scale-converter",
+      "name": "4.0 US GPA to 10.0 Indian CGPA & UK Honours Converter",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/gpa-4-to-10-scale-converter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-124",
+      "slug": "tuition-per-class-attendance-value",
+      "name": "Cost Per College Lecture & Skipped Class Value Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/tuition-per-class-attendance-value",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-125",
+      "slug": "pomodoro-study-blocks-exam",
+      "name": "Syllabus Chapters to Daily Study Blocks Planner",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/pomodoro-study-blocks-exam",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-126",
+      "slug": "meeting-cost-calculator",
+      "name": "Team Meeting Cost & Time-Waste Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/meeting-cost-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-127",
+      "slug": "sprint-capacity-story-points",
+      "name": "Agile Sprint Capacity & Velocity Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/sprint-capacity-story-points",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-128",
+      "slug": "eisenhower-priority-scorer",
+      "name": "Task Priority Scorer (Impact × Urgency / Effort)",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/eisenhower-priority-scorer",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-129",
+      "slug": "deep-work-ratio-calculator",
+      "name": "Weekly Deep Work vs Shallow Work Ratio Analyzer",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/deep-work-ratio-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-130",
+      "slug": "context-switching-time-loss",
+      "name": "Context Switching & Multitasking Productivity Loss Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/context-switching-time-loss",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-131",
+      "slug": "automation-roi-time-saved",
+      "name": "Task Automation ROI & Time Break-Even Calculator (XKCD)",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/automation-roi-time-saved",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-132",
+      "slug": "project-pert-three-point",
+      "name": "PERT Three-Point Project Effort & Buffer Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/project-pert-three-point",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-133",
+      "slug": "typing-time-saved-wpm",
+      "name": "Typing Speed Upgrade Time-Saved Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/typing-time-saved-wpm",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-134",
+      "slug": "email-inbox-triage-time",
+      "name": "Daily Email & Slack Triage Time Cost Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/email-inbox-triage-time",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-135",
+      "slug": "remote-vs-office-time-savings",
+      "name": "Remote Work vs Office Weekly Time & Cost Savings",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/remote-vs-office-time-savings",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-136",
+      "slug": "freelance-scope-creep-buffer",
+      "name": "Scope Creep & Extra Revision-Round Profitability Impact",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/freelance-scope-creep-buffer",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-137",
+      "slug": "parkinson-deadline-chunker",
+      "name": "Milestone & Deliverable Chunking Timeline Builder",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/parkinson-deadline-chunker",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-138",
+      "slug": "podcast-audiobook-queue-time",
+      "name": "Podcast & Audiobook Queue Completion Time Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/podcast-audiobook-queue-time",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-139",
+      "slug": "meeting-agenda-timebox-planner",
+      "name": "Meeting Agenda Timebox & Q&A Buffer Allocator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/meeting-agenda-timebox-planner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-140",
+      "slug": "weekly-time-audit-168-hours",
+      "name": "168-Hour Weekly Time Budget Audit",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/weekly-time-audit-168-hours",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-141",
+      "slug": "decision-weighted-matrix-scorer",
+      "name": "Weighted Decision Comparison Matrix Scorer",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/decision-weighted-matrix-scorer",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-142",
+      "slug": "okr-key-result-progress",
+      "name": "OKR Key Result Weighted Progress & Score Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/okr-key-result-progress",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-143",
+      "slug": "backlog-burndown-eta",
+      "name": "Task Backlog Burndown & Completion ETA Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/backlog-burndown-eta",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-144",
+      "slug": "burnout-work-life-balance-index",
+      "name": "Weekly Work-Life Balance & Recovery Ratio Checker",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/burnout-work-life-balance-index",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-145",
+      "slug": "content-batching-time-estimator",
+      "name": "Content & Writing Batching Schedule Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/content-batching-time-estimator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-146",
+      "slug": "commute-podcast-learning-hours",
+      "name": "Annual Commute-to-Learning Hours Converter",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/commute-podcast-learning-hours",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-147",
+      "slug": "delegation-hourly-value-check",
+      "name": "Should You Delegate or Do It Yourself? (Hourly Value Check)",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/delegation-hourly-value-check",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-148",
+      "slug": "kanban-wip-limit-calculator",
+      "name": "Kanban WIP Limit & Little's Law Cycle Time Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/kanban-wip-limit-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-149",
+      "slug": "focus-playlist-session-matcher",
+      "name": "Work Block & Break Ratio (52/17, 90/20, 25/5) Planner",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/focus-playlist-session-matcher",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-150",
+      "slug": "yearly-goal-daily-increment",
+      "name": "1% Better Daily Compounding & Annual Goal Splitter",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/yearly-goal-daily-increment",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-151",
+      "slug": "chmod-unix-permission-calculator",
+      "name": "Linux chmod Permissions Calculator (755, 644, rwxr-xr-x)",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/chmod-unix-permission-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-152",
+      "slug": "px-rem-em-tailwind-converter",
+      "name": "CSS px to rem / em & Tailwind Spacing Scale Converter",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/px-rem-em-tailwind-converter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-153",
+      "slug": "api-latency-throughput-calc",
+      "name": "API Throughput (RPS), Concurrency & Little's Law Calculator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/api-latency-throughput-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-154",
+      "slug": "database-storage-size-estimator",
+      "name": "Database Row & Table Storage Growth Estimator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/database-storage-size-estimator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-155",
+      "slug": "cloud-egress-bandwidth-cost",
+      "name": "Cloud Storage & Egress Bandwidth Monthly Cost Estimator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/cloud-egress-bandwidth-cost",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-156",
+      "slug": "clamp-fluid-typography-calc",
+      "name": "CSS clamp() Fluid Typography & Spacing Calculator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/clamp-fluid-typography-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-157",
+      "slug": "pdf-page-count-size-estimator",
+      "name": "Document Page Count, Print Paper & Binding Cost Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/pdf-page-count-size-estimator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-158",
+      "slug": "a4-letter-legal-margin-calc",
+      "name": "Paper Size (A0–A6, Letter, Legal) & Printable Area Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/a4-letter-legal-margin-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-159",
+      "slug": "envelope-folding-paper-sizer",
+      "name": "Document & Envelope Size Compatibility Checker (C4/C5/DL/#10)",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/envelope-folding-paper-sizer",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-160",
+      "slug": "postal-weight-stamp-estimator",
+      "name": "Document Packet Weight Estimator (Sheets + Envelope)",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/postal-weight-stamp-estimator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-161",
+      "slug": "document-retention-schedule",
+      "name": "Personal & Tax Document Retention Period Guide",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/document-retention-schedule",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-162",
+      "slug": "pdf-compression-target-bitrate",
+      "name": "PDF Scan DPI & Target File Size Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/pdf-compression-target-bitrate",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-163",
+      "slug": "book-spine-width-calculator",
+      "name": "Print Book Spine Width & Cover Bleed Calculator",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/book-spine-width-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-164",
+      "slug": "spine-margin-gutter-calculator",
+      "name": "Document Binding Gutter & Safe Margin Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/spine-margin-gutter-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-165",
+      "slug": "aspect-ratio-resizer-calculator",
+      "name": "Image Aspect Ratio & Proportional Resize Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/aspect-ratio-resizer-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-166",
+      "slug": "uncompressed-bitmap-size-calc",
+      "name": "RAW / BMP / PNG / JPEG Image File Size Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/uncompressed-bitmap-size-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-167",
+      "slug": "golden-ratio-photo-crop-guide",
+      "name": "Rule of Thirds & Golden Ratio Composition Pixel Grid",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/golden-ratio-photo-crop-guide",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-168",
+      "slug": "camera-megapixel-sensor-calc",
+      "name": "Camera Megapixel, Crop Factor & Equivalent Focal Length",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/camera-megapixel-sensor-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-169",
+      "slug": "depth-of-field-hyperfocal-calc",
+      "name": "Photography Depth of Field & Hyperfocal Distance Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/depth-of-field-hyperfocal-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-170",
+      "slug": "shutter-speed-nd-filter-calc",
+      "name": "ND Filter Long Exposure Shutter Speed Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/shutter-speed-nd-filter-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-171",
+      "slug": "timelapse-interval-frames-calc",
+      "name": "Time-Lapse Interval, Shot Count & Storage Calculator",
+      "hub": "media",
+      "category": "Daily",
+      "url": "/tools/media/timelapse-interval-frames-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-172",
+      "slug": "photo-frame-mat-border-sizer",
+      "name": "Picture Frame, Mat Board & Wall Spacing Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/photo-frame-mat-border-sizer",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-173",
+      "slug": "social-image-safe-zone-dims",
+      "name": "Social Media Image & Banner Exact Pixel Dimension Finder",
+      "hub": "social",
+      "category": "Daily",
+      "url": "/tools/social/social-image-safe-zone-dims",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-174",
+      "slug": "image-sprite-grid-calculator",
+      "name": "CSS Sprite Sheet & Texture Atlas Grid Coordinate Calculator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/image-sprite-grid-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-175",
+      "slug": "astro-500-rule-star-trails",
+      "name": "Astrophotography 500-Rule & NPF Max Shutter Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/astro-500-rule-star-trails",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-176",
+      "slug": "scanner-dpi-print-enlargement",
+      "name": "Photo Scan DPI for Enlargement Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/scanner-dpi-print-enlargement",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-177",
+      "slug": "led-video-wall-pixel-pitch",
+      "name": "LED Screen / Billboard Resolution & Pixel Pitch Calculator",
+      "hub": "media",
+      "category": "Daily",
+      "url": "/tools/media/led-video-wall-pixel-pitch",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-178",
+      "slug": "css-aspect-ratio-padding-box",
+      "name": "Image Container Aspect-Ratio & CSS Box Helper",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/css-aspect-ratio-padding-box",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-179",
+      "slug": "golden-spiral-canvas-layout",
+      "name": "Canvas Print Wrap & Gallery Bleed Margin Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/golden-spiral-canvas-layout",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-180",
+      "slug": "exif-gps-dms-to-decimal",
+      "name": "Photo EXIF GPS DMS (Deg/Min/Sec) to Decimal Converter",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/exif-gps-dms-to-decimal",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-181",
+      "slug": "color-blindness-contrast-check",
+      "name": "Image Overlay Text Readability & Scrim Opacity Calculator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/color-blindness-contrast-check",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-182",
+      "slug": "photo-booth-strip-layout-calc",
+      "name": "Grid Collage & Photo Contact Sheet Tile Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/photo-booth-strip-layout-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-183",
+      "slug": "pixel-to-cm-mm-physical-size",
+      "name": "Pixels to Centimeters / Millimeters / Inches Converter",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/pixel-to-cm-mm-physical-size",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-184",
+      "slug": "webp-avif-savings-estimator",
+      "name": "WebP / AVIF Page Weight Savings & LCP Speedup Estimator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/webp-avif-savings-estimator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-185",
+      "slug": "video-bitrate-file-size-calc",
+      "name": "Video Bitrate & Recording File Size Calculator (4K/1080p)",
+      "hub": "media",
+      "category": "Daily",
+      "url": "/tools/media/video-bitrate-file-size-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-186",
+      "slug": "audio-wav-mp3-file-size-calc",
+      "name": "Uncompressed WAV vs MP3/AAC Audio File Size Calculator",
+      "hub": "media",
+      "category": "Daily",
+      "url": "/tools/media/audio-wav-mp3-file-size-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-187",
+      "slug": "bpm-to-delay-ms-calculator",
+      "name": "Music BPM to Millisecond Delay & Reverb Pre-Delay Calculator",
+      "hub": "media",
+      "category": "Daily",
+      "url": "/tools/media/bpm-to-delay-ms-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-188",
+      "slug": "frame-rate-timecode-converter",
+      "name": "Video Timecode (HH:MM:SS:FF) to Frames & Seconds Converter",
+      "hub": "media",
+      "category": "Daily",
+      "url": "/tools/media/frame-rate-timecode-converter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-189",
+      "slug": "livestream-upload-bitrate-check",
+      "name": "Livestream Upload Speed & Safe OBS Bitrate Calculator",
+      "hub": "media",
+      "category": "Daily",
+      "url": "/tools/media/livestream-upload-bitrate-check",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-190",
+      "slug": "speaker-amplifier-wattage-spl",
+      "name": "Speaker Sensitivity, Wattage & Max SPL Volume Calculator",
+      "hub": "media",
+      "category": "Daily",
+      "url": "/tools/media/speaker-amplifier-wattage-spl",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-191",
+      "slug": "podcast-lufs-headroom-guide",
+      "name": "Podcast & YouTube Loudness (LUFS) Gain Adjustment Calculator",
+      "hub": "media",
+      "category": "Daily",
+      "url": "/tools/media/podcast-lufs-headroom-guide",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-192",
+      "slug": "video-render-time-estimator",
+      "name": "Video Export / Render Time Remaining Estimator",
+      "hub": "media",
+      "category": "Daily",
+      "url": "/tools/media/video-render-time-estimator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-193",
+      "slug": "subwoofer-wavelength-room-mode",
+      "name": "Audio Frequency to Wavelength & Room Mode Calculator",
+      "hub": "media",
+      "category": "Daily",
+      "url": "/tools/media/subwoofer-wavelength-room-mode",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-194",
+      "slug": "youtube-script-word-to-duration",
+      "name": "Voiceover & YouTube Script Duration Calculator",
+      "hub": "media",
+      "category": "Daily",
+      "url": "/tools/media/youtube-script-word-to-duration",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-195",
+      "slug": "video-aspect-letterbox-bars",
+      "name": "Video Aspect Ratio & Letterbox / Pillarbox Crop Calculator",
+      "hub": "media",
+      "category": "Daily",
+      "url": "/tools/media/video-aspect-letterbox-bars",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-196",
+      "slug": "mic-preamp-gain-noise-floor",
+      "name": "Dynamic vs Condenser Mic Gain & Audio Bitrate Planner",
+      "hub": "media",
+      "category": "Daily",
+      "url": "/tools/media/mic-preamp-gain-noise-floor",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-197",
+      "slug": "animation-keyframes-easing-calc",
+      "name": "Animation Frames, Beat Sync & Keyframe Timing Calculator",
+      "hub": "media",
+      "category": "Daily",
+      "url": "/tools/media/animation-keyframes-easing-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-198",
+      "slug": "freelance-project-quote-builder",
+      "name": "Freelance Project Scope & Buffer Quote Calculator",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/freelance-project-quote-builder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-199",
+      "slug": "retainer-pricing-discount-calc",
+      "name": "Monthly Client Retainer Pricing & Hour-Bank Calculator",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/retainer-pricing-discount-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-200",
+      "slug": "saas-mrr-arr-churn-projector",
+      "name": "SaaS MRR, ARR, Churn & 12-Month Growth Projector",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/saas-mrr-arr-churn-projector",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-201",
+      "slug": "net-promoter-score-nps-calc",
+      "name": "Net Promoter Score (NPS) & Confidence Calculator",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/net-promoter-score-nps-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-202",
+      "slug": "csat-ces-survey-score-calc",
+      "name": "Customer Satisfaction (CSAT) & Effort Score Calculator",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/csat-ces-survey-score-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-203",
+      "slug": "employee-true-cost-employer",
+      "name": "True Cost of Hiring an Employee (Salary + Benefits + Overhead)",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/employee-true-cost-employer",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-204",
+      "slug": "invoice-late-fee-interest-calc",
+      "name": "Overdue Invoice Late Fee & Interest Calculator",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/invoice-late-fee-interest-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-205",
+      "slug": "factoring-invoice-advance-cost",
+      "name": "Invoice Factoring & Receivable Advance APR Calculator",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/factoring-invoice-advance-cost",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-206",
+      "slug": "ecommerce-shipping-packaging-margin",
+      "name": "D2C E-Commerce Packaging, COD & RTO Loss Margin Calculator",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/ecommerce-shipping-packaging-margin",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-207",
+      "slug": "marketplace-fee-stripe-paypal-calc",
+      "name": "Payment Gateway Fee & Pass-Through Gross-Up Calculator",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/marketplace-fee-stripe-paypal-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-208",
+      "slug": "cloud-kitchen-aggregator-margin",
+      "name": "Cloud Kitchen Delivery App Commission & Net Margin Calculator",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/cloud-kitchen-aggregator-margin",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-209",
+      "slug": "cafe-bakery-batch-pricing",
+      "name": "Bakery & Catering Per-Unit Batch Cost & Profit Calculator",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/cafe-bakery-batch-pricing",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-210",
+      "slug": "retail-square-foot-sales-metric",
+      "name": "Retail Store Sales Per Square Foot & Inventory Turn Calculator",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/retail-square-foot-sales-metric",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-211",
+      "slug": "agency-project-profitability",
+      "name": "Agency Project Gross Margin & Scope Creep Analyzer",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/agency-project-profitability",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-212",
+      "slug": "sales-pipeline-quota-calculator",
+      "name": "Sales Pipeline Coverage & Required Leads Calculator",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/sales-pipeline-quota-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-213",
+      "slug": "b2b-commission-tier-calculator",
+      "name": "Tiered Sales Commission & Accelerator Payout Calculator",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/b2b-commission-tier-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-214",
+      "slug": "startup-equity-dilution-calc",
+      "name": "Startup Fundraising Equity Dilution & Post-Money Valuation",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/startup-equity-dilution-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-215",
+      "slug": "esop-vesting-cliff-schedule",
+      "name": "Employee Stock Option (ESOP) Vesting & Cliff Schedule",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/esop-vesting-cliff-schedule",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-216",
+      "slug": "churn-revenue-impact-12mo",
+      "name": "Monthly Churn to Annual Retention & Revenue Loss Calculator",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/churn-revenue-impact-12mo",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-217",
+      "slug": "wholesale-tiered-discount-sheet",
+      "name": "B2B Wholesale MOQ & Volume Tier Price Calculator",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/wholesale-tiered-discount-sheet",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-218",
+      "slug": "subscription-trial-to-paid-ltv",
+      "name": "Freemium / Free-Trial Conversion Funnel Revenue Calculator",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/subscription-trial-to-paid-ltv",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-219",
+      "slug": "webinar-workshop-profit-planner",
+      "name": "Paid Workshop, Cohort & Event Break-Even Planner",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/webinar-workshop-profit-planner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-220",
+      "slug": "dropshipping-ad-cpa-breakeven",
+      "name": "Max Allowable CPA (Cost Per Acquisition) Calculator",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/dropshipping-ad-cpa-breakeven",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-221",
+      "slug": "support-ticket-sla-staffing",
+      "name": "Customer Support Agent Staffing (Erlang/Ticket Load) Estimator",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/support-ticket-sla-staffing",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-222",
+      "slug": "subscription-annual-prepay-discount",
+      "name": "Annual Prepay Discount vs Cashflow Runway Calculator",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/subscription-annual-prepay-discount",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-223",
+      "slug": "ab-test-statistical-significance",
+      "name": "A/B Test Statistical Significance & Conversion Lift Calculator",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/ab-test-statistical-significance",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-224",
+      "slug": "cpc-cpm-ctr-ad-calculator",
+      "name": "CPC, CPM, CTR & CPA Digital Ad Metrics Calculator",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/cpc-cpm-ctr-ad-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-225",
+      "slug": "email-marketing-roi-open-ctr",
+      "name": "Email Campaign Open Rate, CTOR, Unsubscribe & ROI Calculator",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/email-marketing-roi-open-ctr",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-226",
+      "slug": "seo-traffic-value-funnel-calc",
+      "name": "Organic SEO Traffic-to-Revenue Funnel Estimator",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/seo-traffic-value-funnel-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-227",
+      "slug": "affiliate-commission-payout-calc",
+      "name": "Affiliate Program EPC (Earnings Per Click) & Commission Calculator",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/affiliate-commission-payout-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-228",
+      "slug": "crawl-budget-sitemap-splitter",
+      "name": "XML Sitemap Chunking & Crawl Budget Estimator",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/crawl-budget-sitemap-splitter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-229",
+      "slug": "bounce-rate-engagement-rate",
+      "name": "GA4 Engagement Rate, Bounce Rate & Session Duration Analyzer",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/bounce-rate-engagement-rate",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-230",
+      "slug": "landing-page-form-dropoff",
+      "name": "Landing Page Funnel Drop-Off & Lift Simulator",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/landing-page-form-dropoff",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-231",
+      "slug": "youtube-engagement-rpm-estimator",
+      "name": "YouTube Views, Engagement Rate & AdSense RPM Estimator",
+      "hub": "social",
+      "category": "Daily",
+      "url": "/tools/social/youtube-engagement-rpm-estimator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-232",
+      "slug": "instagram-engagement-rate-calc",
+      "name": "Instagram & TikTok Engagement Rate Calculator",
+      "hub": "social",
+      "category": "Daily",
+      "url": "/tools/social/instagram-engagement-rate-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-233",
+      "slug": "ugc-creator-usage-rights-fee",
+      "name": "UGC Video Licensing, Whitelisting & Ad Usage Fee Calculator",
+      "hub": "social",
+      "category": "Daily",
+      "url": "/tools/social/ugc-creator-usage-rights-fee",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-234",
+      "slug": "tiktok-reels-hook-timer",
+      "name": "Short-Form Reel / TikTok Hook & Pacing Word Counter",
+      "hub": "social",
+      "category": "Daily",
+      "url": "/tools/social/tiktok-reels-hook-timer",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-235",
+      "slug": "creator-burnout-posting-cadence",
+      "name": "Creator Content Calendar & Weekly Output Planner",
+      "hub": "social",
+      "category": "Daily",
+      "url": "/tools/social/creator-burnout-posting-cadence",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-236",
+      "slug": "newsletter-sponsor-cpm-calc",
+      "name": "Newsletter Sponsorship Pricing & Subscriber Value Calculator",
+      "hub": "social",
+      "category": "Daily",
+      "url": "/tools/social/newsletter-sponsor-cpm-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-237",
+      "slug": "giveaway-fair-winner-odds",
+      "name": "Social Giveaway Entry Odds & Bonus Multiplier Calculator",
+      "hub": "social",
+      "category": "Daily",
+      "url": "/tools/social/giveaway-fair-winner-odds",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-238",
+      "slug": "indian-financial-year-ay-finder",
+      "name": "Indian Financial Year (FY) & Assessment Year (AY) Finder",
+      "hub": "india",
+      "category": "India",
+      "url": "/tools/india/indian-financial-year-ay-finder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-239",
+      "slug": "indian-wedding-budget-planner",
+      "name": "Indian Wedding Budget & Function Cost Allocator",
+      "hub": "india",
+      "category": "India",
+      "url": "/tools/india/indian-wedding-budget-planner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-240",
+      "slug": "train-journey-budget-planner",
+      "name": "Indian Railways Family Train Trip & Tatkal Cost Planner",
+      "hub": "india",
+      "category": "India",
+      "url": "/tools/india/train-journey-budget-planner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-241",
+      "slug": "lpg-cylinder-days-estimator",
+      "name": "Domestic 14.2 kg LPG Cylinder Lasting Days Estimator",
+      "hub": "india",
+      "category": "India",
+      "url": "/tools/india/lpg-cylinder-days-estimator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-242",
+      "slug": "metro-daily-pass-vs-token",
+      "name": "Metro Smart Card / Monthly Pass vs Single Ticket Savings",
+      "hub": "india",
+      "category": "India",
+      "url": "/tools/india/metro-daily-pass-vs-token",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-243",
+      "slug": "ev-home-charging-tariff-india",
+      "name": "EV Home Charging vs Public DC Fast Charger Cost (India)",
+      "hub": "india",
+      "category": "India",
+      "url": "/tools/india/ev-home-charging-tariff-india",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-244",
+      "slug": "ev-scooter-vs-petrol-india",
+      "name": "Electric Scooter vs Petrol Two-Wheeler Savings (India)",
+      "hub": "india",
+      "category": "India",
+      "url": "/tools/india/ev-scooter-vs-petrol-india",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-245",
+      "slug": "ro-water-purifier-cost-per-liter",
+      "name": "Home RO Purifier vs 20L Water Jar Cost Per Liter Calculator",
+      "hub": "india",
+      "category": "India",
+      "url": "/tools/india/ro-water-purifier-cost-per-liter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-246",
+      "slug": "upi-merchant-mdr-settlement",
+      "name": "UPI & RuPay vs Credit Card Merchant Fee Estimator",
+      "hub": "india",
+      "category": "India",
+      "url": "/tools/india/upi-merchant-mdr-settlement",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-247",
+      "slug": "nps-tier1-tax-80ccd-estimator",
+      "name": "NPS Section 80CCD(1B) & 80CCD(2) Extra Tax Savings",
+      "hub": "india",
+      "category": "India",
+      "url": "/tools/india/nps-tier1-tax-80ccd-estimator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-248",
+      "slug": "property-brokerage-rent-deposit",
+      "name": "Indian Rental Move-In Cost (Deposit + Brokerage + Moving)",
+      "hub": "india",
+      "category": "India",
+      "url": "/tools/india/property-brokerage-rent-deposit",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-249",
+      "slug": "maid-cook-driver-salary-planner",
+      "name": "Household Staff Monthly Budget & Annual Bonus Planner",
+      "hub": "india",
+      "category": "India",
+      "url": "/tools/india/maid-cook-driver-salary-planner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-250",
+      "slug": "society-maintenance-per-sqft",
+      "name": "Apartment Society Maintenance & Sinking Fund Split Calculator",
+      "hub": "india",
+      "category": "India",
+      "url": "/tools/india/society-maintenance-per-sqft",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-251",
+      "slug": "indian-number-lakhs-crores-converter",
+      "name": "Lakhs & Crores to Millions & Billions Converter",
+      "hub": "india",
+      "category": "India",
+      "url": "/tools/india/indian-number-lakhs-crores-converter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-252",
+      "slug": "diesel-generator-backup-cost-india",
+      "name": "DG Set / Power Backup Per-Unit Electricity Cost Calculator",
+      "hub": "india",
+      "category": "India",
+      "url": "/tools/india/diesel-generator-backup-cost-india",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-253",
+      "slug": "gold-making-charges-gst-checker",
+      "name": "22K / 24K Gold Jewellery Making Charges & 3% GST Checker",
+      "hub": "india",
+      "category": "India",
+      "url": "/tools/india/gold-making-charges-gst-checker",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-254",
+      "slug": "speed-post-parcel-tariff-est",
+      "name": "India Post Speed Post & Registered Parcel Tariff Estimator",
+      "hub": "india",
+      "category": "India",
+      "url": "/tools/india/speed-post-parcel-tariff-est",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-255",
+      "slug": "festival-diwali-bonus-planner",
+      "name": "Annual Festival & Diwali Shopping / Gifting Budget Planner",
+      "hub": "india",
+      "category": "India",
+      "url": "/tools/india/festival-diwali-bonus-planner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-256",
+      "slug": "global-clothing-size-converter",
+      "name": "International Clothing Size Converter (US, UK, EU, IN, JP)",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/global-clothing-size-converter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-257",
+      "slug": "metric-imperial-travel-cheat",
+      "name": "US Imperial vs Metric Quick Travel Converter (MPG, °F, Oz, Mi)",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/metric-imperial-travel-cheat",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-258",
+      "slug": "intl-shipping-customs-duty-est",
+      "name": "Cross-Border Import Duty, VAT & Landed Cost Estimator",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/intl-shipping-customs-duty-est",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-259",
+      "slug": "bra-band-cup-size-converter",
+      "name": "International Apparel Waist & Chest Size Converter (CM ↔ Inches)",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/bra-band-cup-size-converter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-260",
+      "slug": "world-public-school-grade-equiv",
+      "name": "US Grade vs UK Year vs Indian Class Equivalence Finder",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/world-public-school-grade-equiv",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-261",
+      "slug": "world-working-hours-overlap-grid",
+      "name": "Global Remote Team Shift Handover Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/world-working-hours-overlap-grid",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-262",
+      "slug": "road-trip-fuel-toll-splitter",
+      "name": "Road Trip Fuel, Toll & Friend Split Cost Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/road-trip-fuel-toll-splitter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-263",
+      "slug": "ev-road-trip-charging-stops",
+      "name": "EV Road Trip Range, Charging Stops & Trip Time Planner",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/ev-road-trip-charging-stops",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-264",
+      "slug": "flight-layover-connection-risk",
+      "name": "Airport Layover & Minimum Connection Time Buffer Checker",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/flight-layover-connection-risk",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-265",
+      "slug": "packing-list-outfit-calculator",
+      "name": "Trip Packing Outfit, Toiletries & Laundry Planner",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/packing-list-outfit-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-266",
+      "slug": "hotel-vs-airbnb-total-cost",
+      "name": "Hotel vs Vacation Rental (Cleaning Fee + Tax) True Cost",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/hotel-vs-airbnb-total-cost",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-267",
+      "slug": "car-rental-fuel-policy-check",
+      "name": "Rental Car Fuel Option (Full-to-Full vs Prepay) Checker",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/car-rental-fuel-policy-check",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-268",
+      "slug": "speed-distance-eta-calculator",
+      "name": "Average Speed, Distance & Arrival ETA Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/speed-distance-eta-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-269",
+      "slug": "great-circle-flight-distance",
+      "name": "Haversine Great-Circle Distance Between Two Coordinates",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/great-circle-flight-distance",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-270",
+      "slug": "per-diem-travel-expense-budget",
+      "name": "Daily Travel Per-Diem & Multi-City Trip Budget Planner",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/per-diem-travel-expense-budget",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-271",
+      "slug": "airport-parking-vs-cab-compare",
+      "name": "Airport Long-Term Parking vs Round-Trip Cab/Uber Comparison",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/airport-parking-vs-cab-compare",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-272",
+      "slug": "train-vs-flight-door-to-door",
+      "name": "Train vs Flight Door-to-Door Total Time & Cost Comparator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/train-vs-flight-door-to-door",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-273",
+      "slug": "fuel-efficiency-l100km-mpg",
+      "name": "Fuel Economy Converter (km/L ↔ L/100km ↔ US MPG ↔ UK MPG)",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/fuel-efficiency-l100km-mpg",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-274",
+      "slug": "hiking-naismith-trail-time",
+      "name": "Hiking Trail Duration & Elevation Gain (Naismith's Rule)",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/hiking-naismith-trail-time",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-275",
+      "slug": "cruise-cabin-daily-all-in-cost",
+      "name": "Cruise & All-Inclusive Resort True Per-Day Cost Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/cruise-cabin-daily-all-in-cost",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-276",
+      "slug": "airline-miles-cents-per-point",
+      "name": "Airline Miles & Hotel Points Redemption Value (CPP) Checker",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/airline-miles-cents-per-point",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-277",
+      "slug": "recipe-serving-scaler",
+      "name": "Recipe Ingredient & Baking Pan Serving Size Scaler",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/recipe-serving-scaler",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-278",
+      "slug": "bakers-percentage-dough-calc",
+      "name": "Baker's Percentage & Bread Hydration Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/bakers-percentage-dough-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-279",
+      "slug": "turkey-roast-thaw-cook-time",
+      "name": "Meat / Roast Thawing & Oven Cooking Time Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/turkey-roast-thaw-cook-time",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-280",
+      "slug": "wall-paint-primer-estimator",
+      "name": "Room Wall Paint, Primer & Coats Liters Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/wall-paint-primer-estimator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-281",
+      "slug": "room-flooring-tiles-wastage",
+      "name": "Room Flooring, Tiles, Laminate & Wastage Box Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/room-flooring-tiles-wastage",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-282",
+      "slug": "curtain-fabric-width-fullness",
+      "name": "Window Curtain Width, Fullness & Rod Length Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/curtain-fabric-width-fullness",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-283",
+      "slug": "garden-soil-mulch-volume",
+      "name": "Raised Garden Bed Soil, Compost & Mulch Volume Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/garden-soil-mulch-volume",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-284",
+      "slug": "lawn-fertilizer-seed-spread",
+      "name": "Lawn Grass Seed & Fertilizer Coverage Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/lawn-fertilizer-seed-spread",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-285",
+      "slug": "aquarium-water-volume-stocking",
+      "name": "Aquarium Tank Water Volume & Heater Wattage Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/aquarium-water-volume-stocking",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-286",
+      "slug": "pool-volume-chlorine-dosing",
+      "name": "Swimming Pool Water Volume & Turnover Rate Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/pool-volume-chlorine-dosing",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-287",
+      "slug": "carpet-area-rug-room-sizer",
+      "name": "Area Rug Size & Furniture Clearance Guide Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/carpet-area-rug-room-sizer",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-288",
+      "slug": "wallpaper-rolls-pattern-repeat",
+      "name": "Wallpaper Rolls & Pattern Repeat Waste Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/wallpaper-rolls-pattern-repeat",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-289",
+      "slug": "fridge-freezer-power-audit",
+      "name": "24/7 Refrigerator & Freezer Annual Electricity Cost Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/fridge-freezer-power-audit",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-290",
+      "slug": "water-heater-geyser-recovery",
+      "name": "Geyser / Water Heater Tank Size & Shower Duration Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/water-heater-geyser-recovery",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-291",
+      "slug": "diy-wood-plank-board-feet",
+      "name": "Woodworking Board Feet & Plywood Sheet Cut Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/diy-wood-plank-board-feet",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-292",
+      "slug": "meal-prep-macro-batch-splitter",
+      "name": "Weekly Meal Prep Container & Macro Batch Splitter",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/meal-prep-macro-batch-splitter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-293",
+      "slug": "pressure-cooker-rice-water-ratio",
+      "name": "Grain, Rice, Dal & Lentil Water-to-Grain Ratio Scaler",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/pressure-cooker-rice-water-ratio",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-294",
+      "slug": "wine-beer-party-drink-calc",
+      "name": "Beverage & Ice Quantity Estimator for Gatherings",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/wine-beer-party-drink-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-295",
+      "slug": "ramp-slope-ada-accessibility",
+      "name": "Wheelchair & Driveway Ramp Slope Gradient (1:12 ADA) Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/ramp-slope-ada-accessibility",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-296",
+      "slug": "candle-wax-fragrance-load",
+      "name": "DIY Candle Wax & Fragrance Oil Weight Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/candle-wax-fragrance-load",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-297",
+      "slug": "ketogenic-net-carbs-ratio",
+      "name": "Ketogenic Diet Fat, Protein & Net-Carb Ratio Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/ketogenic-net-carbs-ratio",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-298",
+      "slug": "lean-body-mass-boer-hume",
+      "name": "Lean Body Mass (Boer & Hume Formulas) Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/lean-body-mass-boer-hume",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-299",
+      "slug": "ideal-body-weight-waist-height",
+      "name": "Waist-to-Height Ratio (WHtR) & Ideal Weight Range Checker",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/ideal-body-weight-waist-height",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-300",
+      "slug": "wilks-dots-powerlifting-score",
+      "name": "Powerlifting DOTS & Bodyweight Strength Ratio Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/wilks-dots-powerlifting-score",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-301",
+      "slug": "running-pace-split-predictor",
+      "name": "Running Pace, 5K/10K/Half/Marathon Finish Time Predictor",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/running-pace-split-predictor",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-302",
+      "slug": "heart-rate-training-zones",
+      "name": "Heart Rate Training Zones (Karvonen HRR Method) Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/heart-rate-training-zones",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-303",
+      "slug": "vo2-max-cooper-rockport-est",
+      "name": "VO2 Max Fitness Estimator (Cooper 12-Min Run / Step Test)",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/vo2-max-cooper-rockport-est",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-304",
+      "slug": "calorie-deficit-weight-timeline",
+      "name": "Calorie Deficit & Realistic Weight Goal Timeline Planner",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/calorie-deficit-weight-timeline",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-305",
+      "slug": "caffeine-half-life-sleep-cutoff",
+      "name": "Caffeine Daily Intake & Sleep Cutoff Time Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/caffeine-half-life-sleep-cutoff",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-306",
+      "slug": "sleep-debt-recovery-planner",
+      "name": "Weekly Sleep Debt & Bedtime Window Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/sleep-debt-recovery-planner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-307",
+      "slug": "intermittent-fasting-window",
+      "name": "Intermittent Fasting (16:8, 18:6, 14:10) Meal Window Planner",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/intermittent-fasting-window",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-308",
+      "slug": "met-activity-calories-burned",
+      "name": "Exercise Calories Burned Estimator (METs Formula)",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/met-activity-calories-burned",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-309",
+      "slug": "glycemic-load-meal-checker",
+      "name": "Food Glycemic Load (GL) Estimator from GI & Carbs",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/glycemic-load-meal-checker",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-310",
+      "slug": "creatine-electrolyte-dosing",
+      "name": "Daily Fiber, Sodium & Creatine Intake Guideline Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/creatine-electrolyte-dosing",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-311",
+      "slug": "cycling-watts-per-kg-ftp",
+      "name": "Cycling Power-to-Weight (W/kg) & FTP Training Zones",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/cycling-watts-per-kg-ftp",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-312",
+      "slug": "blood-alcohol-bac-educational",
+      "name": "Educational Widmark Blood Alcohol Concentration (BAC) Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/blood-alcohol-bac-educational",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-313",
+      "slug": "eye-strain-20-20-20-screen-audit",
+      "name": "Daily Screen Time & 20-20-20 Eye Break Counter",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/eye-strain-20-20-20-screen-audit",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-314",
+      "slug": "sunscreen-spf-reapply-timer",
+      "name": "Sunscreen Quantity (2-Finger Rule) & Reapplication Planner",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/sunscreen-spf-reapply-timer",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-315",
+      "slug": "pregnancy-weight-gain-guide",
+      "name": "Pregnancy Healthy Weight Gain Range (IOM Guidelines)",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/pregnancy-weight-gain-guide",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-316",
+      "slug": "step-cadence-stride-length",
+      "name": "Stride Length, Walking Cadence & 10,000-Step Time Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/step-cadence-stride-length",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-317",
+      "slug": "ohms-law-power-circuit-calc",
+      "name": "Ohm's Law (V, I, R, P) Electrical Circuit Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/ohms-law-power-circuit-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-318",
+      "slug": "resistor-color-code-decoder",
+      "name": "4-Band & 5-Band Resistor Color Code Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/resistor-color-code-decoder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-319",
+      "slug": "ideal-gas-law-pv-nrt",
+      "name": "Ideal Gas Law (PV = nRT) Chemistry Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/ideal-gas-law-pv-nrt",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-320",
+      "slug": "ph-poh-hydronium-calculator",
+      "name": "pH, pOH, [H+] & [OH-] Acid-Base Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/ph-poh-hydronium-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-321",
+      "slug": "half-life-radioactive-decay",
+      "name": "Exponential & Radioactive Half-Life Decay Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/half-life-radioactive-decay",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-322",
+      "slug": "projectile-motion-range-height",
+      "name": "Projectile Motion Range, Max Height & Flight Time",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/projectile-motion-range-height",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-323",
+      "slug": "kinetic-potential-energy-calc",
+      "name": "Kinetic Energy, Potential Energy & Momentum Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/kinetic-potential-energy-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-324",
+      "slug": "prime-factorization-gcd-lcm",
+      "name": "GCD, LCM & Prime Factorization Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/prime-factorization-gcd-lcm",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-325",
+      "slug": "logarithm-antilog-base-calc",
+      "name": "Logarithm (log10, ln, log2, Custom Base) & Antilog Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/logarithm-antilog-base-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-326",
+      "slug": "golden-ratio-fibonacci-checker",
+      "name": "Golden Ratio (Phi 1.618) & Fibonacci Sequence Generator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/golden-ratio-fibonacci-checker",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-327",
+      "slug": "sphere-cone-cylinder-volume",
+      "name": "3D Geometry Volume & Surface Area (Cylinder, Cone, Sphere)",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/sphere-cone-cylinder-volume",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-328",
+      "slug": "bayes-theorem-probability-calc",
+      "name": "Bayes' Theorem Conditional Probability Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/bayes-theorem-probability-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-329",
+      "slug": "snells-law-refraction-angle",
+      "name": "Snell's Law Optics Refraction & Critical Angle Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/snells-law-refraction-angle",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-330",
+      "slug": "cookie-consent-audit-checklist",
+      "name": "GDPR / DPDP Privacy Compliance Readiness Scorer",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/cookie-consent-audit-checklist",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-331",
+      "slug": "backup-3-2-1-storage-planner",
+      "name": "3-2-1 Backup Strategy Storage & Cost Planner",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/backup-3-2-1-storage-planner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-332",
+      "slug": "raid-storage-capacity-calc",
+      "name": "RAID 0, 1, 5, 6, 10 Usable Storage & Fault Tolerance Calculator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/raid-storage-capacity-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-333",
+      "slug": "job-offer-total-comp-compare",
+      "name": "Job Offer Total Compensation & In-Hand Comparator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/job-offer-total-comp-compare",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-334",
+      "slug": "work-experience-duration-calc",
+      "name": "Total Work Experience Duration Calculator (Years & Months)",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/work-experience-duration-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-335",
+      "slug": "notice-period-last-working-day",
+      "name": "Notice Period Last Working Day (LWD) Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/notice-period-last-working-day",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-336",
+      "slug": "salary-negotiation-counter-offer",
+      "name": "Salary Negotiation Counter-Offer & Anchor Calculator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/salary-negotiation-counter-offer",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-337",
+      "slug": "relocation-cost-of-living-adjuster",
+      "name": "City Relocation Salary Equivalent & Cost-of-Living Adjuster",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/relocation-cost-of-living-adjuster",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-338",
+      "slug": "pto-leave-accrual-planner",
+      "name": "Annual PTO / Paid Leave Accrual & Year-End Balance Planner",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/pto-leave-accrual-planner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-339",
+      "slug": "contractor-w2-ft-rate-converter",
+      "name": "Full-Time Salary vs Independent Contractor Hourly Rate",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/contractor-w2-ft-rate-converter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-340",
+      "slug": "interview-prep-countdown-plan",
+      "name": "Technical & Case Interview Prep Schedule Planner",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/interview-prep-countdown-plan",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-341",
+      "slug": "career-sabbatical-savings-runway",
+      "name": "Career Break / Sabbatical Financial Runway Calculator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/career-sabbatical-savings-runway",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-342",
+      "slug": "shift-differential-night-pay",
+      "name": "Night Shift Differential & Weekend Overtime Pay Calculator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/shift-differential-night-pay",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-343",
+      "slug": "skill-upskilling-course-roi",
+      "name": "Certification / Bootcamp Tuition Payback & ROI Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/skill-upskilling-course-roi",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-344",
+      "slug": "baby-diaper-formula-monthly-cost",
+      "name": "Newborn Baby Diaper & Essentials Monthly Budget Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/baby-diaper-formula-monthly-cost",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-345",
+      "slug": "shared-chores-fairness-rotator",
+      "name": "Household Chores Weekly Time & Fairness Splitter",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/shared-chores-fairness-rotator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-346",
+      "slug": "pet-lifetime-ownership-cost",
+      "name": "Dog / Cat Annual & Lifetime Ownership Cost Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/pet-lifetime-ownership-cost",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-347",
+      "slug": "home-downpayment-timeline-couple",
+      "name": "First Home Down Payment & Closing Cost Savings Timeline",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/home-downpayment-timeline-couple",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-348",
+      "slug": "commute-carbon-footprint-calc",
+      "name": "Daily Commute & Flight CO2 Carbon Footprint Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/commute-carbon-footprint-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-349",
+      "slug": "plastic-bottle-waste-savings",
+      "name": "Reusable Bottle & Bag Plastic Waste Reduction Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/plastic-bottle-waste-savings",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-350",
+      "slug": "led-bulb-upgrade-savings",
+      "name": "LED vs Incandescent / CFL Bulb Energy & CO2 Savings",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/led-bulb-upgrade-savings",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-351",
+      "slug": "shower-water-conservation-calc",
+      "name": "Low-Flow Showerhead Water & Heating Energy Savings",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/shower-water-conservation-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-352",
+      "slug": "phantom-standby-power-cost",
+      "name": "Vampire / Standby Appliance Power Waste Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/phantom-standby-power-cost",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-353",
+      "slug": "digital-cloud-email-co2-est",
+      "name": "Paperless Office vs Printing Trees & Water Saved Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/digital-cloud-email-co2-est",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-354",
+      "slug": "compost-food-waste-diversion",
+      "name": "Home Composting Kitchen Waste Diversion & Soil Yield",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/compost-food-waste-diversion",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-355",
+      "slug": "solar-panel-count-roof-area",
+      "name": "Solar Panel Count & Roof Space Requirement Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/solar-panel-count-roof-area",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-356",
+      "slug": "ev-vs-ice-lifetime-co2",
+      "name": "Electric Vehicle vs Petrol Car Lifecycle CO2 & Cost",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/ev-vs-ice-lifetime-co2",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-357",
+      "slug": "tree-planting-carbon-offset-est",
+      "name": "Tree Planting Carbon Sequestration Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/tree-planting-carbon-offset-est",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-358",
+      "slug": "touch-target-dp-px-checker",
+      "name": "Mobile Touch Target (44px / 48dp) & Font Legibility Checker",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/touch-target-dp-px-checker",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-359",
+      "slug": "unit-circle-trig-radian-calc",
+      "name": "Trigonometry (sin, cos, tan) & Unit Circle Exact Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/unit-circle-trig-radian-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-360",
+      "slug": "blood-donation-eligibility-next",
+      "name": "Blood Donation Next Eligible Date Tracker (56/90 Days)",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/blood-donation-eligibility-next",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-361",
+      "slug": "json-schema-validator",
+      "name": "JSON Schema Validator & Structure Checker",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/json-schema-validator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-362",
+      "slug": "css-specificity-calculator",
+      "name": "CSS Selector Specificity Calculator (ID, Class, Element)",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/css-specificity-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-363",
+      "slug": "gitignore-template-generator",
+      "name": ".gitignore File Generator (Node, Python, Next.js, Java, Go)",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/gitignore-template-generator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-364",
+      "slug": "env-file-validator-formatter",
+      "name": ".env Environment Variable Validator & Duplicate Finder",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/env-file-validator-formatter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-365",
+      "slug": "curl-to-fetch-converter",
+      "name": "cURL Command to JavaScript fetch() & Python requests Converter",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/curl-to-fetch-converter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-366",
+      "slug": "http-header-parser-analyzer",
+      "name": "HTTP Request & Response Headers Security Analyzer",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/http-header-parser-analyzer",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-367",
+      "slug": "cidr-subnet-mask-calculator",
+      "name": "IPv4 CIDR Subnet Mask, Host Range & Broadcast Calculator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/cidr-subnet-mask-calculator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-368",
+      "slug": "jwt-header-payload-inspector",
+      "name": "JWT Expiration, Claims & Signature Structure Inspector",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/jwt-header-payload-inspector",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-369",
+      "slug": "json-to-typescript-interface",
+      "name": "JSON to TypeScript Interface & Zod Schema Generator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/json-to-typescript-interface",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-370",
+      "slug": "csv-to-sql-insert-generator",
+      "name": "CSV / TSV to SQL INSERT Statement Generator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/csv-to-sql-insert-generator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-371",
+      "slug": "semver-version-comparator",
+      "name": "Semantic Versioning (SemVer) Comparator & Range Checker",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/semver-version-comparator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-372",
+      "slug": "graphql-query-formatter",
+      "name": "GraphQL Query Formatter, Minifier & Variable Extractor",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/graphql-query-formatter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-373",
+      "slug": "url-query-params-editor",
+      "name": "URL Query String Parser & Parameter Builder",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/url-query-params-editor",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-374",
+      "slug": "cron-next-runs-predictor",
+      "name": "Cron Expression Humanizer & Next 10 Run Times",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/cron-next-runs-predictor",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-375",
+      "slug": "svg-path-optimizer-previewer",
+      "name": "SVG Markup Cleaner, Minifier & Data-URI Converter",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/svg-path-optimizer-previewer",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-376",
+      "slug": "docker-compose-port-env-checker",
+      "name": "YAML Indentation Validator & Key Path Explorer",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/docker-compose-port-env-checker",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-377",
+      "slug": "string-escape-unescape-tool",
+      "name": "JSON, JavaScript, SQL & Regex String Escape / Unescape",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/string-escape-unescape-tool",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-378",
+      "slug": "hmac-signature-generator",
+      "name": "HMAC-SHA256 / SHA512 Webhook Signature Generator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/hmac-signature-generator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-379",
+      "slug": "aes-gcm-local-text-encryptor",
+      "name": "AES-256-GCM Browser-Local Text Encryptor & Decryptor",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/aes-gcm-local-text-encryptor",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-380",
+      "slug": "color-palette-tailwind-scales",
+      "name": "Hex Color to 50–950 Shade Scale & CSS Variables Generator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/color-palette-tailwind-scales",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-381",
+      "slug": "jwt-token-size-overhead",
+      "name": "HTTP Cookie & Payload Base64 Size Overhead Calculator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/jwt-token-size-overhead",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-382",
+      "slug": "robots-meta-directive-builder",
+      "name": "ASCII / Hex / UTF-8 Byte Inspector & Codepoint Viewer",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/robots-meta-directive-builder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-383",
+      "slug": "markdown-table-generator",
+      "name": "CSV / TSV to GitHub-Flavored Markdown Table Generator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/markdown-table-generator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-384",
+      "slug": "lorem-json-mock-records",
+      "name": "Deterministic JSON Mock User & Product Array Generator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/lorem-json-mock-records",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-385",
+      "slug": "duplicate-line-remover-sorter",
+      "name": "Remove Duplicate Lines, Sort & Trim Text Tool",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/duplicate-line-remover-sorter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-386",
+      "slug": "slugify-url-filename-cleaner",
+      "name": "Bulk Title-to-URL Slug & Clean Filename Converter",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/slugify-url-filename-cleaner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-387",
+      "slug": "word-frequency-ngram-analyzer",
+      "name": "Word Frequency & Top Phrase (1-gram / 2-gram) Counter",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/word-frequency-ngram-analyzer",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-388",
+      "slug": "email-phone-url-extractor",
+      "name": "Extract Emails, URLs & Phone Numbers from Raw Text",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/email-phone-url-extractor",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-389",
+      "slug": "find-replace-regex-bulk",
+      "name": "Bulk Find & Replace (Plain Text & Regex) Editor",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/find-replace-regex-bulk",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-390",
+      "slug": "line-prefix-suffix-wrapper",
+      "name": "Add Prefix, Suffix, Line Numbers or Quotes to Lines",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/line-prefix-suffix-wrapper",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-391",
+      "slug": "reading-speaking-time-estimator",
+      "name": "Speech, Presentation & Reading Time Estimator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/reading-speaking-time-estimator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-392",
+      "slug": "readability-flesch-kincaid-scorer",
+      "name": "Flesch-Kincaid Readability & Grade Level Checker",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/readability-flesch-kincaid-scorer",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-393",
+      "slug": "smart-quotes-typography-fixer",
+      "name": "Smart Quotes, Em-Dash & Whitespace Typography Fixer",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/smart-quotes-typography-fixer",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-394",
+      "slug": "title-case-ap-chicago-formatter",
+      "name": "AP & Chicago Style Title Case Headline Formatter",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/title-case-ap-chicago-formatter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-395",
+      "slug": "invisible-unicode-whitespace-detector",
+      "name": "Zero-Width & Hidden Unicode Character Detector/Cleaner",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/invisible-unicode-whitespace-detector",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-396",
+      "slug": "csv-column-extractor-joiner",
+      "name": "CSV Column Extractor & Delimiter Switcher (CSV ↔ TSV ↔ Pipe)",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/csv-column-extractor-joiner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-397",
+      "slug": "reverse-text-palindrome-checker",
+      "name": "Text Reverser, Word Flipper & Line Order Inverter",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/reverse-text-palindrome-checker",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-398",
+      "slug": "morse-code-translator",
+      "name": "Text to Morse Code & Morse Decoder",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/morse-code-translator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-399",
+      "slug": "nato-phonetic-alphabet-speller",
+      "name": "NATO Phonetic Alphabet Speller (Alpha Bravo Charlie)",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/nato-phonetic-alphabet-speller",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-400",
+      "slug": "acrostic-list-alphabetizer",
+      "name": "Comma-Separated List to Bullet / Numbered List Converter",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/acrostic-list-alphabetizer",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-401",
+      "slug": "passive-voice-adverb-highlighter",
+      "name": "Passive Voice, Weak Adverb & Long Sentence Checker",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/passive-voice-adverb-highlighter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-402",
+      "slug": "bib-apa-mla-citation-formatter",
+      "name": "APA 7th & MLA 9th Website/Book Citation Generator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/bib-apa-mla-citation-formatter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-403",
+      "slug": "syllable-haiku-line-checker",
+      "name": "Syllable Counter & Haiku (5-7-5) Poetry Checker",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/syllable-haiku-line-checker",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-404",
+      "slug": "markdown-toc-heading-extractor",
+      "name": "Markdown Table of Contents (TOC) & Heading Extractor",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/markdown-toc-heading-extractor",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-405",
+      "slug": "character-byte-utf16-counter",
+      "name": "UTF-8 Byte Length, SMS Segment & GSM-7 Counter",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/character-byte-utf16-counter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-406",
+      "slug": "number-to-english-words-intl",
+      "name": "International Number to Words (Million / Billion Format)",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/number-to-english-words-intl",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-407",
+      "slug": "upside-down-zalgo-unicode-text",
+      "name": "Unicode Bold, Italic, Monospace & Strikethrough Text Styler",
+      "hub": "social",
+      "category": "Daily",
+      "url": "/tools/social/upside-down-zalgo-unicode-text",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-408",
+      "slug": "email-subject-line-grader",
+      "name": "Email Subject Line Length, Spam-Word & Mobile Previewer",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/email-subject-line-grader",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-409",
+      "slug": "srt-transcript-clean-text",
+      "name": "SRT / VTT Subtitle Timestamp Stripper to Plain Transcript",
+      "hub": "media",
+      "category": "Daily",
+      "url": "/tools/media/srt-transcript-clean-text",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-410",
+      "slug": "pdf-file-inspector-metadata",
+      "name": "Local PDF File Size, Header & Page Count Inspector",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/pdf-file-inspector-metadata",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-411",
+      "slug": "booklet-imposition-page-order",
+      "name": "Booklet Print Imposition & 4-Up Page Order Calculator",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/booklet-imposition-page-order",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-412",
+      "slug": "invoice-pdf-line-item-builder",
+      "name": "Quick Plain-Text / Markdown Receipt & Bill Formatter",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/invoice-pdf-line-item-builder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-413",
+      "slug": "nda-clause-checklist-builder",
+      "name": "Contract & NDA Essential Clause Readiness Checker",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/nda-clause-checklist-builder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-414",
+      "slug": "meeting-minutes-mom-formatter",
+      "name": "Meeting Minutes (MoM) & Action Items Formatter",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/meeting-minutes-mom-formatter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-415",
+      "slug": "sop-standard-procedure-builder",
+      "name": "Standard Operating Procedure (SOP) Document Outliner",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/sop-standard-procedure-builder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-416",
+      "slug": "cover-letter-structure-builder",
+      "name": "Job Cover Letter Structured Draft Builder",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/cover-letter-structure-builder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-417",
+      "slug": "resignation-letter-formatter",
+      "name": "Professional Resignation & Notice Period Letter Generator",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/resignation-letter-formatter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-418",
+      "slug": "rent-receipt-text-generator",
+      "name": "Monthly House Rent Receipt Formatter (HRA Proof)",
+      "hub": "india",
+      "category": "India",
+      "url": "/tools/india/rent-receipt-text-generator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-419",
+      "slug": "ocr-text-cleanup-formatter",
+      "name": "PDF Copy-Paste Line-Break & Hyphenation Fixer",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/ocr-text-cleanup-formatter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-420",
+      "slug": "certificate-serial-number-batch",
+      "name": "Batch Certificate / Voucher Serial ID Generator",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/certificate-serial-number-batch",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-421",
+      "slug": "press-release-ap-formatter",
+      "name": "Press Release (FOR IMMEDIATE RELEASE) Formatter",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/press-release-ap-formatter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-422",
+      "slug": "project-brief-prd-outliner",
+      "name": "One-Page Product Requirements (PRD) Outliner",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/project-brief-prd-outliner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-423",
+      "slug": "bug-report-markdown-formatter",
+      "name": "GitHub / Jira Bug Report Markdown Formatter",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/bug-report-markdown-formatter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-424",
+      "slug": "changelog-release-notes-builder",
+      "name": "Keep-a-Changelog Release Notes Formatter",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/changelog-release-notes-builder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-425",
+      "slug": "consent-privacy-notice-checker",
+      "name": "Document PII Redaction Checklist (Email/Phone/ID Scanner)",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/consent-privacy-notice-checker",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-426",
+      "slug": "shipping-label-manifest-csv",
+      "name": "Packing Slip & Order Manifest Text Formatter",
+      "hub": "business",
+      "category": "Business",
+      "url": "/tools/business/shipping-label-manifest-csv",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-427",
+      "slug": "svg-placeholder-image-generator",
+      "name": "Lightweight SVG Placeholder Image & Data-URI Generator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/svg-placeholder-image-generator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-428",
+      "slug": "css-image-filter-builder",
+      "name": "CSS Image Filter & Backdrop-Filter Code Generator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/css-image-filter-builder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-429",
+      "slug": "responsive-srcset-sizes-calc",
+      "name": "Responsive HTML <img srcset> & Breakpoint Width Generator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/responsive-srcset-sizes-calc",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-430",
+      "slug": "favicon-manifest-icon-json",
+      "name": "PWA manifest.json Icons & HTML Link Tag Generator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/favicon-manifest-icon-json",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-431",
+      "slug": "hex-rgb-cmyk-print-converter",
+      "name": "HEX / RGB to CMYK Print Color Converter",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/hex-rgb-cmyk-print-converter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-432",
+      "slug": "audio-tone-frequency-generator",
+      "name": "Browser Web-Audio Sine/Square Test Tone & Speaker Tester",
+      "hub": "media",
+      "category": "Daily",
+      "url": "/tools/media/audio-tone-frequency-generator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-433",
+      "slug": "srt-subtitle-time-shifter",
+      "name": "SRT Subtitle Delay / Sync Time Shifter (+/- Seconds)",
+      "hub": "media",
+      "category": "Daily",
+      "url": "/tools/media/srt-subtitle-time-shifter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-434",
+      "slug": "faq-schema-jsonld-generator",
+      "name": "FAQPage JSON-LD Structured Data Generator",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/faq-schema-jsonld-generator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-435",
+      "slug": "howto-product-schema-generator",
+      "name": "Product & LocalBusiness JSON-LD Schema Generator",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/howto-product-schema-generator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-436",
+      "slug": "serp-pixel-width-checker",
+      "name": "Google Title & Meta Description Pixel Width Checker",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/serp-pixel-width-checker",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-437",
+      "slug": "canonical-hreflang-tag-builder",
+      "name": "Multi-Region Hreflang & Canonical Tag Matrix Generator",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/canonical-hreflang-tag-builder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-438",
+      "slug": "htaccess-nginx-redirect-builder",
+      "name": "301 / 302 Redirect Rule Generator (.htaccess & Nginx)",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/htaccess-nginx-redirect-builder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-439",
+      "slug": "robots-disallow-pattern-tester",
+      "name": "Robots.txt Path Allow / Disallow Rule Tester",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/robots-disallow-pattern-tester",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-440",
+      "slug": "keyword-permutation-combiner",
+      "name": "SEO Long-Tail Keyword Combiner & Permutation Builder",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/keyword-permutation-combiner",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-441",
+      "slug": "anchor-text-distribution-audit",
+      "name": "Backlink Anchor Text Ratio & Diversity Analyzer",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/anchor-text-distribution-audit",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-442",
+      "slug": "internal-link-html-extractor",
+      "name": "HTML Anchor & Image Alt-Attribute Extractor",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/internal-link-html-extractor",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-443",
+      "slug": "utm-bulk-campaign-sheet",
+      "name": "Bulk Multi-Channel UTM Campaign URL Generator",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/utm-bulk-campaign-sheet",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-444",
+      "slug": "local-seo-nap-consistency",
+      "name": "Local SEO NAP (Name, Address, Phone) Consistency Checker",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/local-seo-nap-consistency",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-445",
+      "slug": "meta-robots-x-robots-builder",
+      "name": "Meta Robots & X-Robots-Tag Directive Builder",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/meta-robots-x-robots-builder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-446",
+      "slug": "youtube-timestamp-chapter-builder",
+      "name": "YouTube Video Chapters & Timestamp Description Formatter",
+      "hub": "social",
+      "category": "Daily",
+      "url": "/tools/social/youtube-timestamp-chapter-builder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-447",
+      "slug": "hashtag-cleaner-deduplicator",
+      "name": "Social Hashtag Formatter, Deduplicator & Count Checker",
+      "hub": "social",
+      "category": "Daily",
+      "url": "/tools/social/hashtag-cleaner-deduplicator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-448",
+      "slug": "x-twitter-thread-splitter",
+      "name": "Long Post to X / Threads / Bluesky Thread Splitter",
+      "hub": "social",
+      "category": "Daily",
+      "url": "/tools/social/x-twitter-thread-splitter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-449",
+      "slug": "linkedin-post-hook-fold-preview",
+      "name": "LinkedIn Post 'See More' Fold & Hook Line Previewer",
+      "hub": "social",
+      "category": "Daily",
+      "url": "/tools/social/linkedin-post-hook-fold-preview",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-450",
+      "slug": "instagram-line-break-spacer",
+      "name": "Instagram & Facebook Clean Caption Line-Break Formatter",
+      "hub": "social",
+      "category": "Daily",
+      "url": "/tools/social/instagram-line-break-spacer",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-451",
+      "slug": "youtube-ab-title-length-check",
+      "name": "YouTube Video Title Truncation & Mobile Previewer",
+      "hub": "social",
+      "category": "Daily",
+      "url": "/tools/social/youtube-ab-title-length-check",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-452",
+      "slug": "podcast-show-notes-formatter",
+      "name": "Podcast Episode Show Notes & Guest Bio Formatter",
+      "hub": "social",
+      "category": "Daily",
+      "url": "/tools/social/podcast-show-notes-formatter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-453",
+      "slug": "discord-markdown-timestamp",
+      "name": "Discord Dynamic Timestamp (<t:UNIX:F>) Tag Generator",
+      "hub": "social",
+      "category": "Daily",
+      "url": "/tools/social/discord-markdown-timestamp",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-454",
+      "slug": "qr-vcard-contact-builder",
+      "name": "vCard (.vcf) Digital Business Card Text Generator",
+      "hub": "social",
+      "category": "Daily",
+      "url": "/tools/social/qr-vcard-contact-builder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-455",
+      "slug": "ics-calendar-invite-builder",
+      "name": "iCalendar (.ics) Event Invite File Generator",
+      "hub": "social",
+      "category": "Daily",
+      "url": "/tools/social/ics-calendar-invite-builder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-456",
+      "slug": "mailto-link-prefill-builder",
+      "name": "HTML mailto: Link Generator with Subject & Body",
+      "hub": "social",
+      "category": "Daily",
+      "url": "/tools/social/mailto-link-prefill-builder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-457",
+      "slug": "whatsapp-click-to-chat-link",
+      "name": "Prefilled WhatsApp & Telegram Click-to-Chat Link Builder",
+      "hub": "social",
+      "category": "Daily",
+      "url": "/tools/social/whatsapp-click-to-chat-link",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-458",
+      "slug": "carousel-slide-word-budget",
+      "name": "Instagram / LinkedIn Carousel Slide Text Density Checker",
+      "hub": "social",
+      "category": "Daily",
+      "url": "/tools/social/carousel-slide-word-budget",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-459",
+      "slug": "aadhaar-pan-mask-format-check",
+      "name": "Indian PAN & GSTIN Format & Checksum Validator",
+      "hub": "india",
+      "category": "India",
+      "url": "/tools/india/aadhaar-pan-mask-format-check",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-460",
+      "slug": "indian-pin-state-zone-lookup",
+      "name": "Indian 6-Digit PIN Code Postal Zone & Region Decoder",
+      "hub": "india",
+      "category": "India",
+      "url": "/tools/india/indian-pin-state-zone-lookup",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-461",
+      "slug": "intl-phone-e164-formatter",
+      "name": "International Phone Number (E.164) & Dialing Code Formatter",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/intl-phone-e164-formatter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-462",
+      "slug": "intl-date-format-localizer",
+      "name": "Global Date & Number Locale Formatter (Intl.DateTimeFormat)",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/intl-date-format-localizer",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-463",
+      "slug": "rtl-bidi-text-direction-checker",
+      "name": "RTL / LTR & Bidirectional Unicode Text Checker",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/rtl-bidi-text-direction-checker",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-464",
+      "slug": "i18n-json-translation-diff",
+      "name": "i18n Translation JSON Missing-Key Finder",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/i18n-json-translation-diff",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-465",
+      "slug": "currency-format-locale-preview",
+      "name": "Multi-Currency & Accounting Format Previewer",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/currency-format-locale-preview",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-466",
+      "slug": "voltage-plug-compatibility-guide",
+      "name": "Global Voltage (110V vs 230V) & Travel Plug Adapter Guide",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/voltage-plug-compatibility-guide",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-467",
+      "slug": "iso-country-currency-lookup",
+      "name": "ISO-3166 Country, ISO-4217 Currency & Language Code Finder",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/iso-country-currency-lookup",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-468",
+      "slug": "iban-bic-format-validator",
+      "name": "IBAN Bank Account Checksum (MOD-97) Validator",
+      "hub": "finance",
+      "category": "Finance",
+      "url": "/tools/finance/iban-bic-format-validator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-469",
+      "slug": "arabic-hindu-numeral-converter",
+      "name": "Western (0–9) to Eastern Arabic & Devanagari Numeral Converter",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/arabic-hindu-numeral-converter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-470",
+      "slug": "scientific-notation-sig-figs",
+      "name": "Scientific Notation & Significant Figures Counter",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/scientific-notation-sig-figs",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-471",
+      "slug": "molecular-weight-molar-mass",
+      "name": "Chemical Formula Molar Mass (g/mol) Calculator",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/molecular-weight-molar-mass",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-472",
+      "slug": "password-entropy-crack-time",
+      "name": "Password Entropy (Bits) & Brute-Force Crack Time Analyzer",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/password-entropy-crack-time",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-473",
+      "slug": "url-tracking-utm-stripper",
+      "name": "Clean URL Privacy Sanitizer (Strip utm_, fbclid, gclid)",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/url-tracking-utm-stripper",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-474",
+      "slug": "csp-content-security-policy-builder",
+      "name": "Content-Security-Policy (CSP) Header Generator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/csp-content-security-policy-builder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-475",
+      "slug": "sri-subresource-integrity-hash",
+      "name": "SRI (Subresource Integrity) SHA-384 / SHA-512 Hash Generator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/sri-subresource-integrity-hash",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-476",
+      "slug": "cors-header-config-generator",
+      "name": "CORS Headers Configurator (Express, Next.js, Nginx)",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/cors-header-config-generator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-477",
+      "slug": "passphrase-diceware-generator",
+      "name": "Crypto-Random Diceware Passphrase Generator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/passphrase-diceware-generator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-478",
+      "slug": "totp-backup-codes-generator",
+      "name": "2FA Recovery / One-Time Backup Codes Generator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/totp-backup-codes-generator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-479",
+      "slug": "phishing-url-homograph-checker",
+      "name": "URL Punycode / Homograph & Suspicious Subdomain Inspector",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/phishing-url-homograph-checker",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-480",
+      "slug": "spf-dmarc-dns-record-builder",
+      "name": "Email SPF & DMARC DNS TXT Record Generator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/spf-dmarc-dns-record-builder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-481",
+      "slug": "data-breach-password-masker",
+      "name": "Log & Config Secret Masker (API Key / Token Redactor)",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/data-breach-password-masker",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-482",
+      "slug": "pem-ssh-key-fingerprint-info",
+      "name": "PEM / Public Key Format & Block Header Inspector",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/pem-ssh-key-fingerprint-info",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-483",
+      "slug": "file-hash-verify-comparator",
+      "name": "SHA-256 / SHA-512 Checksum Verifier (Compare Two Hashes)",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/file-hash-verify-comparator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-484",
+      "slug": "resume-keyword-match-checker",
+      "name": "Resume vs Job Description (JD) Keyword Match Scorer",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/resume-keyword-match-checker",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-485",
+      "slug": "star-interview-answer-builder",
+      "name": "STAR Method Behavioral Interview Answer Outliner",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/star-interview-answer-builder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-486",
+      "slug": "cold-outreach-email-follow-up",
+      "name": "Recruiter Cold Email & Referral Request Formatter",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/cold-outreach-email-follow-up",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-487",
+      "slug": "linkedin-headline-character-builder",
+      "name": "LinkedIn Headline & Summary Hook Builder (220 Chars)",
+      "hub": "social",
+      "category": "Daily",
+      "url": "/tools/social/linkedin-headline-character-builder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-488",
+      "slug": "emergency-ice-contact-card",
+      "name": "Printable Emergency Medical & ICE Contact Card Formatter",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/emergency-ice-contact-card",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-489",
+      "slug": "wcag-contrast-ratio-checker",
+      "name": "WCAG 2.2 AA/AAA Color Contrast Ratio & Pass/Fail Checker",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/wcag-contrast-ratio-checker",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-490",
+      "slug": "aria-landmark-role-validator",
+      "name": "HTML Accessibility (Missing Alt, Label, Heading Jump) Auditor",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/aria-landmark-role-validator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-491",
+      "slug": "dyslexia-bionic-reading-formatter",
+      "name": "Bionic / Focus-Point Reading Text Formatter",
+      "hub": "lifestyle",
+      "category": "Daily",
+      "url": "/tools/lifestyle/dyslexia-bionic-reading-formatter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-492",
+      "slug": "braille-unicode-translator",
+      "name": "English Text to Grade-1 Unicode Braille Converter",
+      "hub": "education",
+      "category": "Education",
+      "url": "/tools/education/braille-unicode-translator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-493",
+      "slug": "text-complexity-plain-language",
+      "name": "Plain Language & Jargon Simplification Checker",
+      "hub": "seo",
+      "category": "SEO",
+      "url": "/tools/seo/text-complexity-plain-language",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-494",
+      "slug": "caption-reading-speed-wpm-check",
+      "name": "Subtitle & Closed-Caption Reading Speed (CPS / WPM) Checker",
+      "hub": "media",
+      "category": "Daily",
+      "url": "/tools/media/caption-reading-speed-wpm-check",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-495",
+      "slug": "screen-reader-abbr-acronym-exp",
+      "name": "Acronym & Abbreviation Expansion Checker for Screen Readers",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/screen-reader-abbr-acronym-exp",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-496",
+      "slug": "keyboard-shortcut-cheat-builder",
+      "name": "App Keyboard Shortcut Reference Table Generator",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/keyboard-shortcut-cheat-builder",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-497",
+      "slug": "color-blind-safe-palette-check",
+      "name": "CVD-Friendly Chart & UI Color Pair Checker",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/color-blind-safe-palette-check",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-498",
+      "slug": "qr-wifi-payload-generator",
+      "name": "Wi-Fi Network QR Payload (WIFI:T:WPA;...) String Builder",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/qr-wifi-payload-generator",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-499",
+      "slug": "markdown-checklist-task-counter",
+      "name": "Markdown Task List (- [x]) Progress & Completion Counter",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/markdown-checklist-task-counter",
+      "searchable": true,
+      "status": "Discovered"
+    },
+    {
+      "id": "cv-g500-500",
+      "slug": "base-converter-binary-octal-hex",
+      "name": "Arbitrary Radix Number Base Converter (Base 2 to Base 36)",
+      "hub": "developer",
+      "category": "Developer",
+      "url": "/tools/developer/base-converter-binary-octal-hex",
+      "searchable": true,
+      "status": "Discovered"
+    }
+  ]
+}

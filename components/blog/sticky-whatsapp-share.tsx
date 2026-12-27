@@ -13,7 +13,7 @@ function buildShareText(locale: ShareLocale, title: string, url: string) {
   return `📖 ${title}\n\nRead this on ContentVerse India 👇\n${url}\n\n#ContentVerse India`;
 }
 
-/** Sticky WhatsApp CTA after ~40% scroll — India forward culture. */
+/** Sticky WhatsApp CTA — India forward culture. */
 export function StickyWhatsAppShare({
   url,
   title,
@@ -21,22 +21,39 @@ export function StickyWhatsAppShare({
   url: string;
   title: string;
 }) {
-  const [visible, setVisible] = React.useState(false);
   const [locale, setLocale] = React.useState<ShareLocale>("hi");
+  const shareRef = React.useRef<HTMLDivElement>(null);
 
-  React.useEffect(() => {
-    const onScroll = () => {
-      const el = document.documentElement;
-      const max = el.scrollHeight - el.clientHeight;
-      const pct = max > 0 ? (el.scrollTop / max) * 100 : 0;
-      setVisible(pct >= 40 && pct < 92);
+  React.useLayoutEffect(() => {
+    const share = shareRef.current;
+    if (!share) return;
+
+    const update = () => {
+      const mobile = !window.matchMedia("(min-width: 768px)").matches;
+      const dock = document.querySelector<HTMLElement>(
+        "[data-floating-obstacle][data-a11y-exclude]"
+      );
+      const d = dock?.getBoundingClientRect();
+      const s = share.getBoundingClientRect();
+
+      if (mobile && d && d.width > 0 && d.height > 0 && d.left - s.left - 8 < 220) {
+        const scale =
+          (share as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom || 1;
+        const bottom = `${(document.documentElement.clientHeight - d.top + 8) / scale}px`;
+        if (share.style.bottom !== bottom) share.style.bottom = bottom;
+      } else if (share.style.bottom) {
+        share.style.bottom = "";
+      }
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
-  if (!visible) return null;
+    update();
+    window.addEventListener("resize", update);
+    const interval = window.setInterval(update, 300);
+    return () => {
+      window.removeEventListener("resize", update);
+      window.clearInterval(interval);
+    };
+  }, []);
 
   const href = `https://wa.me/?text=${encodeURIComponent(
     buildShareText(locale, title, url)
@@ -44,6 +61,9 @@ export function StickyWhatsAppShare({
 
   return (
     <div
+      ref={shareRef}
+      data-floating-obstacle
+      data-sticky-whatsapp
       className={cn(
         "fixed z-40 flex items-center gap-1.5 rounded-full border border-[#25D366]/35 bg-background/95 shadow-lg backdrop-blur-md",
         // Mobile: left side — clear of bottom nav + right chat/a11y FABs

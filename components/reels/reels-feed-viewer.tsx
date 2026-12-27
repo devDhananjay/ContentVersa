@@ -29,7 +29,7 @@ import { ReelCommentsPanel } from "@/components/reels/reel-comments-panel";
 
 const VIEWER_HEIGHT = "calc(100dvh - var(--site-header-offset))";
 const VIEWER_BG =
-  "bg-gradient-to-b from-background via-neon-purple/10 to-neon-pink/10";
+  "bg-transparent";
 const SWIPE_THRESHOLD_PX = 48;
 
 function getVisitorKey(): string {

@@ -7,6 +7,7 @@ import { resolveBlogCoverImage } from "@/lib/upload";
 import { BLOGS, getBlogBySlug as getMockBlogBySlug } from "@/lib/data/blogs";
 import { MIN_INDEXABLE_READING_MINUTES } from "@/lib/seo/crawl-policy";
 import { MERGE_BLOG_SLUGS } from "@/lib/seo/content-redirects";
+import { getNewsBriefingCover } from "@/lib/seo/news-editorial-cover";
 
 /** Public listings / homepage — hide thin, syndicated, nightly AI, and merged twins. */
 export const publicListingBlogWhere: Prisma.BlogWhereInput = {
@@ -71,7 +72,7 @@ export function mapDbBlogToBlog(blog: BlogWithRelations): Blog {
     title: blog.title,
     excerpt: blog.excerpt || "",
     content: blog.content,
-    coverImage: resolveBlogCoverImage(
+    coverImage: getNewsBriefingCover({ ...blog, category: blog.category?.slug }) ?? resolveBlogCoverImage(
       blog.coverImage || blog.category?.banner
     ),
     readingTime: blog.readingTime,
@@ -103,6 +104,7 @@ type BlogLiteRow = {
   title: string;
   excerpt: string | null;
   coverImage: string | null;
+  metaKeywords: string | null;
   readingTime: number;
   views: number;
   likesCount: number;
@@ -126,7 +128,7 @@ function mapLiteToBlog(row: BlogLiteRow): Blog {
     title: row.title,
     excerpt: row.excerpt || "",
     content: "",
-    coverImage: resolveBlogCoverImage(
+    coverImage: getNewsBriefingCover({ ...row, category: row.category?.slug }) ?? resolveBlogCoverImage(
       row.coverImage || row.category?.banner
     ),
     readingTime: row.readingTime,
@@ -163,6 +165,7 @@ const blogLiteSelect = {
   title: true,
   excerpt: true,
   coverImage: true,
+  metaKeywords: true,
   readingTime: true,
   views: true,
   likesCount: true,

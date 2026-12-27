@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
     }
 
     const url = `https://api.frankfurter.app/latest?amount=${encodeURIComponent(String(amount))}&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
-    const res = await fetch(url, { next: { revalidate: 3600 } });
+    const res = await fetch(url, { signal: req.signal, next: { revalidate: 3600 } });
     if (!res.ok) {
       return NextResponse.json({ error: "Rate lookup failed" }, { status: 502 });
     }

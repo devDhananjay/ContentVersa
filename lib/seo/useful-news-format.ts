@@ -10,41 +10,11 @@ export const USEFUL_NEWS_KEYWORD = "news-useful";
 const REQUIRED_HEADINGS = [
   "summary",
   "what happened",
-  "official source",
-  "impact for readers in india",
-  "what you can do next",
-  "confirmed and not confirmed",
   "sources",
 ] as const;
 
-const OFFICIAL_NAMES = [
-  "Supreme Court",
-  "High Court",
-  "Election Commission",
-  "Reserve Bank of India",
-  "SEBI",
-  "IRCTC",
-  "Indian Railways",
-  "Income Tax",
-  "GST Council",
-  "CBDT",
-  "CBI",
-  "Enforcement Directorate",
-  "NIA",
-  "IMD",
-  "ISRO",
-  "RBI",
-  "NITI Aayog",
-  "Parliament",
-  "Lok Sabha",
-  "Rajya Sabha",
-  "police",
-  "Ministry",
-];
-
 type TopicHelp = {
   match: RegExp;
-  steps: string[];
   tools: { href: string; label: string }[];
 };
 
@@ -52,11 +22,6 @@ const TOPIC_HELP: TopicHelp[] = [
   {
     match:
       /\b(train|railway|railways|irctc|pnr|vande bharat|rajdhani|shatabdi|platform)\b/i,
-    steps: [
-      "For a railway complaint, use the official RailMadad page: https://railmadad.indianrailways.gov.in",
-      "Indian Railways public helpline, where the issue is a rail service matter: 139",
-      "These are general official channels. This article does not confirm that a complaint was filed in this case.",
-    ],
     tools: [
       { href: "/tools/pnr-status", label: "PNR Status" },
       { href: "/tools/train-running-status", label: "Train Running Status" },
@@ -64,20 +29,12 @@ const TOPIC_HELP: TopicHelp[] = [
   },
   {
     match: /\b(income tax|itr|tds|tax refund|salary tax)\b/i,
-    steps: [
-      "Income-tax filing and refund status stay on the official portal: https://www.incometax.gov.in",
-      "This article does not confirm any individual tax result.",
-    ],
     tools: [
       { href: "/tools/salary-tax-calculator", label: "Salary Tax Calculator" },
     ],
   },
   {
     match: /\b(gst|gstin)\b/i,
-    steps: [
-      "GST registration and return information stay on the official portal: https://www.gst.gov.in",
-      "This article does not confirm any taxpayer's live GST status.",
-    ],
     tools: [
       { href: "/tools/gst-calculator", label: "GST Calculator" },
       { href: "/tools/pan-gstin-checker", label: "PAN / GSTIN Check" },
@@ -85,32 +42,24 @@ const TOPIC_HELP: TopicHelp[] = [
   },
   {
     match: /\b(ifsc|neft|rtgs|imps|bank branch)\b/i,
-    steps: [
-      "Match the bank branch from the IFSC printed by the bank before a transfer.",
-      "This article does not confirm that any transfer in the news has settled.",
-    ],
     tools: [{ href: "/tools/ifsc-finder", label: "IFSC Finder" }],
   },
   {
     match: /\b(emi|home loan|car loan|personal loan|repo rate)\b/i,
-    steps: [
-      "Loan EMI depends on the lender's sanctioned rate and tenure. Use the lender's own statement for the amount due.",
-    ],
     tools: [{ href: "/tools/emi-calculator", label: "EMI Calculator" }],
   },
   {
     match: /\b(voter|epic|electoral roll|election commission|lok sabha election)\b/i,
-    steps: [
-      "Voter-roll search stays on the Election Commission service: https://electoralsearch.eci.gov.in",
-      "This article does not confirm any person's enrolment.",
-    ],
     tools: [{ href: "/tools/election-info", label: "Voter ID / EPIC Check" }],
   },
 ];
 
 export function isUsefulNewsArticle(content: string): boolean {
-  const headings = sectionHeadings(content);
-  return REQUIRED_HEADINGS.every((heading) => headings.has(heading));
+  return hasRequiredSections(splitSections(content));
+}
+
+function hasRequiredSections(sections: Map<string, string>): boolean {
+  return REQUIRED_HEADINGS.every((heading) => Boolean(sections.get(heading)));
 }
 
 export type UsefulNewsSections = {
@@ -120,6 +69,8 @@ export type UsefulNewsSections = {
   impact: string;
   nextSteps: string;
   confirmed: string;
+  keyTakeaways: string;
+  whatTheySaid: string;
   relatedTools: string;
   sources: string;
 };
@@ -127,8 +78,8 @@ export type UsefulNewsSections = {
 export function parseUsefulNewsSections(
   content: string
 ): UsefulNewsSections | null {
-  if (!isUsefulNewsArticle(content)) return null;
   const sections = splitSections(content);
+  if (!hasRequiredSections(sections)) return null;
   return {
     summary: sections.get("summary") || "",
     whatHappened: sections.get("what happened") || "",
@@ -136,6 +87,8 @@ export function parseUsefulNewsSections(
     impact: sections.get("impact for readers in india") || "",
     nextSteps: sections.get("what you can do next") || "",
     confirmed: sections.get("confirmed and not confirmed") || "",
+    keyTakeaways: sections.get("key takeaways") || "",
+    whatTheySaid: sections.get("what they said") || "",
     relatedTools: sections.get("related tools") || "",
     sources: sections.get("sources") || "",
   };
@@ -159,153 +112,53 @@ export function applyUsefulNewsFormat(
   categorySlug: string
 ): string {
   const cleaned = redactPrivateIds(content.trim());
-  const source = sourceBlob(item);
-  const useful = isUsefulNewsArticle(cleaned)
+  const sections = splitSections(cleaned);
+  const useful = sections.get("summary") && sections.get("what happened")
     ? cleaned
-    : buildUsefulArticle(cleaned, item, categorySlug, source);
+    : buildUsefulArticle(cleaned);
 
-  return redactPrivateIds(
-    ensureSourcesAndTools(useful, item, `${source}\n${cleaned}`)
-  );
+  const tools = topicTools(`${item.title}\n${usefulNewsNarrative(useful)}\n${categorySlug}`);
+  const withTools = replaceSection(useful, "Related tools", tools.map(({ label, href }) => `- [${label}](${href})`).join("\n"));
+  return redactPrivateIds(replaceSection(withTools, "Sources", sourcesMarkdown(item)));
 }
 
-function buildUsefulArticle(
-  narrative: string,
-  item: ToiRssItem,
-  categorySlug: string,
-  source: string
-): string {
-  const story = narrative.trim() || source;
-  const summary = summarize(story);
-  const officials = namedOfficials(source);
-  const help = topicHelp(`${item.title}\n${source}\n${categorySlug}`);
-  const confirmed = confirmedBullets(story);
+export function segmentNewsSentences(text: string): string[] {
+  const plain = text.replace(/\s+/g, " ").trim();
+  const protectedQuotes = plain.replace(/“[^”]*”|"[^"]*"/g, (quote) => quote.replace(/[.!?]/g, "·"));
+  return [...new Intl.Segmenter("en-IN", { granularity: "sentence" }).segment(protectedQuotes)]
+    .map(({ index, segment }) => plain.slice(index, index + segment.length).trim())
+    .filter(Boolean);
+}
 
-  const parts = [
+function buildUsefulArticle(story: string): string {
+  const sentences = segmentNewsSentences(story.replace(/^#+[^\S\n]+.*$/gm, ""));
+  const summary = sentences.slice(0, 2).join(" ");
+  const takeaways = [...new Set(sentences.slice(2))]
+    .filter((sentence) => sentence.length >= 48 && sentence.length <= 240 && !summary.includes(sentence))
+    .slice(0, 3);
+  return [
     "## Summary",
     summary,
     "## What happened",
     story,
-    ...(officials.length
-      ? [
-          "## Official source",
-          `The source report names ${joinNames(officials)}. This article adds no official order, penalty, or statement that is absent from that report.`,
-        ]
-      : []),
-    ...(help.steps.length
-      ? [
-          "## What you can do next",
-          help.steps.map((step) => `- ${step}`).join("\n"),
-        ]
-      : []),
-    ...(confirmed.length
-      ? [
-          "## Key takeaways",
-          confirmed.map((line) => `- ${line}`).join("\n"),
-        ]
-      : []),
-    "## Related tools",
-    relatedToolsMarkdown(help.tools),
-    "## Sources",
-    sourcesMarkdown(item),
-  ];
-
-  return parts.join("\n\n");
+    ...(takeaways.length ? ["## Key takeaways", takeaways.map((line) => `- ${line}`).join("\n")] : []),
+  ].join("\n\n");
 }
 
-function ensureSourcesAndTools(
-  content: string,
-  item: ToiRssItem,
-  topicText: string
-): string {
-  const help = topicHelp(topicText);
-  let next = replaceSection(content, "Related tools", relatedToolsMarkdown(help.tools));
-  const sources = sectionBody(next, "sources");
-  if (!sources || (item.link && !sources.includes(item.link))) {
-    next = replaceSection(next, "Sources", sourcesMarkdown(item, sources));
-  }
-  return next.trim();
+function sourcesMarkdown(item: ToiRssItem): string {
+  const sourceDate = new Date(item.publishedAt ?? "");
+  const formattedDate = Number.isFinite(sourceDate.getTime())
+    ? new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeZone: "Asia/Kolkata" }).format(sourceDate)
+    : "";
+  return [
+    item.link ? `[Original reporting by The Times of India](<${item.link}>)` : "",
+    formattedDate ? `Source publication date · ${formattedDate}` : "",
+  ].filter(Boolean).join("\n\n");
 }
 
-function relatedToolsMarkdown(tools: { href: string; label: string }[]): string {
-  if (!tools.length) {
-    return "No matching ContentVerse tool is needed for this report.";
-  }
-  return tools.map((tool) => `- [${tool.label}](${tool.href})`).join("\n");
-}
-
-function sourcesMarkdown(item: ToiRssItem, existing?: string): string {
-  const lines = [
-    `- Original headline: ${item.title}`,
-    item.link ? `- Source report: ${item.link}` : "",
-    item.publishedAt ? `- Source date: ${item.publishedAt}` : "",
-  ].filter(Boolean);
-  const prior = (existing || "").trim();
-  if (prior && item.link && prior.includes(item.link)) return prior;
-  if (prior && !item.link) return prior;
-  return lines.join("\n");
-}
-
-function topicHelp(text: string): { steps: string[]; tools: { href: string; label: string }[] } {
-  const steps: string[] = [];
-  const tools: { href: string; label: string }[] = [];
-  const seen = new Set<string>();
-  for (const topic of TOPIC_HELP) {
-    if (!topic.match.test(text)) continue;
-    for (const step of topic.steps) {
-      if (!steps.includes(step)) steps.push(step);
-    }
-    for (const tool of topic.tools) {
-      if (seen.has(tool.href)) continue;
-      seen.add(tool.href);
-      tools.push(tool);
-    }
-  }
-  return { steps, tools };
-}
-
-function namedOfficials(source: string): string[] {
-  const found: string[] = [];
-  for (const name of OFFICIAL_NAMES) {
-    const re = new RegExp(`\\b${escapeRegExp(name)}\\b`, "i");
-    if (re.test(source) && !found.some((item) => item.toLowerCase() === name.toLowerCase())) {
-      found.push(name);
-    }
-  }
-  return found.slice(0, 4);
-}
-
-function confirmedBullets(story: string): string[] {
-  const plain = story
-    .replace(/^#+\s+.*$/gm, "")
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-    .replace(/\s+/g, " ")
-    .trim();
-  const sentences = plain
-    .split(/(?<=[.!?])\s+/)
-    .map((sentence) => sentence.trim())
-    .filter((sentence) => sentence.length > 40)
-    .slice(0, 4);
-  return sentences.length ? sentences : [plain.slice(0, 220) || "The source report is the basis for this article."];
-}
-
-function summarize(story: string): string {
-  const plain = story
-    .replace(/^#+\s+.*$/gm, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  const sentences = plain
-    .split(/(?<=[.!?])\s+/)
-    .map((sentence) => sentence.trim())
-    .filter(Boolean)
-    .slice(0, 3);
-  return sentences.join(" ") || plain.slice(0, 280);
-}
-
-function sourceBlob(item: ToiRssItem): string {
-  return [item.title, item.description || "", item.articleBody || ""]
-    .join("\n")
-    .trim();
+function topicTools(text: string): TopicHelp["tools"] {
+  const tools = TOPIC_HELP.filter((topic) => topic.match.test(text)).flatMap((topic) => topic.tools);
+  return [...new Map(tools.map((tool) => [tool.href, tool])).values()];
 }
 
 function splitSections(content: string): Map<string, string> {
@@ -322,14 +175,6 @@ function splitSections(content: string): Map<string, string> {
   return sections;
 }
 
-function sectionHeadings(content: string): Set<string> {
-  return new Set(splitSections(content).keys());
-}
-
-function sectionBody(content: string, heading: string): string {
-  return splitSections(content).get(heading.toLowerCase()) || "";
-}
-
 const SECTION_ORDER = [
   "summary",
   "what happened",
@@ -337,6 +182,8 @@ const SECTION_ORDER = [
   "impact for readers in india",
   "what you can do next",
   "confirmed and not confirmed",
+  "what they said",
+  "key takeaways",
   "related tools",
   "sources",
 ];
@@ -348,13 +195,17 @@ const SECTION_LABELS: Record<string, string> = {
   "impact for readers in india": "Impact for readers in India",
   "what you can do next": "What you can do next",
   "confirmed and not confirmed": "Confirmed and not confirmed",
+  "what they said": "What they said",
+  "key takeaways": "Key takeaways",
   "related tools": "Related tools",
   sources: "Sources",
 };
 
 function replaceSection(content: string, heading: string, body: string): string {
   const sections = splitSections(content);
-  sections.set(heading.toLowerCase(), body.trim());
+  const key = heading.toLowerCase();
+  if (body.trim()) sections.set(key, body.trim());
+  else sections.delete(key);
   const keys = [
     ...SECTION_ORDER.filter((key) => sections.has(key)),
     ...[...sections.keys()].filter((key) => !SECTION_ORDER.includes(key)),
@@ -373,14 +224,4 @@ function redactPrivateIds(text: string): string {
   return text
     .replace(/\b(?:aadhaar|aadhar)\s*(?:no\.?|number)?\s*[:#-]?\s*\d[\d\s-]{10,16}\d/gi, "Aadhaar number withheld")
     .replace(/\bPNR\s*(?:no\.?|number)?\s*[:#-]?\s*\d{10}\b/gi, "PNR withheld");
-}
-
-function joinNames(names: string[]): string {
-  if (names.length === 1) return names[0]!;
-  if (names.length === 2) return `${names[0]} and ${names[1]}`;
-  return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
-}
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }

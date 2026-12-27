@@ -30,7 +30,8 @@ export function ContentRecommendations({
   const key = displayedLinks.map(({ href }) => href).join("|");
   const heading = isFallback
     ? (locale === "hi" ? "ContentVerse के लोकप्रिय टूल" : "Popular tools on ContentVerse")
-    : (locale === "hi" ? "इस विषय से जुड़े टूल और गाइड" : "Explore this topic on ContentVerse");
+    : locale === "hi" ? "इस विषय से जुड़े टूल और गाइड"
+      : source === "news-story" ? "Tools and guides for this story" : "Explore this topic on ContentVerse";
 
   useEffect(() => {
     const node = element.current;

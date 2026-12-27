@@ -13,7 +13,7 @@ import { TrackPageVisit } from "@/components/site/track-page-visit";
 import { TrackPublicPageView } from "@/components/site/track-public-page-view";
 import { ScrollToTop } from "@/components/site/scroll-to-top";
 import { FloatingActionDock } from "@/components/site/floating-action-dock";
-import { HomeVersieBuddy } from "@/components/home/home-versie-buddy";
+import { GlobalWhatsAppShare } from "@/components/site/global-whatsapp-share";
 import { ToolDownloadGate } from "@/components/tools/tool-download-gate";
 import { SwRegister } from "@/components/pwa/sw-register";
 import { NavigationProgress } from "@/components/ui/navigation-progress";
@@ -38,7 +38,7 @@ export function AppEffects() {
           <PushForeground />
           <EditorialPush mode="prompt" />
           <FloatingActionDock />
-          <HomeVersieBuddy />
+          <GlobalWhatsAppShare />
           <SwRegister />
           <ToolDownloadGate />
           <CookieConsentBanner />

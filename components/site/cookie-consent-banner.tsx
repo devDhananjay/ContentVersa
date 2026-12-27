@@ -34,6 +34,7 @@ export function CookieConsentBanner() {
   return (
     <aside
       aria-label="Cookie preferences"
+      data-floating-obstacle
       className="fixed bottom-4 left-4 right-4 z-40 mx-auto max-w-xl rounded-2xl border bg-card/95 p-4 shadow-xl backdrop-blur sm:left-auto sm:right-4"
     >
       <div className="flex items-start gap-3">

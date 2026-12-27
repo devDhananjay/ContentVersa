@@ -5,7 +5,9 @@ import { withLocalePrefix, type AppLocale } from "@/lib/i18n/config";
 export const TASK_FILLER_WORDS = new Set([
   "karni",
   "karna",
+  "karu",
   "karo",
+  "kaise",
   "krna",
   "krdo",
   "kar",
@@ -35,6 +37,7 @@ export const TASK_FILLER_WORDS = new Set([
   "use",
   "करनी",
   "करना",
+  "कैसे",
   "करो",
   "है",
   "हैं",
@@ -68,6 +71,14 @@ function preferSalaryCalculator(query: string, tools: ToolCatalogEntry[]): ToolC
 
 export function findToolsForTask(query: string, limit = 3): ToolCatalogEntry[] {
   const cleaned = stripTaskFillers(query);
+  const targetSize = cleaned.match(/\b(\d{1,3})\s*k\s*b\b|(?:^|\s)(\d{1,3})\s*के\s*बी/uim)?.slice(1).find(Boolean);
+  const isPhoto = /\b(photo|image|foto|jpg|jpeg|png|signature)\b|फोटो|इमेज|हस्ताक्षर/i.test(cleaned);
+  if (isPhoto && targetSize) {
+    const preset = getUnifiedToolCatalog().find(
+      (tool) => tool.status === "active" && tool.path === `/tools/docverse/compress-image-${targetSize}kb`,
+    );
+    if (preset) return [preset].slice(0, limit);
+  }
   const found = searchToolCatalog(cleaned, Math.max(limit, 6));
   return preferSalaryCalculator(cleaned, found).slice(0, limit);
 }

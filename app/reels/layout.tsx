@@ -34,7 +34,7 @@ export default function ReelsLayout({ children }: { children: React.ReactNode })
   }, []);
 
   return (
-    <div className="h-[calc(100dvh-var(--site-header-offset))] min-h-[320px] w-full overflow-hidden bg-gradient-to-b from-background via-neon-purple/10 to-neon-pink/10 flex flex-col">
+    <div className="h-[calc(100dvh-var(--site-header-offset))] min-h-[320px] w-full overflow-hidden bg-transparent flex flex-col">
       {children}
     </div>
   );

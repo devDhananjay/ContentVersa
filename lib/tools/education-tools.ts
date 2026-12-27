@@ -4,6 +4,9 @@ import { educationExtraPack } from "./packs/india-daily-health-tools";
 import { matrixEducationPack } from "./packs/converter-calculator-matrix";
 import { exp500Education } from "./packs/expansion-500-pack";
 import { topNotchEducationTools } from "./packs/top-notch-missing-tools";
+import { global500EducationCalc, global500EducationInteractive } from "./packs/global500";
+import { global1000EducationCalc } from "./packs/global1000/education";
+import { global3000MetaForHub } from "./packs/global3000/hub-meta";
 
 export const EDUCATION_TOOLS_PATH = "/tools/education";
 const UPDATED = "2026-12-10";
@@ -264,10 +267,14 @@ export const allEducationToolsMeta: VerseToolMeta[] = [
   ...matrixEducationPack,
   ...exp500Education,
   ...topNotchEducationTools,
+  ...global500EducationCalc,
+  ...global500EducationInteractive,
+  ...global1000EducationCalc,
+  ...global3000MetaForHub("education"),
   ...educationInteractiveTools,
 ];
 
-export const educationCalcMap = new Map([...educationCalcTools, ...unitMathPackEducation, ...educationExtraPack, ...matrixEducationPack, ...exp500Education, ...topNotchEducationTools].map((t) => [t.slug, t]));
+export const educationCalcMap = new Map([...educationCalcTools, ...unitMathPackEducation, ...educationExtraPack, ...matrixEducationPack, ...exp500Education, ...topNotchEducationTools, ...global500EducationCalc].map((t) => [t.slug, t]));
 
 export const existingEducationLinks = [
   { title: "Word & Reading Time Counter", path: "/tools/docverse/word-counter", description: "Count essay words, reading & speaking time" },

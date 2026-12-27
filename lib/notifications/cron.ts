@@ -13,6 +13,7 @@ import {
 } from "@/lib/email/templates";
 import { newsletterUnsubscribeUrl } from "@/lib/newsletter/subscribe";
 import { sendEditorialPush } from "@/lib/notifications/editorial-delivery";
+import { sendPushToAllSubscribers } from "@/lib/notifications/push";
 import { istDateKey } from "@/lib/notifications/alert-dispatch";
 import { buildPersonalizedDigestArticles } from "@/lib/notifications/weekly-digest-personal";
 import { stripHtml } from "@/lib/feeds/link-preview";
@@ -125,12 +126,12 @@ export async function sendTrendingArticleAlert() {
   if (!blog) return { sent: 0, emails: 0 };
 
   const link = `/blog/${blog.slug}`;
-  const push = trending ? await sendEditorialPush("trending", blog.slug, {
-    en: { ...articlePushCopy(blog, "Trending", "Read the full story on ContentVerse."), link },
-    hi: { ...articlePushCopy(blog, "ट्रेंडिंग", "ContentVerse पर पूरी खबर पढ़ें।"), link: `/hi${link}` },
-  }) : null;
+  const push = await sendPushToAllSubscribers(
+    { ...articlePushCopy(blog, "Trending", "Read the full story on ContentVerse."), link },
+    "trending",
+  );
   const activity = await notifyTrending(blog, since);
-  return { ...activity, push, pushSkipped: trending ? null : "no_recent_article" };
+  return { ...activity, push, pushSkipped: null };
 }
 
 async function notifyTrending(
@@ -207,10 +208,15 @@ export async function sendWeeklyDigest() {
   const date = new Date(`${istDateKey()}T12:00:00Z`);
   const daysSinceFriday = (date.getUTCDay() + 2) % 7;
   date.setUTCDate(date.getUTCDate() - daysSinceFriday);
-  const push = feature ? await sendEditorialPush("newsletter", date.toISOString().slice(0, 10), {
-    en: { ...articlePushCopy(feature, "Weekly newsletter", "Read this week’s featured article on ContentVerse."), link: `/blog/${feature.slug}` },
-    hi: { ...articlePushCopy(feature, "साप्ताहिक न्यूज़लेटर", "ContentVerse पर इस हफ़्ते का चुना हुआ लेख पढ़ें।"), link: `/hi/blog/${feature.slug}` },
-  }) : null;
+  const push = feature
+    ? await sendPushToAllSubscribers(
+        {
+          ...articlePushCopy(feature, "Weekly newsletter", "Read this week’s featured article on ContentVerse."),
+          link: `/blog/${feature.slug}`,
+        },
+        "newsletter",
+      )
+    : null;
 
   const weekAgo = new Date(Date.now() - 7 * 86400000);
   const digestSince = new Date(Date.now() - 6 * 86400000);
@@ -476,5 +482,14 @@ export async function sendMorningBriefing() {
     }
   );
 
-  return { sent: 0, emails };
+  const push = await sendPushToAllSubscribers(
+    {
+      title: `Morning Briefing · ${items[0].hub}`,
+      body: items.map((i) => i.title).slice(0, 2).join(" | ").slice(0, 155),
+      link: `/blog/${items[0].slug}`,
+    },
+    "trending",
+  );
+
+  return { sent: 0, emails, push };
 }

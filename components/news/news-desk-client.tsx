@@ -367,7 +367,7 @@ function NewsCard({
               : t("news.badgeLive", "Live")}
           </span>
           <span className="text-[11px] text-muted-foreground">
-            {formatRelative(card.publishedAt, dict)}
+            {card.publishedAt && formatRelative(card.publishedAt, dict)}
           </span>
         </div>
         <h2 className="font-display text-base font-bold leading-snug group-hover:text-red-600 dark:group-hover:text-red-400">

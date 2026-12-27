@@ -1,10 +1,13 @@
 import type { VerseToolMeta } from "./verse-types";
+import { global500SocialCalc, global500SocialInteractive } from "./packs/global500";
+import { global1000SocialCalc, global1000SocialInteractive } from "./packs/global1000/social";
+import { global3000MetaForHub } from "./packs/global3000/hub-meta";
 
 export const SOCIAL_TOOLS_PATH = "/tools/social";
 const UPDATED = "2026-12-11";
 
 export interface SocialToolDef extends VerseToolMeta {
-  kind: "whatsapp" | "creator" | "shortener-qr";
+  kind: "whatsapp" | "creator" | "shortener-qr" | "global500" | "global1000" | "global3000";
 }
 
 export const socialTools: SocialToolDef[] = [
@@ -38,6 +41,18 @@ export const socialTools: SocialToolDef[] = [
     lastUpdated: UPDATED,
     disclaimer: "Shortened URLs undergo scheme and hostname safety checks and may be disabled if reported for phishing or abuse.",
   },
+  ...[...global500SocialCalc, ...global500SocialInteractive].map((t): SocialToolDef => ({
+    ...t,
+    kind: "global500",
+  })),
+  ...[...global1000SocialCalc, ...global1000SocialInteractive].map((t): SocialToolDef => ({
+    ...t,
+    kind: "global1000",
+  })),
+  ...global3000MetaForHub("social").map((t): SocialToolDef => ({
+    ...t,
+    kind: "global3000",
+  })),
 ];
 
 export const socialToolsMap = new Map(socialTools.map((t) => [t.slug, t]));

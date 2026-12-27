@@ -1,0 +1,22 @@
+{
+  "verifiedAt": "2026-12-26T19:25:34.155Z",
+  "status": "PASS",
+  "baselineNonHubTools": 2021,
+  "global3000NewTools": 3014,
+  "totalCatalogEntries": 5049,
+  "totalNonHubTools": 5035,
+  "hubCount": 14,
+  "uniquePaths": 5049,
+  "global3000ByHub": {
+    "business": 126,
+    "developer": 229,
+    "education": 323,
+    "finance": 280,
+    "india": 52,
+    "lifestyle": 1920,
+    "media": 16,
+    "seo": 43,
+    "social": 25
+  },
+  "duplicateErrors": 0
+}

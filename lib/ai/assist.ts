@@ -1,3 +1,4 @@
+import { callOpenAIText } from "./openai-text";
 /**
  * AI writing helpers — Gemini (primary), OpenAI (fallback),
  * then smart heuristics when no API key is set.
@@ -53,35 +54,6 @@ type AssistInput = {
 
 export type AiSource = "gemini" | "openai" | "local";
 
-async function callOpenAI(system: string, user: string): Promise<string | null> {
-  const key = process.env.OPENAI_API_KEY?.trim();
-  if (!key) return null;
-
-  const res = await fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${key}`,
-    },
-    body: JSON.stringify({
-      model: process.env.OPENAI_MODEL || "gpt-4o-mini",
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user.slice(0, 12000) },
-      ],
-      max_tokens: 800,
-      temperature: 0.7,
-    }),
-    cache: "no-store",
-  });
-
-  if (!res.ok) return null;
-  const data = (await res.json()) as {
-    choices?: { message?: { content?: string } }[];
-  };
-  return data.choices?.[0]?.message?.content?.trim() || null;
-}
-
 async function callAiText(
   system: string,
   user: string,
@@ -91,7 +63,7 @@ async function callAiText(
     const gemini = await callGeminiText(system, user, maxTokens);
     if (gemini) return { text: gemini, source: "gemini" };
   }
-  const openai = await callOpenAI(system, user);
+  const openai = await callOpenAIText(system, user);
   if (openai) return { text: openai, source: "openai" };
   return { text: null, source: "local" };
 }

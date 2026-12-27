@@ -104,7 +104,7 @@ async function reversePlace(lat: number, lng: number): Promise<GeoPlace> {
   return { name: "Near you", latitude: lat, longitude: lng };
 }
 
-async function geocodeCity(city: string): Promise<GeoPlace | null> {
+async function geocodeCity(city: string, signal: AbortSignal): Promise<GeoPlace | null> {
   const geoUrl = new URL("https://geocoding-api.open-meteo.com/v1/search");
   geoUrl.searchParams.set("name", city);
   geoUrl.searchParams.set("count", "1");
@@ -112,12 +112,12 @@ async function geocodeCity(city: string): Promise<GeoPlace | null> {
   geoUrl.searchParams.set("format", "json");
   geoUrl.searchParams.set("countryCode", "IN");
 
-  const geoRes = await fetch(geoUrl.toString(), { next: { revalidate: 3600 } });
+  const geoRes = await fetch(geoUrl.toString(), { signal, next: { revalidate: 3600 } });
   const geo = (await geoRes.json()) as { results?: GeoPlace[] };
   return geo.results?.[0] ?? null;
 }
 
-async function fetchForecast(lat: number, lng: number) {
+async function fetchForecast(lat: number, lng: number, signal: AbortSignal) {
   const wUrl = new URL("https://api.open-meteo.com/v1/forecast");
   wUrl.searchParams.set("latitude", String(lat));
   wUrl.searchParams.set("longitude", String(lng));
@@ -132,7 +132,7 @@ async function fetchForecast(lat: number, lng: number) {
   wUrl.searchParams.set("timezone", "auto");
   wUrl.searchParams.set("forecast_days", "7");
 
-  const wRes = await fetch(wUrl.toString(), { next: { revalidate: 1800 } });
+  const wRes = await fetch(wUrl.toString(), { signal, next: { revalidate: 1800 } });
   if (!wRes.ok) throw new Error("Forecast failed");
   return wRes.json();
 }
@@ -154,7 +154,7 @@ export async function GET(req: NextRequest) {
       }
       place = await reversePlace(lat, lng);
     } else if (city && city.length >= 2) {
-      place = await geocodeCity(city);
+      place = await geocodeCity(city, req.signal);
       if (!place) {
         return NextResponse.json({ error: "City not found in India" }, { status: 404 });
       }
@@ -165,7 +165,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const weather = await fetchForecast(place.latitude, place.longitude);
+    const weather = await fetchForecast(place.latitude, place.longitude, req.signal);
 
     return NextResponse.json({
       place: {

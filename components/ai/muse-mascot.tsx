@@ -3,9 +3,10 @@
 import * as React from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ArrowRight, Sparkles, Volume2 } from "lucide-react";
+import { ArrowRight, MessageCircle, Sparkles, Volume2 } from "lucide-react";
 import { MascotEngine } from "@/lib/mascot/engine";
 import { MascotSpeechController } from "@/lib/mascot/speech";
+import { VERSIE_GREETING_RECORDING, versieGreetingMouthAt } from "@/lib/mascot/versie-recording";
 import { cn } from "@/lib/utils";
 
 const LazyVersie3DCanvas = dynamic(
@@ -25,11 +26,16 @@ const POSES: VersiePose[] = ["wave", "write", "idea"];
 
 export function VersieCartoon({
   pose = "wave",
+  look = "muse",
   className,
 }: {
   pose?: VersiePose;
+  look?: "classic" | "muse";
   className?: string;
 }) {
+  if (look === "muse") {
+    return <MuseVersieCartoon pose={pose} className={className} />;
+  }
   return (
     <svg
       viewBox="0 0 210 220"
@@ -186,6 +192,90 @@ export function VersieCartoon({
   );
 }
 
+function MuseVersieCartoon({
+  pose = "wave",
+  className,
+}: {
+  pose?: VersiePose;
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 210 250"
+      className={className}
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      aria-label="Versie, the ContentVerse India AI buddy"
+    >
+      <defs>
+        <radialGradient id="musePlushBody" cx="42%" cy="28%" r="72%">
+          <stop offset="0%" stopColor="#F7EFE3" />
+          <stop offset="60%" stopColor="#EBDCC8" />
+          <stop offset="100%" stopColor="#D8C4AB" />
+        </radialGradient>
+        <radialGradient id="museFace" cx="48%" cy="36%" r="64%">
+          <stop offset="0%" stopColor="#FFF8F0" />
+          <stop offset="78%" stopColor="#F6E7D6" />
+          <stop offset="100%" stopColor="#E8D0B8" />
+        </radialGradient>
+        <radialGradient id="museBlush" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#F2A0B4" stopOpacity="0.78" />
+          <stop offset="100%" stopColor="#F2A0B4" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      <ellipse cx="105" cy="240" rx="46" ry="8" fill="rgba(45, 35, 25, 0.16)" />
+      <path d="M72 207Q69 219 67 228Q65 240 82 240Q100 240 98 226L99 207Z" fill="url(#musePlushBody)" />
+      <path d="M138 207Q141 219 143 228Q145 240 128 240Q110 240 112 226L111 207Z" fill="url(#musePlushBody)" />
+
+      <path d="M76 127C61 130 52 157 48 179C45 193 49 205 58 205C69 205 74 191 76 174L89 135Z" fill="url(#musePlushBody)" />
+      {pose === "wave" ? (
+        <g className="cv-muse-wave">
+          <path d="M137 148C152 146 168 132 177 114C184 100 181 91 173 89C164 86 160 95 155 105L126 130Z" fill="url(#musePlushBody)" />
+        </g>
+      ) : (
+        <path d="M134 127C149 130 158 157 162 179C165 193 161 205 152 205C141 205 136 191 134 174L121 135Z" fill="url(#musePlushBody)" />
+      )}
+
+      <path d="M105 106C82 106 74 131 69 155C56 205 69 221 105 222C141 221 154 205 141 155C136 131 128 106 105 106Z" fill="url(#musePlushBody)" />
+      <ellipse cx="105" cy="86" rx="62" ry="58" fill="url(#musePlushBody)" />
+
+      <path d="M48 78c-10 8-12 28-2 38" fill="none" stroke="#EFE6D8" strokeWidth="14" strokeLinecap="round" />
+      <path d="M162 78c10 8 12 28 2 38" fill="none" stroke="#EFE6D8" strokeWidth="14" strokeLinecap="round" />
+      <circle cx="46" cy="96" r="16" fill="#EFE6D8" stroke="#E0B15A" strokeWidth="3.5" />
+      <circle cx="164" cy="96" r="16" fill="#EFE6D8" stroke="#E0B15A" strokeWidth="3.5" />
+      <path d="M62 52c10-22 76-22 86 0" fill="none" stroke="#EFE6D8" strokeWidth="10" strokeLinecap="round" />
+
+      <ellipse cx="105" cy="90" rx="40" ry="38" fill="#E4D2BC" />
+      <ellipse cx="105" cy="90" rx="36" ry="34" fill="url(#museFace)" />
+
+      <ellipse cx="78" cy="100" rx="11" ry="9" fill="url(#museBlush)" />
+      <ellipse cx="132" cy="100" rx="11" ry="9" fill="url(#museBlush)" />
+
+      <path d="M78 70c4-5 12-5 16 0" fill="none" stroke="#2C211C" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M116 70c4-5 12-5 16 0" fill="none" stroke="#2C211C" strokeWidth="2.2" strokeLinecap="round" />
+
+      {pose === "idea" ? (
+        <>
+          <path d="M80 86c4-8 14-8 18 0" fill="none" stroke="#1A120E" strokeWidth="3.2" strokeLinecap="round" />
+          <path d="M114 86c4-8 14-8 18 0" fill="none" stroke="#1A120E" strokeWidth="3.2" strokeLinecap="round" />
+        </>
+      ) : (
+        <g className="cv-versie-blink">
+          <ellipse cx="89" cy="86" rx="8.5" ry="10" fill="#1A120E" />
+          <ellipse cx="123" cy="86" rx="8.5" ry="10" fill="#1A120E" />
+          <circle cx="92" cy="82" r="2.4" fill="#FFFFFF" />
+          <circle cx="86.5" cy="90" r="1.3" fill="#FFFFFF" />
+          <circle cx="126" cy="82" r="2.4" fill="#FFFFFF" />
+          <circle cx="120.5" cy="90" r="1.3" fill="#FFFFFF" />
+        </g>
+      )}
+
+      <path d="M96 104c4 6 16 6 20 0" fill="none" stroke="#2A1C18" strokeWidth="2.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function MuseHeroCard() {
   const engine = React.useMemo(() => new MascotEngine(), []);
   const speech = React.useMemo(() => new MascotSpeechController(engine), [engine]);
@@ -212,19 +302,28 @@ export function MuseHeroCard() {
             </span>
             <button
               type="button"
-              onClick={() =>
-                speech.speak("Namaste! Main Versie hoon — aapka ContentVerse AI buddy. Poochho kuch bhi!", {
-                  emotion: "happy",
-                })
-              }
+              onClick={() => {
+                speech.playRecording(VERSIE_GREETING_RECORDING, {
+                  mouthAt: versieGreetingMouthAt,
+                  onError: () => speech.speak("नमस्ते! मैं वर्सी हूँ, आपका कॉन्टेंटवर्स ए आई बडी।"),
+                });
+                engine.wave();
+              }}
               className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-background/90 px-3 py-1 text-[11px] font-semibold text-foreground hover:border-primary/50 transition-colors"
             >
               <Volume2 className="h-3 w-3 text-[hsl(var(--saffron))]" />
               Hear Versie
             </button>
             <Link
+              href="#ask-versie"
+              className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-[11px] font-semibold text-primary-foreground hover:opacity-90"
+            >
+              <MessageCircle className="h-3 w-3" />
+              Ask Versie
+            </Link>
+            <Link
               href="/ai/playground"
-              className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-[11px] font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
+              className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-background/90 px-3 py-1 text-[11px] font-semibold text-foreground hover:border-primary/50"
             >
               Open 3D Studio <ArrowRight className="h-3 w-3" />
             </Link>
@@ -275,6 +374,7 @@ export function MuseHeroCard() {
             headphoneStyle="pearl"
             backdrop="transparent"
             quality="balanced"
+            look="muse"
             className="h-full w-full"
           />
         </div>

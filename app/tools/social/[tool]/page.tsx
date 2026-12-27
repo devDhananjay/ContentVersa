@@ -4,19 +4,24 @@ import { VerseToolShell } from "@/components/tools/verse-tool-shell";
 import { buildMetadata } from "@/lib/seo";
 import { isToolActive } from "@/lib/tools/feature-flags";
 import { SOCIAL_TOOLS_PATH, socialTools, socialToolsMap } from "@/lib/tools/social-tools";
+import { global3000MetaMap } from "@/lib/tools/packs/global3000/manifest";
 import {
   CreatorSocialToolsWidget,
   UrlShortenerQrWidget,
   WhatsAppToolsWidget,
 } from "@/components/social/social-tools";
+import { Global500ToolRenderer } from "@/components/tools/global500-tool-renderer";
+import Global1000SocialRenderer from "@/components/tools/global1000/social-renderer";
+import { getGlobal3000Meta } from "@/lib/tools/packs/global3000/manifest";
+import { RenderGlobal3000Tool } from "@/components/tools/global3000/render-g3000-tool";
 
 type Props = { params: Promise<{ tool: string }> };
 
 export const dynamic = "force-dynamic";
-export const dynamicParams = false;
+export const dynamicParams = true;
 
 export function generateStaticParams() {
-  return socialTools.map((t) => ({ tool: t.slug }));
+  return socialTools.filter((t) => !global3000MetaMap.has(t.slug)).map((t) => ({ tool: t.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -47,8 +52,14 @@ export default async function SocialToolPage({ params }: Props) {
         <WhatsAppToolsWidget />
       ) : tool.kind === "creator" ? (
         <CreatorSocialToolsWidget />
-      ) : (
+      ) : tool.kind === "shortener-qr" ? (
         <UrlShortenerQrWidget />
+      ) : tool.kind === "global1000" ? (
+        <Global1000SocialRenderer slug={slug} />
+      ) : tool.kind === "global3000" ? (
+        <RenderGlobal3000Tool slug={slug} packId={getGlobal3000Meta(slug, "social")?.packId ?? ""} />
+      ) : (
+        <Global500ToolRenderer slug={slug} />
       )}
     </VerseToolShell>
   );

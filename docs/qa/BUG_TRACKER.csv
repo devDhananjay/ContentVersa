@@ -1,0 +1,29 @@
+Bug ID,Tool Slug,Severity,Scenario,Root Cause,Fix Implemented,Retest Status
+BUG-001,product-warranty-expiry-checker,P0,large_numbers,Unclamped months overflowed Date,Clamped months to 1..1200 via clamp(),Passed
+BUG-002,product-warranty-expiry-checker,P0,invalid_text_and_dates,Invalid date threw RangeError on toISOString,Added parseSafeDate() returning graceful error,Passed
+BUG-003,iso-week-number-finder,P2,invalid_text_and_dates,Invalid date produced Week NaN,Added parseSafeDate() validation,Passed
+BUG-004,countdown-milestone-date-adder,P0,large_numbers,Unclamped day/month offsets overflowed Date,Clamped offsets via clamp(),Passed
+BUG-005,countdown-milestone-date-adder,P0,invalid_text_and_dates,Invalid date threw RangeError,Added parseSafeDate() validation,Passed
+BUG-006,age-gap-two-dates-calculator,P2,invalid_text_and_dates,Invalid date produced NaNy NaNm NaNd,Added parseSafeDate() validation,Passed
+BUG-007,quarter-fiscal-dates-finder,P0,invalid_text_and_dates,Invalid date threw RangeError,Added parseSafeDate() validation,Passed
+BUG-008,visa-90-180-stay-calculator,P2,invalid_text_and_dates,Invalid date produced NaN days,Added parseSafeDate() validation,Passed
+BUG-009,pregnancy-due-date-trimester,P0,invalid_text_and_dates,Invalid date threw RangeError,Added parseSafeDate() validation,Passed
+BUG-010,anniversary-milestone-finder,P0,large_numbers,Unclamped targetDays overflowed Date,Clamped targetDays to 1..50000,Passed
+BUG-011,anniversary-milestone-finder,P0,invalid_text_and_dates,Invalid date threw RangeError,Added parseSafeDate() validation,Passed
+BUG-012,business-sla-deadline-calculator,P0,invalid_text_and_dates,Invalid date threw RangeError,Added parseSafeDate() validation,Passed
+BUG-013,recurring-event-dates-generator,P0,invalid_text_and_dates,Invalid date threw RangeError,Added parseSafeDate() validation,Passed
+BUG-014,spaced-repetition-revision-dates,P0,invalid_text_and_dates,Invalid date threw RangeError,Added parseSafeDate() validation,Passed
+BUG-015,parkinson-deadline-chunker,P0,large_numbers,Unclamped totalDays overflowed Date,Clamped totalDays to 5..3650,Passed
+BUG-016,parkinson-deadline-chunker,P0,invalid_text_and_dates,Invalid date threw RangeError,Added parseSafeDate() validation,Passed
+BUG-017,shutter-speed-nd-filter-calc,P2,large_numbers,2^stops overflowed to Infinity,Clamped stops to 0..20,Passed
+BUG-018,indian-financial-year-ay-finder,P2,invalid_text_and_dates,Invalid date produced FY NaN-aN,Added parseSafeDate() validation,Passed
+BUG-019,work-experience-duration-calc,P2,invalid_text_and_dates,Invalid date produced NaN Years,Added parseSafeDate() validation,Passed
+BUG-020,notice-period-last-working-day,P0,large_numbers,Unclamped noticeDays overflowed Date,Clamped noticeDays to 1..365,Passed
+BUG-021,notice-period-last-working-day,P0,invalid_text_and_dates,Invalid date threw RangeError,Added parseSafeDate() validation,Passed
+BUG-022,blood-donation-eligibility-next,P0,invalid_text_and_dates,Invalid date threw RangeError,Added parseSafeDate() validation,Passed
+BUG-023,hmac-signature-generator,P0,empty,Web Crypto importKey rejects zero-length key,Return graceful error on empty secret key,Passed
+BUG-024,svg-placeholder-image-generator,P0,xss_payload,Unsanitized hex/event handlers in SVG preview,Strict hex regex + strip quotes/event handlers,Passed
+BUG-025,canonical-hreflang-tag-builder,P2,whitespace,Missing '=' produced undefined href,Filter lines containing '=' with fallback message,Passed
+BUG-026,canonical-hreflang-tag-builder,P2,unicode_hindi_emoji,Missing '=' produced undefined href,Filter lines containing '=' with fallback message,Passed
+BUG-027,canonical-hreflang-tag-builder,P2,long_text_5k,Missing '=' produced undefined href,Filter lines containing '=' with fallback message,Passed
+BUG-028,htaccess-nginx-redirect-builder,P2,whitespace,Single-token line produced undefined target,Require >=2 tokens per line with fallback message,Passed

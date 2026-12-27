@@ -24,6 +24,7 @@ import {
 } from "@/lib/site/nav-config";
 import { NAV_TOP_I18N } from "@/lib/i18n/nav-labels";
 import { cn } from "@/lib/utils";
+import { A11Y_HUB_REQUEST_OPEN_EVENT } from "@/lib/a11y/constants";
 
 export function Navbar({
   embedded = false,
@@ -37,6 +38,7 @@ export function Navbar({
   const pathname = usePathname();
   const { t } = useDictionary();
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const pendingAccessibility = React.useRef(false);
 
   React.useEffect(() => setMobileOpen(false), [pathname]);
 
@@ -165,12 +167,24 @@ export function Navbar({
                 size="icon"
                 className={cn("size-11 shrink-0 rounded-full xl:hidden", immersive && "bg-white/10 text-white hover:bg-white/20")}
                 aria-label={t("nav.toggleMenu")}
+                data-site-menu-trigger
               >
                 <Menu aria-hidden="true" className="size-5" />
               </Button>
             </DialogTrigger>
           </div>
-          <SiteMobileMenu />
+          <SiteMobileMenu
+            onOpenAccessibility={() => {
+              pendingAccessibility.current = true;
+              setMobileOpen(false);
+            }}
+            onCloseAutoFocus={(event) => {
+              if (!pendingAccessibility.current) return;
+              pendingAccessibility.current = false;
+              event.preventDefault();
+              window.dispatchEvent(new CustomEvent(A11Y_HUB_REQUEST_OPEN_EVENT));
+            }}
+          />
         </Dialog>
       </div>
     </header>

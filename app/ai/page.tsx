@@ -98,15 +98,17 @@ export default async function ContentVerseAiPage() {
 
       <BandAd slotKey="horizontal" />
 
-      <Suspense
-        fallback={
-          <div className="rounded-3xl border border-border/50 bg-muted/10 p-10 text-sm text-muted-foreground">
-            Loading ContentVerse India AI…
-          </div>
-        }
-      >
-        <ContentVerseAiHub />
-      </Suspense>
+      <div id="ask-versie" className="scroll-mt-36">
+        <Suspense
+          fallback={
+            <div className="rounded-3xl border border-border/50 bg-muted/10 p-10 text-sm text-muted-foreground">
+              Loading ContentVerse India AI…
+            </div>
+          }
+        >
+          <ContentVerseAiHub />
+        </Suspense>
+      </div>
 
       <AiModulesShowcase />
 

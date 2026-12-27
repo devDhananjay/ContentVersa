@@ -9,9 +9,10 @@ type Props = { params: Promise<{ tool: string }> };
 const bySlug = new Map(allIndiaToolsMeta.map((t) => [t.slug, t]));
 
 export const dynamic = "force-dynamic";
-export const dynamicParams = false;
+import { global3000MetaMap } from "@/lib/tools/packs/global3000/manifest";
+export const dynamicParams = true;
 export function generateStaticParams() {
-  return allIndiaToolsMeta.map((t) => ({ tool: t.slug }));
+  return allIndiaToolsMeta.filter((t) => !global3000MetaMap.has(t.slug)).map((t) => ({ tool: t.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

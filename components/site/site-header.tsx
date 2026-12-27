@@ -11,7 +11,7 @@ export async function SiteHeader() {
     <SiteHeaderFrame
       logoSrc={logoSrc}
       marketStrip={
-        <Suspense fallback={<div aria-hidden="true" className="h-[49px] border-t bg-background" />}>
+        <Suspense fallback={<div aria-hidden="true" className="h-[49px] border-t" />}>
           <MarketStripWrapper />
         </Suspense>
       }

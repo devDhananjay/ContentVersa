@@ -60,7 +60,7 @@ export function MarketStrip({ data, embedded }: MarketStripProps) {
   );
 
   return (
-    <div className="overflow-x-hidden border-t border-border/50 bg-background">
+    <div className="overflow-x-hidden border-t border-border/50">
       {embedded ? row : <div className="container min-w-0 overflow-hidden">{row}</div>}
     </div>
   );

@@ -5,6 +5,9 @@ import { specializedLifestyleTools } from "./packs/specialized-indian-tools";
 import { matrixLifestylePack } from "./packs/converter-calculator-matrix";
 import { exp500Lifestyle } from "./packs/expansion-500-pack";
 import { topNotchLifestyleTools } from "./packs/top-notch-missing-tools";
+import { global500LifestyleCalc, global500LifestyleInteractive } from "./packs/global500";
+import { global1000LifestyleCalc } from "./packs/global1000/lifestyle";
+import { global3000MetaForHub } from "./packs/global3000/hub-meta";
 
 export const LIFESTYLE_TOOLS_PATH = "/tools/lifestyle";
 const UPDATED = "2026-12-10";
@@ -507,5 +510,5 @@ export const lifestyleInteractiveTools: LifestyleInteractiveTool[] = [
   },
 ];
 
-export const allLifestyleToolsMeta: VerseToolMeta[] = [...lifestyleCalcTools, ...unitMathPackLifestyle, ...lifestyleExtraPack, ...specializedLifestyleTools, ...matrixLifestylePack, ...exp500Lifestyle, ...topNotchLifestyleTools, ...lifestyleInteractiveTools];
-export const lifestyleCalcMap = new Map([...lifestyleCalcTools, ...unitMathPackLifestyle, ...lifestyleExtraPack, ...specializedLifestyleTools, ...matrixLifestylePack, ...exp500Lifestyle, ...topNotchLifestyleTools].map((t) => [t.slug, t]));
+export const allLifestyleToolsMeta: VerseToolMeta[] = [...lifestyleCalcTools, ...unitMathPackLifestyle, ...lifestyleExtraPack, ...specializedLifestyleTools, ...matrixLifestylePack, ...exp500Lifestyle, ...topNotchLifestyleTools, ...global500LifestyleCalc, ...global500LifestyleInteractive, ...global1000LifestyleCalc, ...global3000MetaForHub("lifestyle"), ...lifestyleInteractiveTools];
+export const lifestyleCalcMap = new Map([...lifestyleCalcTools, ...unitMathPackLifestyle, ...lifestyleExtraPack, ...specializedLifestyleTools, ...matrixLifestylePack, ...exp500Lifestyle, ...topNotchLifestyleTools, ...global500LifestyleCalc].map((t) => [t.slug, t]));

@@ -21,7 +21,7 @@ import { DOCVERSE_PATH, docverseTools } from "@/lib/tools/docverse";
 import { DOCVERSE_SEO } from "@/lib/tools/docverse-seo";
 import { TIMED_TOOL_HINDI } from "@/lib/tools/timed-tool-seo";
 import { HINDI_LEGACY_TOOL_SLUGS } from "@/lib/tools/hindi-legacy-tools";
-import { FINANCE_TOOLS_PATH, financeTools } from "@/lib/tools/finance-tools";
+import { allFinanceToolsMeta, FINANCE_TOOLS_PATH } from "@/lib/tools/finance-tools";
 import { allBusinessToolsMeta, BUSINESS_TOOLS_PATH } from "@/lib/tools/business-tools";
 import { allEducationToolsMeta, ATTENDANCE_PATH, EDUCATION_TOOLS_PATH } from "@/lib/tools/education-tools";
 import { allIndiaToolsMeta, INDIA_TOOLS_PATH } from "@/lib/tools/india-tools";
@@ -128,7 +128,7 @@ const STATIC_PAGES: Array<{
   { path: "/tools/pdf", changeFrequency: "weekly", priority: 0.8 },
   { path: "/tools/image", changeFrequency: "weekly", priority: 0.8 },
   { path: FINANCE_TOOLS_PATH, changeFrequency: "weekly", priority: 0.84 },
-  ...financeTools.map((t) => ({
+  ...allFinanceToolsMeta.map((t) => ({
     path: `${FINANCE_TOOLS_PATH}/${t.slug}`,
     lastModified: t.slug === "rent-vs-buy" ? t.lastUpdated : undefined,
     changeFrequency: "monthly" as SitemapFreq,

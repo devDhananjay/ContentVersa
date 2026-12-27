@@ -29,7 +29,7 @@ export async function ContinueReadingStrip({
   return (
     <section
       id="continue-reading"
-      className="scroll-mt-[calc(var(--site-header-offset)+1rem)] border-y border-border/60 bg-muted/40"
+      className="scroll-mt-[calc(var(--site-header-offset)+1rem)] border-y border-border/60"
       aria-labelledby="continue-reading-heading"
     >
       <div className="container py-10 md:py-12">

@@ -82,15 +82,25 @@ async function getAccessToken(): Promise<string | null> {
       .sign(creds.private_key.replace(/\\n/g, "\n"), "base64url");
 
     const jwt = `${signInput}.${signature}`;
-    const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-        assertion: jwt,
-      }),
-    });
-    const tokenJson = (await tokenRes.json()) as { access_token?: string; expires_in?: number };
+    let tokenJson: { access_token?: string; expires_in?: number } = {};
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+          method: "POST",
+          signal: AbortSignal.timeout(10000),
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+            assertion: jwt,
+          }),
+        });
+        tokenJson = (await tokenRes.json()) as { access_token?: string; expires_in?: number };
+        if (tokenJson.access_token) break;
+      } catch (err) {
+        if (attempt === 3) throw err;
+        await new Promise((r) => setTimeout(r, 400 * attempt));
+      }
+    }
     if (tokenJson.access_token) {
       const ttlMs = Math.max(60, (tokenJson.expires_in ?? 3600) - 300) * 1000;
       cachedAccessToken = { token: tokenJson.access_token, expiresAt: Date.now() + ttlMs };
@@ -230,6 +240,80 @@ export async function sendPushToUsersBulk(
     } else {
       stats.failed++;
     }
+  }
+  return stats;
+}
+
+/**
+ * Broadcast a push notification to ALL registered devices:
+ * both logged-in user tokens (PushToken) and guest browser tokens (alerts.editorial.* / alerts.browser.*),
+ * deduplicated by token.
+ */
+export async function sendPushToAllSubscribers(
+  payload: PushPayload,
+  topic = "trending"
+): Promise<{ matched: number; sent: number; invalid: number; failed: number }> {
+  const stats = { matched: 0, sent: 0, invalid: 0, failed: 0 };
+  const { prisma, isDatabaseConfigured } = await import("@/lib/prisma");
+  if (!isDatabaseConfigured()) return stats;
+
+  const [userTokens, guestSettings] = await Promise.all([
+    prisma.pushToken.findMany({
+      select: { id: true, userId: true, token: true, updatedAt: true },
+    }),
+    prisma.siteSetting.findMany({
+      where: {
+        OR: [
+          { key: { startsWith: "alerts.editorial." } },
+          { key: { startsWith: "alerts.browser." } },
+        ],
+      },
+      select: { key: true, valueJson: true, updatedAt: true },
+    }),
+  ]);
+
+  const byToken = new Map<string, { kind: "user" | "guest"; id?: string; userId?: string; key?: string; updatedAt: Date }>();
+  for (const row of userTokens) {
+    if (row.token) byToken.set(row.token, { kind: "user", id: row.id, userId: row.userId, updatedAt: row.updatedAt });
+  }
+  for (const row of guestSettings) {
+    const tok = (row.valueJson as { token?: string } | null)?.token;
+    if (tok && !byToken.has(tok)) {
+      byToken.set(tok, { kind: "guest", key: row.key, updatedAt: row.updatedAt });
+    }
+  }
+
+  stats.matched = byToken.size;
+  if (!stats.matched) return stats;
+
+  const send = await createPushSender();
+  if (!send) {
+    if (!warnedNoCredentials) {
+      warnedNoCredentials = true;
+      console.warn("[fcm] Firebase push is unavailable.");
+    }
+    stats.failed = stats.matched;
+    return stats;
+  }
+
+  const entries = [...byToken.entries()];
+  for (let i = 0; i < entries.length; i += 5) {
+    await Promise.all(
+      entries.slice(i, i + 5).map(async ([token, meta]) => {
+        const outcome = await send(token, payload, topic);
+        if (outcome === "sent") stats.sent++;
+        else if (outcome === "invalid") {
+          stats.invalid++;
+          if (meta.kind === "user" && meta.id && meta.userId) {
+            await prisma.pushToken.deleteMany({ where: { id: meta.id, userId: meta.userId, token, updatedAt: meta.updatedAt } });
+          } else if (meta.kind === "guest" && meta.key) {
+            await prisma.siteSetting.deleteMany({ where: { key: meta.key, updatedAt: meta.updatedAt } });
+          }
+        } else {
+          stats.failed++;
+        }
+      })
+    );
   }
   return stats;
 }

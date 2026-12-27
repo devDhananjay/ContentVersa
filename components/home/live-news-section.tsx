@@ -80,7 +80,7 @@ function NewsBox({
             {t("news.title").split(/\s+/)[0] || "Live"}
           </span>
           <time dateTime={card.publishedAt} className="text-[11px] tabular-nums text-muted-foreground">
-            {formatRelative(card.publishedAt, renderedAt, t)}
+            {card.publishedAt && formatRelative(card.publishedAt, renderedAt, t)}
           </time>
         </div>
 
