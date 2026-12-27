@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, FileUser } from "lucide-react";
+import { ArrowRight, BookOpen, FileUser } from "lucide-react";
 import { ResumeMaker } from "@/components/document-builders/resume-maker";
 import { PageBack } from "@/components/site/page-back";
 import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
@@ -26,8 +26,11 @@ export default function ResumeMakerPage() {
       <ToolWorkspaceHeader title={title} description={description} category="Career tools" icon={<FileUser />} path={RESUME_MAKER_PATH} visitorPath={RESUME_MAKER_PATH}
         detail="Fill in the form and review suggestions in this tab. Your CV details are not uploaded by the builder." />
       <ResumeMaker />
-      <section aria-labelledby="resume-format" className="space-y-4 rounded-2xl border bg-card p-5 sm:p-6">
-        <h2 id="resume-format" className="font-display text-2xl font-semibold">How to make an ATS-friendly resume</h2>
+      <section aria-labelledby="resume-format" className="space-y-4 rounded-[1.75rem] border border-[#e5d9c7] bg-card p-5 shadow-[0_14px_40px_-28px_rgba(73,52,28,0.28)] sm:p-6 dark:border-white/10 dark:shadow-[0_14px_40px_-28px_rgba(0,0,0,0.75)]">
+        <h2 id="resume-format" className="flex items-center gap-2.5 font-display text-2xl font-semibold">
+          <BookOpen className="size-5 shrink-0 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+          <span>How to make an ATS-friendly resume</span>
+        </h2>
         <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
           <li>Start with your name, contact details and target role. Choose Professional, Executive, Editorial or Compact to see your resume in a single-column layout.</li>
           <li>Add your education, skills and most relevant experience. For a fresher resume, include internships, coursework or projects. Describe the result of each contribution, with a number when you can substantiate it.</li>

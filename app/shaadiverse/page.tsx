@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Heart } from "lucide-react";
+import { ArrowRight, BookOpen, Heart } from "lucide-react";
 import { BiodataMaker } from "@/components/document-builders/biodata-maker";
 import { PageBack } from "@/components/site/page-back";
 import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
@@ -25,8 +25,11 @@ export default function ShaadiVersePage() {
       <PageBack href="/tools/all" label="All tools" />
       <ToolWorkspaceHeader title={title} description={description} category="ShaadiVerse" icon={<Heart />} path={BIODATA_PATH} visitorPath={BIODATA_PATH} />
       <BiodataMaker />
-      <section aria-labelledby="biodata-format" className="space-y-4 rounded-2xl border bg-card p-5 sm:p-6">
-        <h2 id="biodata-format" className="font-display text-2xl font-semibold">Marriage biodata format with photo</h2>
+      <section aria-labelledby="biodata-format" className="space-y-4 rounded-[1.75rem] border border-[#e5d9c7] bg-card p-5 shadow-[0_14px_40px_-28px_rgba(73,52,28,0.28)] sm:p-6 dark:border-white/10 dark:shadow-[0_14px_40px_-28px_rgba(0,0,0,0.75)]">
+        <h2 id="biodata-format" className="flex items-center gap-2.5 font-display text-2xl font-semibold">
+          <BookOpen className="size-5 shrink-0 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+          <span>Marriage biodata format with photo</span>
+        </h2>
         <p className="text-sm leading-relaxed text-muted-foreground">A marriage biodata introduces you and your family to a prospective match. Begin with your name, current city, education and work. Add a few lines about yourself, a preferred contact and any family details you want to share. Birth time, Gotra, Rashi, Nakshatra and Manglik status are optional.</p>
         <h3 className="font-semibold">How to make a marriage biodata PDF</h3>
         <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">

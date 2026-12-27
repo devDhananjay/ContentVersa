@@ -3,7 +3,7 @@
 import { useLocale } from "@/components/i18n/use-dictionary";
 import { usePathname } from "next/navigation";
 import * as React from "react";
-import { ArrowDown, ArrowUp, FileUp, Sparkles, X } from "lucide-react";
+import { AlertCircle, ArrowDown, ArrowUp, FileText, FileUp, ShieldCheck, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -14,9 +14,12 @@ import { DocumentPreview, DocumentPreviews } from "./document-preview";
 export function PdfPrivacyNote() {
   const hi = useLocale() === "hi";
   return (
-    <p className="text-xs text-muted-foreground leading-relaxed">
-      {hi ? `फ़ाइल आपके ब्राउज़र में प्रोसेस होती है। हर फ़ाइल की अधिकतम सीमा ${formatBytes(PDF_MAX_BYTES)} है।` :
-        `Processing happens in your browser. Files are not uploaded to ContentVerse India servers. Max ${formatBytes(PDF_MAX_BYTES)} per file.`}
+    <p className="flex items-start gap-2 text-xs text-muted-foreground leading-relaxed">
+      <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+      <span>
+        {hi ? `फ़ाइल आपके ब्राउज़र में प्रोसेस होती है। हर फ़ाइल की अधिकतम सीमा ${formatBytes(PDF_MAX_BYTES)} है।` :
+          `Processing happens in your browser. Files are not uploaded to ContentVerse India servers. Max ${formatBytes(PDF_MAX_BYTES)} per file.`}
+      </span>
     </p>
   );
 }
@@ -263,12 +266,20 @@ export function PdfToolCard({
     <div className="max-w-2xl space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">{title}</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <FileText className="size-4 shrink-0 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+            <span>{title}</span>
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <PdfPrivacyNote />
           {children}
-          {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+          {error ? (
+            <p role="alert" className="flex items-start gap-2 text-sm text-destructive">
+              <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span>{error}</span>
+            </p>
+          ) : null}
           <Button onClick={onRun} loading={busy} disabled={disabled}>
             {busy ? hi ? "प्रोसेस हो रहा है…" : "Working…" : runLabel}
           </Button>

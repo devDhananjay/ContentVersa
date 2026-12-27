@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Compass, Newspaper } from "lucide-react";
 import { MultiplexAd } from "@/components/ads/multiplex-ad";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { useDictionary } from "@/components/i18n/use-dictionary";
@@ -44,16 +44,20 @@ export function RelatedHubs({
   const nav = (
     <nav
       aria-label={heading}
-      className={cn("rounded-3xl border bg-card p-6 md:p-8", className)}
+      className={cn("rounded-[1.75rem] border border-[#e5d9c7] bg-card p-6 shadow-[0_14px_40px_-28px_rgba(73,52,28,0.28)] md:p-8 dark:border-white/10 dark:shadow-[0_14px_40px_-28px_rgba(0,0,0,0.75)]", className)}
     >
-      <h2 className="font-display text-lg font-bold mb-4">{heading}</h2>
+      <h2 className="mb-4 flex items-center gap-2.5 font-display text-lg font-bold">
+        <Compass className="size-5 shrink-0 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+        <span>{heading}</span>
+      </h2>
       <div className="flex flex-wrap gap-2">
         {relatedNews && (
           <LocaleLink
             href={`/news?category=${relatedNews.category}`}
             prefetch={false}
-            className="inline-flex items-center gap-1.5 rounded-full border bg-background px-3.5 py-1.5 text-sm font-medium hover:border-primary/40"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#ece4d8] bg-background px-3.5 py-1.5 text-sm font-medium transition-colors hover:border-[#d8b98e] dark:border-white/10"
           >
+            <Newspaper className="size-3.5 shrink-0 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
             {locale === "hi" ? relatedNews.hi : relatedNews.en}
             <ArrowRight className="size-3.5 opacity-60" aria-hidden />
           </LocaleLink>

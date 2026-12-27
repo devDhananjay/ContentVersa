@@ -1,6 +1,7 @@
 "use client";
 
 import type { ToolSlug } from "@/lib/tools/registry";
+import { BookOpen, HelpCircle, Sparkles } from "lucide-react";
 import { getToolBySlugOrThrow, toolFaq } from "@/lib/tools/tools-seo";
 import { getToolGuide } from "@/lib/tools/tool-guides";
 import { getTopicClusterForTool } from "@/lib/seo/topic-clusters";
@@ -78,8 +79,9 @@ export function ToolPageShell({
           {guide ? (
             <section className="max-w-3xl space-y-6">
               <div className="space-y-3">
-                <h2 className="font-display text-xl font-semibold">
-                  {tf(dict, "tools.howToUse", { name: tool.shortTitle })}
+                <h2 className="flex items-center gap-2.5 font-display text-xl font-semibold">
+                  <BookOpen className="size-5 shrink-0 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+                  <span>{tf(dict, "tools.howToUse", { name: tool.shortTitle })}</span>
                 </h2>
                 <p className="text-sm leading-relaxed text-muted-foreground md:text-base">
                   {guide.intro}
@@ -122,8 +124,9 @@ export function ToolPageShell({
 
           {guide?.examples?.length ? (
             <section className="max-w-3xl space-y-4">
-              <h2 className="font-display text-xl font-semibold">
-                {t("tools.workedExamples")}
+              <h2 className="flex items-center gap-2.5 font-display text-xl font-semibold">
+                <Sparkles className="size-5 shrink-0 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+                <span>{t("tools.workedExamples")}</span>
               </h2>
               <div className="space-y-3">
                 {guide.examples.map((ex) => (
@@ -156,8 +159,9 @@ export function ToolPageShell({
           ) : null}
 
           <section className="max-w-3xl space-y-4">
-            <h2 className="font-display text-xl font-semibold">
-              {t("tools.faq")}
+            <h2 className="flex items-center gap-2.5 font-display text-xl font-semibold">
+              <HelpCircle className="size-5 shrink-0 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+              <span>{t("tools.faq")}</span>
             </h2>
             <div className="space-y-3">
               {faq.map((item) => (

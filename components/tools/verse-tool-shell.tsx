@@ -1,6 +1,6 @@
 import { ToolNextSteps } from "@/components/tools/tool-next-steps";
 import { notFound } from "next/navigation";
-import { Server, ShieldCheck } from "lucide-react";
+import { AlertCircle, BookOpen, Calculator, ExternalLink, HelpCircle, Server, ShieldCheck, Sparkles } from "lucide-react";
 import { ToolWorkspaceHeader } from "./tool-workspace-header";
 import { BandAd } from "@/components/ads/band-ad";
 import { HubAdSense } from "@/components/ads/hub-adsense";
@@ -195,14 +195,18 @@ export async function VerseToolShell({
       {tool.ymylKind && <YmylDisclaimer kind={tool.ymylKind} />}
 
       {tool.disclaimer && (
-        <aside className="rounded-xl border border-border/60 bg-muted/30 p-4 text-xs leading-relaxed text-muted-foreground">
-          <strong className="text-foreground">Important note:</strong> {tool.disclaimer}
+        <aside className="flex items-start gap-2.5 rounded-xl border border-[#e5d9c7] bg-[#faf7f1]/70 p-4 text-xs leading-relaxed text-muted-foreground dark:border-white/10 dark:bg-muted/30">
+          <AlertCircle className="mt-0.5 size-4 shrink-0 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+          <p><strong className="text-foreground">Important note:</strong> {tool.disclaimer}</p>
         </aside>
       )}
 
       {(tool.formula || tool.assumptions?.length) && (
         <section className="space-y-3">
-          <h2 className="text-xl font-semibold">{hi ? "गणना कैसे होती है" : "How this calculation works"}</h2>
+          <h2 className="flex items-center gap-2.5 font-display text-xl font-semibold">
+            <Calculator className="size-5 shrink-0 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+            <span>{hi ? "गणना कैसे होती है" : "How this calculation works"}</span>
+          </h2>
           {tool.formula && (
             <p className="rounded-lg border bg-muted/30 px-4 py-3 font-mono text-xs sm:text-sm">
               {tool.formula}
@@ -220,7 +224,10 @@ export async function VerseToolShell({
 
       {tool.examples?.length ? (
         <section className="space-y-3">
-          <h2 className="text-xl font-semibold">Worked examples</h2>
+          <h2 className="flex items-center gap-2.5 font-display text-xl font-semibold">
+            <Sparkles className="size-5 shrink-0 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+            <span>Worked examples</span>
+          </h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {tool.examples.map((ex) => (
               <Card key={ex.title}>
@@ -247,7 +254,10 @@ export async function VerseToolShell({
 
       {effectiveFaqs.length ? (
         <section className="space-y-3">
-          <h2 className="text-xl font-semibold">{hi ? "अक्सर पूछे जाने वाले प्रश्न (FAQs)" : "Frequently asked questions"}</h2>
+          <h2 className="flex items-center gap-2.5 font-display text-xl font-semibold">
+            <HelpCircle className="size-5 shrink-0 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+            <span>{hi ? "अक्सर पूछे जाने वाले प्रश्न (FAQs)" : "Frequently asked questions"}</span>
+          </h2>
           <div className="space-y-3">
             {effectiveFaqs.map((faq) => (
               <Card key={faq.q}>
@@ -265,12 +275,16 @@ export async function VerseToolShell({
 
       {tool.sources?.length ? (
         <section className="space-y-2 text-xs text-muted-foreground">
-          <h2 className="text-sm font-semibold text-foreground">Official references</h2>
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+            <BookOpen className="size-4 shrink-0 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+            <span>Official references</span>
+          </h2>
           <ul className="flex flex-wrap gap-x-4 gap-y-1">
             {tool.sources.map((src) => (
               <li key={src.href}>
-                <a href={src.href} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                <a href={src.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
                   {src.label}
+                  <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
                 </a>
               </li>
             ))}

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { List } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface TOCItem {
@@ -43,8 +44,9 @@ export function TableOfContents({ items }: { items: TOCItem[] }) {
 
   return (
     <nav className="text-sm">
-      <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">
-        On this page
+      <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+        <List className="size-3.5 shrink-0" aria-hidden="true" />
+        <span>On this page</span>
       </p>
       <ul ref={listRef} className="space-y-1.5">
         {items.map((item) => (

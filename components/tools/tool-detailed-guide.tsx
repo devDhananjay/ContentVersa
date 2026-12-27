@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, CheckCircle2, Compass, Landmark, LayoutGrid, Lightbulb } from "lucide-react";
+import { ArrowRight, BookOpen, Calculator, CheckCircle2, Compass, FileText, Landmark, LayoutGrid, Lightbulb, ListChecks } from "lucide-react";
 import { ToolRelatedIcon } from "./tool-related-links";
 import { withLocalePrefix, type AppLocale } from "@/lib/i18n/config";
 import { getGlobal3000Meta } from "@/lib/tools/packs/global3000/manifest";
@@ -330,7 +330,12 @@ export async function ToolDetailedGuide({
       </section>
 
       <section className={box}>
-        <h2 className={`${heading} mb-4`}>{hi ? "इस टूल का उपयोग कैसे करें" : `How to use ${tool.title}`}</h2>
+        <div className="mb-4 flex items-center gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#efdfc6] bg-[#faf0df] text-[#8c5a20] dark:border-white/10 dark:bg-[#f0c992]/10 dark:text-[#efc995]" aria-hidden="true">
+            <ListChecks className="size-5" />
+          </span>
+          <h2 className={heading}>{hi ? "इस टूल का उपयोग कैसे करें" : `How to use ${tool.title}`}</h2>
+        </div>
         <ol className="space-y-3">
           {steps.map((step, i) => (
             <li key={i} className="flex gap-3">
@@ -382,11 +387,16 @@ export async function ToolDetailedGuide({
 
       {(conversionRows.length > 0 || example || formula) && (
         <section className={box}>
-          <h2 className={`${heading} mb-4`}>
-            {conversionRows.length > 0
-              ? hi ? "रूपांतरण के उदाहरण" : "Conversion examples"
-              : hi ? "उदाहरण और गणना" : "Example and calculation"}
-          </h2>
+          <div className="mb-4 flex items-center gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#efdfc6] bg-[#faf0df] text-[#8c5a20] dark:border-white/10 dark:bg-[#f0c992]/10 dark:text-[#efc995]" aria-hidden="true">
+              <Calculator className="size-5" />
+            </span>
+            <h2 className={heading}>
+              {conversionRows.length > 0
+                ? hi ? "रूपांतरण के उदाहरण" : "Conversion examples"
+                : hi ? "उदाहरण और गणना" : "Example and calculation"}
+            </h2>
+          </div>
           {formula && <p className="mb-4 rounded-xl border bg-muted/30 px-4 py-3 font-mono text-sm [overflow-wrap:anywhere]">{formula}</p>}
           {conversionRows.length > 0 && (
             <div className="overflow-x-auto rounded-2xl border border-border/70">
@@ -440,7 +450,12 @@ export async function ToolDetailedGuide({
 
       {guide && !hi && (
         <section className={box}>
-          <h2 className={`${heading} mb-4`}>{hi ? "विस्तृत गाइड" : "Detailed guide"}</h2>
+          <div className="mb-4 flex items-center gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#efdfc6] bg-[#faf0df] text-[#8c5a20] dark:border-white/10 dark:bg-[#f0c992]/10 dark:text-[#efc995]" aria-hidden="true">
+              <FileText className="size-5" />
+            </span>
+            <h2 className={heading}>{hi ? "विस्तृत गाइड" : "Detailed guide"}</h2>
+          </div>
           <div className="space-y-5">
             {guide.sections.map((section) => (
               <div key={section.heading} className="space-y-2">
