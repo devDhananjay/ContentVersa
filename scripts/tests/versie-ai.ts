@@ -165,7 +165,19 @@ test("provider integration, document boundaries, mixed language and interrupted 
       (mode === "interrupted" || mode === "recovery-offline"
         ? 'data: {"error":{"status":"UNAVAILABLE"}}\n\n' : chunk("", {}, "STOP")), { headers: { "Content-Type": "text/event-stream" } });
   };
-  for (const question of ["Hello", "How are you?", "Tell me a joke.", "Explain a linked list", "Write an email", "Translate to Hindi", "Thanks", "Good night", "Kya haal hai?", "Explain photosynthesis"]) {
+  await t.test("greetings and public hub questions skip Gemini", async () => {
+    const before = requests;
+    for (const question of ["Hello", "Thanks"]) {
+      const result = await respondToVersie(input(question), () => {}, signal());
+      assert.equal(result.source, "knowledge");
+      assert.ok(result.reply);
+    }
+    const hub = await respondToVersie(input("What is GoldVerse?"), () => {}, signal());
+    assert.equal(hub.source, "knowledge");
+    assert.equal(hub.links[0]?.href, "/goldverse");
+    assert.equal(requests, before);
+  });
+  for (const question of ["How are you?", "Tell me a joke.", "Explain a linked list", "Write an email", "Translate to Hindi", "Good night", "Kya haal hai?", "Explain photosynthesis"]) {
     await t.test(question, async () => {
       const deltas: string[] = [];
       const result = await respondToVersie(input(question), text => deltas.push(text), signal());
@@ -187,27 +199,27 @@ test("provider integration, document boundaries, mixed language and interrupted 
   });
   await t.test("model fallback before text", async () => {
     mode = "fallback"; requests = 0;
-    assert.equal((await respondToVersie(input("Hello"), () => {}, signal())).source, "gemini");
+    assert.equal((await respondToVersie(input("Tell me a joke."), () => {}, signal())).source, "gemini");
     assert.ok(requests >= 2);
   });
   await t.test("partial response is never committed as complete", async () => {
     mode = "interrupted";
-    const result = await respondToVersie(input("Hello"), () => {}, signal());
+    const result = await respondToVersie(input("Tell me a joke."), () => {}, signal());
     assert.equal(result.source, "gemini");
     assert.equal(result.reply, "Recovered full answer.");
   });
   await t.test("failed recovery returns a retryable unavailable reply, without partial text", async () => {
     mode = "recovery-offline";
-    const result = await respondToVersie(input("Hello"), () => {}, signal());
+    const result = await respondToVersie(input("Tell me a joke."), () => {}, signal());
     assert.equal(result.source, "unavailable");
     assert.doesNotMatch(result.reply, /Hello there/);
   });
   await t.test("offline fallback preserves truthful tool links and leaves general chat unavailable", async () => {
     mode = "offline";
     const tool = await respondToVersie(input("compress pdf"), () => {}, signal());
-    assert.equal(tool.source, "knowledge");
+    assert.equal(tool.source, "tool");
     assert.equal(tool.links[0]?.href, "/tools/compress-pdf");
-    assert.equal((await respondToVersie(input("Hello"), () => {}, signal())).source, "unavailable");
+    assert.equal((await respondToVersie(input("Tell me a joke."), () => {}, signal())).source, "unavailable");
   });
 });
 
