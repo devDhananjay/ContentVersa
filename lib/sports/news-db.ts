@@ -44,7 +44,7 @@ export async function persistCricketNewsItems(items: CricketNewsItem[]): Promise
           content,
         };
 
-        await prisma.sportsApiCache.upsert({
+        const record = await prisma.sportsApiCache.upsert({
           where: { cacheKey },
           create: {
             cacheKey,
@@ -54,11 +54,11 @@ export async function persistCricketNewsItems(items: CricketNewsItem[]): Promise
           },
           update: {
             payload: payload as object,
-            syncedAt: new Date(),
           },
+          select: { syncedAt: true },
         });
         const { content: _content, sourceUrl: _sourceUrl, ...brief } = payload;
-        return brief;
+        return { ...brief, addedAt: record.syncedAt.toISOString() };
       })
     );
     return saved.filter((item) => item !== null);
@@ -83,14 +83,14 @@ export async function getStoredCricketNewsReports(limit = 30): Promise<CricketNe
     where: { endpoint: "sports-news-report" },
     orderBy: { syncedAt: "desc" },
     take: Math.max(200, limit),
-    select: { payload: true },
+    select: { payload: true, syncedAt: true },
   });
-  return rows.flatMap(({ payload }) => {
+  return rows.flatMap(({ payload, syncedAt }) => {
     const data = payload as Partial<StoredCricketArticle> | null;
     if (!isPublishedReport(data)) return [];
     const { id, headline, intro = "", context, storyType, imageUrl, publishedAt } = data;
-    return [{ id, headline, intro, context, storyType, imageUrl, publishedAt }];
-  }).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, limit);
+    return [{ id, headline, intro, context, storyType, imageUrl, publishedAt, addedAt: syncedAt.toISOString() }];
+  }).sort((a, b) => b.addedAt.localeCompare(a.addedAt) || b.publishedAt.localeCompare(a.publishedAt)).slice(0, limit);
 }
 
 function isPublishedReport(data: Partial<StoredCricketArticle> | null | undefined): data is StoredCricketArticle {
@@ -113,9 +113,9 @@ export async function getStoredCricketNewsList(limit = 30): Promise<CricketNewsI
   try {
     const rows = await prisma.sportsApiCache.findMany({
       where: { cacheKey: { startsWith: SPORTS_NEWS_ARTICLE_PREFIX } },
-      orderBy: { syncedAt: "desc" },
+      orderBy: { updatedAt: "desc" },
       take: limit,
-      select: { payload: true },
+      select: { payload: true, syncedAt: true },
     });
     const items: CricketNewsItem[] = [];
     for (const row of rows) {
@@ -129,6 +129,7 @@ export async function getStoredCricketNewsList(limit = 30): Promise<CricketNewsI
         storyType: data.storyType,
         imageUrl: data.imageUrl,
         publishedAt: data.publishedAt,
+        addedAt: row.syncedAt.toISOString(),
         source: data.source,
       });
     }
@@ -147,15 +148,16 @@ export async function getStoredCricketNewsById(
     const keys = [SPORTS_NEWS_REPORT_PREFIX, SPORTS_NEWS_ARTICLE_PREFIX].map((prefix) => `${prefix}${id}`);
     const rows = await prisma.sportsApiCache.findMany({
       where: { cacheKey: { in: keys } },
-      select: { cacheKey: true, payload: true },
+      select: { cacheKey: true, payload: true, syncedAt: true },
     });
     for (const key of keys) {
-      const data = rows.find(({ cacheKey }) => cacheKey === key)?.payload as StoredCricketArticle | undefined;
-      if (!data?.headline || !Number.isFinite(Date.parse(data.publishedAt))) continue;
+      const record = rows.find(({ cacheKey }) => cacheKey === key);
+      const data = record?.payload as StoredCricketArticle | undefined;
+      if (!record || !data?.headline || !Number.isFinite(Date.parse(data.publishedAt))) continue;
       if (key === keys[0] && !isPublishedReport(data)) continue;
       const { id: articleId, headline, intro, context, storyType, imageUrl, publishedAt, source, matchHref, content } = data;
       const fullStory = key === keys[0];
-      return { id: articleId, headline, intro, context, storyType, imageUrl, publishedAt, source, matchHref, fullStory, content: fullStory ? content : [intro || headline] };
+      return { id: articleId, headline, intro, context, storyType, imageUrl, publishedAt, addedAt: record.syncedAt.toISOString(), source, matchHref, fullStory, content: fullStory ? content : [intro || headline] };
     }
     return null;
   } catch (err) {

@@ -28,6 +28,7 @@ import {
   scheduleMatchToSportMatch,
   parseTeamPlayers,
   parseTeamsList,
+  playerFaceImageUrl,
 } from "./transformers";
 import type {
   CommentaryItem,
@@ -470,9 +471,16 @@ export const getPlayerDiscovery = cache(async (): Promise<{
   return { players: [...selected.values()].slice(0, 8), basis: "squads" };
 });
 
-export async function getPlayerProfile(
+const getCachedRankedPlayer = cache(async (playerId: number) => {
+  const formats: RankingFormat[] = ["odi", "test", "t20"];
+  const payloads = await Promise.all(formats.map((format) => getSportsDbCache(SPORTS_CACHE.rankings(format).key)));
+  const records = payloads.flatMap(parseRankings).filter(({ id }) => id === playerId);
+  return records.find(({ faceImageId }) => faceImageId) ?? records[0];
+});
+
+export const getPlayerProfile = cache(async (
   playerId: number
-): Promise<PlayerProfile | null> {
+): Promise<PlayerProfile | null> => {
   const verified = getVerifiedPlayerCareer(playerId);
   if (verified) return { ...verified.profile, id: playerId };
   if (playerId < 0) {
@@ -487,28 +495,36 @@ export async function getPlayerProfile(
       photoCredit: portrait?.photoCredit,
     };
   }
-  if (isSportsApiConfigured()) {
-    const { key, ttl, staleTtl } = SPORTS_CACHE.playerProfile(playerId);
-    const raw = await readSportsPayload(key, ttl, staleTtl, () =>
-      cricbuzzFetch<unknown>(`/stats/v1/player/${playerId}`)
-    );
-    if (raw) return parsePlayerProfile(raw);
-  }
+  const { key, ttl, staleTtl } = SPORTS_CACHE.playerProfile(playerId);
+  const [raw, ranked] = await Promise.all([
+    isSportsApiConfigured()
+      ? readSportsPayload(key, ttl, staleTtl, () => cricbuzzFetch<unknown>(`/stats/v1/player/${playerId}`))
+      : null,
+    getCachedRankedPlayer(playerId),
+  ]);
+  const profile = raw ? parsePlayerProfile(raw) : null;
+  const rankedImage = publicSportsImage(playerFaceImageUrl(ranked?.faceImageId, "192x192"));
+  if (profile) return { ...profile, imageUrl: rankedImage ?? publicSportsImage(profile.imageUrl) };
+
   const { FALLBACK_PLAYERS, FALLBACK_INTERNATIONAL_TEAMS } = await import("./fallbacks");
   const legacy = FALLBACK_PLAYERS.find(({ id }) => id === playerId);
-  if (!legacy) return null;
+  const name = legacy?.name ?? ranked?.name;
+  const country = legacy?.teamName ?? ranked?.country;
+  if (!name) return null;
   const directory = await getEspnDirectory();
   const espn = directory && espnDirectoryPlayers(directory)
-    .find((player) => player.name.toLowerCase() === legacy.name.toLowerCase() && player.intlTeam === legacy.teamName);
+    .find((player) => player.name.toLowerCase() === name.toLowerCase() && player.intlTeam === country);
   return {
     ...espn,
     id: playerId,
-    name: legacy.name,
-    dob: legacy.dob,
-    intlTeam: legacy.teamName,
-    teamId: FALLBACK_INTERNATIONAL_TEAMS.find(({ name }) => name === legacy.teamName)?.id,
+    name,
+    dob: legacy?.dob ?? espn?.dob,
+    role: espn?.role ?? (ranked ? "Batter" : undefined),
+    intlTeam: country,
+    teamId: FALLBACK_INTERNATIONAL_TEAMS.find((team) => team.name === country)?.id,
+    imageUrl: rankedImage ?? publicSportsImage(espn?.imageUrl) ?? publicSportsImage(playerFaceImageUrl(legacy?.faceImageId, "192x192")),
   };
-}
+});
 
 export async function getPlayerBattingStats(
   playerId: number

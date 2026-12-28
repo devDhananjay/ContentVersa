@@ -214,8 +214,8 @@ export function newsDetailFromIndexItem(item: CricketNewsItem): CricketNewsDetai
   };
 }
 
-export function playerFaceImageUrl(faceImageId?: number): string | undefined {
-  return cricbuzzImageUrl(faceImageId, "64x64");
+export function playerFaceImageUrl(faceImageId?: number, size: "64x64" | "192x192" = "64x64"): string | undefined {
+  return cricbuzzImageUrl(faceImageId, size);
 }
 
 function stripHtml(html: string): string {
@@ -362,7 +362,7 @@ export function parsePlayerProfile(raw: any): PlayerProfile | null {
     teams: raw.teams,
     battingStyle: raw.bat,
     bowlingStyle: raw.bowl,
-    imageUrl: raw.image ?? playerFaceImageUrl(id),
+    imageUrl: playerFaceImageUrl(Number(raw.faceImageId), "192x192") ?? raw.image ?? undefined,
     bio: raw.bio ? stripHtml(raw.bio) : undefined,
   };
 }

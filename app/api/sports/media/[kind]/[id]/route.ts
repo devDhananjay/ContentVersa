@@ -2,12 +2,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ kind: st
   const { kind, id } = await params;
   if (!/^[1-9]\d{0,9}$/.test(id)) return new Response(null, { status: 404 });
   const size = new URL(req.url).searchParams.get("size") ?? "64x64";
-  if (kind !== "portrait" && (kind !== "photo" || !["64x64", "360x202", "640x360"].includes(size))) {
+  if (kind !== "portrait" && (kind !== "photo" || !["64x64", "192x192", "360x202", "640x360"].includes(size))) {
     return new Response(null, { status: 404 });
   }
   const url = kind === "portrait"
     ? `https://a.espncdn.com/i/headshots/cricket/players/full/${id}.png`
-    : `https://www.cricbuzz.com/a/img/v1/${size}/i1/c${id}/i.jpg`;
+    : `https://static.cricbuzz.com/a/img/v1/${size}/i1/c${id}/i.jpg`;
   try {
     const image = await fetch(url, { next: { revalidate: 86_400 }, signal: AbortSignal.timeout(5_000) });
     const contentType = image.headers.get("content-type")?.split(";")[0] ?? "";

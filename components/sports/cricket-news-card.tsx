@@ -3,9 +3,10 @@ import Image from "next/image";
 import { ArrowRight, Calendar, Newspaper } from "lucide-react";
 import type { CricketNewsItem } from "@/lib/sports/types";
 import { Badge } from "@/components/ui/badge";
-import { cn, timeAgo } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { SHOW_THIRD_PARTY_CREDITS } from "@/lib/site/third-party-credits";
 import { publicSportsCredit, publicSportsImage } from "@/lib/sports/public-presentation";
+import { CricketNewsTime } from "./cricket-news-time";
 
 interface CricketNewsCardProps {
   item: CricketNewsItem;
@@ -18,7 +19,6 @@ export function CricketNewsCard({ item, variant = "default", className }: Cricke
   const dateLabel = !Number.isFinite(published)
     ? ""
     : new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(published);
-  const relativeLabel = Number.isFinite(published) ? timeAgo(item.publishedAt) : "";
   const targetHref = `/sports/news/${Math.abs(item.id)}`;
   const image = publicSportsImage(item.imageUrl);
 
@@ -58,7 +58,7 @@ export function CricketNewsCard({ item, variant = "default", className }: Cricke
             {item.headline}
           </h3>
           <p className="mt-1 text-[10px] text-muted-foreground">
-            {relativeLabel || dateLabel}
+            {item.addedAt ? <CricketNewsTime addedAt={item.addedAt} /> : dateLabel}
           </p>
         </div>
       </Link>
@@ -113,9 +113,10 @@ export function CricketNewsCard({ item, variant = "default", className }: Cricke
           <div className="flex-1" />
         )}
         <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#ece4d8] pt-3 text-xs text-muted-foreground dark:border-white/10">
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex flex-wrap items-center gap-1.5">
             <Calendar className="size-3.5 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
-            {[dateLabel, SHOW_THIRD_PARTY_CREDITS && publicSportsCredit(item.source)].filter(Boolean).join(" · ")}
+            {item.addedAt ? <CricketNewsTime addedAt={item.addedAt} /> : dateLabel}
+            {SHOW_THIRD_PARTY_CREDITS && publicSportsCredit(item.source) && <span>· {publicSportsCredit(item.source)}</span>}
           </span>
           <span className="inline-flex items-center gap-1 font-semibold text-[#94601f] dark:text-[#e8bf87]">
             Read <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />

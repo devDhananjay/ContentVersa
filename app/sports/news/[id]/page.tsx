@@ -8,7 +8,7 @@ import { getCricketNewsDetail } from "@/lib/sports/data";
 import { buildMetadata, SITE } from "@/lib/seo";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { getDictionary, t } from "@/lib/i18n/get-dictionary";
-import { timeAgo } from "@/lib/utils";
+import { CricketNewsTime } from "@/components/sports/cricket-news-time";
 import { BandAd } from "@/components/ads/band-ad";
 import { ArrowRight } from "lucide-react";
 import { publicSportsCredit, publicSportsImage } from "@/lib/sports/public-presentation";
@@ -101,10 +101,7 @@ export default async function CricketNewsPage({
           </h1>
 
           <p className="mt-3 text-sm text-muted-foreground">
-            <time dateTime={article.publishedAt} title={timeAgo(article.publishedAt)}>
-              {new Intl.DateTimeFormat("en-IN", { dateStyle: "long", timeStyle: "short", timeZone: "Asia/Kolkata" })
-                .format(new Date(article.publishedAt))} IST
-            </time>
+            <CricketNewsTime addedAt={article.addedAt} />
             {credit ? ` · Based on reporting by ${credit}` : ""}
             {!article.fullStory && (locale === "hi" ? " · संक्षिप्त अपडेट" : " · News brief")}
           </p>

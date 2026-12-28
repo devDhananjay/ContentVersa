@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BandAd } from "@/components/ads/band-ad";
 import { HubJsonLd } from "@/components/seo/hub-json-ld";
 import { CricketNewsCard } from "@/components/sports/cricket-news-card";
+import { CricketNewsTime } from "@/components/sports/cricket-news-time";
 import { buildMetadata } from "@/lib/seo";
 import { hubBreadcrumbJsonLd, hubCollectionJsonLd } from "@/lib/seo/hub-seo";
 import { getStoredCricketNewsList, getStoredCricketNewsReports } from "@/lib/sports/news-db";
@@ -42,12 +43,10 @@ export default async function CricketNewsIndexPage() {
         <section aria-labelledby="cricket-news-archive" className="space-y-4">
           <h2 id="cricket-news-archive" className="font-display text-2xl font-bold">More cricket reports</h2>
           <ul className="divide-y rounded-xl border">
-            {archive.map(({ id, headline, publishedAt }) => (
+            {archive.map(({ id, headline, addedAt }) => (
               <li key={id} className="flex flex-wrap items-baseline justify-between gap-2 p-4">
                 <Link href={"/sports/news/" + id} prefetch={false} className="font-medium hover:underline">{headline}</Link>
-                <time dateTime={publishedAt} className="text-sm text-muted-foreground">
-                  {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" }).format(new Date(publishedAt))}
-                </time>
+                <CricketNewsTime addedAt={addedAt} className="text-sm text-muted-foreground" />
               </li>
             ))}
           </ul>

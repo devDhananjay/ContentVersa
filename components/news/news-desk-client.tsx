@@ -15,25 +15,11 @@ import { SiteVoiceSearch } from "@/components/search/site-voice-search";
 import { FilterButton } from "@/components/ui/filter-button";
 import type { LiveNewsCard, NewsDeskPayload } from "@/lib/data/live-news";
 import { tf, type Dictionary } from "@/lib/i18n/get-dictionary";
+import { formatRelativeNewsTime } from "@/lib/i18n/relative-news-time";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 24;
 const AD_STORY_GROUP_SIZE = 6;
-
-function formatRelative(
-  iso: string,
-  dict: Dictionary
-): string {
-  const t = Date.parse(iso);
-  if (!Number.isFinite(t)) return tf(dict, "common.justNow", {}, "Just now");
-  const mins = Math.max(0, Math.round((Date.now() - t) / 60_000));
-  if (mins < 1) return tf(dict, "common.justNow", {}, "Just now");
-  if (mins < 60) return tf(dict, "common.minsAgo", { n: mins }, `${mins}m ago`);
-  const hrs = Math.round(mins / 60);
-  if (hrs < 24) return tf(dict, "common.hoursAgo", { n: hrs }, `${hrs}h ago`);
-  const days = Math.round(hrs / 24);
-  return tf(dict, "common.daysAgo", { n: days }, `${days}d ago`);
-}
 
 function chunkItems<T>(items: T[], size: number): T[][] {
   const out: T[][] = [];
@@ -370,7 +356,7 @@ function NewsCard({
               : t("news.badgeLive", "Live")}
           </span>
           <span className="text-[11px] text-muted-foreground">
-            {card.publishedAt && formatRelative(card.publishedAt, dict)}
+            {card.publishedAt && formatRelativeNewsTime(card.publishedAt, dict)}
           </span>
         </div>
         <h2 className="font-display text-base font-bold leading-snug group-hover:text-red-600 dark:group-hover:text-red-400">

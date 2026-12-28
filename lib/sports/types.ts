@@ -58,6 +58,7 @@ export interface CricketNewsItem {
   source?: string;
   href?: string;
   publishedAt: string;
+  addedAt?: string;
   imageId?: number;
   imageUrl?: string;
 }

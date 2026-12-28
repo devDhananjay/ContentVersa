@@ -32,9 +32,9 @@ export function publicSportsImage(url?: string) {
   if (!url) return undefined;
   const portrait = url.match(/^https:\/\/a\.espncdn\.com\/i\/headshots\/cricket\/players\/full\/(\d+)\.png$/);
   if (portrait) return `/api/sports/media/portrait/${portrait[1]}`;
-  const photo = url.match(/^https:\/\/(?:www\.)?cricbuzz\.com\/a\/img\/v1\/(\d{2,4}x\d{2,4})\/i1\/c(\d+)\/i\.jpg$/);
+  const photo = url.match(/^https:\/\/(?:(?:www|static)\.)?cricbuzz\.com\/a\/img\/v1\/(\d{2,4}x\d{2,4})\/i1\/c(\d+)\/i\.jpg$/);
   if (photo) return `/api/sports/media/photo/${photo[2]}?size=${photo[1]}`;
-  if (/^https:\/\/[^/]*(?:espn|cricinfo|cricbuzz)[^/]*\//i.test(url)) return undefined;
+  if (/^https?:\/\/[^/]*(?:espn|cricinfo|cricbuzz|cricketcb)[^/]*\//i.test(url)) return undefined;
   return url;
 }
 
