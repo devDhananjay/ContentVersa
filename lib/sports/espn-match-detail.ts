@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { espnMatchSource, getEspnScoreboard, parseEspnTeam } from "./espn-scoreboard";
+import { espnMatchSource, parseEspnTeam } from "./espn-scoreboard";
 import { getLiveScoreSnapshot } from "./live-score-db";
 import { cricketMatchHref } from "./public-presentation";
 import type { ScorecardInnings, SportMatch } from "./types";
@@ -170,23 +170,6 @@ export const getEspnMatchDetail = cache(async (leagueId: number, eventId: number
   if (synced) return { ...synced, source: espnMatchSource() };
   const listed = snapshot && Object.values(snapshot.lists).flat().find((item) => item.href === path);
   if (listed) return { match: listed, innings: [], source: espnMatchSource() };
-
-  try {
-    const response = await fetch(
-      espnCricketSummaryUrl(leagueId, eventId),
-      { next: { revalidate: 30 }, signal: AbortSignal.timeout(5_000) },
-    );
-    if (response.ok) {
-      const detail = parseEspnMatchDetail(await response.json(), leagueId, eventId);
-      if (detail) return detail;
-    }
-  } catch {
-    // Fall back to the current scoreboard while the match detail feed is unavailable.
-  }
-
-  const board = await getEspnScoreboard();
-  const liveMatch = board && Object.values(board).flat().find((item) => cricketMatchHref(item) === path);
-  if (liveMatch) return { match: liveMatch, innings: [], source: espnMatchSource() };
 
   const { getEspnDirectory } = await import("./espn-directory");
   const directory = await getEspnDirectory();

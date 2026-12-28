@@ -8,12 +8,12 @@ import { useDictionary } from "@/components/i18n/use-dictionary";
 import type { SportMatch } from "@/lib/sports/types";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { getTeamBadge } from "@/lib/sports/team-badge";
-import { useLiveScores } from "./live-scores-provider";
+import type { LiveMatchSeed } from "@/lib/sports/live-score-types";
+import { useLiveMatches } from "./live-scores-provider";
 
-export function LiveMatchTicker() {
+export function LiveMatchTicker({ initial }: { initial: LiveMatchSeed | null }) {
   const { t } = useDictionary();
-  const matches = useLiveScores();
-  const live = matches?.lists.live ?? [];
+  const live = useLiveMatches(initial);
   return (
     <div role="region" aria-label={t("home.hubLiveCricket")} className="flex h-9 min-w-0 items-center gap-2 rounded-xl border border-border/70 bg-background/75 px-1.5 sm:px-2">
       <LocaleLink href="/sports" prefetch={false} className="inline-flex shrink-0 items-center gap-1.5 border-r border-border pr-1.5 text-[10px] font-bold tracking-wide text-accent hover:underline sm:pr-2">
@@ -26,7 +26,7 @@ export function LiveMatchTicker() {
         </TickerMarquee>
       ) : (
         <span className="min-w-0 truncate text-[11px] text-muted-foreground">
-          {matches ? t("hubs.matchesEmptyLive") : t("common.loading")}
+          {t("hubs.matchesEmptyLive")}
         </span>
       )}
     </div>

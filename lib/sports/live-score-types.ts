@@ -15,12 +15,18 @@ export type LiveScoreSnapshot = {
 };
 
 export type LiveScoreFrame = Pick<LiveScoreSnapshot, "updatedAt" | "lists"> & { detail?: LiveScoreDetail };
+export type LiveMatchSeed = { updatedAt: number; live: SportMatch[] };
 
 export function liveScoreFrame(snapshot: LiveScoreSnapshot, matchPath?: string): LiveScoreFrame {
-  const stale = Date.now() - snapshot.updatedAt > LIVE_SCORE_MAX_AGE_MS;
+  const now = Date.now();
+  const stale = now - snapshot.updatedAt > LIVE_SCORE_MAX_AGE_MS;
   return {
     updatedAt: snapshot.updatedAt,
-    lists: stale ? { ...snapshot.lists, live: [] } : snapshot.lists,
+    lists: {
+      ...snapshot.lists,
+      live: stale ? [] : snapshot.lists.live,
+      upcoming: snapshot.lists.upcoming.filter(({ startDate }) => Date.parse(startDate) >= now),
+    },
     detail: matchPath ? snapshot.details[matchPath] : undefined,
   };
 }

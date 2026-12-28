@@ -5,8 +5,9 @@ import { ArrowRight, Pause, Play, X } from "lucide-react";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { useLocale } from "@/components/i18n/use-dictionary";
 import { CricketTeamMark } from "@/components/sports/cricket-team-mark";
-import { useLiveScores } from "@/components/sports/live-scores-provider";
+import { useLiveMatches } from "@/components/sports/live-scores-provider";
 import { getHomeLiveMatches, isIplMatch } from "@/lib/sports/home-matches";
+import type { LiveMatchSeed } from "@/lib/sports/live-score-types";
 import { cricketMatchHref } from "@/lib/sports/public-presentation";
 import { getMatchScoreSummary } from "@/lib/sports/transformers";
 import type { SportMatch } from "@/lib/sports/types";
@@ -17,8 +18,8 @@ const dismissedKey = "cv.cricket.dismissed";
 const rotationDelay = 5_000;
 const whatsappGap = 6;
 
-export function HomeLiveScore() {
-  const scores = useLiveScores();
+export function HomeLiveScore({ initial }: { initial: LiveMatchSeed | null }) {
+  const live = useLiveMatches(initial);
   const hi = useLocale() === "hi";
   const [dismissed, setDismissed] = useState<string[]>();
   const [selected, setSelected] = useState<string>();
@@ -29,7 +30,7 @@ export function HomeLiveScore() {
   const [focused, setFocused] = useState(false);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(true);
-  const matches = getHomeLiveMatches(scores?.lists.live ?? [])
+  const matches = getHomeLiveMatches(live)
     .filter((match) => !dismissed?.includes(cricketMatchHref(match)));
   const index = Math.max(0, matches.findIndex((match) => cricketMatchHref(match) === selected));
   const match = matches[index];

@@ -3,12 +3,12 @@ import { cricbuzzFetch, isSportsApiConfigured, SportsApiError } from "./cricbuzz
 import { isSportsDbCacheEnabled, readSportsPayload } from "./cache-reader";
 import { SPORTS_CACHE } from "./cache-keys";
 import { getCricketRssNews } from "./espn-news";
-import { getEspnScoreboard, type CricketMatchList } from "./espn-scoreboard";
+import { getSportsDbCache } from "./db-cache";
 import { espnDirectoryPlayers, espnPlayerResult, getEspnDirectory } from "./espn-directory";
 import { getVerifiedPlayerCareer, getVerifiedPlayerPortrait } from "./player-career";
 import { publicSportsImage, publicSportsMatch } from "./public-presentation";
 import { getLiveScoreSnapshot } from "./live-score-db";
-import { LIVE_SCORE_MAX_AGE_MS } from "./live-score-types";
+import { liveScoreFrame, type LiveScoreLists } from "./live-score-types";
 import {
   parseCommentary,
   parseGroupedMatches,
@@ -50,62 +50,9 @@ import type {
 } from "./types";
 import { isDatabaseConfigured, prisma, safeDbQuery } from "@/lib/prisma";
 
-export async function getLiveMatches(): Promise<SportMatch[]> {
-  if (!isSportsApiConfigured()) return [];
-  const { key, ttl, staleTtl } = SPORTS_CACHE.live;
-  const raw = await readSportsPayload(key, ttl, staleTtl, () =>
-    cricbuzzFetch<unknown>("/matches/v1/live")
-  );
-  if (!raw) return [];
-  return parseMatchesResponse(raw).filter((m) => m.isLive);
-}
-
-export async function getUpcomingMatches(): Promise<SportMatch[]> {
-  if (!isSportsApiConfigured()) return [];
-  const { key, ttl, staleTtl } = SPORTS_CACHE.upcoming;
-  const raw = await readSportsPayload(key, ttl, staleTtl, () =>
-    cricbuzzFetch<unknown>("/matches/v1/upcoming")
-  );
-  if (!raw) return [];
-  return parseMatchesResponse(raw);
-}
-
-export async function getRecentMatches(): Promise<SportMatch[]> {
-  if (!isSportsApiConfigured()) return [];
-  const { key, ttl, staleTtl } = SPORTS_CACHE.recent;
-  const raw = await readSportsPayload(key, ttl, staleTtl, () =>
-    cricbuzzFetch<unknown>("/matches/v1/recent")
-  );
-  if (!raw) return [];
-  return parseMatchesResponse(raw);
-}
-
-export async function getCricketMatchList(list: CricketMatchList): Promise<SportMatch[]> {
+export async function getCricketMatchList(list: keyof LiveScoreLists): Promise<SportMatch[]> {
   const snapshot = await getLiveScoreSnapshot();
-  if (snapshot) {
-    if (list === "live" && Date.now() - snapshot.updatedAt > LIVE_SCORE_MAX_AGE_MS) return [];
-    if (list === "upcoming") return snapshot.lists.upcoming.filter(({ startDate }) => Date.parse(startDate) >= Date.now());
-    return snapshot.lists[list];
-  }
-  const scoreboard = await getEspnScoreboard();
-  if (scoreboard && (list === "live" || scoreboard[list].length > 0)) {
-    return scoreboard[list].map(publicSportsMatch);
-  }
-
-  const now = Date.now();
-  const day = 24 * 60 * 60 * 1000;
-  if (list === "live") {
-    const matches = await getLiveMatches();
-    return matches.filter((match) => {
-      const start = Date.parse(match.startDate);
-      const maxDuration = match.format === "TEST" ? 6 * day : day;
-      return start <= now && now - start < maxDuration;
-    });
-  }
-  if (list === "upcoming") {
-    return (await getUpcomingMatches()).filter((match) => Date.parse(match.startDate) >= now);
-  }
-  return (await getRecentMatches()).filter((match) => Date.parse(match.startDate) >= now - 7 * day);
+  return snapshot ? liveScoreFrame(snapshot).lists[list] : [];
 }
 
 export async function getCricketNews(limit = 12): Promise<CricketNewsItem[]> {
@@ -162,16 +109,20 @@ export const getCricketNewsDetail = cache(async (id: number): Promise<CricketNew
 
 async function findMatchInCachedLists(matchId: number): Promise<SportMatch | null> {
   const [live, upcoming, recent, schedule] = await Promise.all([
-    getLiveMatches(),
-    getUpcomingMatches(),
-    getRecentMatches(),
-    getInternationalSchedule(),
+    getSportsDbCache(SPORTS_CACHE.live.key),
+    getSportsDbCache(SPORTS_CACHE.upcoming.key),
+    getSportsDbCache(SPORTS_CACHE.recent.key),
+    getSportsDbCache(SPORTS_CACHE.schedule.key),
   ]);
 
-  const fromFeed = [...live, ...upcoming, ...recent].find((m) => m.id === matchId);
-  if (fromFeed) return fromFeed;
+  for (const raw of [live, upcoming, recent]) {
+    if (!raw) continue;
+    const match = parseMatchesResponse(raw).find(({ id }) => id === matchId);
+    if (match) return match;
+  }
+  if (!schedule) return null;
 
-  for (const day of schedule) {
+  for (const day of parseSchedule(schedule)) {
     const scheduled = day.matches.find((m) => m.id === matchId);
     if (scheduled) return scheduleMatchToSportMatch(scheduled);
   }
@@ -198,11 +149,7 @@ async function buildSeriesMatchGroupsFromSchedule(
 }
 
 export async function getMatchDetail(id: number): Promise<SportMatch | null> {
-  if (!isSportsApiConfigured()) return null;
-  const { key, ttl, staleTtl } = SPORTS_CACHE.matchDetail(id);
-  const raw = await readSportsPayload(key, ttl, staleTtl, () =>
-    cricbuzzFetch<unknown>(`/mcenter/v1/${id}`)
-  );
+  const raw = await getSportsDbCache(SPORTS_CACHE.matchDetail(id).key);
   if (raw) {
     const parsed = parseMatchDetail(raw);
     if (parsed) return parsed;
@@ -255,21 +202,13 @@ export async function getPointsTable(seriesId: number) {
 }
 
 export async function getMatchCommentary(matchId: number): Promise<CommentaryItem[]> {
-  if (!isSportsApiConfigured()) return [];
-  const { key, ttl, staleTtl } = SPORTS_CACHE.matchCommentary(matchId);
-  const raw = await readSportsPayload(key, ttl, staleTtl, () =>
-    cricbuzzFetch<unknown>(`/mcenter/v1/${matchId}/comm`)
-  );
+  const raw = await getSportsDbCache(SPORTS_CACHE.matchCommentary(matchId).key);
   if (!raw) return [];
   return parseCommentary(raw);
 }
 
 export async function getMatchScorecard(matchId: number): Promise<MatchScorecard | null> {
-  if (!isSportsApiConfigured()) return null;
-  const { key, ttl, staleTtl } = SPORTS_CACHE.matchScorecard(matchId);
-  const raw = await readSportsPayload(key, ttl, staleTtl, () =>
-    cricbuzzFetch<unknown>(`/mcenter/v1/${matchId}/scard`)
-  );
+  const raw = await getSportsDbCache(SPORTS_CACHE.matchScorecard(matchId).key);
   if (!raw) return null;
   const card = parseScorecard(raw);
   return card.innings.length ? card : null;
@@ -318,9 +257,8 @@ export async function getSportsHubData(): Promise<SportsHubData> {
   const upcoming =
     upcomingResult.status === "fulfilled" ? upcomingResult.value : [];
 
-  const pointsContext = await resolvePointsTableContext(
-    upcoming[0]?.seriesId ? upcoming : await getUpcomingMatches().catch(() => [])
-  );
+  const savedUpcoming = upcoming[0]?.seriesId ? null : await getSportsDbCache(SPORTS_CACHE.upcoming.key);
+  const pointsContext = await resolvePointsTableContext(savedUpcoming ? parseMatchesResponse(savedUpcoming) : upcoming);
 
   return {
     live: liveResult.status === "fulfilled" ? liveResult.value : [],
@@ -347,7 +285,7 @@ export async function getSportsHubData(): Promise<SportsHubData> {
       trendingResult.status === "fulfilled" ? trendingResult.value : [],
     pointsTable: pointsContext.rows,
     pointsTableSeriesName: pointsContext.seriesName,
-    configured: isSportsApiConfigured() || Boolean((await getLiveScoreSnapshot()) ?? await getEspnScoreboard()),
+    configured: isSportsApiConfigured() || Boolean(await getLiveScoreSnapshot()),
   };
 }
 
@@ -367,7 +305,7 @@ export async function getSportsTeaserData(): Promise<SportsTeaserData> {
         ? upcomingResult.value.slice(0, 2)
         : [],
     news: newsResult.status === "fulfilled" ? newsResult.value.slice(0, 3) : [],
-    configured: isSportsApiConfigured() || Boolean((await getLiveScoreSnapshot()) ?? await getEspnScoreboard()),
+    configured: isSportsApiConfigured() || Boolean(await getLiveScoreSnapshot()),
   };
 }
 

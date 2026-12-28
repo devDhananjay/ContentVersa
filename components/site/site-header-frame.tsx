@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { isHomeHeroVideoEnabled } from "@/lib/site/home-hero-video";
 import { LiveMatchTicker } from "@/components/sports/live-match-ticker";
+import type { LiveMatchSeed } from "@/lib/sports/live-score-types";
 import { Navbar } from "./navbar";
 import { HeaderHeightSync } from "./header-height-sync";
 import { cn } from "@/lib/utils";
@@ -12,9 +13,11 @@ import { cn } from "@/lib/utils";
 export function SiteHeaderFrame({
   logoSrc,
   marketStrip,
+  cricketScores,
 }: {
   logoSrc: string;
   marketStrip: React.ReactNode;
+  cricketScores: LiveMatchSeed | null;
 }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = React.useState(false);
@@ -54,7 +57,7 @@ export function SiteHeaderFrame({
       >
         <div className="mx-auto grid max-w-[96rem] min-w-0 gap-1 sm:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)] sm:gap-2">
           {marketStrip}
-          <LiveMatchTicker />
+          <LiveMatchTicker initial={cricketScores} />
         </div>
       </div>
     </div>

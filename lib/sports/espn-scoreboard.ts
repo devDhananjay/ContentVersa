@@ -1,4 +1,3 @@
-import { cache } from "react";
 import type { SportMatch, SportTeam } from "./types";
 
 export type CricketMatchList = "live" | "upcoming" | "recent";
@@ -129,5 +128,3 @@ export async function fetchEspnScoreboard() {
     return null;
   }
 }
-
-export const getEspnScoreboard = cache(fetchEspnScoreboard);

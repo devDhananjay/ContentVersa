@@ -36,7 +36,8 @@ import {
   getNewsTrendingKeywords,
 } from "@/lib/data/live-news";
 import { fetchIndiaTrends } from "@/lib/trending/google-trends";
-import { getCricketHeadlines, getCricketMatchList } from "@/lib/sports/data";
+import { getCricketHeadlines } from "@/lib/sports/data";
+import { getSavedLiveScoreFrame } from "@/lib/sports/live-score-db";
 import { getFinanceTickerDataCached } from "@/lib/finance/data";
 import { getHomeModulePreviews } from "@/lib/home/module-previews";
 import { getGovtJobsCached } from "@/lib/jobs/data";
@@ -163,15 +164,11 @@ export default async function HomePage() {
   const articleCandidates = getHomeArticleCandidates().catch(() => []);
   const reading = getHomeReadingProgress().catch(() => ({ items: [], userId: null }));
   const creators = cache.wrap("home:featured-creators", 60, () => getFeaturedCreatorsHybrid(12)).catch(() => []);
-  const sports = Promise.all([
-    getCricketMatchList("live").catch(() => []),
-    getCricketMatchList("upcoming").catch(() => []),
-    getCricketMatchList("recent").catch(() => []),
-    getCricketHeadlines(12).catch(() => []),
-  ]).then(([live, upcoming, recent, news]) => ({
-    live, upcoming, recent, news,
-    configured: Boolean(live.length || upcoming.length || recent.length || news.length),
-  }));
+  const scores = getSavedLiveScoreFrame();
+  const sports = Promise.all([scores, getCricketHeadlines(12).catch(() => [])]).then(([frame, news]) => {
+    const { live, upcoming, recent } = frame?.lists ?? { live: [], upcoming: [], recent: [] };
+    return { live, upcoming, recent, news, configured: Boolean(live.length || upcoming.length || recent.length || news.length) };
+  });
   const finance = getFinanceTickerDataCached().catch(() => null);
   const jobFeeds = Promise.all([
     getGovtJobsCached("jobs").catch(() => null),
@@ -200,7 +197,11 @@ export default async function HomePage() {
     <>
       <SiteJsonLd />
       <ScrollProgress />
-      <HomeLiveScore />
+      <Suspense fallback={null}>
+        <HomeSection data={scores}>
+          {(frame) => <HomeLiveScore initial={frame && { updatedAt: frame.updatedAt, live: frame.lists.live }} />}
+        </HomeSection>
+      </Suspense>
       <Suspense fallback={null}>
         <HomeSection data={Promise.all([articleSections, liveNews, reading])}>
           {([{ editorPicks }, news, resume]) => (

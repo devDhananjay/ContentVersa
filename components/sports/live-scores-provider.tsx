@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { stripLocalePrefix } from "@/lib/i18n/config";
 import { cricketMatchHref } from "@/lib/sports/public-presentation";
 import {
-  LIVE_SCORE_PATH, LIVE_SCORE_PORT, LIVE_SCORE_SOCKET_PATH, liveScoreMatchPath, type LiveScoreFrame,
+  LIVE_SCORE_PATH, LIVE_SCORE_PORT, LIVE_SCORE_SOCKET_PATH, liveScoreMatchPath, type LiveMatchSeed, type LiveScoreFrame,
 } from "@/lib/sports/live-score-types";
 import type { SportMatch } from "@/lib/sports/types";
 
@@ -86,6 +86,11 @@ export function LiveScoresProvider({ children }: { children: ReactNode }) {
 
 export function useLiveScores() {
   return useContext(LiveScores);
+}
+
+export function useLiveMatches(initial: LiveMatchSeed | null) {
+  const frame = useLiveScores();
+  return frame && (!initial || frame.updatedAt >= initial.updatedAt) ? frame.lists.live : initial?.live ?? [];
 }
 
 export function useSyncedMatch(match: SportMatch) {
