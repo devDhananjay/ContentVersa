@@ -4,6 +4,9 @@ import { AlertCircle, BookOpen, Calculator, ArrowRight, HelpCircle, Server, Shie
 import { ToolWorkspaceHeader } from "./tool-workspace-header";
 import { BandAd } from "@/components/ads/band-ad";
 import { HubAdSense } from "@/components/ads/hub-adsense";
+import { MultiplexAd } from "@/components/ads/multiplex-ad";
+import { getAdDensity } from "@/lib/ads/density";
+import { ToolGuideLayout } from "@/components/tools/tool-guide-layout";
 import { PageBack } from "@/components/site/page-back";
 import { RelatedToolsNav } from "@/components/tools/related-tools-nav";
 import { TopicClusterLinks } from "@/components/seo/topic-cluster-links";
@@ -127,6 +130,9 @@ export async function VerseToolShell({
           },
         ];
 
+  const adEligible = tool.adEligible !== false;
+  const fullGuideAds = adEligible && getAdDensity() !== "minimal";
+
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -190,7 +196,7 @@ export async function VerseToolShell({
       <ToolNextSteps path={`${hubPath}/${tool.slug}`} />
       <ToolSearchPerformance path={`${hubPath}/${tool.slug}`} />
 
-      {tool.adEligible !== false && <BandAd slotKey="horizontal" />}
+      {adEligible && <BandAd slotKey="horizontal" placement="tool-after-workspace" />}
 
       {tool.ymylKind && <YmylDisclaimer kind={tool.ymylKind} />}
 
@@ -243,14 +249,17 @@ export async function VerseToolShell({
         </section>
       ) : null}
 
-      <ToolDetailedGuide
-        tool={tool}
-        hubTitle={hubTitle}
-        hubPath={hubPath}
-        locale={detailLocale}
-      />
+      <ToolGuideLayout rail={fullGuideAds}>
+        <ToolDetailedGuide
+          tool={tool}
+          hubTitle={hubTitle}
+          hubPath={hubPath}
+          locale={detailLocale}
+          showGuideAd={fullGuideAds}
+        />
+      </ToolGuideLayout>
 
-      {tool.adEligible !== false && <HubAdSense className="!px-0" />}
+      {fullGuideAds && <HubAdSense className="!px-0" />}
 
       {effectiveFaqs.length ? (
         <section className="space-y-3">
@@ -306,7 +315,7 @@ export async function VerseToolShell({
       <ToolVisitorCount name={tool.title} path={`${hubPath}/${tool.slug}`} />
       <ToolShareActions title={tool.title} path={canonicalPath} />
       <ToolFeedback toolSlug={tool.slug} moduleHub={tool.hub} />
-      {tool.adEligible !== false && <BandAd slotKey="inArticle" placement="tool-bottom" />}
+      {fullGuideAds && <MultiplexAd />}
     </div>
   );
 }

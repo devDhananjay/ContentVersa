@@ -1,5 +1,8 @@
 import { BandAd } from "@/components/ads/band-ad";
 import { HubAdSense } from "@/components/ads/hub-adsense";
+import { MultiplexAd } from "@/components/ads/multiplex-ad";
+import { ToolGuideLayout } from "@/components/tools/tool-guide-layout";
+import { getAdDensity } from "@/lib/ads/density";
 import { ToolNextSteps } from "@/components/tools/tool-next-steps";
 import { ToolRelatedLinks } from "@/components/tools/tool-related-links";
 import { ToolShareActions } from "@/components/tools/tool-share-actions";
@@ -88,6 +91,7 @@ export default async function TextToolPage({ params }: Props) {
   ];
   const hrefFor = (href: string) => withLocalePrefix(href, locale);
   const faqs = seoFaqs?.length ? seoFaqs : depth?.faqs;
+  const fullGuideAds = getAdDensity() !== "minimal" && Boolean(depthGuide?.sections.length);
   const Editor = components[tool];
   const ToolIcon = resolveHubVisual(`${TEXTVERSE_PATH}/${tool}`).icon;
   const toolJsonLd = utilityToolJsonLd({
@@ -125,8 +129,12 @@ export default async function TextToolPage({ params }: Props) {
         <p className="text-sm text-muted-foreground">{example}</p>
         {tool === "character-limits" && <a className="text-sm text-primary hover:underline" href={YOUTUBE_TITLE_SOURCE}>YouTube video title requirements</a>}
       </section>
-      {depthGuide ? <ToolSeoContent guide={depthGuide} hrefFor={hrefFor} /> : null}
-      <HubAdSense className="!px-0" />
+      {depthGuide && (
+        <ToolGuideLayout rail={fullGuideAds}>
+          <ToolSeoContent guide={depthGuide} hrefFor={hrefFor} showGuideAd={fullGuideAds} />
+        </ToolGuideLayout>
+      )}
+      {fullGuideAds && <HubAdSense className="!px-0" />}
       {seoFaqs?.length ? (
         <section className="space-y-3">
           <h2 className="text-xl font-semibold">Frequently asked questions</h2>
@@ -142,6 +150,7 @@ export default async function TextToolPage({ params }: Props) {
           </dl>
         </section>
       ) : null}
+      {fullGuideAds && <BandAd compact placement="tool-mobile-after-guide" className="xl:hidden" />}
       <ToolVisitorCount name={title} path={`${TEXTVERSE_PATH}/${tool}`} />
       <ToolShareActions title={title} path={hrefFor(`${TEXTVERSE_PATH}/${tool}`)} />
       <ToolRelatedLinks
@@ -149,7 +158,7 @@ export default async function TextToolPage({ params }: Props) {
         links={relatedLinks}
         hrefFor={hrefFor}
       />
-      <BandAd slotKey="inArticle" placement="text-bottom" />
+      {fullGuideAds && <MultiplexAd />}
     </div>
   );
 }

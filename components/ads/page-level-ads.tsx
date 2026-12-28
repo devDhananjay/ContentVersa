@@ -1,8 +1,4 @@
-import { normalizeAdSenseClientId } from "@/lib/adsense";
-
-const ADSENSE_ID = normalizeAdSenseClientId(
-  process.env.NEXT_PUBLIC_GOOGLE_ADSENSE_ID
-);
+import { ADSENSE_CLIENT_ID } from "@/lib/ads/public-config";
 
 /**
  * Page-level formats.
@@ -15,12 +11,12 @@ const ADSENSE_ID = normalizeAdSenseClientId(
  * Also turn OFF “Anchor ads” under AdSense → site → Overlay formats.
  */
 export function PageLevelAds() {
-  if (!ADSENSE_ID) return null;
+  if (!ADSENSE_CLIENT_ID) return null;
 
   return (
     <script
       dangerouslySetInnerHTML={{
-        __html: `(window.adsbygoogle=window.adsbygoogle||[]).push({google_ad_client:${JSON.stringify(ADSENSE_ID)},enable_page_level_ads:true,overlays:{bottom:false}});`,
+        __html: `(window.adsbygoogle=window.adsbygoogle||[]).push({google_ad_client:${JSON.stringify(ADSENSE_CLIENT_ID)},enable_page_level_ads:true,overlays:{bottom:false}});`,
       }}
     />
   );

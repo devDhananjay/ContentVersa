@@ -1,8 +1,4 @@
-import { normalizeAdSenseClientId } from "@/lib/adsense";
-
-const ADSENSE_ID = normalizeAdSenseClientId(
-  process.env.NEXT_PUBLIC_GOOGLE_ADSENSE_ID
-);
+import { ADSENSE_CLIENT_ID } from "@/lib/ads/public-config";
 
 /**
  * Literal <script> in SSR HTML — required for AdSense site verification.
@@ -11,12 +7,12 @@ const ADSENSE_ID = normalizeAdSenseClientId(
  * Bottom Anchor is disabled via PageLevelAds + AdSenseAnchorSuppress.
  */
 export function AdSenseSiteScript() {
-  if (!ADSENSE_ID) return null;
+  if (!ADSENSE_CLIENT_ID) return null;
 
   return (
     <script
       async
-      src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_ID}`}
+      src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`}
       crossOrigin="anonymous"
     />
   );

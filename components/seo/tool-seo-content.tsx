@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { ToolRelatedLinks } from "@/components/tools/tool-related-links";
 import type { ToolGuide } from "@/lib/tools/tool-guide-types";
+import { InlineDisplayAd } from "@/components/ads/inline-display-ad";
 
 function pickSectionIcon(heading: string): LucideIcon {
   const h = heading.toLowerCase();
@@ -28,6 +29,7 @@ type Props = {
   /** Locale-aware link prefixer; defaults to identity */
   hrefFor?: (path: string) => string;
   className?: string;
+  showGuideAd?: boolean;
 };
 
 /**
@@ -35,7 +37,7 @@ type Props = {
  * Renders intro, how-to sections, examples, related links, and FAQs.
  * Keep the interactive workbench above this component.
  */
-export function ToolSeoContent({ guide, title, hrefFor = (p) => p, className }: Props) {
+export function ToolSeoContent({ guide, title, hrefFor = (p) => p, className, showGuideAd = false }: Props) {
   return (
     <div className={className ?? "space-y-8"}>
       <section className="rounded-2xl border border-[#e5d9c7] bg-gradient-to-br from-[hsl(var(--saffron)/0.08)] via-[#faf7f1] to-card p-5 shadow-sm sm:p-6 dark:border-white/10 dark:via-card">
@@ -88,6 +90,8 @@ export function ToolSeoContent({ guide, title, hrefFor = (p) => p, className }: 
           );
         })}
       </div>
+
+      {showGuideAd && <InlineDisplayAd placement="tool-guide-break" />}
 
       {guide.examples?.length ? (
         <section className="space-y-3.5">

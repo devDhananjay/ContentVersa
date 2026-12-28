@@ -6,7 +6,10 @@ import { BiodataMaker } from "@/components/document-builders/biodata-maker";
 import { PageBack } from "@/components/site/page-back";
 import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 import { ToolWorkspaceActions } from "@/components/tools/tool-workspace-actions";
-import { ToolEditorialAd } from "@/components/ads/tool-editorial-ad";
+import { InlineDisplayAd } from "@/components/ads/inline-display-ad";
+import { MultiplexAd } from "@/components/ads/multiplex-ad";
+import { ToolGuideLayout } from "@/components/tools/tool-guide-layout";
+import { getAdDensity } from "@/lib/ads/density";
 import { BandAd } from "@/components/ads/band-ad";
 import { HubAdSense } from "@/components/ads/hub-adsense";
 import { buildMetadata, SITE, utilityToolJsonLd } from "@/lib/seo";
@@ -24,6 +27,7 @@ export const metadata: Metadata = buildMetadata({
 
 export default function ShaadiVersePage() {
   const structured = utilityToolJsonLd({ name: title, description, url: SITE.url + BIODATA_PATH, hubTitle: "All tools", hubUrl: SITE.url + "/tools/all" });
+  const fullGuideAds = getAdDensity() !== "minimal";
   return (
     <div className="container max-w-6xl space-y-4 py-4 sm:space-y-6 md:py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured) }} />
@@ -64,25 +68,32 @@ export default function ShaadiVersePage() {
       </header>
       <BiodataMaker />
       <BandAd slotKey="horizontal" placement="shaadi-after-builder" />
-      <section aria-labelledby="biodata-format" className="space-y-4 rounded-[1.75rem] border border-[#e5d9c7] bg-card p-5 shadow-[0_14px_40px_-28px_rgba(73,52,28,0.28)] sm:p-6 dark:border-white/10 dark:shadow-[0_14px_40px_-28px_rgba(0,0,0,0.75)]">
-        <h2 id="biodata-format" className="flex items-center gap-2.5 font-display text-2xl font-semibold">
-          <BookOpen className="size-5 shrink-0 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
-          <span>Marriage biodata format with photo</span>
-        </h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">A marriage biodata introduces you and your family to a prospective match. Begin with your name, current city, education and work. Add a few lines about yourself, a preferred contact and any family details you want to share. Birth time, Gotra, Rashi, Nakshatra and Manglik status are optional.</p>
-        <h3 className="font-semibold">How to make a marriage biodata PDF</h3>
-        <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
-          <li>Enter your details or select <strong>Try sample biodata</strong> to see a completed example.</li>
-          <li>Add a photo if you like. Choose Royal Ganesh for a traditional border, Sapphire Deco for a geometric design or Ivory Classic for a simpler layout.</li>
-          <li>Review the preview, then create a free account or sign in. Select <strong>Save biodata</strong> to keep an editable copy, or <strong>Save as PDF</strong> to download the A4 document.</li>
-        </ol>
-        <h3 className="font-semibold">How to edit a saved marriage biodata</h3>
-        <p className="text-sm leading-relaxed text-muted-foreground">Return to ShaadiVerse and use the same account. Open your saved biodata to change the template, photo or details. Select <strong>Save biodata</strong> to keep your edits, then download a fresh PDF when you need it.</p>
-        <p className="text-sm leading-relaxed text-muted-foreground">The PDF shows the fields you fill in. You can leave out your photo, income or horoscope details and still download it.</p>
-        <Link className="inline-flex items-center gap-2 text-sm font-semibold hover:underline" href="/tools/docverse/compress-image">Compress a photo <ArrowRight className="size-4" /></Link>
-      </section>
+      <ToolGuideLayout rail={fullGuideAds}>
+        <section aria-labelledby="biodata-format" className="space-y-4 rounded-[1.75rem] border border-[#e5d9c7] bg-card p-5 shadow-[0_14px_40px_-28px_rgba(73,52,28,0.28)] sm:p-6 dark:border-white/10 dark:shadow-[0_14px_40px_-28px_rgba(0,0,0,0.75)]">
+          <h2 id="biodata-format" className="flex items-center gap-2.5 font-display text-2xl font-semibold">
+            <BookOpen className="size-5 shrink-0 text-[#94601f] dark:text-[#e8bf87]" aria-hidden="true" />
+            <span>Marriage biodata format with photo</span>
+          </h2>
+          <p className="text-sm leading-relaxed text-muted-foreground">A marriage biodata introduces you and your family to a prospective match. Begin with your name, current city, education and work. Add a few lines about yourself, a preferred contact and any family details you want to share. Birth time, Gotra, Rashi, Nakshatra and Manglik status are optional.</p>
+          <h3 className="font-semibold">How to make a marriage biodata PDF</h3>
+          <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
+            <li>Enter your details or select <strong>Try sample biodata</strong> to see a completed example.</li>
+            <li>Add a photo if you like. Choose Royal Ganesh for a traditional border, Sapphire Deco for a geometric design or Ivory Classic for a simpler layout.</li>
+            <li>Review the preview, then create a free account or sign in. Select <strong>Save biodata</strong> to keep an editable copy, or <strong>Save as PDF</strong> to download the A4 document.</li>
+          </ol>
+        </section>
+        {fullGuideAds && <InlineDisplayAd placement="tool-guide-break" />}
+        <section className="space-y-3 rounded-2xl border bg-card p-5 sm:p-6">
+          <h3 className="font-semibold">How to edit a saved marriage biodata</h3>
+          <p className="text-sm leading-relaxed text-muted-foreground">Return to ShaadiVerse and use the same account. Open your saved biodata to change the template, photo or details. Select <strong>Save biodata</strong> to keep your edits, then download a fresh PDF when you need it.</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">The PDF shows the fields you fill in. You can leave out your photo, income or horoscope details and still download it.</p>
+        </section>
+      </ToolGuideLayout>
       <HubAdSense className="!px-0" />
-      <ToolEditorialAd />
+      <div className="py-3"><Link className="inline-flex items-center gap-2 text-sm font-semibold hover:underline" href="/tools/docverse/compress-image">Compress a photo <ArrowRight className="size-4" /></Link></div>
+      {fullGuideAds && <BandAd compact placement="tool-mobile-after-guide" className="xl:hidden" />}
+      <p className="text-sm text-muted-foreground">Before sharing a biodata outside your family, check the exported copy for any phone numbers or other personal details you prefer to keep private.</p>
+      {fullGuideAds && <MultiplexAd />}
     </div>
   );
 }

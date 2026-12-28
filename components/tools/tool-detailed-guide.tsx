@@ -7,6 +7,8 @@ import { loadGlobal3000Pack } from "@/lib/tools/packs/global3000/pack-loader";
 import { getToolGuide } from "@/lib/tools/tool-guides";
 import type { CalcField, CalcToolDef, VerseToolMeta } from "@/lib/tools/verse-types";
 import type { InteractiveToolDef } from "@/lib/tools/interactive-types";
+import { InlineDisplayAd } from "@/components/ads/inline-display-ad";
+import { BandAd } from "@/components/ads/band-ad";
 
 type Details = Partial<CalcToolDef> & Partial<InteractiveToolDef>;
 
@@ -216,11 +218,13 @@ export async function ToolDetailedGuide({
   hubTitle,
   hubPath,
   locale,
+  showGuideAd = false,
 }: {
   tool: VerseToolMeta;
   hubTitle: string;
   hubPath: string;
   locale: AppLocale;
+  showGuideAd?: boolean;
 }) {
   const hi = locale === "hi";
   const lang = hi ? 1 : 0;
@@ -385,6 +389,8 @@ export async function ToolDetailedGuide({
         )}
       </section>
 
+      {showGuideAd && <InlineDisplayAd placement="tool-guide-break" />}
+
       {(conversionRows.length > 0 || example || formula) && (
         <section className={box}>
           <div className="mb-4 flex items-center gap-3">
@@ -493,6 +499,8 @@ export async function ToolDetailedGuide({
             : hi ? "इस टूल की गणना आपके ब्राउज़र में होती है।" : "This tool processes your inputs locally in your browser."}
         </p>
       </section>
+
+      {showGuideAd && <BandAd compact placement="tool-mobile-guide-break" className="xl:hidden" />}
 
       <section className="min-w-0 overflow-hidden rounded-[1.75rem] border border-[#e5d9c7] bg-card shadow-[0_18px_50px_-28px_rgba(73,52,28,0.35)] dark:border-white/10 dark:shadow-[0_18px_50px_-28px_rgba(0,0,0,0.8)]">
         <div className="flex items-center gap-3.5 border-b border-[#eadfce] bg-gradient-to-r from-[hsl(var(--saffron)/0.16)] via-[#faf7f1] to-card px-5 py-5 sm:gap-4 sm:px-7 sm:py-6 dark:border-white/10 dark:via-card">

@@ -5,6 +5,8 @@ alwaysApply: true
 
 # Production static access
 
+Follow the repository's `AGENTS.md` and `GEMINI.md` for production releases. Build from the current source with `npm run build:server` and verify the tool ad placements after deployment.
+
 Nginx serves `/_next/static/` and `/uploads/` from disk. The app directory must stay traversable.
 
 - After any EC2 deploy, rsync, chmod, or `pm2 reload next-app`, run `bash scripts/ensure-nginx-static-access.sh` on the server.

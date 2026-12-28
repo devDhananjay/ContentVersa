@@ -24,6 +24,8 @@ EC2 has ~1 GB RAM. Do not run `npm run build` on the server.
 1. On the Mac, from `/Users/meondev/Desktop/ContentVerse`:
    - `npm run build:server`
    - Confirm `build/server.js` and `build/.next/BUILD_ID` exist.
+   - Generate the release from the current source in Git. The generated `build/` directory is ignored by Git.
+   - The site's public AdSense IDs are provided by `lib/ads/public-config.ts`. Set any deliberate `NEXT_PUBLIC_*ADSENSE*` overrides before building.
 2. Backup current production build on EC2, excluding secrets from casual copies if needed. Keep `.env` mode 600.
 3. Rsync **only** `build/`, `scripts/`, and `prisma/schema.prisma`. Do **not** `rsync -a` the Mac project root. Local folder mode `700` makes Nginx return 403 for CSS/JS/uploads.
 
@@ -63,6 +65,7 @@ node scripts/tests/public-release-check.mjs https://contentverse.co.in
 ```
 
 5. Verify CSS and JS return 200. HTML 200 is not a successful deploy.
+6. Run `QA_ORIGIN=https://contentverse.co.in node scripts/tests/ads-placement-browser.cjs` with Playwright installed or `PLAYWRIGHT_MODULE` pointing to its package.
 
 ## Do not
 

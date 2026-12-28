@@ -1,15 +1,20 @@
 "use client";
 
 import * as React from "react";
-import { useAdOverride } from "@/components/ads/ad-config-context";
-import { GoogleAdSense } from "@/components/ads/google-adsense";
+import { GoogleAdSense, useAdSenseUnit } from "@/components/ads/google-adsense";
 import { cn } from "@/lib/utils";
 
 type Size = { w?: number; h: number };
 
-function pickSize(width: number): Size {
+function pickSize(width: number, compact: boolean): Size {
+  if (compact) {
+    if (width >= 320) return { w: 320, h: 50 };
+    if (width >= 300) return { w: 300, h: 50 };
+    return { h: 90 };
+  }
+  if (width >= 970) return { w: 970, h: 90 };
   if (width >= 728) return { w: 728, h: 90 };
-  if (width >= 468) return { w: 300, h: 250 };
+  if (width >= 468) return { w: 468, h: 60 };
   if (width >= 320) return { w: 320, h: 100 };
   if (width >= 300) return { w: 300, h: 50 };
   return { h: 90 };
@@ -23,23 +28,28 @@ export function BandAd({
   slotKey = "horizontal",
   className,
   placement,
+  compact = false,
 }: {
   slotKey?: "sidebar" | "hub" | "horizontal" | "inArticle";
   className?: string;
   placement?: string;
+  compact?: boolean;
 }) {
-  const override = useAdOverride();
+  const available = Boolean(useAdSenseUnit(slotKey));
   const container = React.useRef<HTMLElement>(null);
   const [size, setSize] = React.useState<Size | null>(null);
 
   React.useEffect(() => {
-    if (override.hidden) return;
+    if (!available) return;
     const el = container.current;
     if (!el) return;
 
     const measure = () => {
       const w = el.clientWidth;
-      if (w > 0) setSize(pickSize(w));
+      if (w > 0) {
+        const next = pickSize(w, compact);
+        setSize((previous) => previous?.w === next.w && previous?.h === next.h ? previous : next);
+      }
     };
     measure();
 
@@ -47,12 +57,12 @@ export function BandAd({
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [override.hidden]);
+  }, [available, compact]);
 
-  if (override.hidden) return null;
+  if (!available) return null;
 
   // Reserve the desktop height before mount to avoid layout shift
-  const reserveH = size?.h ?? 90;
+  const reserveH = size?.h ?? (compact ? 50 : 90);
 
   return (
     <aside
@@ -75,6 +85,7 @@ export function BandAd({
             width={size.w}
             height={size.w ? size.h : undefined}
             format="horizontal"
+            className={size.w ? undefined : "w-full"}
           />
         ) : null}
       </div>

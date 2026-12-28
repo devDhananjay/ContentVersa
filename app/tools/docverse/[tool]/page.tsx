@@ -1,5 +1,8 @@
 import { BandAd } from "@/components/ads/band-ad";
 import { HubAdSense } from "@/components/ads/hub-adsense";
+import { MultiplexAd } from "@/components/ads/multiplex-ad";
+import { ToolGuideLayout } from "@/components/tools/tool-guide-layout";
+import { getAdDensity } from "@/lib/ads/density";
 import { ToolNextSteps } from "@/components/tools/tool-next-steps";
 import { ToolRelatedLinks } from "@/components/tools/tool-related-links";
 import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
@@ -234,6 +237,9 @@ export default async function DocverseToolPage({ params }: Props) {
         ],
   };
 
+  const adEligible = !PRIVATE_DOCUMENT_TOOLS.has(tool);
+  const fullGuideAds = adEligible && getAdDensity() !== "minimal";
+
   return (
     <div className="container max-w-5xl space-y-5 py-5 sm:space-y-7 sm:py-7">
       <script
@@ -336,13 +342,15 @@ export default async function DocverseToolPage({ params }: Props) {
       </div>
       <ToolNextSteps path={`${DOCVERSE_PATH}/${tool}`} />
       <ToolSearchPerformance path={boosted ? withLocalePrefix(`${DOCVERSE_PATH}/${tool}`, locale) : `${DOCVERSE_PATH}/${tool}`} />
-      {!PRIVATE_DOCUMENT_TOOLS.has(tool) && <BandAd slotKey="horizontal" placement="docverse-after-tool" />}
-      <ToolSeoContent
-        guide={effectiveGuide}
-        hrefFor={(p) => withLocalePrefix(p, locale)}
-      />
-      {!PRIVATE_DOCUMENT_TOOLS.has(tool) && <HubAdSense className="!px-0" />}
-      {!depthGuide && seo?.faqs?.length ? null : null}
+      {adEligible && <BandAd slotKey="horizontal" placement="docverse-after-tool" />}
+      <ToolGuideLayout rail={fullGuideAds}>
+        <ToolSeoContent
+          guide={effectiveGuide}
+          hrefFor={(p) => withLocalePrefix(p, locale)}
+          showGuideAd={fullGuideAds}
+        />
+      </ToolGuideLayout>
+      {fullGuideAds && <HubAdSense className="!px-0" />}
       {seo?.faqs?.length ? (
         <section className="space-y-3">
           <h2 className="text-xl font-semibold">{isHi ? "अक्सर पूछे जाने वाले प्रश्न" : "Frequently asked questions"}</h2>
@@ -358,6 +366,7 @@ export default async function DocverseToolPage({ params }: Props) {
           </dl>
         </section>
       ) : null}
+      {fullGuideAds && <BandAd compact placement="tool-mobile-after-guide" className="xl:hidden" />}
       <ToolVisitorCount name={heading} path={`${DOCVERSE_PATH}/${tool}`} />
       <ToolShareActions title={heading} path={withLocalePrefix(`${DOCVERSE_PATH}/${tool}`, locale)} />
       <ToolFeedback toolSlug={tool} moduleHub="docverse" />
@@ -366,7 +375,7 @@ export default async function DocverseToolPage({ params }: Props) {
         title={isHi ? "संबंधित टूल और गाइड" : "Related tools and guides"}
         hrefFor={(href) => withLocalePrefix(href, locale)}
       />
-      {!PRIVATE_DOCUMENT_TOOLS.has(tool) && <BandAd slotKey="inArticle" placement="docverse-bottom" />}
+      {fullGuideAds && <MultiplexAd />}
     </div>
   );
 }

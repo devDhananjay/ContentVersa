@@ -6,6 +6,7 @@ import { ArrowRight, Banknote, BookOpen, Calculator, ChartNoAxesCombined, Coins,
 import { HubJsonLd } from "@/components/seo/hub-json-ld";
 import { RelatedHubs } from "@/components/seo/related-hubs";
 import { BandAd } from "@/components/ads/band-ad";
+import { InlineDisplayAd } from "@/components/ads/inline-display-ad";
 import { VidyoraPartnerAd } from "@/components/partners/vidyora-partner-ad";
 import { HubPushCta } from "@/components/engagement/hub-push-cta";
 import { getBlogsByCategoryHybrid } from "@/lib/data/blog-db";
@@ -68,13 +69,14 @@ export default async function FinanceHubPage() {
         </ul>
       </section>
       <MoneyTopicsGrid />
-      <div className="container flex justify-center py-6">
-        <VidyoraPartnerAd slotId="finance-after-money-guides" variant="card" />
-      </div>
+      <InlineDisplayAd placement="finance-after-money-guides" />
       <HubPushCta
         title={t(dict, "hubs.financePushTitle")}
         description={t(dict, "hubs.financePushDesc")}
       />
+      <div className="container flex justify-center py-6">
+        <VidyoraPartnerAd slotId="finance-after-money-guides" variant="card" />
+      </div>
       <FinanceBlogSection blogs={blogs} />
       {blogs.length > 0 && <BandAd slotKey="hub" placement="finance-after-editorial" />}
       <RelatedHubs current="finance" contained />

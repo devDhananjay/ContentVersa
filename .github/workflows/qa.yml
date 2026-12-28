@@ -75,6 +75,7 @@ jobs:
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/cv-browser/node_modules/playwright"
           export DOCVERSE_PLAYWRIGHT_MODULE="$PLAYWRIGHT_MODULE"
           QA_ORIGIN=http://127.0.0.1:4319 node scripts/tests/qa-browser.cjs
+          QA_ORIGIN=http://127.0.0.1:4319 node scripts/tests/ads-placement-browser.cjs
           node scripts/tests/qa-conversion-browser.cjs
           node scripts/tests/tool-file-output-smoke.cjs http://127.0.0.1:4319
           node scripts/tests/versie-ai-browser.cjs "$QA_ORIGIN"

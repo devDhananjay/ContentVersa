@@ -4,8 +4,8 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Loader2, SlidersHorizontal, TrendingUp, X } from "lucide-react";
-import { BandAd } from "@/components/ads/band-ad";
 import { HubAdSense } from "@/components/ads/hub-adsense";
+import { InlineDisplayAd } from "@/components/ads/inline-display-ad";
 import { MrecAd } from "@/components/ads/mrec-ad";
 import { ContentRecommendations } from "@/components/seo/content-recommendations";
 import type { ContentRecommendation } from "@/lib/seo/content-recommendations";
@@ -18,6 +18,7 @@ import { tf, type Dictionary } from "@/lib/i18n/get-dictionary";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 24;
+const AD_STORY_GROUP_SIZE = 6;
 
 function formatRelative(
   iso: string,
@@ -85,7 +86,7 @@ export function NewsDeskClient({ desk, initialCategory = "all", recommendations 
 
   const shown = filtered.slice(0, visible);
   const hasMore = visible < filtered.length;
-  const chunks = chunkItems(shown, PAGE_SIZE);
+  const chunks = chunkItems(shown, AD_STORY_GROUP_SIZE);
   const briefings = filtered.filter((i) => i.hasBriefing);
   const pending = filtered.filter((i) => !i.hasBriefing && !i.isExternal);
 
@@ -232,8 +233,6 @@ export function NewsDeskClient({ desk, initialCategory = "all", recommendations 
         className="mb-5"
       />
 
-      <BandAd slotKey="horizontal" />
-
       {items.length === 0 ? (
         <p className="mt-6 rounded-2xl border border-border/60 bg-muted/30 p-8 text-center text-muted-foreground">
           {t(
@@ -284,9 +283,12 @@ export function NewsDeskClient({ desk, initialCategory = "all", recommendations 
                 ))}
               </div>
 
-              <div className="my-8 flex justify-center">
-                <MrecAd slotKey="inArticle" />
-              </div>
+              {chunk.length === AD_STORY_GROUP_SIZE &&
+                shown.length - (chunkIndex + 1) * AD_STORY_GROUP_SIZE >= 3 && (
+                chunkIndex === 0
+                  ? <InlineDisplayAd placement="news-between-story-groups" />
+                  : <MrecAd slotKey="inArticle" />
+              )}
             </React.Fragment>
           ))}
 
@@ -311,9 +313,7 @@ export function NewsDeskClient({ desk, initialCategory = "all", recommendations 
         </>
       )}
 
-      <div className="mt-10">
-        <HubAdSense />
-      </div>
+      {shown.length >= 8 && <HubAdSense className="mt-10" variant="band" />}
 
       {pending.length > 0 && briefings.length > 0 ? (
         <p className="mt-6 text-center text-xs text-muted-foreground">

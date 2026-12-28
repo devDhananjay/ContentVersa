@@ -4,7 +4,6 @@ import { ToolsHubGrid, ToolsHubIntro } from "@/components/tools/tools-hub-grid";
 import { AudienceEntryPoints } from "@/components/tools/audience-entry-points";
 import { HubAdSense } from "@/components/ads/hub-adsense";
 import { BandAd } from "@/components/ads/band-ad";
-import { MrecAd } from "@/components/ads/mrec-ad";
 import { StickyRailAd } from "@/components/ads/sticky-rail-ad";
 import { VidyoraPartnerAd } from "@/components/partners/vidyora-partner-ad";
 import { HubEditorialIntro } from "@/components/seo/hub-editorial-intro";
@@ -175,16 +174,10 @@ export default async function ToolsHubPage() {
         </nav>
       </section>
 
-      {/* Horizontal band ATF */}
-      <BandAd slotKey="horizontal" />
+      <BandAd slotKey="horizontal" placement="tools-after-categories" />
 
       <div className="flex flex-col gap-8 xl:flex-row xl:items-start">
         <div className="min-w-0 flex-1 space-y-10">
-          {/* Rectangle MREC after grid */}
-          <div className="flex justify-center">
-            <MrecAd slotKey="hub" />
-          </div>
-
           {isToolActiveInFlags(flags, "text") && <section className="rounded-xl border border-border/60 bg-muted/20 p-5">
             <h2 className="text-lg font-semibold"><Link href={TEXTVERSE_PATH} className="text-primary hover:underline">TextVerse</Link></h2>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -246,7 +239,7 @@ export default async function ToolsHubPage() {
         </div>
 
         {/* Vertical side rail on hub */}
-        <StickyRailAd slotKey="sidebar" sticky label="Sponsored on tools hub" />
+        <StickyRailAd slotKey="sidebar" sticky={false} />
       </div>
 
       {/* Closing wide band */}

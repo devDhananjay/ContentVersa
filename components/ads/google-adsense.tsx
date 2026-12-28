@@ -3,25 +3,15 @@
 import * as React from "react";
 import { useAdOverride } from "@/components/ads/ad-config-context";
 import { cn } from "@/lib/utils";
-import { normalizeAdSenseClientId } from "@/lib/adsense";
+import { ADSENSE_CLIENT_ID, ADSENSE_SLOTS } from "@/lib/ads/public-config";
 
-const ADSENSE_ID = normalizeAdSenseClientId(
-  process.env.NEXT_PUBLIC_GOOGLE_ADSENSE_ID
-);
 
-const DEFAULT_SLOTS = {
-  sidebar: process.env.NEXT_PUBLIC_ADSENSE_SLOT_SIDEBAR?.trim(),
-  inArticle: process.env.NEXT_PUBLIC_ADSENSE_SLOT_IN_ARTICLE?.trim(),
-  horizontal: process.env.NEXT_PUBLIC_ADSENSE_SLOT_HORIZONTAL?.trim(),
-  hub: process.env.NEXT_PUBLIC_ADSENSE_SLOT_HUB?.trim(),
-  multiplex: process.env.NEXT_PUBLIC_ADSENSE_SLOT_MULTIPLEX?.trim(),
-};
-
+export type AdSenseSlotKey = keyof typeof ADSENSE_SLOTS;
 type Format = "auto" | "rectangle" | "horizontal" | "vertical" | "autorelaxed";
 
 type Props = {
   slot?: string;
-  slotKey?: keyof typeof DEFAULT_SLOTS;
+  slotKey?: AdSenseSlotKey;
   format?: Format;
   className?: string;
   lazy?: boolean;
@@ -41,6 +31,14 @@ const MIN_HEIGHT: Record<Format, string> = {
   autorelaxed: "min-h-[250px]",
 };
 
+export function useAdSenseUnit(slotKey?: AdSenseSlotKey, slot?: string) {
+  const override = useAdOverride();
+  const client = override.clientId || ADSENSE_CLIENT_ID;
+  const slots: Record<string, string> = override.slots;
+  const unit = slot?.trim() || (slotKey && (slots[slotKey] || ADSENSE_SLOTS[slotKey]));
+  return !override.hidden && client && unit ? { client, unit } : null;
+}
+
 /**
  * Standard AdSense unit — always mounted & viewable.
  * No show/hide on fill status (that was blocking inventory).
@@ -54,42 +52,41 @@ export function GoogleAdSense({
   width,
   height,
 }: Props) {
-  const override = useAdOverride();
-  const effectiveClient = override.clientId || ADSENSE_ID;
-  const overrideSlots = override.slots as Record<string, string>;
-  const resolvedSlot =
-    slot ||
-    (slotKey && override.active && overrideSlots[slotKey] ? overrideSlots[slotKey] : undefined) ||
-    (slotKey ? DEFAULT_SLOTS[slotKey] : undefined) ||
-    undefined;
+  const ad = useAdSenseUnit(slotKey, slot);
+  const effectiveClient = ad?.client;
+  const resolvedSlot = ad?.unit;
 
   const rootRef = React.useRef<HTMLDivElement>(null);
   const pushedRef = React.useRef(false);
-  const [active, setActive] = React.useState(!lazy);
+  const [active, setActive] = React.useState(false);
+  const minWidth = width ?? (format === "autorelaxed" ? 250 : 1);
 
   React.useEffect(() => {
-    if (!effectiveClient || override.hidden || !lazy) return;
+    if (!effectiveClient || !resolvedSlot || active) return;
     const el = rootRef.current;
     if (!el) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setActive(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setActive(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: "400px 0px", threshold: 0.01 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [effectiveClient, override.hidden, lazy]);
+    let near = !lazy || typeof IntersectionObserver === "undefined";
+    const activateIfVisible = () => {
+      if (near && el.getClientRects().length > 0 && el.clientWidth >= minWidth) setActive(true);
+    };
+    const intersection = lazy && typeof IntersectionObserver !== "undefined"
+      ? new IntersectionObserver(([entry]) => {
+        near = entry.isIntersecting;
+        activateIfVisible();
+      }, { rootMargin: "300px 0px", threshold: 0.01 })
+      : undefined;
+    const resize = typeof ResizeObserver !== "undefined" ? new ResizeObserver(activateIfVisible) : undefined;
+    intersection?.observe(el);
+    resize?.observe(el);
+    activateIfVisible();
+    return () => {
+      intersection?.disconnect();
+      resize?.disconnect();
+    };
+  }, [active, effectiveClient, lazy, minWidth, resolvedSlot]);
 
   React.useEffect(() => {
-    if (!effectiveClient || override.hidden || !active || pushedRef.current) return;
+    if (!effectiveClient || !resolvedSlot || !active || pushedRef.current) return;
     if (typeof window === "undefined") return;
     pushedRef.current = true;
     try {
@@ -98,9 +95,9 @@ export function GoogleAdSense({
     } catch {
       /* ad blockers */
     }
-  }, [effectiveClient, override.hidden, active]);
+  }, [active, effectiveClient, resolvedSlot]);
 
-  if (!effectiveClient || override.hidden) return null;
+  if (!effectiveClient || !resolvedSlot) return null;
 
   const isFixed = typeof width === "number" && typeof height === "number";
 
@@ -141,7 +138,7 @@ export function GoogleAdSense({
       className={cn(
         "overflow-hidden bg-transparent [&_.adsbygoogle]:bg-transparent",
         isRectangle ? "mx-auto rounded-lg" : "rounded-xl",
-        isVertical ? "flex h-full min-h-[480px] flex-col" : MIN_HEIGHT[format],
+            isVertical ? "flex h-full min-h-[480px] flex-col" : MIN_HEIGHT[format],
         className
       )}
     >
@@ -152,7 +149,7 @@ export function GoogleAdSense({
             isVertical
               ? "block h-full w-full min-h-[480px] flex-1"
               : isRectangle
-                ? "inline-block"
+                ? "block h-[250px] w-full"
                 : cn("block", MIN_HEIGHT[format])
           )}
           style={
@@ -166,8 +163,8 @@ export function GoogleAdSense({
                 }
               : isRectangle
                 ? {
-                    display: "inline-block",
-                    width: 300,
+                    display: "block",
+                    width: "100%",
                     height: 250,
                     background: "transparent",
                   }
@@ -189,7 +186,7 @@ export function GoogleAdSense({
             isVertical
               ? "h-full min-h-[480px] w-full flex-1"
               : isRectangle
-                ? "h-[250px] w-[300px] max-w-full"
+                ? "h-[250px] w-full"
                 : cn("w-full", MIN_HEIGHT[format])
           )}
           aria-hidden

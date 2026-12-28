@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { GoogleAdSense } from "@/components/ads/google-adsense";
+import { GoogleAdSense, useAdSenseUnit } from "@/components/ads/google-adsense";
 import { cn } from "@/lib/utils";
 
 type SlotKey = "sidebar" | "hub" | "horizontal" | "inArticle";
@@ -25,10 +25,13 @@ export function StickyRailAd({
   halfPage?: boolean;
 }) {
   const [width, setWidth] = React.useState(160);
+  const available = Boolean(useAdSenseUnit(slotKey));
 
   React.useEffect(() => {
     setWidth(halfPage && window.innerWidth >= 1536 ? 300 : 160);
   }, [halfPage]);
+
+  if (!available) return null;
 
   return (
     <aside
@@ -43,7 +46,7 @@ export function StickyRailAd({
       style={{ width }}
     >
       <p className="mb-1.5 shrink-0 text-center text-[9px] font-medium uppercase tracking-[0.12em] text-muted-foreground/70">
-        Ad
+        Advertisement
       </p>
       <GoogleAdSense slotKey={slotKey} width={width} height={600} />
     </aside>

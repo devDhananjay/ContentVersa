@@ -9,9 +9,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TopicClusterLinks } from "@/components/seo/topic-cluster-links";
 import { YmylDisclaimer } from "@/components/seo/ymyl-disclaimer";
 import { BandAd } from "@/components/ads/band-ad";
-import { MrecAd } from "@/components/ads/mrec-ad";
 import { StickyRailAd } from "@/components/ads/sticky-rail-ad";
 import { HubAdSense } from "@/components/ads/hub-adsense";
+import { InlineDisplayAd } from "@/components/ads/inline-display-ad";
+import { MultiplexAd } from "@/components/ads/multiplex-ad";
+import { getAdDensity } from "@/lib/ads/density";
 import { PageBack } from "@/components/site/page-back";
 import { useDictionary } from "@/components/i18n/use-dictionary";
 import { tf } from "@/lib/i18n/get-dictionary";
@@ -24,10 +26,7 @@ import { getHindiLegacyTool } from "@/lib/tools/hindi-legacy-tools";
 import { withLocalePrefix } from "@/lib/i18n/config";
 import { ToolRelatedLinks } from "./tool-related-links";
 
-/**
- * Shared shell for all /tools/[slug] pages (37 tools).
- * Ads sit BELOW the interactive form — all formats: band, MREC, skyscraper.
- */
+/** Shared workspace and editorial sections for legacy tools. */
 export function ToolPageShell({
   slug,
   performance,
@@ -47,6 +46,7 @@ export function ToolPageShell({
   const guide = hindi?.guide ?? getToolGuide(slug);
   const cluster = getTopicClusterForTool(slug);
   const currentHref = `/tools/${slug}`;
+  const fullGuideAds = getAdDensity() !== "minimal" && Boolean(guide?.sections.length);
 
   return (
     <div className="container max-w-5xl space-y-5 py-5 sm:space-y-7 sm:py-7">
@@ -68,8 +68,7 @@ export function ToolPageShell({
 
       <ToolFeedback toolSlug={slug} moduleHub="tools" />
 
-      {/* Wide horizontal — after tool UI, before guide copy */}
-      <BandAd slotKey="horizontal" />
+      <BandAd slotKey="horizontal" placement="tool-after-workspace" />
 
       {guide?.ymylKind ? <YmylDisclaimer kind={guide.ymylKind} /> : null}
 
@@ -107,20 +106,11 @@ export function ToolPageShell({
                       ))}
                     </ul>
                   ) : null}
-                  {/* Mid-guide MREC after first section */}
-                  {i === 0 && guide.sections.length > 1 ? (
-                    <div className="flex justify-center py-2">
-                      <MrecAd slotKey="inArticle" />
-                    </div>
-                  ) : null}
+                  {fullGuideAds && i === 0 && <InlineDisplayAd placement="tool-guide-break" />}
                 </div>
               ))}
             </section>
-          ) : (
-            <div className="flex justify-center py-2">
-              <MrecAd slotKey="inArticle" />
-            </div>
-          )}
+          ) : null}
 
           {guide?.examples?.length ? (
             <section className="max-w-3xl space-y-4">
@@ -143,20 +133,7 @@ export function ToolPageShell({
             </section>
           ) : null}
 
-          {/* Hub MREC between examples and FAQ */}
-          <HubAdSense className="!px-0" />
-
-          {guide?.relatedLinks && (
-            <ToolRelatedLinks
-              title={t("tools.relatedToolsHubs")}
-              links={guide.relatedLinks}
-              hrefFor={(href) => withLocalePrefix(href, locale)}
-            />
-          )}
-
-          {cluster ? (
-            <TopicClusterLinks cluster={cluster} currentHref={currentHref} />
-          ) : null}
+          {fullGuideAds && <HubAdSense className="!px-0" />}
 
           <section className="max-w-3xl space-y-4">
             <h2 className="flex items-center gap-2.5 font-display text-xl font-semibold">
@@ -176,14 +153,26 @@ export function ToolPageShell({
               ))}
             </div>
           </section>
+
+          {fullGuideAds && <BandAd compact placement="tool-mobile-after-faq" className="xl:hidden" />}
+
+          {guide?.relatedLinks && (
+            <ToolRelatedLinks
+              title={t("tools.relatedToolsHubs")}
+              links={guide.relatedLinks}
+              hrefFor={(href) => withLocalePrefix(href, locale)}
+            />
+          )}
+
+          {cluster ? (
+            <TopicClusterLinks cluster={cluster} currentHref={currentHref} />
+          ) : null}
         </div>
 
-        {/* Vertical skyscraper — side format */}
-        <StickyRailAd slotKey="sidebar" sticky label="Sponsored beside tool guide" />
+        {fullGuideAds && <StickyRailAd sticky={false} />}
       </div>
 
-      {/* Closing wide band */}
-      <BandAd slotKey="horizontal" />
+      {fullGuideAds && <MultiplexAd />}
     </div>
   );
 }

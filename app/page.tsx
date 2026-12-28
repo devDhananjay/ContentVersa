@@ -303,8 +303,6 @@ export default async function HomePage() {
           </HomeSection>
         </Suspense>
 
-        <BandAd slotKey="hub" />
-
         <HubAdSense />
 
         <Suspense fallback={null}>
@@ -437,6 +435,8 @@ export default async function HomePage() {
             }}
           </HomeSection>
         </Suspense>
+
+        <BandAd slotKey="hub" placement="home-before-entertainment" />
 
         <Reveal>
           <HomeModuleSpotlight

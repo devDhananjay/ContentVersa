@@ -1,6 +1,9 @@
 import { SITE, toolHubCollectionJsonLd } from "@/lib/seo";
 import { resolveHubVisual } from "@/lib/tools/verse-icons";
 import { BandAd } from "@/components/ads/band-ad";
+import { InlineDisplayAd } from "@/components/ads/inline-display-ad";
+import { MultiplexAd } from "@/components/ads/multiplex-ad";
+import { Fragment } from "react";
 import { ArrowRight, LayoutGrid } from "lucide-react";
 import { ToolWorkspaceHeader } from "@/components/tools/tool-workspace-header";
 import type { Metadata } from "next";
@@ -128,20 +131,24 @@ export default async function AllToolsPage() {
           </ul>
         </section>
       )}
-      {groups.map(({ id, label, items }) => (
-        <section key={id} id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-[calc(var(--site-header-offset)+1rem)] space-y-3 rounded-2xl border border-border/70 bg-card/85 p-4 md:p-5">
-          <h2 id={`${id}-heading`} className="font-display text-xl font-bold tracking-tight">{label}</h2>
-          <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
-            {items.map((tool) => (
-              <li key={tool.path} className="border-b border-border/60">
-                <Link href={toolDirectoryHref(tool.path, locale)} prefetch={false} className="tool-directory-link group flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 py-2 text-sm font-medium hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  <span>{isHi ? tool.hindiAliases?.[0] ?? tool.shortName : tool.shortName}</span>
-                  <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+      {featured.length >= 4 && <BandAd placement="tools-directory-after-featured" />}
+      {groups.map(({ id, label, items }, index) => (
+        <Fragment key={id}>
+          <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-[calc(var(--site-header-offset)+1rem)] space-y-3 rounded-2xl border border-border/70 bg-card/85 p-4 md:p-5">
+            <h2 id={`${id}-heading`} className="font-display text-xl font-bold tracking-tight">{label}</h2>
+            <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+              {items.map((tool) => (
+                <li key={tool.path} className="border-b border-border/60">
+                  <Link href={toolDirectoryHref(tool.path, locale)} prefetch={false} className="tool-directory-link group flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 py-2 text-sm font-medium hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    <span>{isHi ? tool.hindiAliases?.[0] ?? tool.shortName : tool.shortName}</span>
+                    <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+          {index === 2 && groups.length > 4 && <InlineDisplayAd placement="tools-directory-after-third-group" />}
+        </Fragment>
       ))}
       <section aria-labelledby="tool-hubs-heading" className="space-y-3 rounded-2xl border border-border/70 bg-card/85 p-4 md:p-5">
         <h2 id="tool-hubs-heading" className="font-display text-xl font-bold tracking-tight">{isHi ? "टूल हब" : "Tool hubs"}</h2>
@@ -155,7 +162,7 @@ export default async function AllToolsPage() {
           ))}
         </ul>
       </section>
-      <BandAd />
+      {groups.length > 2 && <MultiplexAd />}
     </div>
   );
 }

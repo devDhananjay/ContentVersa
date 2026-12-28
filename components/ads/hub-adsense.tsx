@@ -1,5 +1,8 @@
+"use client";
+
 import { MrecAd } from "@/components/ads/mrec-ad";
 import { BandAd } from "@/components/ads/band-ad";
+import { useAdSenseUnit } from "@/components/ads/google-adsense";
 import { cn } from "@/lib/utils";
 
 /**
@@ -13,6 +16,8 @@ export function HubAdSense({
   className?: string;
   variant?: "mrec" | "band";
 }) {
+  if (!useAdSenseUnit(variant === "band" ? "horizontal" : "hub")) return null;
+
   if (variant === "band") {
     return <BandAd slotKey="horizontal" className={className} />;
   }
