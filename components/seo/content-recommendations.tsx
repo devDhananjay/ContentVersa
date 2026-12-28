@@ -114,6 +114,12 @@ export function ContentRecommendations({
       <ul className={compact ? "flex flex-wrap gap-2" : "grid gap-2 sm:grid-cols-3"}>
         {displayedLinks.map((link) => {
           const Icon = recommendationIcon(link.href);
+          const coloredChip = newsChips && isFallback;
+          const accent = Icon === Image
+            ? "border-sky-400/70 hover:border-sky-600 dark:border-sky-500/60 dark:hover:border-sky-400 [&>svg]:text-sky-700 dark:[&>svg]:text-sky-300"
+            : Icon === FileText
+              ? "border-rose-400/70 hover:border-rose-600 dark:border-rose-500/60 dark:hover:border-rose-400 [&>svg]:text-rose-700 dark:[&>svg]:text-rose-300"
+              : "border-violet-400/70 hover:border-violet-600 dark:border-violet-500/60 dark:hover:border-violet-400 [&>svg]:text-violet-700 dark:[&>svg]:text-violet-300";
           return (
             <li key={link.href}>
               <LocaleLink
@@ -123,14 +129,15 @@ export function ContentRecommendations({
                   tool_slug: link.href.slice(1),
                   module_hub: source,
                 })}
-                className={cn("group flex h-full items-center border border-border/70 bg-card font-medium transition-colors hover:border-primary/50",
+                className={cn("group flex h-full items-center border bg-card font-medium transition-colors",
+                  coloredChip ? cn("border-[0.75px]", accent) : "border-border/70 hover:border-primary/50",
                   newsChips
                     ? "min-h-9 gap-1.5 rounded-full px-2.5 py-1.5 text-xs"
                     : "justify-between gap-3 rounded-xl px-4 py-3 text-sm")}
               >
-                {newsChips && <Icon aria-hidden="true" className="size-3.5 shrink-0 text-primary" />}
+                {newsChips && <Icon aria-hidden="true" className={cn("size-3.5 shrink-0", !coloredChip && "text-primary")} />}
                 {locale === "hi" ? link.hi : link.en}
-                <ArrowRight aria-hidden="true" className={cn("shrink-0 text-primary", newsChips ? "size-3" : "size-4")} />
+                <ArrowRight aria-hidden="true" className={cn("shrink-0", !coloredChip && "text-primary", newsChips ? "size-3" : "size-4")} />
               </LocaleLink>
             </li>
           );

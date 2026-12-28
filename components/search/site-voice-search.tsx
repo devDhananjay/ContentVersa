@@ -22,6 +22,7 @@ type SiteVoiceSearchProps = {
   navigateOnVoice?: boolean;
   navigateOnSubmit?: boolean;
   size?: "hero" | "bar";
+  coloredBorder?: boolean;
   className?: string;
   inputClassName?: string;
   initialQuery?: string;
@@ -36,6 +37,7 @@ export function SiteVoiceSearch({
   navigateOnVoice = true,
   navigateOnSubmit = true,
   size = "bar",
+  coloredBorder = false,
   className,
   inputClassName,
   initialQuery = "",
@@ -87,6 +89,7 @@ export function SiteVoiceSearch({
     voice.listening && voice.interim ? voice.interim : query;
 
   const isHero = size === "hero";
+  const showColoredBorder = isHero || coloredBorder;
 
   function openActiveSuggestion() {
     const hit = suggestions.hits[suggestions.active];
@@ -117,9 +120,10 @@ export function SiteVoiceSearch({
         }}
         className={cn("relative group w-full", isHero && "mx-auto")}
       >
-        {isHero ? (
+        {showColoredBorder ? (
           <div
             aria-hidden="true"
+            data-search-colored-border=""
             className="pointer-events-none absolute -inset-[1.25px] overflow-hidden rounded-full opacity-80 transition-all duration-300 group-focus-within:-inset-[1.75px] group-focus-within:opacity-100 group-focus-within:shadow-[0_0_16px_-4px_rgba(139,92,246,0.3)]"
           >
             <div className="absolute left-1/2 top-1/2 aspect-square w-[160%] -translate-x-1/2 -translate-y-1/2">
@@ -162,8 +166,9 @@ export function SiteVoiceSearch({
             className={cn(
               voice.listening && "ring-0",
               isHero
-                ? "h-10 rounded-full border-transparent bg-card pl-11 pr-36 text-base shadow-[0_1px_0_hsl(0_0%_100%/0.7)_inset,0_14px_36px_-20px_hsl(235_30%_20%/0.32)] backdrop-blur-xl transition-shadow focus-visible:border-transparent focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:shadow-[0_1px_0_hsl(0_0%_100%/0.7)_inset,0_16px_40px_-18px_hsl(var(--primary)/0.28)] sm:h-11 sm:pl-12 sm:pr-40 sm:text-sm dark:bg-[#191b24]"
+                ? "h-10 rounded-full bg-card pl-11 pr-36 text-base shadow-[0_1px_0_hsl(0_0%_100%/0.7)_inset,0_14px_36px_-20px_hsl(235_30%_20%/0.32)] backdrop-blur-xl transition-shadow focus-visible:shadow-[0_1px_0_hsl(0_0%_100%/0.7)_inset,0_16px_40px_-18px_hsl(var(--primary)/0.28)] sm:h-11 sm:pl-12 sm:pr-40 sm:text-sm dark:bg-[#191b24]"
                 : "h-11 rounded-full pl-10 pr-36 text-base sm:text-sm",
+              showColoredBorder && "border-transparent py-0 focus-visible:border-transparent focus-visible:ring-0 focus-visible:ring-offset-0 max-md:placeholder-shown:pb-0.5 max-md:placeholder:text-[13px]",
               inputClassName
             )}
           />

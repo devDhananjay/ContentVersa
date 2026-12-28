@@ -294,7 +294,6 @@ export function Hero({ trendingContent }: Props) {
                 className="mx-auto max-w-md"
                 placeholder={t("home.searchPlaceholder")}
                 inputClassName={cn(
-                  "py-0 max-md:placeholder-shown:pb-0.5 max-md:placeholder:text-[12px]",
                   cinematic &&
                     "dark:bg-white/10 dark:border-white/20 dark:text-white dark:placeholder:text-white/45"
                 )}
