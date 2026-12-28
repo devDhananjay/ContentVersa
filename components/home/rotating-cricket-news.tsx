@@ -88,7 +88,7 @@ export function RotatingCricketNews({ initialItems }: { initialItems: CricketNew
               </button>
             </>
           )}
-          <LocaleLink href="/sports#cricket-news" className="inline-flex min-h-9 items-center gap-1 px-1.5 text-xs font-semibold text-primary hover:underline">
+          <LocaleLink href="/sports/news" className="inline-flex min-h-9 items-center gap-1 px-1.5 text-xs font-semibold text-primary hover:underline">
             {t("home.cricketNewsAll")} <ArrowRight className="size-3.5" aria-hidden />
           </LocaleLink>
         </div>

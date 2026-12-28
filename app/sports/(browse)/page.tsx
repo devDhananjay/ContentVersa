@@ -184,6 +184,9 @@ export default async function SportsHubPage() {
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {hub.news.map((item) => <CricketNewsCard key={item.id} item={item} />)}
           </div>
+          <Link href="/sports/news" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
+            All cricket news <ArrowRight aria-hidden className="size-4" />
+          </Link>
         </section>
       )}
 

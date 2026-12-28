@@ -2,7 +2,7 @@ import { cache } from "react";
 import { cricbuzzFetch, isSportsApiConfigured, SportsApiError } from "./cricbuzz-client";
 import { isSportsDbCacheEnabled, readSportsPayload } from "./cache-reader";
 import { SPORTS_CACHE } from "./cache-keys";
-import { getCricketRssNews } from "./espn-news";
+import { getStoredCricketNewsById, getStoredCricketNewsList, getStoredCricketNewsReports, persistCricketNewsItems } from "./news-db";
 import { getSportsDbCache } from "./db-cache";
 import { espnDirectoryPlayers, espnPlayerResult, getEspnDirectory } from "./espn-directory";
 import { getVerifiedPlayerCareer, getVerifiedPlayerPortrait } from "./player-career";
@@ -14,7 +14,6 @@ import {
   parseGroupedMatches,
   parseMatchDetail,
   parseMatchesResponse,
-  newsDetailFromIndexItem,
   parseNewsIndex,
   parsePlayerProfile,
   parsePlayerSearch,
@@ -55,56 +54,16 @@ export async function getCricketMatchList(list: keyof LiveScoreLists): Promise<S
   return snapshot ? liveScoreFrame(snapshot).lists[list] : [];
 }
 
-export async function getCricketNews(limit = 12): Promise<CricketNewsItem[]> {
-  let items: CricketNewsItem[] = [];
-  if (isSportsApiConfigured()) {
-    const { key, ttl, staleTtl } = SPORTS_CACHE.news;
-    const raw = await readSportsPayload(key, ttl, staleTtl, () =>
-      cricbuzzFetch<unknown>("/news/v1/index")
-    );
-    if (raw) {
-      items = parseNewsIndex(raw);
-      if (items.length) {
-        const { persistCricketNewsItems } = await import("./news-db");
-        await persistCricketNewsItems(items);
-      }
-    }
-  }
-  if (!items.length) {
-    const { getStoredCricketNewsList } = await import("./news-db");
-    items = await getStoredCricketNewsList(limit);
-  }
-  return items.slice(0, limit);
-}
-
 export async function getCricketHeadlines(limit = 12): Promise<CricketNewsItem[]> {
-  const { getStoredCricketNewsReports, persistCricketNewsItems } = await import("./news-db");
-  const reports = await getStoredCricketNewsReports(Math.max(30, limit)).catch(() => []);
-  const fresh = reports.filter(({ publishedAt }) => Date.parse(publishedAt) >= Date.now() - 7 * 86_400_000);
-  if (fresh.length) {
-    const lead = fresh.filter(({ storyType }) => storyType === "Cricket news").slice(0, 3);
-    const leadIds = new Set(lead.map(({ id }) => id));
-    return [...lead, ...fresh.filter(({ id }) => !leadIds.has(id))].slice(0, limit);
-  }
-
-  const headlines = await getCricketRssNews();
-  if (headlines.length) {
-    await persistCricketNewsItems(headlines);
-    return headlines.slice(0, limit).map(({ href, source, ...headline }) => headline);
-  }
-  return getCricketNews(limit);
+  const reports = await getStoredCricketNewsReports(limit).catch(() => []);
+  if (reports.some(({ publishedAt }) => Date.parse(publishedAt) >= Date.now() - 7 * 86_400_000)) return reports;
+  const briefs = await getStoredCricketNewsList(limit);
+  return briefs.length ? briefs : reports;
 }
 
 export const getCricketNewsDetail = cache(async (id: number): Promise<CricketNewsDetail | null> => {
   if (!Number.isSafeInteger(id) || id <= 0) return null;
-  const { getStoredCricketNewsById } = await import("./news-db");
-  const stored = await getStoredCricketNewsById(id);
-  if (stored) return stored;
-
-  const fromIndex = (await getCricketNews(40)).find((item) => Math.abs(item.id) === id);
-  if (!fromIndex) return null;
-  const { href, source, ...item } = fromIndex;
-  return newsDetailFromIndexItem(item);
+  return getStoredCricketNewsById(id);
 });
 
 async function findMatchInCachedLists(matchId: number): Promise<SportMatch | null> {
@@ -627,7 +586,7 @@ export async function getSeriesDetailData(
   }
 
   const newsRaw = newsResult.status === "fulfilled" ? newsResult.value : null;
-  const news = newsRaw ? parseNewsIndex(newsRaw).slice(0, 8) : [];
+  const news = newsRaw ? await persistCricketNewsItems(parseNewsIndex(newsRaw).slice(0, 8)) : [];
 
   return {
     id: seriesId,
@@ -663,7 +622,7 @@ export async function getPlayerNews(
     cricbuzzFetch<unknown>(`/news/v1/player/${playerId}`)
   );
   if (!raw) return [];
-  return parseNewsIndex(raw).slice(0, limit);
+  return persistCricketNewsItems(parseNewsIndex(raw).slice(0, limit));
 }
 
 export function sportsApiErrorMessage(err: unknown): string {

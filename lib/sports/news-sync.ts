@@ -1,7 +1,8 @@
 import { callGeminiJsonWithMeta, getGeminiBlogApiKey } from "@/lib/ai/gemini";
 import { fetchToiArticleText, toiReportingArticleId } from "@/lib/seo/toi-article-fetch";
 import { fetchToiRssHeadlines } from "@/lib/seo/toi-rss";
-import { getStoredCricketNewsReportIds, persistCricketNewsReport } from "./news-db";
+import { getStoredCricketNewsReportIds, persistCricketNewsItems, persistCricketNewsReport } from "./news-db";
+import { getCricketRssNews } from "./espn-news";
 import { getLiveScoreSnapshot } from "./live-score-db";
 import { espnCricketSummaryUrl, parseEspnMatchDetail } from "./espn-match-detail";
 import { cricketMatchHref } from "./public-presentation";
@@ -104,7 +105,10 @@ function matchReport(match: SportMatch, innings: ScorecardInnings[], observedAt:
 }
 
 export async function syncCricketNews({ localOnly = false }: { localOnly?: boolean } = {}) {
-  const snapshot = await getLiveScoreSnapshot();
+  const [snapshot, headlines] = await Promise.all([getLiveScoreSnapshot(), getCricketRssNews()]);
+  const storedHeadlines = await persistCricketNewsItems(headlines.filter(({ publishedAt }) =>
+    Date.parse(publishedAt) >= Date.now() - maximumAge,
+  ));
   const matches = (snapshot?.lists.recent ?? []).filter((match) =>
     /\bwon\b/i.test(match.status) && Date.parse(match.startDate) >= Date.now() - maximumAge,
   );
@@ -131,7 +135,8 @@ export async function syncCricketNews({ localOnly = false }: { localOnly?: boole
 
   let rewritten = 0;
   let skipped = 0;
-  if (process.env.SPORTS_NEWS_LOCAL_MODEL || (!localOnly && getGeminiBlogApiKey())) {
+  if (process.env.TOI_FEED_AUTHORIZED === "true" &&
+      (process.env.SPORTS_NEWS_LOCAL_MODEL || (!localOnly && getGeminiBlogApiKey()))) {
     const feed = await fetchToiRssHeadlines({ feedKeys: ["cricket"], maxPerFeed: 18 });
     const candidates = feed.flatMap((item) => {
       const id = Number(toiReportingArticleId(item.link));
@@ -156,5 +161,5 @@ export async function syncCricketNews({ localOnly = false }: { localOnly?: boole
       rewritten++;
     }));
   }
-  return { matchReports: updated.filter(Boolean).length, rewritten, skipped };
+  return { matchReports: updated.filter(Boolean).length, headlines: storedHeadlines.length, rewritten, skipped };
 }

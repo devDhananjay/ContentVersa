@@ -8,6 +8,7 @@ export async function GET() {
   const reports = await getStoredCricketNewsReports(200).catch(() => []);
   return sectionSitemap([
     { path: "/sports" },
+    ...(reports.length ? [{ path: "/sports/news", lastModified: reports[0].publishedAt }] : []),
     { path: "/sports/schedule" },
     { path: "/sports/series" },
     { path: "/sports/teams" },

@@ -1,5 +1,5 @@
 /**
- * Dedicated Live News sitemap — recent toi-rewrite briefings for fast discovery.
+ * Dedicated News sitemap for recent briefings and full cricket reports.
  */
 
 import { BlogStatus } from "@prisma/client";
@@ -12,11 +12,13 @@ import {
 } from "@/lib/seo/crawl-policy";
 import { isRedirectedPath } from "@/lib/seo/content-redirects";
 import { toiNonReportingBriefingFilters } from "@/lib/seo/toi-article-fetch";
+import { getStoredCricketNewsReports } from "@/lib/sports/news-db";
 
 export type NewsSitemapRow = {
   loc: string;
   title: string;
   publishedAt: Date;
+  lastModified?: Date;
 };
 
 /** Prefer India desk feeds in Google News sitemap (skip pure world wire). */
@@ -54,11 +56,10 @@ export function isIndiaDeskNewsBriefing(input: {
 }
 
 /**
- * Last 48h of indexable Live News briefings (Google News sitemap window).
+ * Last 48h of eligible briefings and cricket reports.
  * Google rule: only articles from the last two days belong in a news sitemap
  * (https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap).
- * Older news stays on site forever and remains in sitemap.xml for regular Search.
- * Cap = Google's max 1,000 news:news entries per file (not an artificial 100).
+ * Older articles are covered by the main and sports sitemaps.
  */
 export async function getNewsSitemapRows(
   limit = 1000
@@ -68,31 +69,33 @@ export async function getNewsSitemapRows(
   const now = new Date();
   const since = new Date(now.getTime() - 48 * 60 * 60 * 1000);
   const capped = Math.min(1000, Math.max(1, limit));
-  const redirects = getSitemapRedirectSources().catch(() => new Set<string>());
-  const blogs = await prisma.blog.findMany({
-    where: {
-      status: BlogStatus.PUBLISHED,
-      author: { banned: false },
-      metaKeywords: { contains: "toi-rewrite" },
-      readingTime: { gte: MIN_NEWS_INDEXABLE_READING_MINUTES },
-      publishedAt: { gte: since, lte: now },
-      // Drop pure world wire from the News sitemap intake.
-      NOT: [{ metaKeywords: { contains: "toi-feed:world" } }, ...toiNonReportingBriefingFilters],
-    },
-    select: {
-      slug: true,
-      title: true,
-      publishedAt: true,
-      canonicalUrl: true,
-      readingTime: true,
-      metaKeywords: true,
-    },
-    orderBy: { publishedAt: "desc" },
-    take: Math.min(3000, capped * 3),
-  });
+  const [redirectSources, reports, blogs] = await Promise.all([
+    getSitemapRedirectSources().catch(() => new Set<string>()),
+    getStoredCricketNewsReports(200).catch(() => []),
+    prisma.blog.findMany({
+      where: {
+        status: BlogStatus.PUBLISHED,
+        author: { banned: false },
+        metaKeywords: { contains: "toi-rewrite" },
+        readingTime: { gte: MIN_NEWS_INDEXABLE_READING_MINUTES },
+        publishedAt: { gte: since, lte: now },
+        NOT: [{ metaKeywords: { contains: "toi-feed:world" } }, ...toiNonReportingBriefingFilters],
+      },
+      select: {
+        slug: true,
+        title: true,
+        publishedAt: true,
+        updatedAt: true,
+        canonicalUrl: true,
+        readingTime: true,
+        metaKeywords: true,
+      },
+      orderBy: { publishedAt: "desc" },
+      take: Math.min(3000, capped * 3),
+    }),
+  ]);
 
-  const redirectSources = await redirects;
-  return blogs
+  const briefings = blogs
     .filter((b) =>
       isIndexableArticle({
         slug: b.slug,
@@ -106,19 +109,31 @@ export async function getNewsSitemapRows(
         metaKeywords: b.metaKeywords,
       })
     )
-    .filter((b): b is typeof b & { publishedAt: Date } => {
-      const path = `/blog/${b.slug}`;
-      return b.publishedAt !== null &&
-        !isRedirectedPath(path) &&
-        !redirectSources.has(path) &&
-        blogCanonicalUrl(b.slug, b.canonicalUrl) === blogCanonicalUrl(b.slug);
-    })
-    .slice(0, capped)
+    .filter((b): b is typeof b & { publishedAt: Date } =>
+      b.publishedAt !== null && blogCanonicalUrl(b.slug, b.canonicalUrl) === blogCanonicalUrl(b.slug)
+    )
     .map((b) => ({
       loc: blogCanonicalUrl(b.slug),
       title: b.title,
       publishedAt: b.publishedAt,
+      lastModified: b.updatedAt,
     }));
+  const cricketReports = reports
+    .filter(({ id }) => Number.isSafeInteger(id) && id > 0)
+    .map(({ id, headline, publishedAt }) => ({
+      loc: new URL(`/sports/news/${id}`, SITE.url).href,
+      title: headline,
+      publishedAt: new Date(publishedAt),
+    }));
+
+  return [...briefings, ...cricketReports]
+    .filter(({ loc, publishedAt }) => {
+      const { pathname } = new URL(loc);
+      return publishedAt >= since && publishedAt <= now &&
+        !isRedirectedPath(pathname) && !redirectSources.has(pathname);
+    })
+    .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime())
+    .slice(0, capped);
 }
 
 export function renderNewsSitemapXml(rows: NewsSitemapRow[]): string {
@@ -126,10 +141,12 @@ export function renderNewsSitemapXml(rows: NewsSitemapRow[]): string {
     .map((row) => {
       const pub = row.publishedAt.toISOString();
       const title = escapeXml(row.title);
+      const modified = row.lastModified && row.lastModified >= row.publishedAt && row.lastModified.getTime() <= Date.now()
+        ? row.lastModified.toISOString()
+        : pub;
       return `  <url>
     <loc>${escapeXml(row.loc)}</loc>
-    <changefreq>hourly</changefreq>
-    <priority>0.9</priority>
+    <lastmod>${modified}</lastmod>
     <news:news>
       <news:publication>
         <news:name>${escapeXml(SITE.searchName)}</news:name>

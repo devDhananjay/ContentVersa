@@ -9,14 +9,15 @@ type StoredCricketArticle = CricketNewsDetail & {
   sourceUrl?: string;
 };
 
-export async function persistCricketNewsItems(items: CricketNewsItem[]): Promise<void> {
-  if (!items.length || !isDatabaseConfigured()) return;
+export async function persistCricketNewsItems(items: CricketNewsItem[]): Promise<CricketNewsItem[]> {
+  if (!items.length || !isDatabaseConfigured()) return [];
 
   try {
-    await Promise.all(
+    const saved = await Promise.all(
       items.slice(0, 40).map(async (item) => {
         const numericId = Math.abs(item.id);
-        if (!Number.isSafeInteger(numericId) || numericId <= 0) return;
+        if (!Number.isSafeInteger(numericId) || numericId <= 0 || !item.headline ||
+            !Number.isFinite(Date.parse(item.publishedAt))) return null;
         const cacheKey = `${SPORTS_NEWS_ARTICLE_PREFIX}${numericId}`;
         const existing = await prisma.sportsApiCache.findUnique({
           where: { cacheKey },
@@ -56,10 +57,14 @@ export async function persistCricketNewsItems(items: CricketNewsItem[]): Promise
             syncedAt: new Date(),
           },
         });
+        const { content: _content, sourceUrl: _sourceUrl, ...brief } = payload;
+        return brief;
       })
     );
+    return saved.filter((item) => item !== null);
   } catch (err) {
     console.error("[sports news-db] persist failed", err);
+    return [];
   }
 }
 
@@ -82,10 +87,17 @@ export async function getStoredCricketNewsReports(limit = 30): Promise<CricketNe
   });
   return rows.flatMap(({ payload }) => {
     const data = payload as Partial<StoredCricketArticle> | null;
-    if (!data?.id || !data.headline || !data.publishedAt) return [];
+    if (!isPublishedReport(data)) return [];
     const { id, headline, intro = "", context, storyType, imageUrl, publishedAt } = data;
     return [{ id, headline, intro, context, storyType, imageUrl, publishedAt }];
   }).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, limit);
+}
+
+function isPublishedReport(data: Partial<StoredCricketArticle> | null | undefined): data is StoredCricketArticle {
+  return Boolean(data && Number.isSafeInteger(data.id) && Number(data.id) > 0 && data.headline?.trim() &&
+    Number.isFinite(Date.parse(data.publishedAt ?? "")) && Date.parse(data.publishedAt ?? "") <= Date.now() &&
+    Array.isArray(data.content) && data.content.length >= 2 &&
+    data.content.every((paragraph) => typeof paragraph === "string" && paragraph.trim()));
 }
 
 export async function getStoredCricketNewsReportIds(ids: number[]) {
@@ -139,7 +151,8 @@ export async function getStoredCricketNewsById(
     });
     for (const key of keys) {
       const data = rows.find(({ cacheKey }) => cacheKey === key)?.payload as StoredCricketArticle | undefined;
-      if (!data?.headline) continue;
+      if (!data?.headline || !Number.isFinite(Date.parse(data.publishedAt))) continue;
+      if (key === keys[0] && !isPublishedReport(data)) continue;
       const { id: articleId, headline, intro, context, storyType, imageUrl, publishedAt, source, matchHref, content } = data;
       const fullStory = key === keys[0];
       return { id: articleId, headline, intro, context, storyType, imageUrl, publishedAt, source, matchHref, fullStory, content: fullStory ? content : [intro || headline] };
