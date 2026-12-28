@@ -51,7 +51,7 @@ import { ToolVisitorCount } from "@/components/tools/tool-visitor-count";
 
 type Props = { params: Promise<{ tool: string }> };
 
-const PRIVATE_DOCUMENT_TOOLS = new Set(["aadhaar-masking", "redact-image", "id-card-print-layout"]);
+const PRIVATE_DOCUMENT_TOOLS = new Set(["redact-image", "id-card-print-layout"]);
 
 const EXAM_HI_TITLE = "परीक्षा फोटो, सिग्नेचर व दस्तावेज़ तैयारी — UPSC, SSC, IBPS";
 const EXAM_HI_DESCRIPTION =

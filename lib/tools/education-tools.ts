@@ -254,8 +254,21 @@ export const educationInteractiveTools: EducationInteractiveTool[] = [
     title: "School ERP & CRM Demo Enquiry (For Administrators)",
     description: "Request a non-intrusive demonstration of institution-ready school ERP and CRM workflows for your school or college.",
     keywords: ["school ERP demo", "school CRM enquiry"],
+    faqs: [
+      {
+        q: "Who should submit a school ERP demo enquiry?",
+        a: "School and college administrators can use the form to discuss institutional workflows such as admissions, attendance, fees, and parent communication.",
+      },
+      {
+        q: "What should I include in my enquiry?",
+        a: "Use an institutional contact and describe the workflows you want to evaluate, your approximate school size, and any data migration or integration requirements. Leave out student records and account credentials.",
+      },
+      {
+        q: "How can I prepare for the demonstration?",
+        a: "Pick one everyday task, such as taking attendance or reconciling fees, and ask to see who can complete, approve, correct, and export it. Bring questions about role permissions, reporting, and staff onboarding.",
+      },
+    ],
     processing: "server",
-    adEligible: false,
     lastUpdated: UPDATED,
   },
 ];

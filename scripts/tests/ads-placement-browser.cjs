@@ -10,7 +10,9 @@ const samples = [
   ["/tools/locations/delhi/hospitals", 5],
   ["/tools/resume-maker", 5],
   ["/shaadiverse", 5],
-  ["/tools/docverse/aadhaar-masking", 0],
+  ["/tools/docverse/aadhaar-masking", 5],
+  ["/tools/education/school-erp-enquiry", 5],
+  ["/tools/docverse/redact-image", 0],
 ];
 
 async function run() {

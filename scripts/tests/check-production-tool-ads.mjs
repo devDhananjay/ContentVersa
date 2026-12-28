@@ -5,7 +5,9 @@ export async function checkProductionToolAds(origin) {
   const routes = [
     ["/tools/emi-calculator", true],
     ["/tools/finance/rent-vs-buy", true],
-    ["/tools/docverse/aadhaar-masking", false],
+    ["/tools/docverse/aadhaar-masking", true],
+    ["/tools/education/school-erp-enquiry", true],
+    ["/tools/docverse/redact-image", false],
   ];
   for (const [path, eligible] of routes) {
     const response = await fetch(new URL(path, origin), { signal: AbortSignal.timeout(15_000) });
