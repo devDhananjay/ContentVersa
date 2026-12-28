@@ -20,4 +20,5 @@ Nginx serves `/_next/static/` and `/uploads/` from disk. The app directory must 
 # After deploy on EC2
 bash /home/ec2-user/ContentVersa/scripts/ensure-nginx-static-access.sh
 node /home/ec2-user/ContentVersa/scripts/tests/public-release-check.mjs https://contentverse.co.in
+node /home/ec2-user/ContentVersa/scripts/tests/check-production-tool-ads.mjs https://contentverse.co.in
 ```

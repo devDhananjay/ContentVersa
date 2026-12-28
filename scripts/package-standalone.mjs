@@ -4,6 +4,10 @@
  */
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { createServer } from "node:net";
+import { checkProductionToolAds } from "./tests/check-production-tool-ads.mjs";
 
 const root = process.cwd();
 const standalone = join(root, ".next", "standalone");
@@ -18,6 +22,54 @@ function listAssets(dir, base = dir) {
     if (entry.isDirectory()) return listAssets(path, base);
     return entry.isFile() ? [relative(base, path)] : [];
   });
+}
+
+async function verifyCandidate(candidate) {
+  const listener = createServer();
+  listener.listen(0, "127.0.0.1");
+  await once(listener, "listening");
+  const { port } = listener.address();
+  await new Promise((done) => listener.close(done));
+
+  const server = spawn(process.execPath, ["server.js"], {
+    cwd: candidate,
+    env: {
+      ...process.env,
+      DATABASE_URL: "",
+      HOSTNAME: "127.0.0.1",
+      PORT: String(port),
+      SPORTS_AUTO_SYNC: "0",
+    },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  const output = [];
+  for (const stream of [server.stdout, server.stderr]) {
+    stream.on("data", (chunk) => {
+      output.push(chunk.toString());
+      if (output.length > 20) output.shift();
+    });
+  }
+  const closed = once(server, "close");
+  try {
+    const origin = `http://127.0.0.1:${port}`;
+    let ready = false;
+    for (let attempt = 0; attempt < 30 && server.exitCode === null; attempt++) {
+      try {
+        await fetch(origin + "/robots.txt", { signal: AbortSignal.timeout(1000) });
+        ready = true;
+        break;
+      } catch {
+        await new Promise((done) => setTimeout(done, 500));
+      }
+    }
+    if (!ready) throw new Error("Standalone ad verification server did not start");
+    await checkProductionToolAds(origin);
+  } catch (error) {
+    throw new Error(`Candidate failed production ad verification.\n${output.join("")}`, { cause: error });
+  } finally {
+    server.kill();
+    await closed;
+  }
 }
 
 if (!existsSync(join(standalone, "server.js")) || !existsSync(staticSrc)) {
@@ -63,6 +115,8 @@ try {
 
   const publicSrc = join(root, "public");
   if (existsSync(publicSrc)) cpSync(publicSrc, join(nextBuild, "public"), { recursive: true });
+
+  await verifyCandidate(nextBuild);
 
   writeFileSync(join(nextBuild, "README-SERVER.txt"), `ContentVerse — standalone server bundle
 

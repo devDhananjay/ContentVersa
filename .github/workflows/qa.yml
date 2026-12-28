@@ -46,7 +46,7 @@ jobs:
           node --import tsx scripts/validate-global1000.ts
           node --import tsx scripts/validate-global3000.ts
           node --import tsx scripts/tests/deep-verify-505-tools.ts
-      - run: npm run build
+      - run: npm run build:server
       - run: npx tsc --noEmit --incremental false
       - run: npx prisma db push --skip-generate
       - name: Local HTTP and browser regression

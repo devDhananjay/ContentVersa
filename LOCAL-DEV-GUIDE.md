@@ -200,6 +200,7 @@ rsync -a node_modules/.prisma/ build/node_modules/.prisma/
 bash scripts/ensure-nginx-static-access.sh
 pm2 restart next-app
 node scripts/tests/public-release-check.mjs https://contentverse.co.in
+node scripts/tests/check-production-tool-ads.mjs https://contentverse.co.in
 ```
 
 Mac se `rsync -a` project root copy mat karo. Local folder `700` ho to Nginx CSS/JS/uploads `403` de deta hai. Deploy ke baad HTML `200` kaafi nahi; CSS aur JS bhi `200` hone chahiye.
@@ -292,4 +293,4 @@ ContentVerse/
 3. Frontend / API / schema edit karo
 4. Browser + Postman se test karo
 5. `git add` → `git commit` → `git push`
-6. Production update: SSH → `git pull` → `pm2 restart next-app`
+6. Build the release from the current source with `npm run build:server`, then follow the [production deployment steps](GEMINI.md).

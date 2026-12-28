@@ -23,6 +23,7 @@ EC2 has ~1 GB RAM. Do not run `npm run build` on the server.
 
 1. On the Mac, from `/Users/meondev/Desktop/ContentVerse`:
    - `npm run build:server`
+   - Packaging checks the AdSense placements in the new bundle before replacing the previous local build.
    - Confirm `build/server.js` and `build/.next/BUILD_ID` exist.
    - Generate the release from the current source in Git. The generated `build/` directory is ignored by Git.
    - The site's public AdSense IDs are provided by `lib/ads/public-config.ts`. Set any deliberate `NEXT_PUBLIC_*ADSENSE*` overrides before building.
@@ -62,6 +63,7 @@ rsync -a node_modules/.prisma/ build/node_modules/.prisma/
 bash scripts/ensure-nginx-static-access.sh
 pm2 restart next-app
 node scripts/tests/public-release-check.mjs https://contentverse.co.in
+node scripts/tests/check-production-tool-ads.mjs https://contentverse.co.in
 ```
 
 5. Verify CSS and JS return 200. HTML 200 is not a successful deploy.
